@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="4.8"</script>
+<script>window.APP_VERSION="4.9"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -348,6 +348,13 @@ html[data-th=sea]{--ink:#06222e;--panel:#0c3140;--panel2:#124556;--line:#1d5d70;
 #splash .spb small{font-family:"HSpec",sans-serif;font-size:9.5px;letter-spacing:.45em;padding-left:.45em;color:#8e89c9}
 @keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* 4.9 단순 모드 */
+html.simple{--tabh:0px}
+html.simple #tabs,html.simple .coin,html.simple #profBox,html.simple #kongHome,html.simple #mInf,html.simple #mIq,html.simple #mIqS,html.simple #lkRooms,html.simple .kong-f,html.simple #kongSay,html.simple .sec.solo{display:none!important}
+html.simple #mLvCalc{padding:20px 16px;border:2px solid var(--num)}
+html.simple #mLvCalc .tx b{font-size:24px}
+html.simple #mLvCalc .ic{width:52px;height:52px;font-size:28px}
+html.simple #misCard{margin:2px 0 0}
 </style>
 <div id="splash"><div class="sp1">브레인</div><div class="sp2">별셈</div><div class="sp3">숫자 두뇌 배틀</div><div class="spb"><i></i><b>HIT SPEC</b><i></i></div></div>
 <script>(function(){var e=document.getElementById('splash'),d=0;function go(){if(d)return;d=1;e.classList.add('out');setTimeout(function(){e.remove()},500)}e.addEventListener('pointerdown',go);setTimeout(go,2300)})();</script>
@@ -447,6 +454,8 @@ html[data-th=sea]{--ink:#06222e;--panel:#0c3140;--panel2:#124556;--line:#1d5d70;
 <script>
 'use strict';
 const TEST_UNLOCK_ALL=false;
+/* 4.9 (젠다): 첫 출시는 단순하게. false로 바꾸면 상점·캐릭터·랭킹·무한 러시·IQ 도전이 다시 보여요 */
+const SIMPLE=true;if(SIMPLE)document.documentElement.classList.add('simple');
 const VER=window.APP_VERSION||'web';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1541,7 +1550,7 @@ const _finish=finish;finish=function(win){
   if(m==='vs'&&win)c+=3+G.lv*2;if(m==='live'&&win)c+=G.ranked?8:4;if(m==='day'&&!P.day[G.key])c+=5;if(m==='tut'||m==='iq')c=0;
   P.coins+=c;
   const r=_finish.apply(this,arguments);
-  try{const kv=$('ovc').querySelector('.kv');if(kv&&c)kv.insertAdjacentHTML('beforeend','<span>얻은 별</span><b>★'+c+' (가진 별 ★'+P.coins+')</b>')}catch(e){}
+  try{const kv=$('ovc').querySelector('.kv');if(kv&&c&&!SIMPLE)kv.insertAdjacentHTML('beforeend','<span>얻은 별</span><b>★'+c+' (가진 별 ★'+P.coins+')</b>')}catch(e){}
   save();
   const lv1=lvOf(P.xp).lv;
   setTimeout(()=>{if(lv1>lv0)say('lvup',null,1);else if(m==='inf'&&P.best>best0)say('best',null,1);else say(win?'win':'lose',null,1)},50);
@@ -1903,7 +1912,7 @@ function rushDemo(replay){
   const got=(t)=>{t.who='me';t.key=keyOf(t.sol);const kids=$('board').children;for(const i of t.sol)kids[i].classList.add('win');path=[];sWin();renderHud();renderPath();const C=G.pz.B.cells;$('expr').innerHTML='<span class="e" style="color:var(--ok)">'+t.sol.map(i=>C[i].v).join(' ')+' = 14</span><span class="h">정답! 오른쪽 동그라미 하나가 초록이 돼요</span>';toast('+'+(100+40*((t.sol.length+1)/2-2)),'var(--num)')};
   const C0=G.pz.B.cells,ex=p=>p.map(i=>C0[i].v).join(' ');
   coStart([
-    {t:'안녕하세요, 저는 <b>'+(chrQ()?'큐':'별콩이')+'</b>예요! <b>브레인 별셈</b>에 온 걸 환영해요. 이게 판이에요. <b style="color:var(--num)">숫자 칸</b>과 <b style="color:var(--op)">연산 칸(+ − × ÷)</b>이 번갈아 있어요.',ex:'happy',spot:'bwrap',run:()=>reset()},
+    {t:(SIMPLE?'안녕하세요! ':'안녕하세요, 저는 <b>'+(chrQ()?'큐':'별콩이')+'</b>예요! ')+'<b>브레인 별셈</b>에 온 걸 환영해요. 이게 판이에요. <b style="color:var(--num)">숫자 칸</b>과 <b style="color:var(--op)">연산 칸(+ − × ÷)</b>이 번갈아 있어요.',ex:'happy',spot:'bwrap',run:()=>reset()},
     {t:'오른쪽 위 <b style="color:var(--num)">14</b>가 목표예요. 판에서 이어 그려 14를 만드는 <b>서로 다른 길 3개</b>를 찾으면 돼요. 동그라미 3개가 찾은 길이에요.',ex:'excited',spot:'tgt',run:()=>reset()},
     {t:'숫자에서 시작해 <b>옆 칸(위·아래·왼쪽·오른쪽)</b>으로 이어 그려요. 왼쪽 위 <b>합계</b>에 지금 값이 크게 나와요. <b>4 + 3</b> = 7!',ex:'think',spot:'sumBox',run:()=>{reset();draw(tA.sol.slice(0,3),0,600)}},
     {t:'계산은 <b>앞에서부터 차례로</b>, 계산기처럼요. 이어서 <b>× 2</b> 하면 7 × 2 = <b style="color:var(--num)">14</b>. 합계가 목표가 되는 순간 정답이에요!',ex:'proud',spot:'sumBox',run:()=>{reset();path=tA.sol.slice(0,3);renderPath();draw(tA.sol,3,600,()=>got(tA))}},
@@ -1955,6 +1964,38 @@ function idleArm(force){const t=Date.now();if(!force&&t-idleAt<10000)return;idle
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>idleArm(),{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();clearTimeout(idleT)}else{if(hidAt&&Date.now()-hidAt>IDLE_MS){try{save()}catch(e){}location.reload();return}idleArm(true)}});
 idleArm(true);
+
+/* ===== 4.9 (젠다): 첫 출시는 단순하게. 홈 한 화면 = 별셈 퍼즐 이어하기 · 오늘의 미션 · 대결 2개 · ⚙. 나머지는 SIMPLE 스위치로 숨김 ===== */
+if(SIMPLE){
+  try{document.querySelectorAll('#pgPlay .sec').forEach(e=>{if(/혼자 하기/.test(e.textContent))e.classList.add('solo')});
+    document.querySelector('#pgPlay .lvlinks').after($('misCard'));$('mLvCalc').querySelector('.tx b').textContent='별셈 퍼즐 ▶ 이어하기'}catch(e){}
+  tCheck=function(){};qzCheck=async function(){};qzLine=function(){return ''};
+  bgmPickIdx=function(){return 3};
+  const _at=applyTheme;applyTheme=function(){P.th='dawn';P.theme='base';return _at.apply(this,arguments)};try{applyTheme()}catch(e){}
+  const _rpS=renderPlay;renderPlay=function(){const r=_rpS.apply(this,arguments);try{renderDay()}catch(e){}try{if(curTab!=='Play'){curTab='Play';for(const p of ['Play','Day','Rank','Me'])$('pg'+p).hidden=p!=='Play'}}catch(e){}return r};
+  misCheer=function(i){return '<div class="c" style="margin:4px 0"><div style="font-size:52px;line-height:1.1">👏</div><div style="font-family:var(--fd);font-size:19px;color:var(--ok)">'+MIS_YAY[i]+'</div><div class="mut">IQ '+MIS_IQ[i]+' 문제를 풀었어요!</div></div>'};
+  /* 결과 창에서 경험치·별(돈)·랭크 점수 줄 빼기 */
+  const DROP=/^(얻은 경험치|얻은 별|랭크 점수|이번 달 퀴즈 점수|지금 등급|다 맞힌 보너스|IQ 140 완주 보너스|IQ 140까지 다 풀면)$/;
+  const _mdS=modal;modal=function(h){h=String(h).replace(/ · 맞히면 ★\d+/g,'').replace(/정답 ★\d+/g,'정답').replace('그때까지 받은 별은 그대로예요','그때까지 푼 기록은 남아요');_mdS(h);try{const c=$('ovc');
+    c.querySelectorAll('.kv > span').forEach(sp=>{if(DROP.test(sp.textContent.trim())){const b=sp.nextElementSibling;sp.remove();if(b)b.remove()}});
+    c.querySelectorAll('.kv > span').forEach(sp=>{if(/분$/.test(sp.textContent.trim())&&sp.nextElementSibling&&/^★\d+$/.test(sp.nextElementSibling.textContent.trim()))sp.nextElementSibling.textContent=''});
+    c.querySelectorAll('p,div').forEach(e=>{if(!e.children.length||e.tagName==='P'){const t=e.textContent;if(/레벨 업!|새 칭호/.test(t)&&t.length<40)e.remove()}})}catch(e){}};
+  /* 힌트: 한 판 1개 무료, 그다음은 하루 무료 3개, 다 쓰면 광고 보고 1개 */
+  const HD=3;function hdLeft(){const k=todayKey();if(!P.hd||P.hd.d!==k)P.hd={d:k,n:HD};return P.hd.n}
+  const _gh=gHint;gHint=function(){if(!G||!G.live)return;if(G.hf==null)G.hf=1;if(G.hf>0||G.paidH)return _gh();
+    if(hdLeft()>0){P.hd.n--;save();G.paidH=1;note('오늘 무료 힌트 '+P.hd.n+'개 남았어요');return _gh()}
+    if(adsRemoved()){G.paidH=1;return _gh()}
+    modal('<h2>힌트 더 받기</h2><p class="c">오늘 무료 힌트를 다 썼어요.<br>짧은 광고를 보면 힌트를 하나 더 받아요.</p><div class="row"><button class="btn pri" id="ihY">광고 보고 받기</button><button class="btn" id="ihN">괜찮아요</button></div>');
+    $('ihN').onclick=closeModal;$('ihY').onclick=()=>rewarded('hint',ok=>{closeModal();if(ok){G.paidH=1;_gh()}else note('광고를 불러오지 못했어요')})};
+  /* 설정: 캐릭터 줄 빼고, 간단한 내 기록 넣기 */
+  function recSimple(){const cs=P.cs||[],clr=cs.reduce((a,c)=>a+((c&&c.clr)||0),0),top=cs.reduce((m,c,i)=>c&&c.clr?i:m,-1),vb=vsb(),vw=vb.reduce((a,x)=>a+x[0],0),vl=vb.reduce((a,x)=>a+x[1],0),m=P.mis||{};
+    const kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';
+    modal('<h2>내 기록</h2><div class="kv rk">'+kv('별셈 퍼즐','깬 판 '+clr+(top>=0?' · '+AIS[top].nm+' '+cs[top].lv+'단계':''))+kv('도전! 별셈왕',vw+'승 '+vl+'패 · 이긴 봇 '+P.beaten+'/5')+kv('한판 승부',P.fr?frRec()+' · 승률 '+frRate()+'%':'아직 없어요')+kv('오늘의 미션','연속 '+(m.n||0)+'일 · 최고 '+(m.best||0)+'일')+'</div><button class="btn pri wide" id="rsOk" style="margin-top:10px">닫기</button>');$('rsOk').onclick=()=>settings()}
+  const _st=settings;settings=function(){const r=_st.apply(this,arguments);try{['sKong','sTalk','sUnlock'].forEach(id=>{const e=$(id);if(e)e.remove()});
+    const a=$('sAds');if(a)a.firstElementChild.textContent='광고 제거';
+    const rl=$('sRules');if(rl){rl.insertAdjacentHTML('beforebegin','<button class="sr" id="sRec"><span>내 기록</span><span class="r">›</span></button>');$('sRec').onclick=recSimple}}catch(e){}return r};
+  try{renderPlay()}catch(e){}
+}
 </script>
 
 </body></html>
