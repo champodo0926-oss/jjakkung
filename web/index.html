@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.1"</script>
+<script>window.APP_VERSION="5.2"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -386,6 +386,7 @@ html.simple #misCard{margin:2px 0 0}
 #blank .bk-pad .del{font-size:15px;color:var(--mute)}
 #blank .bk-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #blank .bk-act .btn{height:48px}
+#blank .bk-gr .ai{padding:7px 2px;font-size:14px}#blank .bk-gr .ai small{display:block;font-size:11px;color:var(--mute)}
 /* 5.1 계급 칭호 */
 .rkbar{flex-shrink:0;display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;text-align:left;font:inherit;color:var(--fg)}
 .rkbar .rm{font-size:28px}.rkbar .rt2{flex:1;min-width:0}.rkbar b{font-family:var(--fd);font-weight:400;font-size:19px;display:block}
@@ -476,6 +477,7 @@ html.simple #misCard{margin:2px 0 0}
 <!-- 5.0 빈칸 채우기 (젠다): 길은 그려져 있고 빈칸 숫자만 채워요 -->
 <section class="scr" id="blank" hidden>
   <div class="top"><button class="back" id="bkBack" aria-label="그만하기">‹</button><span class="md" id="bkTitle">빈칸 채우기</span><button class="back" id="bkPrev" aria-label="이전 단계">‹</button><button class="back" id="bkNext" aria-label="다음 단계">›</button></div>
+  <div class="ai-row bk-gr" id="bkGr"></div>
   <div class="bk-tgt"><div class="bk-sum" id="bkSumBox"><span class="lbl">합계</span><b id="bkSum">?</b></div><div class="bk-goal"><span class="lbl">목표</span><b id="bkGoal">0</b></div></div>
   <div class="bk-wrap"><svg id="bkLine" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="bk-board" id="bkBoard"></div></div>
   <div class="bk-expr" id="bkExpr"></div>
@@ -2114,7 +2116,7 @@ const _rpBk=renderPlay;renderPlay=function(){const r=_rpBk.apply(this,arguments)
 const RK=[['15급',0],['14급',2],['13급',4],['12급',6],['11급',9],['10급',12],['9급',15],['8급',19],['7급',23],['6급',27],['5급',32],['4급',37],['3급',42],['2급',48],['1급',54],
  ['초단',61],['2단',69],['3단',78],['4단',88],['5단',99],['6단',111],['7단',124],['8단',138],['9단',153],['명인',170]];
 const RK_MEDAL=i=>i>=24?'👑':i>=15?'🥇':i>=10?'🥈':i>=5?'🥉':'🌱';
-function rkPts(){let n=0;try{n+=(P.bk&&P.bk.max)||0}catch(e){}try{n+=(P.cs||[]).reduce((a,c)=>a+((c&&c.clr)||0),0)}catch(e){}return n}
+function rkPts(){let n=0;try{n+=Math.max(Object.keys((P.bk&&P.bk.st)||{}).length,0)}catch(e){}try{n+=(P.cs||[]).reduce((a,c)=>a+((c&&c.clr)||0),0)}catch(e){}return n}
 function rkIdx(p){let k=0;for(let i=0;i<RK.length;i++)if(p>=RK[i][1])k=i;return k}
 function rkName(i){return '셈 '+RK[i][0]}
 function rkHome(){const p=rkPts(),i=rkIdx(p),nx=RK[i+1];if(P.rkI==null){P.rkI=i;save()}
@@ -2127,6 +2129,36 @@ function rkCongrats(i){try{sBig()}catch(e){}modal('<h2>계급이 올랐어요!</
 const _rpRk=renderPlay;renderPlay=function(){const r=_rpRk.apply(this,arguments);try{rkHome();if($('ov').hidden&&!$('home').hidden){const u=rkUp();if(u)setTimeout(()=>rkCongrats(u),350)}}catch(e){}return r};
 const _bkC=bkCheck;bkCheck=function(){const r=_bkC.apply(this,arguments);try{if(bkDone){const u=rkUp();if(u){bkMsg($('bkMsg').innerHTML+'<br><b style="color:var(--num)">'+RK_MEDAL(u)+' 계급이 올랐어요! '+rkName(u)+'</b>');try{sBig()}catch(e){}}}}catch(e){}return r};
 try{rkHome()}catch(e){}
+
+/* 5.2 (젠다): 빈칸 채우기도 초보·보통·어려움·천재·마스터로 나누고, 맞히면 다음 단계로 저절로 넘어가요 */
+const BK_GN=['초보','보통','어려움','천재','마스터'],BK_G=[1,21,46,66,86],BK_NEED=5;
+function bkGrp(L){let g=0;for(let i=0;i<BK_G.length;i++)if(L>=BK_G[i])g=i;return g}
+function bkLoc(L){return L-BK_G[bkGrp(L)]+1}
+function bkGEnd(g){return g<BK_G.length-1?BK_G[g+1]-1:1e9}
+function bkClr(g){const b=bkP();let n=0;for(const k in b.st){const L=+k;if(L>=BK_G[g]&&L<=bkGEnd(g))n++}return n}
+function bkGOpen(g){return !g||UNLOCK()||bkClr(g-1)>=BK_NEED||bkP().max>=BK_G[g]-1}
+function bkCanGo(L){const b=bkP();return UNLOCK()||L<=b.max+1||!!b.st[L-1]||BK_G.includes(L)&&bkGOpen(bkGrp(L))}
+function bkGoTo(L){const b=bkP();clearTimeout(bkAT);b.lv=L;b.gl=b.gl||{};b.gl[bkGrp(L)]=L;save();bkStart()}
+let bkAT=0;
+function bkGrRow(){const b=bkP(),cg=bkGrp(b.lv);$('bkGr').innerHTML=BK_GN.map((n,g)=>{const op=bkGOpen(g);return '<button class="ai'+(op?'':' lock')+(g===cg?' sel':'')+'" data-g="'+g+'">'+n+'<small>'+(op?'✓ '+bkClr(g):'잠김')+'</small></button>'}).join('')}
+$('bkGr').addEventListener('click',e=>{const t=e.target.closest('[data-g]');if(!t)return;const g=+t.dataset.g;
+  if(!bkGOpen(g)){note(BK_GN[g-1]+'에서 '+BK_NEED+'단계 깨면 열려요');return}
+  const b=bkP();let L=(b.gl&&b.gl[g])||BK_G[g];if(!bkCanGo(L))L=BK_G[g];try{sTap()}catch(e){}bkGoTo(L)});
+const _bkR5=bkRender;bkRender=function(){const r=_bkR5.apply(this,arguments);const b=bkP();
+  $('bkTitle').textContent='빈칸 채우기 · '+BK_GN[bkGrp(b.lv)]+' '+bkLoc(b.lv)+'단계';
+  $('bkNext').disabled=!bkCanGo(b.lv+1)||!b.st[b.lv]&&!UNLOCK()&&b.lv>b.max;$('bkPrev').disabled=b.lv<=1;bkGrRow();return r};
+const _bkS5=bkStart;bkStart=function(){clearTimeout(bkAT);const r=_bkS5.apply(this,arguments);const m=$('bkMsg');
+  if(BK&&!/노란 선/.test(m.innerHTML))m.innerHTML='<span style="color:var(--op)">'+BK.o.nm+'</span><br>'+m.innerHTML;return r};
+const _bkC5=bkCheck;bkCheck=function(){const was=bkDone;const r=_bkC5.apply(this,arguments);
+  if(bkDone&&!was){const b=bkP(),up=/계급이 올랐어요/.test($('bkMsg').innerHTML);
+    $('bkMsg').innerHTML=$('bkMsg').innerHTML.replace('다음 단계로 가 볼까요?','잠시 후 다음 단계로 넘어가요');
+    clearTimeout(bkAT);bkAT=setTimeout(()=>{if(!BK||!bkDone||$('blank').hidden||!$('ov').hidden)return;bkGoTo(b.lv+1)},up?2600:1500)}return r};
+$('bkGo').onclick=()=>{const b=bkP();if(bkDone)bkGoTo(b.lv+1);else bkStart()};
+$('bkNext').onclick=()=>{const b=bkP();if(bkCanGo(b.lv+1)&&(b.st[b.lv]||b.lv<=b.max||UNLOCK()))bkGoTo(b.lv+1)};
+$('bkPrev').onclick=()=>{const b=bkP();if(b.lv>1)bkGoTo(b.lv-1)};
+$('bkBack').onclick=()=>{clearTimeout(bkAT);BK=null;goHome()};
+const _abBk5=window.__appBack;window.__appBack=function(){if(!$('blank').hidden&&$('ov').hidden)clearTimeout(bkAT);return _abBk5()};
+bkHome=function(){try{const b=bkP();$('bkHomeR').innerHTML=BK_GN[bkGrp(b.lv)]+'<br><span class="mut">'+bkLoc(b.lv)+'단계</span>'}catch(e){}};
 </script>
 
 </body></html>
