@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.0"</script>
+<script>window.APP_VERSION="5.1"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -386,6 +386,10 @@ html.simple #misCard{margin:2px 0 0}
 #blank .bk-pad .del{font-size:15px;color:var(--mute)}
 #blank .bk-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #blank .bk-act .btn{height:48px}
+/* 5.1 계급 칭호 */
+.rkbar{flex-shrink:0;display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;text-align:left;font:inherit;color:var(--fg)}
+.rkbar .rm{font-size:28px}.rkbar .rt2{flex:1;min-width:0}.rkbar b{font-family:var(--fd);font-weight:400;font-size:19px;display:block}
+.rkbar small{color:var(--mute);font-size:12.5px}.rkbar .rg{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:5px;overflow:hidden}.rkbar .rg i{display:block;height:100%;background:var(--num)}
 </style>
 <div id="splash"><div class="sp1">브레인</div><div class="sp2">별셈</div><div class="sp3">숫자 두뇌 배틀</div><div class="spb"><i></i><b>HIT SPEC</b><i></i></div></div>
 <script>(function(){var e=document.getElementById('splash'),d=0;function go(){if(d)return;d=1;e.classList.add('out');setTimeout(function(){e.remove()},500)}e.addEventListener('pointerdown',go);setTimeout(go,2300)})();</script>
@@ -402,6 +406,7 @@ html.simple #misCard{margin:2px 0 0}
       <div class="xptx"><span id="pXpT">0 / 120 XP</span><span id="pNext">다음 칭호 Lv 5</span></div>
     </div>
     <button class="kongh" id="kongHome" aria-label="별콩이"><span class="kong-f"></span><span class="kong-f sm2" hidden></span><span class="kbub" id="kongTx">안녕하세요! 저는 별콩이예요.</span></button>
+    <button class="rkbar" id="rkBar"></button>
     <button class="mode" id="mBlank"><span class="ic" style="background:var(--op);color:#fff">□</span><span class="tx"><b>빈칸 채우기 ▶</b><span id="bkHomeT">길은 그려져 있어요 · 빈칸 숫자만 채우면 돼요</span></span><span class="rt" id="bkHomeR"></span></button>
     <div class="sec">단계 · 깨면 다음 단계가 열려요</div>
     <div class="ai-row" id="aiRow"></div>
@@ -2104,6 +2109,24 @@ const _abBk=window.__appBack;window.__appBack=function(){if(!$('blank').hidden&&
 $('mBlank').onclick=bkOpen;
 function bkHome(){try{const b=bkP();$('bkHomeR').innerHTML=b.lv+'단계<br><span class="mut">'+bkCfg(b.lv).nm.split(' (')[0]+'</span>'}catch(e){}}
 const _rpBk=renderPlay;renderPlay=function(){const r=_rpBk.apply(this,arguments);bkHome();return r};bkHome();
+
+/* ===== 5.1 (젠다): 계급 칭호. 빈칸 채우기 단계 + 별셈 퍼즐 깬 판을 합쳐 주산처럼 급·단이 올라요 ===== */
+const RK=[['15급',0],['14급',2],['13급',4],['12급',6],['11급',9],['10급',12],['9급',15],['8급',19],['7급',23],['6급',27],['5급',32],['4급',37],['3급',42],['2급',48],['1급',54],
+ ['초단',61],['2단',69],['3단',78],['4단',88],['5단',99],['6단',111],['7단',124],['8단',138],['9단',153],['명인',170]];
+const RK_MEDAL=i=>i>=24?'👑':i>=15?'🥇':i>=10?'🥈':i>=5?'🥉':'🌱';
+function rkPts(){let n=0;try{n+=(P.bk&&P.bk.max)||0}catch(e){}try{n+=(P.cs||[]).reduce((a,c)=>a+((c&&c.clr)||0),0)}catch(e){}return n}
+function rkIdx(p){let k=0;for(let i=0;i<RK.length;i++)if(p>=RK[i][1])k=i;return k}
+function rkName(i){return '셈 '+RK[i][0]}
+function rkHome(){const p=rkPts(),i=rkIdx(p),nx=RK[i+1];if(P.rkI==null){P.rkI=i;save()}
+  $('rkBar').innerHTML='<span class="rm">'+RK_MEDAL(i)+'</span><span class="rt2"><b>'+rkName(i)+'</b><small>'+(nx?'다음 '+rkName(i+1)+'까지 '+(nx[1]-p)+'단계':'최고 계급이에요!')+'</small>'+(nx?'<span class="rg"><i style="width:'+Math.round((p-RK[i][1])*100/(nx[1]-RK[i][1]))+'%"></i></span>':'')+'</span><span class="mut">›</span>'}
+function rkList(){const i=rkIdx(rkPts());modal('<h2>계급표</h2><p class="mut c">빈칸 채우기 단계와 별셈 퍼즐 깬 판을 합쳐서 올라가요.</p><div class="kv rk" style="max-height:52vh;overflow:auto">'+RK.map((r,k)=>'<span'+(k===i?' style="color:var(--num)"':'')+'>'+RK_MEDAL(k)+' '+rkName(k)+(k===i?' ← 지금':'')+'</span><b'+(k===i?' style="color:var(--num)"':'')+'>'+r[1]+'단계</b>').join('')+'</div><button class="btn pri wide" id="rlOk" style="margin-top:10px">닫기</button>');$('rlOk').onclick=closeModal}
+$('rkBar').onclick=rkList;
+/* 계급이 오르면 한 번만 축하 */
+function rkUp(){const i=rkIdx(rkPts());if(P.rkI==null){P.rkI=i;save();return 0}if(i>P.rkI){P.rkI=i;save();return i}return 0}
+function rkCongrats(i){try{sBig()}catch(e){}modal('<h2>계급이 올랐어요!</h2><div class="c" style="font-size:64px;line-height:1.2">'+RK_MEDAL(i)+'</div><p class="c" style="font-family:var(--fd);font-size:26px;color:var(--num)">'+rkName(i)+'</p><p class="mut c">'+(RK[i+1]?'다음 '+rkName(i+1)+'까지 '+(RK[i+1][1]-rkPts())+'단계 남았어요':'최고 계급, 명인이 되었어요!')+'</p><button class="btn pri wide" id="ruOk">좋아요!</button>');$('ruOk').onclick=closeModal}
+const _rpRk=renderPlay;renderPlay=function(){const r=_rpRk.apply(this,arguments);try{rkHome();if($('ov').hidden&&!$('home').hidden){const u=rkUp();if(u)setTimeout(()=>rkCongrats(u),350)}}catch(e){}return r};
+const _bkC=bkCheck;bkCheck=function(){const r=_bkC.apply(this,arguments);try{if(bkDone){const u=rkUp();if(u){bkMsg($('bkMsg').innerHTML+'<br><b style="color:var(--num)">'+RK_MEDAL(u)+' 계급이 올랐어요! '+rkName(u)+'</b>');try{sBig()}catch(e){}}}}catch(e){}return r};
+try{rkHome()}catch(e){}
 </script>
 
 </body></html>
