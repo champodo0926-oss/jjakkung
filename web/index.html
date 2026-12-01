@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.5"</script>
+<script>window.APP_VERSION="5.6"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -424,7 +424,7 @@ html.simple #misCard{margin:2px 0 0}
     </div>
     <button class="kongh" id="kongHome" aria-label="별콩이"><span class="kong-f"></span><span class="kong-f sm2" hidden></span><span class="kbub" id="kongTx">안녕하세요! 저는 별콩이예요.</span></button>
     <button class="rkbar" id="rkBar"></button>
-    <button class="mode" id="mBlank"><span class="ic" style="background:var(--op);color:#fff">□</span><span class="tx"><b>빈칸 채우기 ▶</b><span id="bkHomeT">가로·세로 식이 미로처럼 이어져요 · 끝없는 단계</span></span><span class="rt" id="bkHomeR"></span></button>
+    <button class="mode" id="mBlank"><span class="ic" style="background:var(--op);color:#fff">□</span><span class="tx"><b>빈칸 채우기 ▶</b><span id="bkHomeT">가로 4식 · 세로 4식 가득 · 끝없는 단계</span></span><span class="rt" id="bkHomeR"></span></button>
     <div class="sec">단계 · 깨면 다음 단계가 열려요</div>
     <div class="ai-row" id="aiRow"></div>
     <div class="duo"><button class="mode" id="mLvCalc"><span class="ic" style="background:var(--num);color:#2a1d00">+</span><span class="tx"><b>별셈 퍼즐</b><span id="lvCalcT"></span></span><span class="rt" id="lvCalcR"></span></button>
@@ -2062,64 +2062,58 @@ if(SIMPLE){
 
 /* ===== 5.0 (젠다): 빈칸 채우기. 단계를 잘게 나눠 천천히 어려워져요 (어르신 두뇌 운동 · 초등 수학). 타이머·반복 애니메이션 없음 ===== */
 /* 5.3 (젠다): 빈칸 채우기 = 가로·세로 계산 퍼즐. 가로 식과 세로 식이 만나요. 빈칸에 숫자 카드를 놓아 모든 식을 맞춰요. 판은 앱이 직접 만들어요 */
-/* 5.5 (젠다): 가로·세로 식이 미로처럼 이어진 판. 빈칸은 처음부터 많이 (답 칸도, 가운데 숫자 칸도). 답은 하나만 나오게 만들어요.
-   난이도는 계산으로: 1~30 한 자리 더하기 · 31~60 빼기 · 61~100 두 자리 · 101~150 곱하기 · 151~200 나누기 · 201~ 모두 */
-const BK_LAST=1e9,XW=7,XHt=9;
+/* 5.6 (젠다): 판을 빈틈없이 가득. 숫자 4줄 × 4칸, 가로 4식 + 세로 4식 (예: 3 + 4 + 5 = 12). 계산은 왼쪽부터, 곱셈 먼저 해도 같은 답만 나오게 만들어요.
+   빈칸은 처음부터 많이, 이어진 식을 하나씩 풀면 답이 하나로만 나와요. 난이도는 계산으로: 1~30 작은 수 더하기 · 31~60 빼기 · 61~100 두 자리 · 101~150 곱하기 · 151~200 나누기 · 201~ 모두 */
+const BK_LAST=1e9,XW=7,XHt=7;
 function bkCfg(L){const f=(a,b,lo,hi)=>Math.round(lo+(hi-lo)*Math.min(1,Math.max(0,(L-a)/(b-a))));
-  if(L<=30)return{nm:'한 자리 더하기',ops:'+',cap:f(1,30,10,18),mx:9,k:f(1,30,5,6),band:0};
-  if(L<=60)return{nm:'더하기 · 빼기',ops:'+−',cap:f(31,60,12,20),mx:9,k:f(31,60,6,7),band:1};
-  if(L<=100)return{nm:'두 자리 더하기 · 빼기',ops:'+−',cap:f(61,100,30,60),mx:f(61,100,15,40),k:7,band:2};
-  if(L<=150)return{nm:'곱하기 등장',ops:'+−×',cap:f(101,150,50,81),mx:f(101,150,20,40),k:f(101,150,7,8),band:3};
-  if(L<=200)return{nm:'나누기까지',ops:'+−×÷',cap:81,mx:40,k:8,band:4};
-  return{nm:'고수',ops:'+−×÷',cap:99,mx:60,k:Math.min(9,8+Math.floor((L-201)/150)),band:5}}
+  if(L<=30)return{nm:'작은 수 더하기',ops:'+',mx:f(1,30,3,5),b:f(1,30,6,7),band:0};
+  if(L<=60)return{nm:'더하기 · 빼기',ops:'+−',mx:f(31,60,5,9),b:7,band:1};
+  if(L<=100)return{nm:'두 자리 더하기 · 빼기',ops:'+−',mx:f(61,100,10,15),b:7,band:2};
+  if(L<=150)return{nm:'곱하기 등장',ops:'+−×',mx:9,b:7,band:3};
+  if(L<=200)return{nm:'나누기까지',ops:'+−×÷',mx:9,b:7,band:4};
+  return{nm:'고수',ops:'+−×÷',mx:12,b:7,band:5}}
 function bkTier(L){return bkCfg(L).band}
 const bkRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),bkPk=a=>a[Math.floor(Math.random()*a.length)];
-function bkAp(a,op,b){let v;switch(op){case'+':v=a+b;break;case'−':v=a-b;break;case'×':v=a*b;break;case'÷':v=(b&&a%b===0)?a/b:null}return v==null||v<0||v>99?null:v}
-/* 판 모양: 식(숫자 기호 숫자 = 숫자) 하나에서 시작해, 숫자 칸 하나를 나눠 쓰는 식을 가로·세로로 번갈아 붙여요 (미로처럼) */
-function bkLay(k){const G={},E=[],at=(r,c)=>r*XW+c;
-  const fits=(cells,dir,X)=>{for(let j=0;j<5;j++){const [r,c]=cells[j];if(r<0||c<0||r>=XHt||c>=XW)return false;const i=at(r,c);if(i===X)continue;if(G[i])return false;
-      const nb=dir==='h'?[[r-1,c],[r+1,c]]:[[r,c-1],[r,c+1]];for(const [y,x] of nb)if(y>=0&&x>=0&&y<XHt&&x<XW&&G[at(y,x)])return false}
-    const [r0,c0]=cells[0],[r4,c4]=cells[4],pre=dir==='h'?[r0,c0-1]:[r0-1,c0],post=dir==='h'?[r4,c4+1]:[r4+1,c4];
-    for(const [y,x] of [pre,post])if(y>=0&&x>=0&&y<XHt&&x<XW&&G[at(y,x)])return false;return true};
-  const put=(cells,dir,X,j)=>{const e=cells.map(([r,c])=>at(r,c));e.forEach((i,q)=>{if(!G[i])G[i]=q%2?(q===1?'o':'e'):'n'});E.push({c:e,dir,X,j})};
-  const dir0=Math.random()<.5?'h':'v',r0=dir0==='h'?bkRi(0,XHt-1):bkRi(0,XHt-5),c0=dir0==='h'?bkRi(0,XW-5):bkRi(0,XW-1);
-  put([0,1,2,3,4].map(q=>dir0==='h'?[r0,c0+q]:[r0+q,c0]),dir0,-1,-1);
-  const used=new Set();
-  for(let t=0;t<400&&E.length<k;t++){const e=bkPk(E),p=bkPk([0,2,4]),X=e.c[p];if(used.has(X))continue;const dir=e.dir==='h'?'v':'h',j=bkPk([0,2,4]),r=X/XW|0,c=X%XW;
-    const cells=[0,1,2,3,4].map(q=>dir==='h'?[r,c+q-j]:[r+q-j,c]);if(!fits(cells,dir,X))continue;used.add(X);put(cells,dir,X,j)}
-  return E.length>=k?{G,E}:null}
-function bkFill1(V,e,o){const [ia,io,ib,,ic]=e,ok=x=>Number.isInteger(x)&&x>=1&&x<=o.cap,A=V[ia],B=V[ib],C=V[ic];
-  for(const op of o.ops.split('').sort(()=>Math.random()-.5)){let a=A,b=B,c=C;const m=op==='×'||op==='÷'?9:o.mx;
-    if(a==null&&b==null&&c==null){if(op==='÷'){b=bkRi(2,9);c=bkRi(1,Math.min(9,o.cap));a=b*c}else{a=bkRi(1,m);b=bkRi(op==='×'?2:1,m);if(op==='−'&&a<=b)[a,b]=[b+1,a]}}
-    else if(a!=null){if(op==='÷'){const ds=[];for(let d=2;d<=9;d++)if(a%d===0&&a/d>=1)ds.push(d);if(!ds.length)continue;b=bkPk(ds)}else if(op==='−'){if(a<2)continue;b=bkRi(1,Math.min(m,a-1))}else if(op==='×'){if(a>12)continue;b=bkRi(2,9)}else b=bkRi(1,m)}
-    else if(b!=null){if(op==='÷'){if(b<2||b>9)continue;a=b*bkRi(1,9)}else if(op==='−')a=b+bkRi(1,m);else if(op==='×'){if(b>12)continue;a=bkRi(2,9)}else a=bkRi(1,m)}
-    else{if(op==='+'){if(c<2)continue;a=bkRi(1,c-1);b=c-a}else if(op==='−'){b=bkRi(1,m);a=c+b}else if(op==='×'){const ds=[];for(let d=2;d<=9;d++)if(c%d===0&&c/d>=2)ds.push(d);if(!ds.length)continue;b=bkPk(ds);a=c/b}else{b=bkRi(2,9);a=c*b}}
-    if(!ok(a)||!ok(b))continue;const v=bkAp(a,op,b);if(v==null||!ok(v)||(c!=null&&v!==c))continue;V[ia]=a;V[ib]=b;V[ic]=v;V[io]=op;return true}return false}
-function bkSolvable(E,known){const K=new Set(known);let ch=true;while(ch){ch=false;for(const e of E){const u=[e[0],e[2],e[4]].filter(i=>!K.has(i));if(u.length===1){K.add(u[0]);ch=true}}}return K}
-function bkMake(L){const o=bkCfg(L);
-  for(let t=0;t<3000;t++){const lay=bkLay(o.k);if(!lay)continue;const E=lay.E.map(e=>e.c),V={};
-    if(!E.every(e=>bkFill1(V,e,o)))continue;const used=E.map(e=>V[e[1]]);
-    if(t<2500){if(o.ops.length>1&&new Set(used).size<Math.min(o.ops.length,2))continue;if(/×/.test(o.ops)&&!used.includes('×'))continue;if(/÷/.test(o.ops)&&!used.includes('÷'))continue}
-    const num=[...new Set(E.flatMap(e=>[e[0],e[2],e[4]]))];let bl=[];
-    for(const i of num.slice().sort(()=>Math.random()-.5)){const kn=num.filter(x=>x!==i&&!bl.includes(x));if(bkSolvable(E,kn).size===num.length)bl.push(i)}
-    if(bl.length<E.length-0&&t<2000)continue;
-    return{V,E,G:lay.G,num,blanks:bl.sort((a,b)=>a-b),ans:Object.fromEntries(bl.map(i=>[i,V[i]])),o}}
+function bkAp(a,op,b){if(a==null||b==null)return null;let v;switch(op){case'+':v=a+b;break;case'−':v=a-b;break;case'×':v=a*b;break;case'÷':v=(b&&a%b===0)?a/b:null}return v==null||v<0||v>99?null:v}
+const bkMd=o=>o==='×'||o==='÷';
+/* 왼쪽부터 계산한 값. 곱셈·나눗셈을 먼저 해도 같은 값일 때만 쓰여요 */
+function bkEv(a,o1,b,o2,c){const l=bkAp(bkAp(a,o1,b),o2,c);if(l==null)return null;if(bkMd(o2)&&!bkMd(o1)){const s=bkAp(a,o1,bkAp(b,o2,c));if(s!==l)return null}return l}
+const bkEqs=(()=>{const E=[],at=(r,c)=>r*XW+c;for(let r=0;r<4;r++)E.push([0,1,2,3,4,5,6].map(q=>at(2*r,q)));for(let c=0;c<4;c++)E.push([0,1,2,3,4,5,6].map(q=>at(q,2*c)));return E})();
+function bkSolvable(E,known){const K=new Set(known);let ch=true;while(ch){ch=false;for(const e of E){const u=[e[0],e[2],e[4],e[6]].filter(i=>!K.has(i));if(u.length===1){K.add(u[0]);ch=true}}}return K}
+function bkMake(L){const o=bkCfg(L),OP=o.ops.split(''),E=bkEqs,ok=x=>x!=null&&x>=1&&x<=99;
+  const pairs=[];for(const x of OP)for(const y of OP)pairs.push([x,y]);
+  for(let t=0;t<40000;t++){const N=[[],[],[],[]],RO=[],CO=[];let bad=false;
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)N[i][j]=bkRi(1,o.mx);
+    for(let i=0;i<3&&!bad;i++){RO[i]=[bkPk(OP),bkPk(OP)];N[i][3]=bkEv(N[i][0],RO[i][0],N[i][1],RO[i][1],N[i][2]);if(!ok(N[i][3]))bad=true}
+    for(let j=0;j<3&&!bad;j++){CO[j]=[bkPk(OP),bkPk(OP)];N[3][j]=bkEv(N[0][j],CO[j][0],N[1][j],CO[j][1],N[2][j]);if(!ok(N[3][j]))bad=true}
+    if(bad)continue;const rv={},cv={};
+    for(const p of pairs){const v=bkEv(N[3][0],p[0],N[3][1],p[1],N[3][2]);if(ok(v))(rv[v]=rv[v]||[]).push(p);const w=bkEv(N[0][3],p[0],N[1][3],p[1],N[2][3]);if(ok(w))(cv[w]=cv[w]||[]).push(p)}
+    const com=Object.keys(rv).filter(v=>cv[v]);if(!com.length)continue;const X=+bkPk(com);RO[3]=bkPk(rv[X]);CO[3]=bkPk(cv[X]);N[3][3]=X;
+    const used=[...RO.flat(),...CO.flat()];
+    if(t<36000){if(OP.length>1&&!used.includes(OP[OP.length-1]))continue;if(OP.length>1&&used.filter(x=>x==='+').length>used.length*.75)continue}
+    const V={};for(let i=0;i<4;i++)for(let j=0;j<4;j++)V[2*i*XW+2*j]=N[i][j];
+    E.forEach((e,k)=>{const op=k<4?RO[k]:CO[k-4];V[e[1]]=op[0];V[e[3]]=op[1]});
+    const num=Object.keys(V).filter(i=>typeof V[i]==='number').map(Number),G={};
+    for(const e of E){e.forEach((i,q)=>G[i]=q%2===0?'n':q===5?'e':'o')}
+    let bl=[];for(const i of num.slice().sort(()=>Math.random()-.5)){if(bl.length>=o.b)break;const kn=num.filter(x=>x!==i&&!bl.includes(x));if(bkSolvable(E,kn).size===num.length)bl.push(i)}
+    if(bl.length<o.b&&t<36000)continue;
+    return{V,E,G,num,blanks:bl.sort((a,b)=>a-b),ans:Object.fromEntries(bl.map(i=>[i,V[i]])),o}}
   return bkMake(Math.max(1,L-10))}
 let BK=null,bkFill={},bkSel=-1,bkHints=0,bkMiss=0,bkDone=false;
 function bkP(){P.bk=P.bk||{lv:1,max:0,st:{}};return P.bk}
 function bkStart(){const b=bkP();BK=bkMake(b.lv);bkFill={};bkHints=0;bkMiss=0;bkDone=false;bkSel=BK.blanks[0];$('bkBoard').classList.remove('win','shake');bkRender();
-  bkMsg(b.max===0&&b.lv===1?'가로 식, 세로 식이 모두 맞게 빈칸을 채워요.<br><b style="font-size:15px">?</b> 칸을 누르고 아래 숫자를 눌러요':'이어진 가로·세로 식이 모두 맞게 빈칸 '+BK.blanks.length+'개를 채워요')}
+  bkMsg(b.max===0&&b.lv===1?'가로 식, 세로 식이 모두 맞게 빈칸을 채워요.<br><b style="font-size:15px">?</b> 칸을 누르고 아래 숫자를 눌러요':'가로 4식, 세로 4식이 모두 맞게 빈칸 '+BK.blanks.length+'개를 채워요')}
 const bkLen=i=>String(BK.ans[i]).length;
 function bkVal(i){if(!BK.blanks.includes(i))return BK.V[i];const f=bkFill[i];return f!=null&&f.length===bkLen(i)?+f:null}
 function bkMsg(h){$('bkMsg').innerHTML=h}
-function bkBad(){const bad=new Set();for(const e of BK.E){const a=bkVal(e[0]),b=bkVal(e[2]),c=bkVal(e[4]);if(a==null||b==null||c==null)continue;if(bkAp(a,BK.V[e[1]],b)!==c)e.forEach(i=>bad.add(i))}return bad}
+function bkBad(){const bad=new Set();for(const e of BK.E){const a=bkVal(e[0]),b=bkVal(e[2]),c=bkVal(e[4]),d=bkVal(e[6]);if(a==null||b==null||c==null||d==null)continue;if(bkEv(a,BK.V[e[1]],b,BK.V[e[3]],c)!==d)e.forEach(i=>bad.add(i))}return bad}
 function bkRender(){const G=BK.G,bad=bkBad(),ks=Object.keys(G).map(Number),rs=ks.map(i=>i/XW|0),cs=ks.map(i=>i%XW),r0=Math.min(...rs),r1=Math.max(...rs),c0=Math.min(...cs),c1=Math.max(...cs);let h='';
-  const opOf={};for(const e of BK.E)opOf[e[1]]=BK.V[e[1]];
+  const opOf={};for(const e of BK.E){opOf[e[1]]=BK.V[e[1]];opOf[e[3]]=BK.V[e[3]]}
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*XW+c,k=G[i];if(!k){h+='<div class="xc x"></div>';continue}
     if(k!=='n'){h+='<div class="xc '+k+(bad.has(i)?' bad':'')+'">'+(k==='e'?'=':opOf[i])+'</div>';continue}
     const bl=BK.blanks.includes(i),f=bkFill[i],full=bl&&f!=null&&f.length===bkLen(i);
     h+='<div class="xc n'+(bl?' bl'+(full?' f':'')+(bkSel===i&&!bkDone?' sel':''):'')+(bad.has(i)?' bad':'')+'" data-i="'+i+'">'+(bl?(f||'')+'?'.repeat(bkLen(i)-(f||'').length):BK.V[i])+'</div>'}
-  const bd=$('bkBoard'),nc=c1-c0+1,nr=r1-r0+1;bd.style.gridTemplateColumns='repeat('+nc+',1fr)';bd.style.width='min(100%,'+(nc*52)+'px,calc('+(58*nc/nr).toFixed(1)+'vh))';bd.innerHTML=h;
+  const bd=$('bkBoard'),nc=c1-c0+1,nr=r1-r0+1;bd.style.gridTemplateColumns='repeat('+nc+',1fr)';bd.style.width='min(100%,'+(nc*52)+'px,calc('+(56*nc/nr).toFixed(1)+'vh))';bd.innerHTML=h;
   $('bkHint').disabled=bkDone;$('bkGo').textContent=bkDone?'다음 단계 ›':'새 문제'}
 function bkPut(d){if(bkDone||bkSel<0)return;const i=bkSel,n=bkLen(i);let f=bkFill[i]||'';if(f.length>=n)f='';f+=String(d);bkFill[i]=f;try{sTap()}catch(e){}
   if(f.length>=n){const nx=BK.blanks.find(x=>x!==i&&(bkFill[x]||'').length<bkLen(x));if(nx!=null)bkSel=nx}bkCheck()}
