@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.2"</script>
+<script>window.APP_VERSION="5.3"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -375,7 +375,23 @@ html.simple #misCard{margin:2px 0 0}
 #blank .bc.blank.filled{border-style:solid;color:var(--fg)}
 #blank .bc.blank.sel{border:3px solid var(--op);box-shadow:0 0 0 3px rgba(123,92,214,.25)}
 #blank .bk-board.win .bc.on{background:var(--path);color:var(--pathtx)}
-#blank .bk-board.shake{animation:bkshk .35s 1}
+#blank .xm.shake{animation:bkshk .35s 1}
+#blank .xm-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#blank .xm{display:grid;gap:6px;width:min(100%,360px,46vh)}
+#blank .xc{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-family:var(--fd);font-size:clamp(18px,6.5vw,28px);line-height:1}
+#blank .xc.n{background:var(--panel);border:1px solid var(--line);color:var(--fg)}
+#blank .xc.o{color:var(--op);font-size:clamp(20px,7vw,30px)}
+#blank .xc.e{color:var(--mute);font-size:clamp(20px,7vw,30px)}
+#blank .xc.x{visibility:hidden}
+#blank .xc.bl{border:2px dashed var(--num);color:var(--num);background:var(--panel2);cursor:pointer}
+#blank .xc.bl.f{border-style:solid;color:var(--fg)}
+#blank .xc.bl.sel{border:3px solid var(--op);box-shadow:0 0 0 3px rgba(123,92,214,.25)}
+#blank .xc.n.bad{border-color:var(--hot);background:rgba(240,90,90,.14)}#blank .xc.e.bad,#blank .xc.o.bad{color:var(--hot)}
+#blank .xm.win .xc.n{background:var(--path);color:var(--pathtx);border-color:var(--path)}
+#blank .xm-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:56px}
+#blank .xm-tray button{min-width:56px;height:52px;padding:0 10px;border-radius:14px;background:var(--panel);border:2px solid var(--num);font-family:var(--fd);font-size:26px;color:var(--fg)}
+#blank .xm-tray button.used{visibility:hidden}
+#blank .xm-tray .del{border-color:var(--line);font-family:inherit;font-size:15px;color:var(--mute)}
 @keyframes bkshk{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #blank .bk-expr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-family:var(--fd);font-size:22px;min-height:32px}
 #blank .bk-expr i{font-style:normal}#blank .bk-expr .o{color:var(--op)}#blank .bk-expr .bl{min-width:26px;text-align:center;border-bottom:3px solid var(--num);color:var(--num)}#blank .bk-expr .t{color:var(--num)}#blank .bk-expr .eq{color:var(--mute)}
@@ -408,7 +424,7 @@ html.simple #misCard{margin:2px 0 0}
     </div>
     <button class="kongh" id="kongHome" aria-label="별콩이"><span class="kong-f"></span><span class="kong-f sm2" hidden></span><span class="kbub" id="kongTx">안녕하세요! 저는 별콩이예요.</span></button>
     <button class="rkbar" id="rkBar"></button>
-    <button class="mode" id="mBlank"><span class="ic" style="background:var(--op);color:#fff">□</span><span class="tx"><b>빈칸 채우기 ▶</b><span id="bkHomeT">길은 그려져 있어요 · 빈칸 숫자만 채우면 돼요</span></span><span class="rt" id="bkHomeR"></span></button>
+    <button class="mode" id="mBlank"><span class="ic" style="background:var(--op);color:#fff">□</span><span class="tx"><b>빈칸 채우기 ▶</b><span id="bkHomeT">가로·세로 식이 만나요 · 빈칸에 숫자 카드를 놓아요</span></span><span class="rt" id="bkHomeR"></span></button>
     <div class="sec">단계 · 깨면 다음 단계가 열려요</div>
     <div class="ai-row" id="aiRow"></div>
     <div class="duo"><button class="mode" id="mLvCalc"><span class="ic" style="background:var(--num);color:#2a1d00">+</span><span class="tx"><b>별셈 퍼즐</b><span id="lvCalcT"></span></span><span class="rt" id="lvCalcR"></span></button>
@@ -478,11 +494,9 @@ html.simple #misCard{margin:2px 0 0}
 <section class="scr" id="blank" hidden>
   <div class="top"><button class="back" id="bkBack" aria-label="그만하기">‹</button><span class="md" id="bkTitle">빈칸 채우기</span><button class="back" id="bkPrev" aria-label="이전 단계">‹</button><button class="back" id="bkNext" aria-label="다음 단계">›</button></div>
   <div class="ai-row bk-gr" id="bkGr"></div>
-  <div class="bk-tgt"><div class="bk-sum" id="bkSumBox"><span class="lbl">합계</span><b id="bkSum">?</b></div><div class="bk-goal"><span class="lbl">목표</span><b id="bkGoal">0</b></div></div>
-  <div class="bk-wrap"><svg id="bkLine" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="bk-board" id="bkBoard"></div></div>
-  <div class="bk-expr" id="bkExpr"></div>
+  <div class="xm-wrap"><div class="xm" id="bkBoard"></div></div>
   <div class="bk-msg" id="bkMsg"></div>
-  <div class="bk-pad" id="bkPad"></div>
+  <div class="xm-tray" id="bkPad"></div>
   <div class="bk-act"><button class="btn" id="bkHint">💡 힌트</button><button class="btn pri" id="bkGo">새 문제</button></div>
 </section>
 <!-- 별자리 퍼즐 (1.2, 별잇기 숫자 채우기) -->
@@ -2047,61 +2061,68 @@ if(SIMPLE){
 }
 
 /* ===== 5.0 (젠다): 빈칸 채우기. 단계를 잘게 나눠 천천히 어려워져요 (어르신 두뇌 운동 · 초등 수학). 타이머·반복 애니메이션 없음 ===== */
-const BK_T=[ // [단계 수, 이름, 숫자 개수, 기호, 빈칸 수, 판 숫자 최대, 목표 최소, 목표 최대 | 'c' = 100 만들기]
- [5,'더하기 두 수 (작은 수)',2,'+',1,5,2,10],[5,'더하기 두 수',2,'+',1,9,5,18],[5,'빼기 두 수',2,'−',1,9,0,8],[5,'더하기·빼기',2,'+−',1,9,0,18],
- [5,'세 수 더하기 (작은 수)',3,'+',1,6,6,18],[5,'세 수 더하기',3,'+',1,9,10,27],[5,'세 수 더하고 빼기',3,'+−',1,9,1,20],
- [5,'곱하기 (2~5단)',2,'×',1,5,4,25],[5,'곱하기 (구구단)',2,'×',1,9,6,81],[5,'곱하고 더하기',3,'+×',1,9,10,60],[5,'세 가지 섞기',3,'+−×',1,9,5,60],
- [5,'빈칸 두 개',2,'+−',2,9,2,18],[5,'빈칸 두 개 · 세 수',3,'+−×',2,9,10,60],[5,'나누기',2,'÷',1,9,1,9],[5,'나누기 섞기',3,'+−÷',1,9,1,20],
- [5,'네 수 계산',4,'+−×',1,9,10,80],[5,'네 수 · 빈칸 두 개',4,'+−×',2,9,10,99],[5,'100 만들기',4,'+−×',2,9,'c'],[5,'모두 섞기',4,'+−×÷',2,9,10,99]];
+/* 5.3 (젠다): 빈칸 채우기 = 가로·세로 계산 퍼즐. 가로 식과 세로 식이 만나요. 빈칸에 숫자 카드를 놓아 모든 식을 맞춰요. 판은 앱이 직접 만들어요 */
+const BK_T=[ // [단계 수, 이름, 판 모양, 기호, 빈칸 수, 숫자 최대, 덫 카드]
+ [5,'한 줄 더하기','line','+',1,5,0],[5,'한 줄 빼기','line','−',1,9,0],[5,'두 식이 만나요','L','+−',1,9,0],[5,'두 식 · 빈칸 두 개','L','+−',2,9,0],
+ [5,'세 식이 만나요','T','+−',2,9,0],[5,'세 식 · 빈칸 세 개','T','+−',3,9,0],[5,'곱하기 한 줄','line','×',1,9,0],[5,'네모 판','frame','+−',3,9,0],[5,'곱하기 섞기','L','+−×',2,9,0],
+ [5,'네모 판 · 곱하기','frame','+−×',3,9,0],[5,'네모 판 · 빈칸 네 개','frame','+−×',4,9,0],[5,'나누기','T','×÷',3,9,0],[5,'가득 판','full','+−',4,9,0],
+ [5,'가득 판 · 곱하기','full','+−×',4,9,0],[5,'가득 판 · 빈칸 다섯','full','+−×',5,9,0],[5,'가득 판 · 나누기','full','+−×÷',5,9,0],[5,'가득 판 · 빈칸 여섯','full','+−×',6,9,0],
+ [5,'마스터 판','full','+−×÷',6,12,0],[5,'마스터 판 · 덫 카드','full','+−×÷',7,12,2]];
 const BK_LAST=BK_T.reduce((a,t)=>a+t[0],0);
-function bkCfg(L){let a=0;for(const t of BK_T){if(L<=a+t[0]){const j=L-a-1,n=t[0];const o={nm:t[1],k:t[2],ops:t[3],b:t[4],mx:t[5]};
-    if(t[6]==='c')o.eq=100;else{o.lo=t[6];o.hi=Math.round(t[6]+(t[7]-t[6])*(.6+.4*j/(n-1)))}return o}a+=t[0]}
-  return {nm:'고수 · 빈칸 세 개',k:4,ops:'+−×÷',b:3,mx:9,eq:L%2?100:null,lo:20,hi:99}}
+function bkCfg(L){let a=0;for(const t of BK_T){if(L<=a+t[0]){const j=L-a-1,n=t[0];return{nm:t[1],tpl:t[2],ops:t[3],b:t[4],mx:Math.max(3,Math.round(t[5]*(.6+.4*j/(n-1)))),d:t[6]}}a+=t[0]}
+  return {nm:'고수 · 끝없는 판',tpl:'full',ops:'+−×÷',b:7,mx:12,d:3}}
 function bkTier(L){let a=0;for(let i=0;i<BK_T.length;i++){if(L<=a+BK_T[i][0])return i;a+=BK_T[i][0]}return BK_T.length}
-const BKN=4,bkRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function bkAp(a,op,b){switch(op){case'+':return a+b;case'−':return a-b;case'×':return a*b;case'÷':return(b&&a%b===0)?a/b:null}}
-function bkNbr(i){const r=i/BKN|0,c=i%BKN,o=[];if(r)o.push(i-BKN);if(r<BKN-1)o.push(i+BKN);if(c)o.push(i-1);if(c<BKN-1)o.push(i+1);return o}
-function bkCalc(C,p,val){let v=val(p[0]);if(v==null)return null;for(let j=1;j<p.length;j+=2){const b=val(p[j+1]);if(b==null)return null;v=bkAp(v,C[p[j]].v,b);if(v==null||v<0||v>999)return null}return v}
-function bkPaths(C,k){const out=[],vis=new Uint8Array(16),pth=[];function dfs(i,c){if(c===k){out.push(pth.slice());return}
-  for(const o of bkNbr(i)){if(vis[o])continue;vis[o]=1;pth.push(o);for(const m of bkNbr(o)){if(vis[m])continue;vis[m]=1;pth.push(m);dfs(m,c+1);pth.pop();vis[m]=0}pth.pop();vis[o]=0}}
-  for(let i=0;i<16;i++)if(C[i].t==='n'){vis[i]=1;pth.push(i);dfs(i,1);pth.pop();vis[i]=0}return out}
-function bkMake(L){const o=bkCfg(L);
-  for(let t=0;t<600;t++){const C=[];for(let i=0;i<16;i++){const r=i/4|0,c=i%4;C.push((r+c)%2===0?{t:'n',v:bkRi(1,o.mx)}:{t:'o',v:o.ops[Math.floor(Math.random()*o.ops.length)]})}
-    const ok=[];for(const p of bkPaths(C,o.k)){const v=bkCalc(C,p,i=>C[i].v);if(v==null)continue;if(o.eq?v===o.eq:(v>=o.lo&&v<=o.hi))ok.push([p,v])}
-    if(!ok.length)continue;const [p,v]=ok[Math.floor(Math.random()*ok.length)],ni=p.filter((_,j)=>j%2===0),pick=ni.slice().sort(()=>Math.random()-.5).slice(0,o.b);
-    return{C,p,target:v,blanks:pick.sort((a,b)=>p.indexOf(a)-p.indexOf(b)),ans:Object.fromEntries(pick.map(i=>[i,C[i].v])),o}}
+const bkRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),bkPk=a=>a[Math.floor(Math.random()*a.length)];
+function bkAp(a,op,b){let v;switch(op){case'+':v=a+b;break;case'−':v=a-b;break;case'×':v=a*b;break;case'÷':v=(b&&a%b===0)?a/b:null}return v==null||v<0||v>99?null:v}
+const XH=r=>[r*5,r*5+1,r*5+2,r*5+3,r*5+4],XV=c=>[c,5+c,10+c,15+c,20+c];
+const XT={line:[XH(0)],L:[XH(0),XV(0)],T:[XH(0),XV(0),XV(4)],frame:[XH(0),XV(0),XV(4),XH(4)],full:[XH(0),XH(2),XV(0),XV(2),XV(4),XH(4)]};
+function bkSolve(V,e,ops,mx){const [ia,io,ib,,ic]=e,A=V[ia],B=V[ib],C=V[ic],ok=x=>x!=null&&Number.isInteger(x)&&x>=1&&x<=99;
+  for(const op of ops.split('').sort(()=>Math.random()-.5)){let a=A,b=B,c=C;
+    if(a==null&&b==null){if(op==='÷'){b=bkRi(2,mx);a=b*bkRi(1,mx)}else{a=bkRi(1,mx);b=bkRi(op==='×'?2:1,mx);if(op==='−'&&a<b)[a,b]=[b,a]}}
+    else if(b==null){if(c==null){if(op==='÷'){const ds=[];for(let d=2;d<=Math.min(a,mx);d++)if(a%d===0)ds.push(d);if(!ds.length)continue;b=bkPk(ds)}else b=bkRi(op==='×'?2:1,op==='−'?Math.min(mx,a):mx)}
+      else b=op==='+'?c-a:op==='−'?a-c:op==='×'?(a?c/a:null):(c?a/c:null)}
+    else if(a==null){if(c==null)a=op==='÷'?b*bkRi(1,mx):op==='−'?b+bkRi(0,mx):bkRi(1,mx);else a=op==='+'?c-b:op==='−'?c+b:op==='×'?c/b:c*b}
+    if(!ok(a)||!ok(b))continue;if((op==='×'||op==='÷')&&b===1)continue;const v=bkAp(a,op,b);if(v==null||c!=null&&v!==c)continue;
+    V[ia]=a;V[ib]=b;V[ic]=v;V[io]=op;return true}return false}
+function bkMake(L){const o=bkCfg(L),E=XT[o.tpl];
+  for(let t=0;t<5000;t++){const V={};if(!E.every(e=>bkSolve(V,e,o.ops,o.mx)))continue;const used=E.map(e=>V[e[1]]);
+    if(/×/.test(o.ops)&&!used.includes('×')&&!used.includes('÷'))continue;if(/÷/.test(o.ops)&&!used.includes('÷')&&t<4000)continue;
+    if(/[+−]/.test(o.ops)&&o.ops.length>1&&used.length>1&&used.every(x=>x===used[0])&&t<3000)continue;
+    const num=[...new Set(E.flatMap(e=>[e[0],e[2],e[4]]))],bl=num.slice().sort(()=>Math.random()-.5).slice(0,Math.min(o.b,num.length-1));
+    const tiles=bl.map(i=>V[i]);for(let k=0;k<o.d;k++)tiles.push(bkRi(1,Math.max(...bl.map(i=>V[i]))));
+    const T=tiles.map(v=>({v})).sort(()=>Math.random()-.5);T.forEach((x,i)=>x.id=i);
+    return{V,E,num,blanks:bl.sort((a,b)=>a-b),ans:Object.fromEntries(bl.map(i=>[i,V[i]])),T,o}}
   return bkMake(Math.max(1,L-5))}
 let BK=null,bkFill={},bkSel=-1,bkHints=0,bkMiss=0,bkDone=false;
 function bkP(){P.bk=P.bk||{lv:1,max:0,st:{}};return P.bk}
 function bkStart(){const b=bkP();BK=bkMake(b.lv);bkFill={};bkHints=0;bkMiss=0;bkDone=false;bkSel=BK.blanks[0];$('bkBoard').classList.remove('win','shake');bkRender();
-  bkMsg(b.max===0&&b.lv===1?'노란 선이 길이에요. <b style="font-size:15px">?</b> 칸을 누르고 아래 숫자를 골라 목표를 만들어요':BK.blanks.length>1?'빈칸 '+BK.blanks.length+'개를 채워 목표를 만드세요':'빈칸을 채워 목표를 만드세요')}
-function bkVal(i){return BK.blanks.includes(i)?(bkFill[i]??null):BK.C[i].v}
+  bkMsg(b.max===0&&b.lv===1?'가로 식이 맞도록 빈칸에 숫자 카드를 놓아요.<br><b style="font-size:15px">?</b> 칸을 누르고 아래 카드를 골라요':BK.E.length>1?'가로 식, 세로 식이 모두 맞게 카드를 놓아요':'식이 맞게 빈칸에 카드를 놓아요')}
+function bkVal(i){return BK.blanks.includes(i)?(bkFill[i]!=null?BK.T[bkFill[i]].v:null):BK.V[i]}
 function bkMsg(h){$('bkMsg').innerHTML=h}
-function bkRender(){const b=bkP();$('bkTitle').textContent='빈칸 채우기 · '+b.lv+'단계 · '+BK.o.nm;$('bkGoal').textContent=BK.target;
-  $('bkPrev').disabled=b.lv<=1;$('bkNext').disabled=b.lv>b.max&&!UNLOCK();
-  const ord={};BK.p.forEach((c,j)=>ord[c]=j);let h='';
-  for(let i=0;i<16;i++){const c=BK.C[i],on=i in ord,bl=BK.blanks.includes(i);let cls='bc'+(c.t==='o'?' o':'')+(on?' on':''),tx=c.v;
-    if(bl){cls+=' blank'+(bkFill[i]!=null?' filled':'')+(bkSel===i&&!bkDone?' sel':'');tx=bkFill[i]??'?'}
-    h+='<div class="'+cls+'" data-i="'+i+'">'+(on&&ord[i]===0?'<span class="st">시작</span>':'')+tx+'</div>'}
-  $('bkBoard').innerHTML=h;const pt=i=>(((i%4)+.5)*25).toFixed(2)+','+(((i/4|0)+.5)*25).toFixed(2);
-  $('bkLine').innerHTML='<polyline points="'+BK.p.map(pt).join(' ')+'" fill="none" stroke="var(--path)" stroke-opacity=".6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
-  let e='',run=null,stop=false;BK.p.forEach((c,j)=>{if(j%2){e+='<i class="o">'+BK.C[c].v+'</i>';return}const v=bkVal(c),bl=BK.blanks.includes(c);e+=bl?'<i class="bl">'+(v??'?')+'</i>':'<i>'+v+'</i>';
-    if(stop)return;if(v==null){stop=true;return}run=j===0?v:bkAp(run,BK.C[BK.p[j-1]].v,v);if(run==null)stop=true});
-  $('bkExpr').innerHTML=e+'<i class="eq">=</i><i class="t">'+BK.target+'</i>';const all=BK.blanks.every(x=>bkFill[x]!=null);
-  $('bkSum').textContent=run==null?'?':run;$('bkSumBox').className='bk-sum'+(all?(run===BK.target?' good':' bad'):'');
+function bkBad(){const bad=new Set();for(const e of BK.E){const a=bkVal(e[0]),b=bkVal(e[2]),c=bkVal(e[4]);if(a==null||b==null||c==null)continue;if(bkAp(a,BK.V[e[1]],b)!==c)e.forEach(i=>bad.add(i))}return bad}
+function bkRender(){const b=bkP(),E=BK.E,cells={},bad=bkBad();
+  for(const e of E){cells[e[0]]=cells[e[2]]=cells[e[4]]='n';cells[e[1]]='o';cells[e[3]]='e'}
+  const rows=[...new Set(Object.keys(cells).map(i=>i/5|0))],r0=Math.min(...rows),r1=Math.max(...rows);let h='';
+  for(let i=r0*5;i<(r1+1)*5;i++){const k=cells[i];if(!k){h+='<div class="xc x"></div>';continue}
+    if(k!=='n'){h+='<div class="xc '+k+(bad.has(i)?' bad':'')+'">'+(k==='e'?'=':BK.V[i])+'</div>';continue}
+    const bl=BK.blanks.includes(i),v=bkVal(i);h+='<div class="xc n'+(bl?' bl'+(v!=null?' f':'')+(bkSel===i&&!bkDone?' sel':''):'')+(bad.has(i)?' bad':'')+'" data-i="'+i+'">'+(v??'?')+'</div>'}
+  const bd=$('bkBoard');bd.style.gridTemplateColumns='repeat(5,1fr)';bd.innerHTML=h;
+  const use=new Set(Object.values(bkFill));$('bkPad').innerHTML=BK.T.map(t=>'<button data-t="'+t.id+'"'+(use.has(t.id)?' class="used"':'')+'>'+t.v+'</button>').join('')+'<button class="del" data-t="-1">지우기</button>';
   $('bkHint').disabled=bkDone;$('bkGo').textContent=bkDone?'다음 단계 ›':'새 문제'}
-function bkPut(d){if(bkDone||bkSel<0)return;bkFill[bkSel]=d;try{sTap()}catch(e){}const nx=BK.blanks.find(x=>bkFill[x]==null);if(nx!=null)bkSel=nx;bkCheck()}
-function bkCheck(){bkRender();if(!BK.blanks.every(x=>bkFill[x]!=null))return;const v=bkCalc(BK.C,BK.p,bkVal),b=bkP();
-  if(v===BK.target){bkDone=true;const st=bkHints?(bkHints>1?1:2):(bkMiss>1?2:3);b.max=Math.max(b.max,b.lv);b.st[b.lv]=Math.max(b.st[b.lv]||0,st);P.games=(P.games||0)+1;save();
-    const other=BK.blanks.some(x=>bkFill[x]!==BK.ans[x]);bkRender();$('bkBoard').classList.add('win');try{sWin()}catch(e){}
-    bkMsg('<b style="color:var(--ok)">정답! '+'★'.repeat(st)+'☆'.repeat(3-st)+'</b><br>'+(other?'제가 생각한 답과 달라도 목표만 맞으면 정답이에요':(bkTier(b.lv+1)>bkTier(b.lv)?'다음은 새로운 문제예요: '+bkCfg(b.lv+1).nm:'다음 단계로 가 볼까요?')))}
+function bkPut(id){if(bkDone||bkSel<0)return;bkFill[bkSel]=id;try{sTap()}catch(e){}const nx=BK.blanks.find(x=>bkFill[x]==null);if(nx!=null)bkSel=nx;bkCheck()}
+function bkCheck(){bkRender();if(!BK.blanks.every(x=>bkFill[x]!=null))return;const b=bkP(),bad=bkBad();
+  if(!bad.size){bkDone=true;const st=bkHints?(bkHints>1?1:2):(bkMiss>1?2:3);b.max=Math.max(b.max,b.lv);b.st[b.lv]=Math.max(b.st[b.lv]||0,st);P.games=(P.games||0)+1;save();
+    const other=BK.blanks.some(x=>bkVal(x)!==BK.ans[x]);bkRender();$('bkBoard').classList.add('win');try{sWin()}catch(e){}
+    bkMsg('<b style="color:var(--ok)">정답! '+'★'.repeat(st)+'☆'.repeat(3-st)+'</b><br>'+(other?'제가 생각한 답과 달라도 식이 모두 맞으면 정답이에요':(bkTier(b.lv+1)>bkTier(b.lv)?'다음은 새로운 문제예요: '+bkCfg(b.lv+1).nm:'다음 단계로 가 볼까요?')))}
   else{bkMiss++;const bd=$('bkBoard');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake');try{sLose();buzz(30)}catch(e){}
-    bkMsg(v==null?'<span style="color:var(--hot)">나누어떨어지지 않거나 0보다 작아져요.</span> 숫자를 바꿔 보세요':'<span style="color:var(--hot)">합계가 '+v+'이에요.</span> 목표 '+BK.target+'보다 '+(v>BK.target?'커요':'작아요')+'. 빈칸을 눌러 바꿔 보세요')}}
-function bkHint(){if(bkDone)return;bkHints++;const b=BK.blanks.find(x=>bkFill[x]!==BK.ans[x]);if(b==null)return;
-  BK.blanks.forEach(x=>{if(x!==b&&bkFill[x]!==BK.ans[x])delete bkFill[x]});bkFill[b]=BK.ans[b];bkSel=BK.blanks.find(x=>bkFill[x]==null)??b;bkMsg('💡 빈칸 하나를 채웠어요');bkCheck()}
-(function(){let ph='';for(let d=1;d<=9;d++)ph+='<button data-d="'+d+'">'+d+'</button>';ph+='<button class="del" data-d="0">지우기</button>';$('bkPad').innerHTML=ph})();
-$('bkPad').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;const d=+t.dataset.d;if(d===0){if(bkDone||bkSel<0)return;delete bkFill[bkSel];bkRender();return}bkPut(d)});
-$('bkBoard').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t||bkDone)return;const i=+t.dataset.i;if(BK.blanks.includes(i)){bkSel=i;try{sTap()}catch(e){}bkRender()}});
+    bkMsg('<span style="color:var(--hot)">빨간 식이 맞지 않아요.</span><br>카드를 눌러 바꿔 보세요')}}
+function bkHint(){if(bkDone)return;const x=BK.blanks.find(i=>bkVal(i)!==BK.ans[i]);if(x==null)return;bkHints++;
+  BK.blanks.forEach(i=>{if(bkVal(i)!==BK.ans[i])delete bkFill[i]});const use=new Set(Object.values(bkFill)),t=BK.T.find(t=>t.v===BK.ans[x]&&!use.has(t.id));
+  if(t)bkFill[x]=t.id;bkSel=BK.blanks.find(i=>bkFill[i]==null)??x;bkMsg('💡 빈칸 하나를 채웠어요');bkCheck()}
+$('bkPad').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t||bkDone)return;const id=+t.dataset.t;
+  if(id<0){if(bkSel<0)return;delete bkFill[bkSel];bkRender();return}if(t.classList.contains('used'))return;bkPut(id)});
+$('bkBoard').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t||bkDone)return;const i=+t.dataset.i;if(!BK.blanks.includes(i))return;
+  if(bkSel===i&&bkFill[i]!=null)delete bkFill[i];bkSel=i;try{sTap()}catch(e){}bkRender()});
 $('bkGo').onclick=()=>{const b=bkP();if(bkDone){b.lv++;save()}bkStart()};$('bkHint').onclick=bkHint;
 $('bkPrev').onclick=()=>{const b=bkP();if(b.lv>1){b.lv--;save();bkStart()}};
 $('bkNext').onclick=()=>{const b=bkP();if(b.lv<=b.max||UNLOCK()){b.lv++;save();bkStart()}};
@@ -2148,7 +2169,7 @@ const _bkR5=bkRender;bkRender=function(){const r=_bkR5.apply(this,arguments);con
   $('bkTitle').textContent='빈칸 채우기 · '+BK_GN[bkGrp(b.lv)]+' '+bkLoc(b.lv)+'단계';
   $('bkNext').disabled=!bkCanGo(b.lv+1)||!b.st[b.lv]&&!UNLOCK()&&b.lv>b.max;$('bkPrev').disabled=b.lv<=1;bkGrRow();return r};
 const _bkS5=bkStart;bkStart=function(){clearTimeout(bkAT);const r=_bkS5.apply(this,arguments);const m=$('bkMsg');
-  if(BK&&!/노란 선/.test(m.innerHTML))m.innerHTML='<span style="color:var(--op)">'+BK.o.nm+'</span><br>'+m.innerHTML;return r};
+  if(BK&&!/카드를 골라요/.test(m.innerHTML))m.innerHTML='<span style="color:var(--op)">'+BK.o.nm+'</span><br>'+m.innerHTML;return r};
 const _bkC5=bkCheck;bkCheck=function(){const was=bkDone;const r=_bkC5.apply(this,arguments);
   if(bkDone&&!was){const b=bkP(),up=/계급이 올랐어요/.test($('bkMsg').innerHTML);
     $('bkMsg').innerHTML=$('bkMsg').innerHTML.replace('다음 단계로 가 볼까요?','잠시 후 다음 단계로 넘어가요');
