@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="6.1"</script>
+<script>window.APP_VERSION="6.2"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2318,7 +2318,7 @@ const GUIDE=[
   ['🔢','이렇게 풀어요','<b style="color:var(--num)">숫자</b>와 <b style="color:var(--op)">기호</b> 칸이 번갈아 있어요. 숫자에서 시작해 옆 칸으로 이어 그려 <b style="color:var(--num)">목표 숫자</b>를 만들어요.<div class="demo" style="margin:10px 0"><span class="on">4</span><span class="o on">+</span><span class="on">3</span><span class="o on">×</span><span class="on">2</span></div><p class="c">앞에서부터 차례로: 4 + 3 = 7 → 7 × 2 = <b style="color:var(--num)">14</b></p>'],
   ['➕','별셈 퍼즐','한 단계씩 깨며 올라가요. <b>초보 → 보통 → 어려움 → 천재 → 마스터</b>. 시간 제한이 없으니 천천히 풀어도 돼요.<br><br>막히면 <b>💡 힌트</b>: 써야 할 숫자가 빛나요.'],
   ['🎯','오늘의 미션','매일 <b>모든 사람이 같은 문제</b> 1판을 풀어요. 다 풀면 걸린 시간과 🔥 연속 일수가 나와요.<br><br><b>자랑하기</b>로 친구에게 내 기록을 보내 보세요. 다음 날 새 문제가 나와요.'],
-  ['🧠','IQ 도전','계산 판 3판(쉬움·보통·어려움). <b>빨리, 힌트 없이</b> 풀수록 IQ가 높게 나와요.<br><br>재미로 보는 점수예요. 이번 달 최고 IQ는 랭킹 점수에 들어가요.'],
+  ['🧠','IQ 도전','계산 판 3판(쉬움·보통·어려움). <b>빨리, 힌트 없이</b> 풀수록 IQ가 높게 나와요. <b>하루 1번</b>, 광고를 보면 1번 더!<br><br>재미로 보는 점수예요. 이번 달 최고 IQ는 랭킹 점수에 들어가요.'],
   ['👑','대결','<b>도전! 별셈왕</b>: 꼬마봇부터 제로봇까지 AI와 같은 판에서 길 찾기 시합. 5점 먼저 내면 승리!<br><br><b>한판 승부</b>: 방 번호로 친구를 초대해 실시간 1:1. 같은 판에서 각자 길을 찾아요. 5판(1~2판 3개, 3~5판 5개, 판마다 60초) 동안 <b>가장 많이 찾은 사람이 승리!</b>'],
   ['🏆','이번 달 랭킹','<b>종합 점수</b>(1000점 만점)로 순위를 매겨요.<br>단계 300 · IQ 200 · 오늘의 미션 200 · 출석 150 · 한판 승부 150<br><br><b>친구</b> 탭에는 한판 승부를 해 본 친구, <b>전체</b> 탭에는 모든 사람이 나와요. 매달 1일 새로 시작!'],
   ['🌱','계급','별셈 퍼즐에서 판을 깰수록 <b>셈 15급</b>부터 <b>1급 → 초단 → … → 명인</b>까지 올라가요. 주산 급수처럼요!<br><br>랭킹에서 이름 옆에 내 계급이 보여요.']];
@@ -2389,6 +2389,23 @@ cpParts=function(){const c=cmP(),cl=x=>Math.max(0,Math.min(1,x));
   return [cl(c.clr/100)*300,c.iq?cl((c.iq-70)/80)*200:0,cl(c.dm/25)*200,cl(c.days.length/25)*150,cl(c.frp/150)*150].map(Math.round)};
 cpRaw=function(){const c=cmP();return [c.clr,c.iq,c.dm,c.days.length,c.frp]};
 const _fiFx=finish;finish=function(win){try{if(G&&G.mode==='live'&&G.fx)cmP().frp+=3+fxSum(G.my)+(win&&!G.draw?5:0)}catch(e){}return _fiFx.apply(this,arguments)};
+
+/* ===== 6.2 (젠다 12-06): IQ 도전은 하루 1번 + 광고 보면 1번 더 (광고 제거 구매자는 그냥 1번 더). 랭킹은 이번 달 최고 IQ ===== */
+function iqDay(){const k=todayKey();if(!P.iqd||P.iqd.d!==k)P.iqd={d:k,n:0,x:0};return P.iqd}
+function iqLeft(){const d=iqDay();return Math.max(0,1+d.x-d.n)}
+const _siDl=startIq;startIq=function(){const d=iqDay();
+  if(iqLeft()<=0){
+    if(d.x>=1){modal('<h2>오늘 IQ 도전 끝!</h2><p class="c">오늘은 2번 다 했어요.<br>내일 다시 도전해요.</p><p class="c mut">이번 달 최고 IQ '+(cmP().iq||'-')+' (랭킹에 들어가요)</p><div class="row"><button class="btn pri" id="byN">닫기</button></div>');$('byN').onclick=closeModal;return}
+    modal('<h2>오늘 IQ 도전을 했어요</h2><p class="c">IQ 도전은 하루 1번이에요.<br>'+(adsRemoved()?'광고 제거 혜택으로 한 번 더 할 수 있어요.':'짧은 광고를 보면 한 번 더 할 수 있어요.')+'</p><div class="row"><button class="btn pri" id="iqAd">'+(adsRemoved()?'한 번 더':'광고 보고 한 번 더')+'</button><button class="btn" id="byN">내일 할게요</button></div>');
+    $('byN').onclick=closeModal;
+    $('iqAd').onclick=()=>{const ok=()=>{d.x=1;save();closeModal();iqHomeT();startIq()};if(adsRemoved())return ok();rewarded('iq',r=>{if(r)ok();else{closeModal();note('광고를 불러오지 못했어요')}})};return}
+  const r=_siDl.apply(this,arguments);
+  try{const go=$('iqGo');if(go){const o=go.onclick;go.onclick=()=>{iqDay().n++;save();iqHomeT();o()}}
+    const p=$('ovc').querySelector('p.c.mut');if(p)p.insertAdjacentHTML('afterend','<p class="c" style="color:var(--num)">오늘 남은 도전 '+iqLeft()+'번</p>')}catch(e){}
+  return r};
+function iqHomeT(){try{const s=$('mIq').querySelector('.tx span'),l=iqLeft();s.textContent='계산 판 3판 · 하루 1번 · '+(l?'오늘 도전 가능':'내일 또 만나요');$('iqBest').textContent=P.iq?'최고 IQ '+P.iq:''}catch(e){}}
+$('mIq').onclick=()=>startIq();
+const _rpIqd=renderPlay;renderPlay=function(){const r=_rpIqd.apply(this,arguments);iqHomeT();return r};iqHomeT();
 </script>
 
 </body></html>
