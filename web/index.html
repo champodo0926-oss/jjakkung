@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.7"</script>
+<script>window.APP_VERSION="5.8"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -1483,7 +1483,7 @@ window.addEventListener('resize',()=>{if(G&&G.pz&&!$('game').hidden){drawBoard()
 /* ================= 1.1: 별잇기에서 가져온 것 — 테마 5개 · 배경음악 4곡 · 별콩이 · 꾸미기 · ★ 상점 ================= */
 P.coins=P.coins||0;P.thOwn=P.thOwn||{};/* 3.5 (젠다): 기본 테마는 새벽빛, 밤하늘은 ★로 사요. 이미 밤하늘로 하던 사람은 그대로 */if(!P.shop36){P.shop36=1;if(P.th==='night'&&P.games)P.thOwn.night=1}P.th=P.th||'dawn';
 P.cd=Object.assign({on:1,talk:1,look:null,own:{},acc:''},P.cd||{});
-P.bgm=P.bgm==null?1:P.bgm;P.bgmPick=P.bgmPick==null?-1:P.bgmPick;P.deco=P.deco||'';P.decoOwn=P.decoOwn||{};
+P.bgm=0;/* 5.8 (젠다): 배경음악 없앰. 효과음만 */P.bgmPick=P.bgmPick==null?-1:P.bgmPick;P.deco=P.deco||'';P.decoOwn=P.decoOwn||{};
 
 /* ---------- 테마 (별잇기 6.9 테마를 브레인 별셈 색으로) ---------- */
 const BR_THEMES=[
@@ -2191,6 +2191,74 @@ $('bkPrev').onclick=()=>{const b=bkP();if(b.lv>1)bkGoTo(b.lv-1)};
 $('bkBack').onclick=()=>{clearTimeout(bkAT);BK=null;goHome()};
 const _abBk5=window.__appBack;window.__appBack=function(){if(!$('blank').hidden&&$('ov').hidden)clearTimeout(bkAT);return _abBk5()};
 bkHome=function(){try{const b=bkP();$('bkHomeR').innerHTML=b.lv+'단계<br><span class="mut">최고 '+b.max+'</span>'}catch(e){}};
+
+/* ===== 5.8 (젠다 12-06): 퍼즐은 별셈 퍼즐(목표값 찾기) 하나로. 빈칸 채우기·IQ 퀴즈 미션 숨김(코드는 남김), IQ 도전 다시,
+   새 오늘의 미션 = 모두 같은 목표값 1판(날짜로 정해짐) · 시간 제한 없음 · 끝나면 걸린 시간 · 연속 일수 · 자랑하기. 배경음악 없음.
+   발열: 시계 화면 갱신 없음(시작 시각만 기억했다가 끝날 때 한 번 계산), 반복 애니메이션 없음, 앱을 내리면 시간도 멈춤 ===== */
+const SHOW_BLANK=false,SHOW_OLD_MIS=false,SHOW_IQ=true;
+const STORE_URL='https://play.google.com/store/apps/details?id=com.jjakkung.puzzle';
+(function(){const H=document.documentElement;
+  const st=document.createElement('style');
+  st.textContent=(SHOW_BLANK?'':'#mBlank{display:none!important}')+(SHOW_OLD_MIS?'':'#misCard{display:none!important}')+
+    (SHOW_IQ?'html.simple #mIq{display:flex!important}':'')+'#dmCard{margin:2px 0 0}#dmCard .dk{color:var(--num)}';
+  document.head.appendChild(st);
+  if(!SHOW_OLD_MIS){misAuto=function(){}}
+  try{const ll=document.querySelector('#pgPlay .lvlinks');ll.insertAdjacentHTML('afterend','<button class="box mis" id="dmCard"></button>');
+    if(SHOW_IQ){const q=$('mIq');$('dmCard').after(q);q.querySelector('.tx span').textContent='계산 판 3판 · 시간 제한 없음 · 나의 IQ는?'}}catch(e){}
+  try{const r=$('rkBar');if(r&&!SHOW_BLANK){const _rl=rkList;rkList=function(){_rl.apply(this,arguments);try{const p=$('ovc').querySelector('p.mut');if(p)p.textContent='별셈 퍼즐에서 깬 판 수로 올라가요.'}catch(e){}};r.onclick=rkList;
+    const _rh=rkHome;rkHome=function(){const x=_rh.apply(this,arguments);try{const s=$('rkBar').querySelector('small');if(s&&s.firstChild&&s.firstChild.nodeType===3)s.firstChild.textContent=s.firstChild.textContent.replace(/단계$/,'판')}catch(e){}return x};try{rkHome()}catch(e){}}}catch(e){}
+})();
+
+/* ---- 오늘의 미션 (워들처럼 하루 한 문제) ---- */
+const DM_EPOCH=new Date(2026,11,6);
+function dmP(){P.dm=P.dm||{last:'',n:0,best:0,log:{}};return P.dm}
+function dmDayNo(){const t=new Date();t.setHours(0,0,0,0);return Math.round((t-DM_EPOCH)/864e5)+1}
+function dmYest(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')}
+/* 요일마다 조금 다르게: 월·화 초보, 수·목·금 보통, 토·일 어려움 */
+function dmLv(){return [2,0,0,1,1,1,2][new Date().getDay()]}
+function dmStreak(){const d=dmP();return (d.last===todayKey()||d.last===dmYest())?d.n:0}
+function dmTime(s){s=Math.max(1,Math.round(s));const m=Math.floor(s/60),r=s%60;return m?(m+'분 '+(r?r+'초':'')).trim():r+'초'}
+function dmCard(){const c=$('dmCard');if(!c)return;const d=dmP(),k=todayKey(),r=d.log[k],sk=dmStreak();
+  c.innerHTML='<span class="mi">🎯</span><span class="mt"><b>오늘의 미션 #'+dmDayNo()+'</b><small>'+
+    (r?'✅ 완료 · ⏱ '+dmTime(r.s)+(sk?' · <span class="dk">🔥 '+sk+'일 연속</span>':''):'모두 같은 문제 1판 · 시간 제한 없음'+(sk?' · <span class="dk">🔥 '+sk+'일 연속</span>':''))+
+    '</small></span><span class="mut">›</span>';
+  c.onclick=()=>{try{sTap()}catch(e){}r?dmResult(false):dmIntro()}}
+function dmIntro(){const lv=dmLv();
+  modal('<h2>🎯 오늘의 미션 #'+dmDayNo()+'</h2><p class="c">오늘은 모두 <b>같은 문제</b>를 풀어요.<br>목표 숫자를 만드는 길 '+K_PER+'개를 찾으면 끝!</p>'+
+    '<div class="kv"><span>난이도</span><b>'+'★'.repeat(lv+1)+'☆'.repeat(4-lv)+' ('+AIS[lv].nm+')</b><span>시간</span><b>제한 없음 · 끝나면 걸린 시간을 보여 줘요</b><span>하루</span><b>한 번 · 내일 새 문제</b></div>'+
+    '<div class="row"><button class="btn pri" id="dmGo">시작</button><button class="btn" id="byN">닫기</button></div>');
+  $('dmGo').onclick=()=>{closeModal();dmStart()};$('byN').onclick=closeModal}
+function dmStart(){const k=todayKey(),lv=dmLv();setRnd(hashStr('dm'+k));const pz=makeBoard(AIS[lv].tg,K_PER);setRnd(null);pz.star=lv+1;
+  G={mode:'dm',key:k,lv,hu:0,score:0,combo:0,best:0,solved:0,stage:0};begin(pz,0);G.t0=performance.now()}
+function dmWin(){const sec=(performance.now()-G.t0)/1000,d=dmP(),k=G.key,first=!d.log[k];G.done=1;
+  if(first){d.n=d.last===dmYest()?d.n+1:1;d.last=k;d.best=Math.max(d.best||0,d.n);d.log[k]={s:Math.round(sec),h:G.hu||0,t:G.pz.v,lv:G.lv,no:dmDayNo()};
+    const ks=Object.keys(d.log).sort();while(ks.length>60)delete d.log[ks.shift()];P.games=(P.games||0)+1;try{recAdd('dm',{s:Math.round(sec),h:G.hu||0})}catch(e){}}
+  save();try{syncOnline()}catch(e){}try{notiSync()}catch(e){}try{sBig()}catch(e){}
+  T.nx=setTimeout(()=>dmResult(true),900)}
+function dmShareText(){const d=dmP(),r=d.log[todayKey()];if(!r)return '';
+  return '브레인 별셈 오늘의 미션 #'+r.no+'\n🎯 목표 '+r.t+' · '+'★'.repeat(r.lv+1)+'\n'+'✅'.repeat(K_PER)+' ⏱ '+dmTime(r.s)+(r.h?' · 💡'+r.h:' · 힌트 없이!')+'\n🔥 '+dmStreak()+'일 연속\n같은 문제, 나보다 빨리 풀 수 있어요?\n'+STORE_URL}
+function dmResult(fresh){const d=dmP(),r=d.log[todayKey()];if(!r)return;
+  modal('<h2>'+(fresh?'오늘의 미션 완료!':'오늘의 미션 #'+r.no)+'</h2><div class="big">⏱ '+dmTime(r.s)+'</div>'+
+    '<div class="kv"><span>목표 숫자</span><b>'+r.t+'</b><span>힌트</span><b>'+(r.h?r.h+'번':'안 썼어요 👏')+'</b><span>연속</span><b>🔥 '+dmStreak()+'일</b><span>최고 연속</span><b>'+(d.best||0)+'일</b></div>'+
+    '<p class="c mut">내일 새 문제가 나와요.</p><div class="row"><button class="btn pri" id="rShare">자랑하기</button><button class="btn" id="rHome">홈으로</button></div>');
+  $('rShare').onclick=()=>shareText(dmShareText());
+  $('rHome').onclick=()=>{closeModal();if(G&&G.mode==='dm')goHome();else dmCard()}}
+/* 게임 엔진에 연결 */
+const _bdDm=boardDone;boardDone=function(){if(G&&G.mode==='dm'){G.live=false;clearT();freezeFuse();return dmWin()}return _bdDm.apply(this,arguments)};
+const _pgDm=pauseG;pauseG=function(){const was=_pgDm.apply(this,arguments);if(G&&G.mode==='dm'&&was)G.pz0=performance.now();return was};
+const _ihDm=iqHint;iqHint=function(){if(G&&G.mode==='dm')return stepHint();if(G&&G.mode==='iq'&&G.live&&G.hints<=0&&!G.paidH)return note('IQ 도전은 판마다 힌트 1번이에요');return _ihDm.apply(this,arguments)};$('bHint').onclick=iqHint;
+const _rhDm=renderHud;renderHud=function(){const r=_rhDm.apply(this,arguments);try{if(G&&G.mode==='dm'){$('gMode').textContent='오늘의 미션 #'+dmDayNo();$('gSc').textContent='';
+  $('vsBox').hidden=true;$('bHint').hidden=false;$('bHint').textContent='💡 힌트'}if(G&&G.mode==='iq')$('bHint').textContent='💡 힌트 '+Math.max(0,G.hints||0)}catch(e){}return r};
+/* 자랑하기 링크 = 플레이 스토어 */
+const _shDm=shareText;shareText=function(t){return _shDm(String(t).split('https://jjakkung-fc4b4.web.app').join(STORE_URL))};
+/* 알림: 연속 기록은 오늘의 미션 기준 */
+const _nsDm=notiSync;notiSync=function(){if(!APP||!APP.setNotif)return;try{const d=dmP();APP.setNotif(JSON.stringify({on:!!P.noti,done:d.last||'',streak:dmStreak()}))}catch(e){}};
+const _rpDm=renderPlay;renderPlay=function(){const r=_rpDm.apply(this,arguments);try{dmCard()}catch(e){}return r};
+/* 설정: 배경음악 줄 빼고, 내 기록에 오늘의 미션 연속 + IQ 도전 */
+const _stDm=settings;settings=function(){const r=_stDm.apply(this,arguments);try{const b=$('sBgm');if(b)b.remove();const rc=$('sRec');if(rc){const o=rc.onclick;rc.onclick=()=>{o();try{const c=$('ovc'),d=dmP();
+  c.querySelectorAll('.kv > span').forEach(sp=>{if(sp.textContent.trim()==='오늘의 미션'&&sp.nextElementSibling)sp.nextElementSibling.textContent='연속 '+dmStreak()+'일 · 최고 '+(d.best||0)+'일'});
+  const kv=c.querySelector('.kv');if(kv&&SHOW_IQ)kv.insertAdjacentHTML('beforeend','<span>IQ 도전</span><b>'+(P.iq?'최고 IQ '+P.iq:'아직 없어요')+'</b>')}catch(e){}}}}catch(e){}return r};
+try{renderPlay()}catch(e){}
 </script>
 
 </body></html>
