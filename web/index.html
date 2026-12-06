@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="6.0"</script>
+<script>window.APP_VERSION="6.1"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -433,7 +433,7 @@ html.simple #misCard{margin:2px 0 0}
     <div class="sec">대결</div>
     <button class="mode" id="mAi"><span class="ic" style="background:var(--op);color:#002a30">👑</span><span class="tx"><b>도전! 별셈왕</b><span>꼬마봇~제로봇 · 목표 1개 길 3개 · 5점 먼저</span></span><span class="rt" id="aiRt"></span></button>
     <button class="mode" id="mRank" hidden><span class="ic" style="background:var(--num);color:#2a1d00">R</span><span class="tx"><b>랭크전</b><span>실시간 1:1 · 5점 먼저 · 이기면 +25 RP</span></span><span class="rt" id="rankRt"></span></button>
-    <button class="mode" id="mFriend"><span class="ic" style="background:var(--ok);color:#00261a">F</span><span class="tx"><b>한판 승부</b><span>방 번호로 초대해서 실시간 1:1 · 5판 3선승</span></span><span class="rt" id="frRt"></span></button>
+    <button class="mode" id="mFriend"><span class="ic" style="background:var(--ok);color:#00261a">F</span><span class="tx"><b>한판 승부</b><span>방 번호로 초대 · 5판 동안 많이 찾으면 승리</span></span><span class="rt" id="frRt"></span></button>
     <div class="sec">혼자 하기</div>
     <button class="mode" id="mInf"><span class="ic" style="background:var(--hot);color:#2b0606">∞</span><span class="tx"><b>무한 러시</b><span>하트 3개 · 같은 4×4 판, 갈수록 어려워져요</span></span><span class="rt" id="infBest"></span></button>
     <button class="mode" id="mIq"><span class="ic" style="background:#c9a7ff;color:#1d0d33;font-size:18px">IQ</span><span class="tx"><b>IQ 도전</b><span>계산 판 3판 · 빠르고 힌트 없이 풀수록 높은 IQ</span></span><span class="rt" id="iqBest"></span></button>
@@ -2287,7 +2287,7 @@ const _rpCp=renderPlay;renderPlay=function(){const r=_rpCp.apply(this,arguments)
 function cpHow(){const p=cpParts(),raw=cpRaw();
   modal('<h2>종합 점수는 이렇게 매겨요</h2><p class="c mut">이번 달 기록으로 1000점 만점. 매달 1일에 새로 시작해요.</p><div class="kv">'+
     CP_W.map((w,i)=>'<span>'+w[0]+' <small class="mut">'+(i===1?'최고 IQ 70~150':w[2]+w[3]+'이면 만점')+'</small></span><b>'+p[i]+' / '+w[1]+(i===1?(raw[1]?' (IQ '+raw[1]+')':''):' ('+raw[i]+w[3]+')')+'</b>').join('')+
-    '<span>합계</span><b>'+cpScore()+'점</b></div><p class="c mut" style="font-size:13px">단계 = 별셈 퍼즐에서 깬 판 · 출석 = 한 판이라도 한 날 · 한판 승부 = 친구와 이긴 판</p><div class="row"><button class="btn pri" id="cpBack">순위 보기</button><button class="btn" id="byN">닫기</button></div>');
+    '<span>합계</span><b>'+cpScore()+'점</b></div><p class="c mut" style="font-size:13px">단계 = 별셈 퍼즐에서 깬 판 · 출석 = 한 판이라도 한 날 · 한판 승부 = 한 판마다 참여 3점 + 찾은 길 1개당 1점 + 이기면 5점</p><div class="row"><button class="btn pri" id="cpBack">순위 보기</button><button class="btn" id="byN">닫기</button></div>');
   $('cpBack').onclick=()=>cpOpen(cpTab);$('byN').onclick=closeModal}
 let cpTab='f';
 async function cpOpen(tb){cpTab=tb;const mk=monthKey(),me=cpScore();
@@ -2306,7 +2306,7 @@ async function cpOpen(tb){cpTab=tb;const mk=monthKey(),me=cpScore();
   if(!rows.some(r=>r.id===ME))rows.push({id:ME,n:P.nick,sc:me});
   rows.forEach(r=>{if(r.id===ME){r.sc=me;r.b=cpRaw();try{r.r=rkIdx(rkPts())}catch(e){}}});
   rows=rows.filter(r=>r.id===ME||(r.sc||0)>0||tb==='f').sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,100);
-  const sub=r=>Array.isArray(r.b)?'단계 '+r.b[0]+' · IQ '+(r.b[1]||'-')+' · 미션 '+r.b[2]+' · 출석 '+r.b[3]+' · '+r.b[4]+'승':'';
+  const sub=r=>Array.isArray(r.b)?'단계 '+r.b[0]+' · IQ '+(r.b[1]||'-')+' · 미션 '+r.b[2]+' · 출석 '+r.b[3]+' · 한판 '+r.b[4]+'점':'';
   let body=rows.map((r,i)=>'<div class="lr'+(r.id===ME?' me':'')+'"><span class="k">'+(i<3&&(r.sc||0)>0?'<span style="font-size:22px">'+['🥇','🥈','🥉'][i]+'</span>':i+1)+'</span><span class="nm">'+esc(r.n||r.nick||'?')+(typeof r.r==='number'&&RK[r.r]?' <span style="font-size:12.5px;color:var(--num)">'+RK_MEDAL(r.r)+' '+rkName(r.r)+'</span>':'')+'<small style="display:block;white-space:normal">'+sub(r)+'</small></span><span class="v">'+(r.sc||0)+'점</span></div>').join('');
   if(tb==='f'&&rows.length<=1)body+='<p class="mut c" style="margin-top:8px">한판 승부를 해 본 친구가 여기에 나와요.<br>친구를 초대해서 한 판 해 보세요!</p>';
   show(body)}
@@ -2319,7 +2319,7 @@ const GUIDE=[
   ['➕','별셈 퍼즐','한 단계씩 깨며 올라가요. <b>초보 → 보통 → 어려움 → 천재 → 마스터</b>. 시간 제한이 없으니 천천히 풀어도 돼요.<br><br>막히면 <b>💡 힌트</b>: 써야 할 숫자가 빛나요.'],
   ['🎯','오늘의 미션','매일 <b>모든 사람이 같은 문제</b> 1판을 풀어요. 다 풀면 걸린 시간과 🔥 연속 일수가 나와요.<br><br><b>자랑하기</b>로 친구에게 내 기록을 보내 보세요. 다음 날 새 문제가 나와요.'],
   ['🧠','IQ 도전','계산 판 3판(쉬움·보통·어려움). <b>빨리, 힌트 없이</b> 풀수록 IQ가 높게 나와요.<br><br>재미로 보는 점수예요. 이번 달 최고 IQ는 랭킹 점수에 들어가요.'],
-  ['👑','대결','<b>도전! 별셈왕</b>: 꼬마봇부터 제로봇까지 AI와 같은 판에서 길 찾기 시합. 5점 먼저 내면 승리!<br><br><b>한판 승부</b>: 방 번호로 친구를 초대해 실시간 1:1. 5판 중 3판 먼저 이기면 승리!'],
+  ['👑','대결','<b>도전! 별셈왕</b>: 꼬마봇부터 제로봇까지 AI와 같은 판에서 길 찾기 시합. 5점 먼저 내면 승리!<br><br><b>한판 승부</b>: 방 번호로 친구를 초대해 실시간 1:1. 같은 판에서 각자 길을 찾아요. 5판(1~2판 3개, 3~5판 5개, 판마다 60초) 동안 <b>가장 많이 찾은 사람이 승리!</b>'],
   ['🏆','이번 달 랭킹','<b>종합 점수</b>(1000점 만점)로 순위를 매겨요.<br>단계 300 · IQ 200 · 오늘의 미션 200 · 출석 150 · 한판 승부 150<br><br><b>친구</b> 탭에는 한판 승부를 해 본 친구, <b>전체</b> 탭에는 모든 사람이 나와요. 매달 1일 새로 시작!'],
   ['🌱','계급','별셈 퍼즐에서 판을 깰수록 <b>셈 15급</b>부터 <b>1급 → 초단 → … → 명인</b>까지 올라가요. 주산 급수처럼요!<br><br>랭킹에서 이름 옆에 내 계급이 보여요.']];
 function guide(i,first){i=Math.max(0,Math.min(GUIDE.length-1,i));const g=GUIDE[i],last=i===GUIDE.length-1;
@@ -2341,6 +2341,54 @@ function howTo(){modal('<h2>게임 방법 · 메뉴 안내</h2><div class="lb">'
 const _stGd=settings;settings=function(){const r=_stGd.apply(this,arguments);try{const rl=$('sRules');if(rl){rl.insertAdjacentHTML('beforebegin','<button class="sr" id="sHow"><span>게임 방법 · 메뉴 안내</span><span class="r">›</span></button>');$('sHow').onclick=howTo;rl.remove()}}catch(e){}return r};
 /* 이미 하던 사람(업데이트로 처음 보는 경우)에게도 한 번만 메뉴 안내 */
 if(P.seen&&!P.guided)setTimeout(()=>{try{if($('ov').hidden&&!$('home').hidden&&!G)guide(0,false)}catch(e){}},900);
+
+/* ===== 6.1 (젠다 12-06): 한판 승부 새 규칙 = 틀린그림찾기처럼 '많이 찾은 사람이 승리'.
+   5판, 두 사람 같은 판에서 각자 길 찾기(상대가 찾은 길도 나는 또 찾을 수 있어요). 1~2판 길 3개, 3~5판 길 5개 (최대 21개).
+   판마다 60초, 둘 다 끝나면 다음 판. 찾은 개수 합계가 많으면 승리, 같으면 더 빨리 끝낸 사람.
+   발열: 판마다 60초 타이머 하나(setTimeout)와 줄어드는 막대(CSS 한 번)뿐. 상대 개수는 상대가 찾을 때만 화면 갱신 ===== */
+const FX_TG={n:4,ops:'+−×',min:2,mx:3,lo:5,hi:30},FX_K=st=>st<2?3:5,FX_MS=60000,FX_N=5;
+const _jrFx=joinRoom;joinRoom=async function(code,host,ranked,opNick){const r=await _jrFx.apply(this,arguments);
+  if(G&&G.mode==='live'&&!ranked){Object.assign(G,{fx:1,lk:0,rounds:FX_N,my:[],myT:0,myD:-1,opC:[],opT:0,opD:-1});fxPub()}return r};
+function fxSum(a){return (a||[]).reduce((x,y)=>x+(+y||0),0)}
+function fxPub(){if(!ROOM||!G||!G.fx)return;try{ROOM.presence({fx:G.my.join(',')+'|'+G.myD+'|'+Math.round(G.myT)})}catch(e){}}
+const _npFx=nextPuzzle;nextPuzzle=function(){if(!(G&&G.mode==='live'&&G.fx))return _npFx.apply(this,arguments);
+  setRnd(hashStr(G.room+'#fx'+G.stage));const pz=makeBoard(FX_TG,FX_K(G.stage));setRnd(null);G.my[G.stage]=0;G.fxFin=0;
+  begin(pz,FX_MS);G.rt0=performance.now();fxPub();
+  $('expr').innerHTML='<span class="h">'+(G.stage+1)+'판 · 길 '+FX_K(G.stage)+'개를 60초 안에! 상대가 찾은 길도 또 찾을 수 있어요</span>'};
+const _svFx=solved;solved=function(idx){if(!(G&&G.mode==='live'&&G.fx))return _svFx.apply(this,arguments);
+  const t=G.pz.T[idx];t.who='me';G.solved++;G.my[G.stage]=(G.my[G.stage]||0)+1;G.score+=100;sWin();buzz(20);
+  const kids=$('board').children;for(const i of path){kids[i].classList.remove('win');void kids[i].offsetWidth;kids[i].classList.add('win')}
+  path=[];toast('+1','var(--num)','');fxPub();renderHud();renderPath();if(!openT().length)fxRoundEnd(false)};
+const _tuFx=timeUp;timeUp=function(){if(G&&G.mode==='live'&&G.fx){if(G.live)fxRoundEnd(true);return}return _tuFx.apply(this,arguments)};
+function fxRoundEnd(timeout){if(!G||G.fxFin)return;G.fxFin=1;G.live=false;clearT();freezeFuse();
+  G.myT+=Math.min(FX_MS,performance.now()-G.rt0);G.myD=G.stage;fxPub();
+  if(timeout){const L=openT();L.forEach(t=>t.who='x');sLose();toast('시간 끝','var(--fg)');
+    if(L.length){const used=new Set(G.pz.T.map(x=>x.key).filter(Boolean)),w=(G.pz.ways||[]).find(x=>!used.has(x.key));if(w)showOpPath(w.p,'못 찾은 길 '+L.length+'개 · 이런 길도 있었어요',G.pz.v)}}
+  else{sBig();toast('다 찾았어요!','var(--ok)')}
+  renderHud();setTimeout(()=>{if(G&&G.fx&&G.myD===G.stage&&G.opD<G.stage)$('expr').innerHTML='<span class="h">'+esc(G.opNick||'상대')+'를 기다리는 중… (지금 '+(G.opC[G.stage]||0)+'개)</span>'},1700);
+  fxCheck()}
+function fxCheck(){if(!G||!G.fx||G.done)return;const st=G.stage;if(G.myD<st||G.opD<st||G.fxNx===st)return;G.fxNx=st;
+  setTimeout(()=>{if(!G||!G.fx||G.done)return;if(st+1>=FX_N){const me=fxSum(G.my),op=fxSum(G.opC.slice(0,FX_N));G.me=me;G.op=op;
+      let win=me>op;if(me===op){if(Math.abs(G.myT-G.opT)<500)G.draw=1;else win=G.myT<G.opT}liveEnd(win);return}
+    G.stage++;nextPuzzle()},1900)}
+const _opFx=onPeers;onPeers=function(){const r=_opFx.apply(this,arguments);try{if(G&&G.mode==='live'&&G.fx&&G.started&&!G.done){const op=opPeer();if(!op)return r;
+    const s=String((op.presence||{}).fx||'');if(!s||s===G.opS)return r;G.opS=s;const [c,d,t]=s.split('|'),prev=fxSum(G.opC);
+    G.opC=c?c.split(',').map(Number):[];G.opD=+d;G.opT=+t||0;const now=fxSum(G.opC);
+    if(now>prev&&G.live)toast(esc(G.opNick||'상대')+' '+(G.opC[G.stage]||0)+'개째','var(--hot)','',1);
+    renderHud();fxCheck()}}catch(e){}return r};
+const _rhFx=renderHud;renderHud=function(){const r=_rhFx.apply(this,arguments);try{if(G&&G.mode==='live'&&G.fx){
+  const box=(tot,cur)=>'<span style="font-family:var(--fd);font-size:19px">'+tot+'<small style="font-size:12px">개</small></span> <small class="mut">이번 판 '+cur+'/'+FX_K(G.stage)+'</small>';
+  $('pipMe').innerHTML=box(fxSum(G.my),G.my[G.stage]||0);$('pipOp').innerHTML=box(fxSum(G.opC),G.opC[G.stage]||0);
+  $('gMode').textContent='한판 승부 · '+Math.min(G.stage+1,FX_N)+'/'+FX_N+'판'}}catch(e){}return r};
+/* 시작 안내 글 */
+const _mdFx=modal;modal=function(h){if(G&&G.fx&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>$/,'<p class="c mut">5판 · 같은 판에서 각자 길 찾기<br>1~2판 길 3개 · 3~5판 길 5개 · 판마다 60초<br><b>가장 많이 찾은 사람이 승리!</b></p>');return _mdFx.call(this,h)};
+/* 랭킹: 한판 승부 점수 = 한 판마다 참여 3점 + 찾은 길 1개당 1점 + 이기면 5점 (150점이면 만점) */
+CP_W[4]=['한판 승부',150,150,'점'];
+const _cmFx=cmP;cmP=function(){const c=_cmFx();if(c.frp==null)c.frp=(c.frw||0)*8;return c};
+cpParts=function(){const c=cmP(),cl=x=>Math.max(0,Math.min(1,x));
+  return [cl(c.clr/100)*300,c.iq?cl((c.iq-70)/80)*200:0,cl(c.dm/25)*200,cl(c.days.length/25)*150,cl(c.frp/150)*150].map(Math.round)};
+cpRaw=function(){const c=cmP();return [c.clr,c.iq,c.dm,c.days.length,c.frp]};
+const _fiFx=finish;finish=function(win){try{if(G&&G.mode==='live'&&G.fx)cmP().frp+=3+fxSum(G.my)+(win&&!G.draw?5:0)}catch(e){}return _fiFx.apply(this,arguments)};
 </script>
 
 </body></html>
