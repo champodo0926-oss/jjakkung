@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.8"</script>
+<script>window.APP_VERSION="5.8.1"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2200,8 +2200,8 @@ const STORE_URL='https://play.google.com/store/apps/details?id=com.jjakkung.puzz
 (function(){const H=document.documentElement;
   const st=document.createElement('style');
   st.textContent=(SHOW_BLANK?'':'#mBlank{display:none!important}')+(SHOW_OLD_MIS?'':'#misCard{display:none!important}')+
-    (SHOW_IQ?'html.simple #mIq{display:flex!important}':'')+'#dmCard{margin:2px 0 0}#dmCard .dk{color:var(--num)}';
-  document.head.appendChild(st);
+    (SHOW_IQ?'html.simple body #pgPlay #mIq{display:flex!important}':'')+'#dmCard{margin:2px 0 0}#dmCard .dk{color:var(--num)}';
+  document.body.appendChild(st);
   if(!SHOW_OLD_MIS){misAuto=function(){}}
   try{const ll=document.querySelector('#pgPlay .lvlinks');ll.insertAdjacentHTML('afterend','<button class="box mis" id="dmCard"></button>');
     if(SHOW_IQ){const q=$('mIq');$('dmCard').after(q);q.querySelector('.tx span').textContent='계산 판 3판 · 시간 제한 없음 · 나의 IQ는?'}}catch(e){}
