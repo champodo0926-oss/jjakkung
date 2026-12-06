@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="6.4"</script>
+<script>window.APP_VERSION="6.5"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2406,6 +2406,39 @@ const _siDl=startIq;startIq=function(){const d=iqDay();
 function iqHomeT(){try{const s=$('mIq').querySelector('.tx span'),l=iqLeft();s.textContent='계산 판 5판 · 하루 3번 · '+(l?'오늘 '+l+'번 남음':(iqDay().x?'내일 또 만나요':'광고 보고 1번 더'));$('iqBest').textContent=P.iq?'최고 IQ '+P.iq:''}catch(e){}}
 $('mIq').onclick=()=>startIq();
 const _rpIqd=renderPlay;renderPlay=function(){const r=_rpIqd.apply(this,arguments);iqHomeT();return r};iqHomeT();
+
+/* ===== 6.5 (젠다 12-06): 게임 방법 첫 장 = 진짜 4×4 판에서 손가락이 길을 그리는 시뮬레이션. 한 번만 돌고 멈춤(▶ 다시 보기). 앱을 내리면 멈춤 ===== */
+let gdT=[];function gdStop(){gdT.forEach(clearTimeout);gdT=[]}
+function gdAt(ms,f){gdT.push(setTimeout(()=>{if(!$('gdB')||document.hidden){gdStop();return}f()},ms))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gdT.length){gdStop();try{$('gdR').hidden=false;$('gdH').innerHTML='멈췄어요. ▶ 다시 보기를 눌러요'}catch(e){}}});
+const GD_CSS='<style>.gdb{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,250px);margin:8px auto 6px}.gdb .c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;font-family:var(--fd);font-size:22px;background:var(--panel2);color:var(--fg);transition:background .15s,transform .15s}.gdb .c.o{font-size:18px;color:var(--op);background:transparent;border:1px solid var(--line)}.gdb .c.on{background:var(--num);color:#2a1d00;transform:scale(1.06)}.gdb .c.ok{background:var(--ok);color:#00261a}.gdb .f{position:absolute;font-size:30px;pointer-events:none;transition:left .45s ease,top .45s ease;transform:translate(-30%,-10%);z-index:2}.gdtop{display:flex;justify-content:center;gap:18px;align-items:baseline;font-family:var(--fd)}.gdtop b{font-size:28px}.gdtop .t b{color:var(--num)}</style>';
+function gdHtml(){return GD_CSS+'<div class="gdtop"><span>합계 <b id="gdSum">0</b></span><span class="t">목표 <b>14</b></span></div><div class="gdb" id="gdB"></div><p class="c" id="gdH" style="min-height:44px;font-size:15px">숫자에서 시작해 옆 칸으로 이어 그려요</p><div class="c"><button class="btn sm" id="gdR" hidden>▶ 다시 보기</button></div>'}
+function gdDemo(){gdStop();const pz=tutPuzzle(),C=pz.B.cells,bd=$('gdB');if(!bd)return;$('gdR').hidden=true;
+  bd.innerHTML=C.map((c,i)=>'<div class="c'+(c.t==='o'?' o':'')+'" data-i="'+i+'">'+c.v+'</div>').join('')+'<span class="f" id="gdF">👆</span>';
+  const cellXY=i=>{const e=bd.children[i];return [e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2]};
+  const fing=i=>{const [x,y]=cellXY(i),f=$('gdF');f.style.left=x+'px';f.style.top=y+'px'};
+  const p2=(pz.ways.find(w=>w.key!==keyOf(pz.T[0].sol))||pz.ways[0]).p;
+  const run=(p,t0,last)=>{let t=t0,v=null,expr=[];
+    gdAt(t,()=>{bd.querySelectorAll('.c').forEach(e=>e.classList.remove('on','ok'));$('gdSum').textContent='0';fing(p[0])});t+=500;
+    p.forEach((ci,k)=>{gdAt(t,()=>{fing(ci);bd.children[ci].classList.add('on');try{sTap()}catch(e){}
+        const c=C[ci];expr.push(c.v);if(c.t==='n'){v=v==null?c.v:ap(v,C[p[k-1]].v,c.v);$('gdSum').textContent=v;
+          $('gdH').innerHTML='<b style="font-family:var(--fd);font-size:20px">'+expr.join(' ')+(k?' = '+v:'')+'</b><br><span class="mut">'+(k?'앞에서부터 차례로 계산해요':'숫자에서 시작!')+'</span>'}});t+=C[ci].t==='n'?650:450});
+    gdAt(t,()=>{p.forEach(i=>bd.children[i].classList.replace('on','ok'));try{sWin()}catch(e){}$('gdH').innerHTML='<b style="color:var(--ok);font-family:var(--fd);font-size:20px">'+expr.join(' ')+' = 14 정답!</b><br><span class="mut">'+(last?'같은 14를 다른 길로도 만들 수 있어요. 한 판에 길 3개를 찾아요!':'다른 길로도 14를 만들어 볼까요?')+'</span>'});
+    return t+1500};
+  const t1=run(pz.T[0].sol,300,false),t2=run(p2,t1,true);
+  gdAt(t2-600,()=>{$('gdR').hidden=false});
+  $('gdR').onclick=()=>{try{sTap()}catch(e){}gdDemo()}}
+GUIDE[0]=['👆','이렇게 풀어요',''];
+const _gdOld=guide;guide=function(i,first){gdStop();const r=_gdOld.apply(this,arguments);
+  if(!i||i<=0){try{const box=$('ovc').querySelector('h2').nextElementSibling;box.innerHTML=gdHtml();gdDemo()}catch(e){}}
+  try{$('ovc').querySelectorAll('button').forEach(b=>b.addEventListener('click',gdStop,{capture:true}))}catch(e){}return r};
+/* 6.5 (젠다): 홈의 단계 줄(초보~마스터)은 숨기고, 별셈 퍼즐 게임 화면 위에 단계 줄을 보여 줘요. 누르면 그 단계로 바로 바뀌어요 */
+(function(){try{const r=$('aiRow');r.style.display='none';const s=r.previousElementSibling;if(s&&s.classList.contains('sec'))s.style.display='none';
+  document.querySelector('#game .top').insertAdjacentHTML('afterend','<div class="ai-row" id="stepRow" hidden style="margin:2px 0 4px"></div>');
+  $('stepRow').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!G||G.mode!=='step')return;const i=+b.dataset.k;
+    if(!lvOpen(i)){note(AIS[i-1].nm+' 단계에서 '+CS_NEED[i]+'판 깨면 열려요');return}if(i===G.lv)return;P.lvSel=i;save();try{sTap()}catch(e){}clearT();startStep(i)})}catch(e){}})();
+const _rhSr=renderHud;renderHud=function(){const r=_rhSr.apply(this,arguments);try{const sr=$('stepRow'),on=G&&G.mode==='step';sr.hidden=!on;
+  if(on)sr.innerHTML=AIS.map((a,i)=>{const op=lvOpen(i);return '<button class="ai'+(op?'':' lock')+(i===G.lv?' sel':'')+'" data-k="'+i+'">'+a.nm+'<small>'+(op?(P.cs[i]?P.cs[i].lv+'단계':NF_ROOMS[i].emo):'잠김')+'</small></button>'}).join('')}catch(e){}return r};
 </script>
 
 </body></html>
