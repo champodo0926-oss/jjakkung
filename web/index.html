@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="6.5"</script>
+<script>window.APP_VERSION="6.6"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2439,6 +2439,10 @@ const _gdOld=guide;guide=function(i,first){gdStop();const r=_gdOld.apply(this,ar
     if(!lvOpen(i)){note(AIS[i-1].nm+' 단계에서 '+CS_NEED[i]+'판 깨면 열려요');return}if(i===G.lv)return;P.lvSel=i;save();try{sTap()}catch(e){}clearT();startStep(i)})}catch(e){}})();
 const _rhSr=renderHud;renderHud=function(){const r=_rhSr.apply(this,arguments);try{const sr=$('stepRow'),on=G&&G.mode==='step';sr.hidden=!on;
   if(on)sr.innerHTML=AIS.map((a,i)=>{const op=lvOpen(i);return '<button class="ai'+(op?'':' lock')+(i===G.lv?' sel':'')+'" data-k="'+i+'">'+a.nm+'<small>'+(op?(P.cs[i]?P.cs[i].lv+'단계':NF_ROOMS[i].emo):'잠김')+'</small></button>'}).join('')}catch(e){}return r};
+
+/* 6.6 (젠다): 톱니바퀴가 맨 처음 설정 함수를 직접 불러서 바뀐 설정(배경음악 빼기·내 기록·게임 방법)이 안 보였어요. 이제 최신 설정을 불러요 */
+const _stFin=settings;settings=function(){const r=_stFin.apply(this,arguments);try{['sBgm','sDemo','sKong','sTalk'].forEach(id=>{const e=$(id);if(e)e.remove()})}catch(e){}return r};
+$('bSet').onclick=()=>settings();
 </script>
 
 </body></html>
