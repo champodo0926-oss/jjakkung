@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="5.8.1"</script>
+<script>window.APP_VERSION="5.9"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -1008,8 +1008,8 @@ async function syncOnline(){try{seasonRoll()}catch(e){}
   const sv=async p=>{try{const g=await DB.doc(p).get();return g&&g.exists?g.data():null}catch(e){return null}};
   try{const o=await sv('players/'+ME);let rp=P.rp;if(o&&typeof o.rp==='number'){if(rp>o.rp+60)rp=o.rp+60}else rp=Math.min(rp,3000);
     await DB.doc('players/'+ME).set({nick:P.nick.slice(0,12),rp,lv:lvOf(P.xp).lv,fw:(P.fr&&P.fr.w)||0,fd:(P.fr&&P.fr.d)||0,fl:(P.fr&&P.fr.l)||0,rs:(P.rs&&P.rs.id)||'',sw:(P.rs&&P.rs.w)||0,sd:(P.rs&&P.rs.d)||0,sl:(P.rs&&P.rs.l)||0,at:Date.now()})}catch(e){}
-  try{const mk=monthKey(),sc=P.ss.id===mk?P.ss.sc:0,lq=(P.qz&&P.qz.id===mk)?P.qz.sc:0;if(sc>0||lq>0){const p='seasons/'+mk+'/p/'+ME,o=await sv(p),td=Math.floor((Date.now()+9*3600e3)/864e5);
-    const d={n:P.nick.slice(0,12),sc,qn:Math.min(31,(P.qz&&P.qz.id===mk)?P.qz.n:0),k:tierOf(P.rp),lv:lvOf(P.xp).lv,at:Date.now()};
+  try{const mk=monthKey(),sc=P.ss.id===mk?P.ss.sc:0,lq=(P.qz&&P.qz.id===mk)?P.qz.sc:0;if(cpScore()>0||lq>0){const p='seasons/'+mk+'/p/'+ME,o=await sv(p),td=Math.floor((Date.now()+9*3600e3)/864e5);
+    const d={n:P.nick.slice(0,12),sc:cpScore(),b:cpRaw(),qn:Math.min(31,(P.qz&&P.qz.id===mk)?P.qz.n:0),k:tierOf(P.rp),lv:lvOf(P.xp).lv,at:Date.now()};
     if(o&&typeof o.qz==='number'){const od=typeof o.qdn==='number'?o.qdn:null;if(lq>o.qz&&(od==null||td>od)){d.qz=o.qz+Math.min(lq-o.qz,190*(od==null?1:td-od));d.qdn=td}else{d.qz=o.qz;if(od!=null)d.qdn=od}}
     else{d.qz=Math.min(lq,190);if(d.qz>0)d.qdn=td}
     await DB.doc(p).set(d)}}catch(e){}
@@ -1022,7 +1022,7 @@ let ROOM=null,mmTimer=null,mmDoc=null;
 async function joinRoom(code,host,ranked,opNick){
   const R=await (await claude.use('room')).join(code);ROOM=R;
   G={mode:'live',room:code,host,ranked,lk:ranked?K_PER:1,rounds:ranked?0:5,stage:0,me:0,op:0,goal:ranked?5:3,score:0,combo:0,best:0,solved:0,res:'',cl:'',opNick:opNick||'',started:0,seen:{},pend:{}};
-  R.presence({n:P.nick.slice(0,12),rp:P.rp,host:host?1:0,res:'',cl:''});
+  R.presence({n:P.nick.slice(0,12),u:ME||'',rp:P.rp,host:host?1:0,res:'',cl:''});
   R.onPeers(onPeers);onPeers();
 }
 function opPeer(){if(!ROOM)return null;return ROOM.peers().find(p=>!p.sameTab)||null}
@@ -1031,7 +1031,7 @@ function onPeers(){
   const op=opPeer();
   if(!op){if(G.started&&!T.gone)T.gone=setTimeout(()=>{if(G&&G.mode==='live'&&!G.done&&!opPeer()){G.forfeit=1;liveEnd(true)}},8000);return}
   if(T.gone){clearTimeout(T.gone);delete T.gone}
-  const pr=op.presence||{};if(pr.n)G.opNick=pr.n;if(pr.rp!=null)G.opRp=+pr.rp||0;
+  const pr=op.presence||{};if(pr.n)G.opNick=pr.n;if(pr.u)G.opU=pr.u;if(pr.rp!=null)G.opRp=+pr.rp||0;
   if(!G.started){G.started=1;closeModal();modal('<h2>상대를 찾았어요</h2><p class="c" style="font-family:var(--fd);font-size:20px">'+esc(P.nick)+' <span class="mut">VS</span> '+esc(G.opNick)+'</p><p class="c mut">'+(G.lk===1?'5판 · 판마다 목표 1개 · 먼저 찾으면 그 판 승리<br>3판 먼저 이기면 승리!':'한 판에 길 3개 · 5점 먼저 내면 이겨요')+'</p>');sBig();
     T.st=setTimeout(()=>{closeModal();G.stage=0;nextPuzzle()},1600);return}
   if(G.host){G.clDone=G.clDone||{};for(const c of String(pr.cl||'').split(',')){if(!c||G.clDone[c])continue;G.clDone[c]=1;const [st,i]=c.split('.').map(Number);const b=curRes(st);const j=b[i]==='.'?i:b.indexOf('.');if(j>=0)liveSetRes(st,j,'G')}}
@@ -2259,6 +2259,58 @@ const _stDm=settings;settings=function(){const r=_stDm.apply(this,arguments);try
   c.querySelectorAll('.kv > span').forEach(sp=>{if(sp.textContent.trim()==='오늘의 미션'&&sp.nextElementSibling)sp.nextElementSibling.textContent='연속 '+dmStreak()+'일 · 최고 '+(d.best||0)+'일'});
   const kv=c.querySelector('.kv');if(kv&&SHOW_IQ)kv.insertAdjacentHTML('beforeend','<span>IQ 도전</span><b>'+(P.iq?'최고 IQ '+P.iq:'아직 없어요')+'</b>')}catch(e){}}}}catch(e){}return r};
 try{renderPlay()}catch(e){}
+
+/* ===== 5.9 (젠다 12-06): 랭킹 = 별도 카드. 이번 달 종합 점수(1000점 만점)로 순위.
+   단계 30% (이번 달 깬 판, 100판이면 만점) · IQ 20% (이번 달 최고 IQ, 70→150) · 오늘의 미션 20% (25일이면 만점)
+   · 출석 15% (한 판이라도 한 날, 25일이면 만점) · 한판 승부 15% (이긴 판, 20승이면 만점). 매달 1일 새로 시작.
+   서버: seasons/{달}/p/{uid}.sc = 종합 점수 (기존 규칙 그대로, 붙여넣기 필요 없음). 친구 = 한판 승부를 해 본 상대.
+   발열: 순위는 카드를 눌렀을 때 한 번만 불러와요. 자동 새로고침·타이머 없음 ===== */
+const CP_W=[['단계',300,100,'판'],['IQ',200,0,''],['오늘의 미션',200,25,'일'],['출석',150,25,'일'],['한판 승부',150,20,'승']];
+function cmP(){const mk=monthKey();if(!P.cm||P.cm.id!==mk)P.cm={id:mk,clr:0,iq:0,dm:0,days:[],frw:0};return P.cm}
+function cmDay(){const c=cmP(),k=todayKey();if(!c.days.includes(k)){c.days.push(k);if(c.days.length>31)c.days=c.days.slice(-31)}}
+function cpParts(){const c=cmP(),cl=x=>Math.max(0,Math.min(1,x));
+  return [cl(c.clr/100)*300,c.iq?cl((c.iq-70)/80)*200:0,cl(c.dm/25)*200,cl(c.days.length/25)*150,cl(c.frw/20)*150].map(Math.round)}
+function cpScore(){return cpParts().reduce((a,b)=>a+b,0)}
+function cpRaw(){const c=cmP();return [c.clr,c.iq,c.dm,c.days.length,c.frw]}
+/* 기록 모으기 */
+const _raCp=recAdd;recAdd=function(k,o){try{const c=cmP();cmDay();if(k==='dm')c.dm++}catch(e){}return _raCp.apply(this,arguments)};
+const _swCp=stepWin;stepWin=function(){try{cmP().clr++;cmDay()}catch(e){}return _swCp.apply(this,arguments)};
+const _iqCp=iqRFinish;iqRFinish=function(){try{const c=cmP();c.iq=Math.max(c.iq||0,iqRush());cmDay()}catch(e){}return _iqCp.apply(this,arguments)};
+const _fiCp=finish;finish=function(win){try{cmDay();if(G&&G.mode==='live'&&!G.ranked&&!G.draw&&win)cmP().frw++;
+  if(G&&G.mode==='live'&&G.opU&&G.opU!==ME){P.frU=P.frU||{};P.frU[G.opU]={n:G.opNick||'?',at:Date.now()};const ks=Object.keys(P.frU).sort((a,b)=>P.frU[b].at-P.frU[a].at);ks.slice(50).forEach(k=>delete P.frU[k])}}catch(e){}
+  return _fiCp.apply(this,arguments)};
+/* 홈 카드 */
+(function(){try{const fr=$('mFriend');fr.insertAdjacentHTML('afterend','<div class="sec">랭킹</div><button class="mode" id="mCp"><span class="ic" style="background:#ffd166;color:#3a2600">🏆</span><span class="tx"><b>이번 달 랭킹</b><span id="cpT"></span></span><span class="rt" id="cpR"></span></button>');
+  $('mCp').onclick=()=>{try{sTap()}catch(e){}cpOpen('f')}}catch(e){}})();
+function cpHome(){try{const s=cpScore();$('cpT').textContent='친구·전체 순위 · 매달 1일 새로 시작';$('cpR').innerHTML='<b style="font-family:var(--fd);color:var(--num)">'+s+'점</b><br><span class="mut">'+(+monthKey().slice(5))+'월</span>'}catch(e){}}
+const _rpCp=renderPlay;renderPlay=function(){const r=_rpCp.apply(this,arguments);cpHome();return r};
+function cpHow(){const p=cpParts(),raw=cpRaw();
+  modal('<h2>종합 점수는 이렇게 매겨요</h2><p class="c mut">이번 달 기록으로 1000점 만점. 매달 1일에 새로 시작해요.</p><div class="kv">'+
+    CP_W.map((w,i)=>'<span>'+w[0]+' <small class="mut">'+(i===1?'최고 IQ 70~150':w[2]+w[3]+'이면 만점')+'</small></span><b>'+p[i]+' / '+w[1]+(i===1?(raw[1]?' (IQ '+raw[1]+')':''):' ('+raw[i]+w[3]+')')+'</b>').join('')+
+    '<span>합계</span><b>'+cpScore()+'점</b></div><p class="c mut" style="font-size:13px">단계 = 별셈 퍼즐에서 깬 판 · 출석 = 한 판이라도 한 날 · 한판 승부 = 친구와 이긴 판</p><div class="row"><button class="btn pri" id="cpBack">순위 보기</button><button class="btn" id="byN">닫기</button></div>');
+  $('cpBack').onclick=()=>cpOpen(cpTab);$('byN').onclick=closeModal}
+let cpTab='f';
+async function cpOpen(tb){cpTab=tb;const mk=monthKey(),me=cpScore();
+  const head='<h2>🏆 '+(+mk.slice(5))+'월 랭킹</h2><div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button id="cpF" class="'+(tb==='f'?'on':'')+'">친구</button><button id="cpA" class="'+(tb==='a'?'on':'')+'">전체</button></div>';
+  const foot='<div class="lr me pin" id="cpMe" style="cursor:pointer"><span class="k">나</span><span class="nm">내 종합 점수<small>눌러서 점수 계산 보기</small></span><span class="v">'+me+'점</span></div><div class="row"><button class="btn" id="byN">닫기</button></div>';
+  const show=body=>{modal(head+'<div class="lb" style="max-height:48vh;overflow:auto">'+body+'</div>'+foot);
+    $('cpF').onclick=()=>cpOpen('f');$('cpA').onclick=()=>cpOpen('a');$('cpMe').onclick=cpHow;$('byN').onclick=closeModal};
+  if(!ONLINE())return show('<p class="mut c">순위표는 앱에서 볼 수 있어요.<br>내 점수는 아래에서 볼 수 있어요.</p>');
+  show('<p class="mut c">불러오는 중…</p>');
+  if(!(await net()))return show('<p class="mut c">인터넷 연결을 확인해 주세요</p>');
+  try{await syncOnline()}catch(e){}
+  let rows=[];
+  try{if(tb==='a'){const q=await DB.collection('seasons/'+mk+'/p').orderBy('sc').limit(300).get();rows=q.docs.map(d=>({id:d.id,...d.data()}))}
+    else{const ids=Object.keys(P.frU||{}).slice(0,30);const got=await Promise.all(ids.concat([ME]).map(async id=>{try{const g=await DB.doc('seasons/'+mk+'/p/'+id).get();return g&&g.exists?{id,...g.data()}:(id===ME?null:{id,n:P.frU[id].n,sc:0})}catch(e){return null}}));rows=got.filter(Boolean)}}
+  catch(e){return show('<p class="mut c">순위표를 불러오지 못했어요</p>')}
+  if(!rows.some(r=>r.id===ME))rows.push({id:ME,n:P.nick,sc:me});
+  rows.forEach(r=>{if(r.id===ME){r.sc=me;r.b=cpRaw()}});
+  rows=rows.filter(r=>r.id===ME||(r.sc||0)>0||tb==='f').sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,100);
+  const sub=r=>Array.isArray(r.b)?'단계 '+r.b[0]+' · IQ '+(r.b[1]||'-')+' · 미션 '+r.b[2]+' · 출석 '+r.b[3]+' · '+r.b[4]+'승':'';
+  let body=rows.map((r,i)=>'<div class="lr'+(r.id===ME?' me':'')+'"><span class="k">'+(i===0&&(r.sc||0)>0?'👑':i+1)+'</span><span class="nm">'+esc(r.n||r.nick||'?')+'<small style="display:block;white-space:normal">'+sub(r)+'</small></span><span class="v">'+(r.sc||0)+'점</span></div>').join('');
+  if(tb==='f'&&rows.length<=1)body+='<p class="mut c" style="margin-top:8px">한판 승부를 해 본 친구가 여기에 나와요.<br>친구를 초대해서 한 판 해 보세요!</p>';
+  show(body)}
+/* 서버에 올리기: 기존 시즌 문서의 sc 자리에 종합 점수 + 세부 기록 b */
 </script>
 
 </body></html>
