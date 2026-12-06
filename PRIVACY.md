@@ -1,34 +1,93 @@
-# 브레인 별셈 개인정보처리방침
+# 브레인 별셈 개인정보처리방침 / Privacy Policy
 
-개발자: 짝꿍게임즈 (Jjakkung Games)
-시행일: 2026년 11월 22일 (앱 이름이 별잇기에서 브레인 별셈으로 바뀜)
+[한국어](#한국어) · [English](#english)
 
-브레인 별셈(이하 "앱")은 계산 대결·숫자 퍼즐 게임과 광고를 제공하기 위해 필요한 정보만 다룹니다.
+---
 
-## 1. 모으는 정보
-- **익명 로그인 ID**: 순위표, 랭크전, 친구 대결을 위해 Google Firebase 익명 로그인으로 만들어지는 임의의 ID입니다. 이름, 전화번호, 이메일은 받지 않습니다.
-- **닉네임과 게임 기록**: 직접 정한 닉네임, 레벨, 랭크 점수, 시즌 점수, 대결 대기 기록이 서버에 저장됩니다.
-- **광고 관련 정보**: 앱은 Google AdMob 광고를 보여 줍니다. AdMob은 광고를 보여 주고 성과를 재기 위해 광고 ID, 기기 정보(기종, 운영체제), IP 주소, 광고를 본 기록과 누른 기록 같은 정보를 모을 수 있습니다. 이 정보는 Google이 직접 처리하며, 짝꿍게임즈는 이 정보를 받거나 저장하지 않습니다.
-- **구매 정보**: "광고 제거" 결제는 Google Play가 처리합니다. 짝꿍게임즈는 카드 번호 같은 결제 정보를 받지 않으며, 앱은 구매했는지 여부만 Google Play에서 확인합니다.
-- 혼자 하는 게임 기록(AI 대결, 무한 러시, 오늘의 러시, 출석)은 휴대폰 안에만 저장됩니다.
+## 한국어
 
-## 2. 쓰는 목적
-- 순위표 표시, 랭크전·친구 대결 연결
-- 광고 표시와 광고 성과 측정 (Google AdMob)
-- 광고 제거 구매 확인과 복원
+- 앱: 브레인 별셈 : 숫자 두뇌 배틀 (com.jjakkung.puzzle)
+- 개발자: Hit Spec
+- 문의: champodo0926@gmail.com
+- 시행일: 2026년 12월 6일
 
-모은 정보를 다른 회사에 팔지 않습니다.
+브레인 별셈(이하 "앱")은 계산 퍼즐 게임, 온라인 대결, 광고를 제공하는 데 꼭 필요한 정보만 다룹니다. 이름, 전화번호, 이메일, 연락처, 사진, 위치(GPS)는 받지 않습니다.
 
-## 3. 광고 설정
-- 문제를 푸는 중에는 광고가 나오지 않습니다. 홈 화면 배너, 결과 화면 뒤 전면 광고, 사용자가 직접 누를 때만 나오는 보상형 광고가 있습니다.
-- 맞춤 광고를 원하지 않으면 휴대폰의 **설정 → Google → 광고**(또는 **설정 → 개인정보 보호 → 광고**)에서 광고 ID를 삭제하거나 재설정할 수 있습니다.
-- Google의 정보 처리 방식: https://policies.google.com/technologies/partner-sites
+### 1. 모으는 정보
+| 정보 | 내용 | 쓰는 곳 |
+|---|---|---|
+| 익명 ID | Google Firebase 익명 로그인으로 자동으로 만들어지는 임의의 ID | 기록 저장, 한판 승부·순위 연결 |
+| 닉네임 | 앱에서 직접 정하는 별명 (실명을 쓰지 마세요) | 대결 상대와 순위표에 표시 |
+| 게임 기록 | 레벨, 한판 승부 승·무·패, 점수, 이번 달 시즌 점수 | 대결·순위표 |
+| 광고 정보 | 광고 ID, 기기 정보(기종·운영체제), IP 주소, 광고 노출·클릭 기록 | Google AdMob이 광고를 보여 주고 성과를 재는 데 사용 |
 
-## 4. 저장하는 곳과 기간
-게임 정보는 Google Firebase(싱가포르 지역 서버)에 저장됩니다. 사용자가 지우기 전까지 보관하며, 앱의 **설정 → 내 기록 지우기**를 누르면 서버의 닉네임, 랭크 점수, 이번 시즌 점수가 바로 지워집니다. 광고 정보는 Google의 정책에 따라 보관됩니다.
+- 별셈 퍼즐, 빈칸 채우기, 오늘의 미션, 별셈왕 기록과 설정은 **휴대폰 안에만** 저장됩니다.
+- 매일 알림은 휴대폰 안에서만 예약되며 서버로 보내지 않습니다.
 
-## 5. 어린이
-이 앱은 13세 이상을 대상으로 합니다.
+### 2. 광고
+- 앱은 Google AdMob 광고(배너, 결과 화면 뒤 전면 광고, 사용자가 직접 고르는 보상형 광고)를 보여 줍니다. 문제를 푸는 중에는 광고가 나오지 않습니다.
+- 광고 정보는 Google이 직접 처리하며, 개발자는 이 정보를 받거나 저장하지 않습니다. Google의 처리 방식: https://policies.google.com/technologies/partner-sites
+- 맞춤 광고를 원하지 않으면 휴대폰 **설정 → Google → 광고**(또는 **설정 → 개인정보 보호 → 광고**)에서 광고 ID를 삭제하거나 재설정할 수 있습니다.
 
-## 6. 문의
-짝꿍게임즈 (Jjakkung Games). 앱 관련 문의는 Google Play 스토어의 개발자 연락처로 보내 주세요.
+### 3. 결제
+"광고 제거"(₩4,900, 한 번 결제) 결제는 Google Play가 처리합니다. 개발자는 카드 번호 같은 결제 정보를 받지 않으며, 앱은 구매 여부만 Google Play에서 확인합니다.
+
+### 4. 저장 위치와 보관 기간
+- 온라인 정보(익명 ID, 닉네임, 게임 기록)는 Google Firebase(싱가포르 지역 서버)에 저장되고, 사용자가 지울 때까지 보관합니다. 순위표 시즌 점수는 달마다 새로 시작합니다.
+- 전송 중 정보는 암호화(HTTPS)됩니다.
+- 모은 정보를 팔거나 광고 외의 목적으로 다른 회사에 넘기지 않습니다.
+
+### 5. 정보 지우기
+- 앱의 **⚙ 설정 → 내 기록 지우기**를 누르면 서버의 닉네임, 게임 기록, 시즌 점수가 바로 지워지고 휴대폰 안 기록도 지워집니다.
+- 앱을 지운 경우에는 champodo0926@gmail.com 으로 요청해 주시면 7일 안에 지워 드립니다.
+
+### 6. 어린이
+이 앱은 13세 이상을 대상으로 합니다. 13세 미만 어린이의 정보를 일부러 모으지 않습니다.
+
+### 7. 바뀌는 경우
+이 방침이 바뀌면 이 페이지에 새 시행일과 함께 올립니다.
+
+---
+
+## English
+
+- App: Brain Byeolsem (브레인 별셈 : 숫자 두뇌 배틀, com.jjakkung.puzzle)
+- Developer: Hit Spec
+- Contact: champodo0926@gmail.com
+- Effective date: December 6, 2026
+
+Brain Byeolsem ("the App") handles only the data needed to run the math puzzle game, online matches and ads. We do not collect your name, phone number, email, contacts, photos or GPS location.
+
+### 1. Data we collect
+| Data | Details | Purpose |
+|---|---|---|
+| Anonymous ID | A random ID created automatically by Google Firebase Anonymous Authentication | Saving records, online 1:1 matches and leaderboards |
+| Nickname | A nickname you choose in the App (please don't use your real name) | Shown to opponents and on leaderboards |
+| Game records | Level, 1:1 match wins/draws/losses, scores, monthly season score | Matches and leaderboards |
+| Ad data | Advertising ID, device info (model, OS), IP address, ad views and clicks | Used by Google AdMob to show ads and measure them |
+
+- Records and settings for solo modes (puzzles, daily mission, AI battles) are stored **only on your phone**.
+- Daily reminders are scheduled on your phone and are not sent to any server.
+
+### 2. Ads
+- The App shows Google AdMob ads (banner, interstitial after results, and optional rewarded ads). No ads appear while you are solving a puzzle.
+- Ad data is processed directly by Google; the developer does not receive or store it. See https://policies.google.com/technologies/partner-sites
+- To opt out of personalized ads, reset or delete your advertising ID in **Settings → Google → Ads** (or **Settings → Privacy → Ads**).
+
+### 3. Purchases
+The "Remove Ads" one-time purchase (KRW 4,900) is processed by Google Play. The developer never receives card or payment details; the App only checks with Google Play whether you own the purchase.
+
+### 4. Storage and retention
+- Online data (anonymous ID, nickname, game records) is stored in Google Firebase (Singapore region) until you delete it. Season scores restart every month.
+- Data is encrypted in transit (HTTPS).
+- We do not sell your data or share it with other companies except for ads as described above.
+
+### 5. Deleting your data
+- In the App, tap **⚙ Settings → 내 기록 지우기 (Delete my records)**. Your nickname, game records and season score are deleted from the server immediately, along with the records on your phone.
+- If you have already uninstalled the App, email champodo0926@gmail.com and we will delete your data within 7 days.
+
+### 6. Children
+The App is intended for users aged 13 and over. We do not knowingly collect data from children under 13.
+
+### 7. Changes
+If this policy changes, the updated version will be posted on this page with a new effective date.
