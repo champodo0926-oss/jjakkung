@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.1"</script>
+<script>window.APP_VERSION="7.2"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2383,7 +2383,7 @@ const _rhFx=renderHud;renderHud=function(){const r=_rhFx.apply(this,arguments);t
   $('pipMe').innerHTML=box(fxSum(G.my),G.my[G.stage]||0);$('pipOp').innerHTML=box(fxSum(G.opC),G.opC[G.stage]||0);
   $('gMode').textContent='한판 승부 · '+Math.min(G.stage+1,FX_N)+'/'+FX_N+'판'}}catch(e){}return r};
 /* 시작 안내 글 */
-const _mdFx=modal;modal=function(h){if(G&&G.fx&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>$/,'<p class="c mut">5판 · 같은 판에서 각자 길 찾기<br>1~2판 길 3개 · 3~5판 길 5개 · 판마다 60초<br><b>가장 많이 찾은 사람이 승리!</b></p>');return _mdFx.call(this,h)};
+const _mdFx=modal;modal=function(h){if(G&&G.fx&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>$/,'<p class="c mut">다 채우기 5판 · 같은 판을 각자 채워요<br>1~2판 4×4 (60초) · 3~5판 5×5 (90초)<br><b>채운 칸이 많은 사람이 승리!</b></p>');return _mdFx.call(this,h)};
 /* 랭킹: 한판 승부 점수 = 한 판마다 참여 3점 + 찾은 길 1개당 1점 + 이기면 5점 (150점이면 만점) */
 CP_W[4]=['한판 승부',150,150,'점'];
 const _cmFx=cmP;cmP=function(){const c=_cmFx();if(c.frp==null)c.frp=(c.frw||0)*8;return c};
@@ -2768,6 +2768,89 @@ function fhUpd(){try{const b=flP(),c=chCur(),k=todayKey(),dn=fdP().d[k];
   const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);fhUpd();return r};fhUpd();
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);try{tab('Play')}catch(_){}return r};
 })();
+
+/* ===== 7.2 (젠다 12-07): 한판 승부 = 다 채우기 실시간 대결. 두 사람이 같은 판(방 번호로 정해진 판)을 각자 채워요.
+   5판: 1~2판 4×4 +−(60초), 3~4판 5×5 +−(90초), 5판 5×5 +−×(90초). 채운 칸이 많은 사람이 승리, 같으면 시간이 짧은 사람.
+   상대가 지금 몇 칸 채웠는지 위에 보여요. 틀리면 그냥 다시, 막히면 길이 되돌아가요(칸이 줄어요).
+   발열: 판마다 setTimeout 하나 + 시간 막대(CSS 한 번). 상대 칸 수는 상대가 길을 놓을 때만 다시 그려요 ===== */
+const FX2=st=>st<2?{n:4,ops:'+−',mx:9,len:[3,5,5],ms:60000}:st<4?{n:5,ops:'+−',mx:9,len:[3,5,5,7],ms:90000}:{n:5,ops:'+−×',mx:9,len:[3,5,5,7],ms:90000};
+const fxOn=()=>G&&G.mode==='live'&&G.fx&&G.fxF;
+const _np72=nextPuzzle;nextPuzzle=function(){if(!(G&&G.mode==='live'&&G.fx))return _np72.apply(this,arguments);
+  G.fxF=1;G.live=false;const st=G.stage,cfg=FX2(st);clearTimeout(G.fxTo);
+  FL={mode:'fx',meta:{st},seed:0,cfg,run:{board:1,score:0,combo:0,bestCombo:0,hearts:3,cont:0,undo:0,undoAd:0,hint:0,hintAd:0,hist:[],miss:0},got:[],t0:performance.now(),acc:0};
+  Object.assign(FL,flMakeSeed(cfg,hashStr(G.room+'#fl'+st)));flPath=[];flDrag=false;G.my[st]=0;G.myTg=G.myTg||[];G.myTg[st]=0;G.fxFin=0;G.rt0=performance.now();
+  show('fill');closeModal();flDraw();fxPub();flMsg('<b>'+(st+1)+'판</b> · '+cfg.n+'×'+cfg.n+' · '+(cfg.ms/1000)+'초 안에 많이 채워요!');try{sTap()}catch(_){}
+  const i=$('flGi');i.style.transition='none';i.style.width='100%';void i.offsetWidth;i.style.transition='width '+cfg.ms+'ms linear';i.style.width='0';
+  G.fxTo=setTimeout(()=>fxRoundEnd(true),cfg.ms)};
+const _re72=fxRoundEnd;fxRoundEnd=function(timeout){if(!fxOn())return _re72.apply(this,arguments);if(G.fxFin)return;G.fxFin=1;clearTimeout(G.fxTo);
+  const cfg=FX2(G.stage);G.myT+=Math.min(cfg.ms,performance.now()-G.rt0);G.myD=G.stage;if(FL){FL.over=1;flDrag=false;flPath=[]}
+  const i=$('flGi');if(i){const w=getComputedStyle(i).width;i.style.transition='none';i.style.width=w}
+  fxPub();if(timeout){try{sLose()}catch(_){}toast('시간 끝','var(--fg)')}else{try{sBig()}catch(_){}toast('다 채웠어요!','var(--ok)')}
+  flDraw();fxWait();fxCheck()};
+function fxWait(){if(!fxOn()||!FL||!FL.over)return;const st=G.stage;if(G.opD<st)flMsg(esc(G.opNick||'상대')+'를 기다리는 중… (지금 '+(G.opC[st]||0)+'칸)');else flMsg('다음 판 준비!')}
+const _pz72=flPzWin;flPzWin=function(){if(FL&&FL.mode==='fx')return fxRoundEnd(false);return _pz72.apply(this,arguments)};
+const _lh72=flLoseHeart;flLoseHeart=function(){if(FL&&FL.mode==='fx'){try{sLose();buzz(30)}catch(_){}return false}return _lh72.apply(this,arguments)};
+const _ms72=flMsg;flMsg=function(h){if(FL&&FL.mode==='fx')h=String(h).replace(/ · <span style="color:#f5b301">★ −1<\/span>/,'');return _ms72.call(this,h)};
+const _st72=flStuck;flStuck=function(){const r=_st72.apply(this,arguments);if(FL&&FL.mode==='fx')flMsg('<b style="color:var(--hot)">막혔어요!</b> 길을 되돌렸어요 · 다시 채워요');return r};
+const _dr72=flDraw;flDraw=function(){_dr72.apply(this,arguments);try{const fx=FL&&FL.mode==='fx';$('flH').style.display=fx?'none':'';if(!fx)return;
+  const g=document.querySelector('#fill .flg');if(g)g.style.visibility='';const st=G.stage,N=FL.n*FL.n,cells=FL.got.reduce((a,x)=>a+x.p.length,0);
+  if(!FL.over&&(cells!==G.my[st]||FL.got.length!==G.myTg[st])){G.my[st]=cells;G.myTg[st]=FL.got.length;fxPub()}
+  $('flScore').textContent=fxSum(G.my);$('flHp').innerHTML='<span style="font-size:15px;color:var(--fg)">'+(st+1)+' / '+FX_N+'판 · 이번 판 '+cells+'/'+N+'칸</span>';
+  $('flBestL').textContent='상대 · '+(G.opNick||'');$('flBest').textContent=fxSum(G.opC.slice(0,FX_N))+'칸 (이번 판 '+(G.opC[st]||0)+')';$('flTitle').textContent='한판 승부 · 나';$('flCombo').textContent=''}catch(e){}};
+const _op72=onPeers;onPeers=function(){const before=G&&G.opS;const r=_op72.apply(this,arguments);try{if(fxOn()&&FL&&G.opS!==before){
+    const st=G.stage;if(G.opD>=st&&!G.fxOpT){G.fxOpT=st+1;if(!FL.over)toast(esc(G.opNick||'상대')+' 이번 판 끝!','var(--hot)','',1)}else if(G.opD<st)G.fxOpT=0;
+    flDraw();fxWait()}}catch(e){}return r};
+const _fm72=flMenu;flMenu=function(){if(FL&&FL.mode==='fx'&&G&&G.mode==='live'&&!G.done)return askQuit();return _fm72.apply(this,arguments)};
+const _gh72=goHome;goHome=function(){try{if(G&&G.fxTo)clearTimeout(G.fxTo);if(FL&&FL.mode==='fx')FL=null}catch(e){}return _gh72.apply(this,arguments)};
+const _fi72=finish;finish=function(win){if(!fxOn())return _fi72.apply(this,arguments);clearTimeout(G.fxTo);const cells=G.my;G.score=fxSum(cells);G.my=G.myTg||[];G.fxEnd=1;
+  try{return _fi72.apply(this,arguments)}finally{if(G)G.my=cells}};
+const _md72=modal;modal=function(h){try{if(G&&G.fxEnd&&/한판 승부 전적/.test(h))h=String(h).replace('<span>찾은 길</span>','<span>채운 칸 (나 : 상대)</span>')}catch(e){}return _md72.call(this,h)};
+(function(){try{$('fhFrT').textContent='같은 판을 동시에 · 5판 동안 많이 채우면 승리'}catch(e){}})();
+/* ----- 7.2 IQ 도전 = 다 채우기 5판 (4×4 → 6×6), 판마다 시간 제한. IQ = 채운 칸 · 빠르기 · 실수로 70~150, 상위 N%. 하루 3번 + 광고 1번 -----
+   발열: 판마다 setTimeout 하나 + 시간 막대(CSS 한 번). 앱을 내리면 시간도 멈춰요 */
+const IQ2=[{n:4,ops:'+',mx:9,len:[3,3,5],ms:60000},{n:4,ops:'+−',mx:9,len:[3,5,5],ms:75000},{n:5,ops:'+−',mx:9,len:[3,5,5,7],ms:120000},{n:5,ops:'+−×',mx:9,len:[3,5,5,7],ms:150000},{n:6,ops:'+−×',mx:9,len:[3,5,5,7],ms:180000}],IQ2_W=[1,1.2,1.4,1.6,1.8];
+let IQF=null;
+function iq2Open(){const d=iqDay();
+  if(iqLeft()<=0){if(d.x>=1){modal('<h2>오늘 IQ 도전 끝!</h2><p class="c">오늘은 4번 다 했어요. 내일 다시 도전해요.</p><p class="c mut">내 최고 IQ '+(P.iq||'-')+'</p><div class="row"><button class="btn pri" id="byN">닫기</button></div>');$('byN').onclick=closeModal;return}
+    modal('<h2>오늘 3번 다 했어요</h2><p class="c">IQ 도전은 하루 3번이에요.<br>'+(adsRemoved()?'광고 제거 혜택으로 한 번 더 할 수 있어요.':'짧은 광고를 보면 한 번 더 할 수 있어요.')+'</p><div class="row"><button class="btn pri" id="iqAd">'+(adsRemoved()?'한 번 더':'📺 광고 보고 한 번 더')+'</button><button class="btn" id="byN">내일 할게요</button></div>');
+    $('byN').onclick=closeModal;$('iqAd').onclick=()=>{const ok=()=>{d.x=1;save();closeModal();iq2Open()};if(adsRemoved())return ok();rewarded('iq',r=>{if(r)ok();else{closeModal();note('광고를 불러오지 못했어요')}})};return}
+  modal('<div class="c" style="font-size:42px">🧠</div><h2>IQ 도전</h2><p class="c">다 채우기 <b>5판</b> · 4×4에서 6×6까지 점점 어려워져요.<br>판마다 <b>시간 제한</b>이 있어요 (1분 ~ 3분).</p><p class="c mut" style="font-size:13.5px">많이 채울수록, 빠를수록, 실수가 적을수록 IQ가 높아요. 힌트는 없어요.<br>재미로 보는 점수예요.</p><p class="c" style="color:var(--num)">오늘 남은 도전 '+iqLeft()+'번'+(P.iq?' · 내 최고 IQ '+P.iq:'')+'</p><div class="row"><button class="btn pri" id="iqGo2">시작!</button><button class="btn" id="byN">닫기</button></div>');
+  $('byN').onclick=closeModal;$('iqGo2').onclick=()=>{closeModal();iqDay().n++;save();IQF={i:0,res:[]};iq2Board()}}
+function iq2Board(){const i=IQF.i,cfg=IQ2[i];try{flGStop()}catch(_){}
+  FL={mode:'iq',meta:{i},seed:0,cfg,run:{board:1,score:0,combo:0,bestCombo:0,hearts:3,cont:0,undo:0,undoAd:0,hint:0,hintAd:0,hist:[],miss:0},got:[],t0:performance.now(),acc:0};
+  Object.assign(FL,flMake0(cfg));flPath=[];flDrag=false;show('fill');flDraw();flMsg('<b>'+(i+1)+'번째 판</b> · '+cfg.n+'×'+cfg.n+' · '+(cfg.ms/1000)+'초');iq2Run(cfg.ms)}
+function flMake0(o){const c0=flCfg;flCfg=()=>o;try{return flMake(0)}finally{flCfg=c0}}
+function iq2Run(ms){const i=$('flGi'),tot=FL.cfg.ms;FL.left=ms;FL.tS=performance.now();i.style.transition='none';i.style.width=(100*ms/tot)+'%';void i.offsetWidth;i.style.transition='width '+ms+'ms linear';i.style.width='0';
+  clearTimeout(FL.iqTo);FL.iqTo=setTimeout(()=>iq2End(true),ms)}
+function iq2Pause(){if(!FL||FL.mode!=='iq'||FL.over||!FL.iqTo)return;clearTimeout(FL.iqTo);FL.iqTo=0;FL.left=Math.max(0,FL.left-(performance.now()-FL.tS));const i=$('flGi'),w=getComputedStyle(i).width;i.style.transition='none';i.style.width=w}
+document.addEventListener('visibilitychange',()=>{if(!FL||FL.mode!=='iq'||FL.over)return;if(document.hidden)iq2Pause();else if(!FL.iqTo&&$('ov').hidden)iq2Run(FL.left)});
+function iq2End(timeout){if(!FL||FL.mode!=='iq'||FL.over)return;iq2Pause();FL.over=1;flDrag=false;flPath=[];const N=FL.n*FL.n,cells=FL.got.reduce((a,x)=>a+x.p.length,0),used=FL.cfg.ms-FL.left;
+  IQF.res.push({f:cells/N,t:used,lim:FL.cfg.ms,m:FL.run.miss,ok:!timeout});
+  if(timeout){try{sLose()}catch(_){}toast('시간 끝','var(--fg)',cells+'/'+N+'칸')}else{try{sBig()}catch(_){}toast(PRAISE_LAST[0],'var(--ok)',Math.round(used/1000)+'초')}
+  flMsg(timeout?'시간 끝! '+cells+'/'+N+'칸 채웠어요':'<b style="color:var(--ok)">다 채웠어요!</b>');flDraw();IQF.i++;setTimeout(()=>{if(!IQF||!FL||FL.mode!=='iq')return;if(IQF.i<IQ2.length)iq2Board();else iq2Result()},1500)}
+function iq2Calc(res){let s=0,w=0;res.forEach((r,k)=>{const sp=r.ok?1-.5*(r.t/r.lim):.45,pen=Math.min(.3,.05*r.m);s+=IQ2_W[k]*Math.max(0,r.f*sp-pen*r.f);w+=IQ2_W[k]});return Math.round(70+80*Math.min(1,s/w/.9))}
+function iq2Top(iq){const z=(iq-100)/15,t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))),up=z>0?p:1-p;const v=up*100;return v<1?Math.max(.1,Math.round(v*10)/10):Math.round(v)}
+function iq2Result(){const iq=iq2Calc(IQF.res),top=iq2Top(iq),nb=iq>(P.iq||0);if(nb)P.iq=iq;const c=cmP();c.iq=Math.max(c.iq||0,iq);try{cmDay()}catch(_){}P.games=(P.games||0)+1;try{recAdd('iq',{v:iq,ok:IQF.res.filter(r=>r.ok).length})}catch(_){}save();try{syncOnline()}catch(_){}
+  const rows=IQF.res.map((r,k)=>'<span>'+(k+1)+'판 '+IQ2[k].n+'×'+IQ2[k].n+'</span><b>'+(r.ok?'✓ '+Math.round(r.t/1000)+'초':Math.round(r.f*100)+'% 채움')+(r.m?' · 실수 '+r.m:'')+'</b>').join('');
+  modal('<h2>'+(nb?'🎉 IQ 새 기록!':'IQ 도전 결과')+'</h2><div class="big">IQ '+iq+'</div><p class="c" style="font-family:var(--fd);font-size:20px;color:var(--op);margin:0">상위 '+top+'%</p><p class="c mut" style="font-size:12.5px">재미로 보는 점수예요</p><div class="kv">'+rows+'<span>내 최고 IQ</span><b>'+P.iq+'</b></div>'+
+    '<div class="row"><button class="btn pri" id="iqSh">자랑하기</button>'+(iqLeft()>0||!iqDay().x?'<button class="btn" id="iqRe">다시 도전</button>':'')+'<button class="btn" id="byN">홈으로</button></div>');
+  $('iqSh').onclick=()=>shareText('브레인 별셈 IQ 도전 🧠\n내 IQ '+iq+' (상위 '+top+'%)\n다 채우기 5판, 나보다 높게 나올 수 있어요?\n'+STORE_URL);
+  if($('iqRe'))$('iqRe').onclick=()=>{closeModal();FL=null;IQF=null;iq2Open()};$('byN').onclick=()=>{closeModal();FL=null;IQF=null;goHome()}}
+const _pz72i=flPzWin;flPzWin=function(){if(FL&&FL.mode==='iq')return iq2End(false);return _pz72i.apply(this,arguments)};
+const _dr72i=flDraw;flDraw=function(){_dr72i.apply(this,arguments);try{if(!FL||FL.mode!=='iq')return;const N=FL.n*FL.n,cells=FL.got.reduce((a,x)=>a+x.p.length,0);
+  $('flH').style.display='none';const g=document.querySelector('#fill .flg');if(g)g.style.visibility='';
+  $('flScore').textContent=(FL.meta.i+1)+' / 5';$('flBestL').textContent='🧠 IQ 도전';$('flBest').textContent=P.iq?'최고 IQ '+P.iq:'첫 도전!';$('flTitle').textContent='이번 판 '+cells+'/'+N+'칸';
+  $('flHp').innerHTML='<span style="font-size:15px;color:var(--fg)">실수 '+FL.run.miss+'</span>';$('flCombo').textContent=''}catch(e){}};
+const _lh72i=flLoseHeart;flLoseHeart=function(){if(FL&&FL.mode==='iq'){FL.run.miss++;try{sLose();buzz(30)}catch(_){}flDraw();return false}return _lh72i.apply(this,arguments)};
+const _ms72i=flMsg;flMsg=function(h){if(FL&&FL.mode==='iq')h=String(h).replace(/ · <span style="color:#f5b301">★ −1<\/span>/,' · 실수 +1');return _ms72i.call(this,h)};
+const _fm72i=flMenu;flMenu=function(){if(!FL||FL.mode!=='iq')return _fm72i.apply(this,arguments);if(FL.over)return;iq2Pause();
+  modal('<h2>IQ 도전을 그만할까요?</h2><p class="c">그만하면 오늘 도전 1번이 사라져요.</p><div class="row"><button class="btn pri" id="qNo">계속하기</button><button class="btn" id="qYes">그만하기</button></div>');
+  $('qNo').onclick=()=>{closeModal();if(FL&&!FL.over)iq2Run(FL.left)};$('qYes').onclick=()=>{closeModal();clearTimeout(FL.iqTo);FL=null;IQF=null;goHome()}};
+(function(){try{$('fhDy').insertAdjacentHTML('afterend','<button class="mode fh" id="fhIq"><span class="ic" style="background:#7950f2;color:#fff">🧠</span><span class="tx"><b>IQ 도전</b><span id="fhIqT"></span></span><span class="rt" id="fhIqR"></span></button>');
+  $('fhIq').onclick=()=>{try{sTap()}catch(_){}iq2Open()};
+  const up=()=>{try{const l=iqLeft();$('fhIqT').textContent='다 채우기 5판 · 4×4→6×6 · '+(l?'오늘 '+l+'번 남음':(iqDay().x?'내일 또 만나요':'광고 보고 1번 더'));$('fhIqR').innerHTML=P.iq?'최고<br><b>IQ '+P.iq+'</b>':''}catch(e){}};
+  const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);up();return r};up();
+  $('fhFrT').textContent='같은 판을 동시에 · 5판 동안 많이 채우면 승리'}catch(e){}})();
 </script>
 
 </body></html>
