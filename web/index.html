@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.7"</script>
+<script>window.APP_VERSION="7.8"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2938,6 +2938,9 @@ const _dr77=flDraw;flDraw=function(){_dr77.apply(this,arguments);try{const sc=$(
   const want=Math.max(220,Math.min(full,avail));if(Math.abs(want-cur)>4){wr.style.width=want+'px';_dr77.apply(this,arguments)}}catch(e){}};
 window.addEventListener('resize',()=>{try{if(FL&&!$('fill').hidden)flDraw()}catch(e){}});
 document.body.insertAdjacentHTML('beforeend','<style>#fill .flhd{padding:4px 8px 0}#fill #flMenu{width:40px;height:40px}#fill .flcur{margin-top:-10px}#fill #flScore{font-size:36px}#fill #flHp{font-size:19px;line-height:1.2}#fill .flsub{font-size:12px}#fill .flg{margin:3px 6px;height:8px}#fill #flT{margin:4px 0;gap:5px}#fill .flt{font-size:18px;padding:2px 10px}#fill #flBig{height:56px}#fill #flExp{font-size:13px;min-height:16px}#fill #flVal{font-size:38px}#fill #flB{margin:4px auto}#fill .flbtn{margin-top:2px}#fill .flbtn .btn{padding:10px 8px;font-size:15px;min-width:64px}#fill #flMsg{min-height:22px!important;font-size:13.5px;margin:4px 0 0!important}</style>');
+
+/* ===== 7.8 (젠다 12-07): ↶ 되돌리기 = 아직 안 놓은 길을 한 번에 다 지워요 (한 칸씩 아님). 놓은 길은 그대로 ===== */
+$('flBk').onclick=()=>flClear();
 </script>
 
 </body></html>
