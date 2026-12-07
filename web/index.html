@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.9"</script>
+<script>window.APP_VERSION="7.10"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2949,6 +2949,15 @@ const _ms79=flMsg;flMsg=function(h){_ms79.call(this,h);try{const t=String(h).rep
   if(hd&&cur){hd.insertBefore(cur,$('flMenu'))}if(mid&&sub)mid.appendChild(sub);
   document.body.insertAdjacentHTML('beforeend','<style>#fill #flMsg{display:none!important}#fill .flhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px 0}#fill #flMenu{justify-self:end}#fill .flcur{margin:0}#fill #flScore{font-size:34px}#fill #flBestW b{font-size:17px}#fill .flmid{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:-2px}#fill #flHp{display:inline-block;font-size:17px}#fill .flsub{font-size:12.5px}#fill #flBig{height:50px}#fill #flVal{font-size:34px}#fill #flExp:empty{min-height:0}#fill .flbtn{margin-top:6px}#fill.scr{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:0;padding-left:8px!important;padding-right:8px!important;box-sizing:border-box}</style>');
   const _d=flDraw;flDraw=function(){_d.apply(this,arguments);try{if(!flPath.length)$('flExp').textContent=''}catch(e){}};})();
+
+/* ===== 7.10 (젠다 12-07): 합계가 "?"로 나오던 것 → 실제 값과 이유를 보여줘요 (예: 6 − 7 × 3 = −3, 계산 중 0보다 작아져요).
+   규칙은 그대로: 계산하는 동안 0보다 작아지거나 99를 넘거나, ÷가 나누어떨어지지 않으면 목표가 될 수 없어요. 발열: 누를 때만 계산 ===== */
+function flRaw(vals){let v=vals[0],why='';for(let k=1;k+1<vals.length;k+=2){const op=vals[k],b=vals[k+1];
+  if(op==='÷'){if(!b||v%b!==0){why=why||'나누어떨어지지 않아요';v=v/b}else v=v/b}else v=op==='+'?v+b:op==='−'?v-b:v*b;
+  if(!why&&v<0)why='계산 중 0보다 작아져요';if(!why&&v>99)why='계산 중 99를 넘어요'}
+  return {v:Number.isInteger(v)?v:Math.round(v*10)/10,why}}
+const _dr710=flDraw;flDraw=function(){_dr710.apply(this,arguments);try{const p=flPath;if(!p.length)return;const vals=p.map(i=>FL.V[i]);if(typeof vals[vals.length-1]!=='number')return;
+  if(flEval(vals)!=null)return;const r=flRaw(vals),b=$('flVal');b.textContent=String(r.v).replace('-','−');b.className='no';$('flExp').innerHTML=vals.join(' ')+' <span style="color:var(--hot)">· '+r.why+'</span>'}catch(e){}};
 </script>
 
 </body></html>
