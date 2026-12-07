@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.5"</script>
+<script>window.APP_VERSION="7.6"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2914,6 +2914,22 @@ iq2Calc=function(res){let s=0,w=0;res.forEach((r,k)=>{const sp=Math.max(.3,1-.5*
 flUp=function(){if(!flDrag)return;flDrag=false;if(!FL)return;flDraw()};
 (function(){const x=$('flX');if(x)x.style.display='none'})();
 const _ms75=flMsg;flMsg=function(h){h=String(h).replace(' ✓ 놓기 또는 끝 칸을 한 번 더 눌러요',' 확실하면 <b>✓ 놓기</b>를 눌러요');return _ms75.call(this,h)};
+
+/* ===== 7.6 (젠다 12-07): 스도쿠처럼 메모. ✏️ 메모를 켜고 칸을 누르면 작은 ✕ 표시(길이 아닐 것 같은 칸), 다시 누르면 지워져요.
+   규칙에는 영향 없음(✕ 칸도 길로 쓸 수 있어요). 놓은 길 칸의 ✕는 안 보여요. 새 판이 되면 지워져요.
+   발열: 누를 때만 그려요 ===== */
+let flMemoOn=false;
+function flMemoBtn(){const b=$('flMemo');if(b){b.classList.toggle('on',flMemoOn);b.textContent=flMemoOn?'✏️ 메모 켬':'✏️ 메모'}}
+function flMemoToggle(){flMemoOn=!flMemoOn;try{sTap()}catch(_){}flMemoBtn();if(FL)flMsg(flMemoOn?'메모 켬: 길이 아닐 것 같은 칸을 눌러 ✕ 표시 (다시 누르면 지워요)':'메모 끔: 다시 길을 그려요')}
+const _dn76=flDown;flDown=function(e){if(!flMemoOn)return _dn76.apply(this,arguments);if(!FL||FL.over||FL.lock)return;const i=flCell(e.clientX,e.clientY);if(i<0)return;
+  if(flOwner(i)>=0){note('이미 놓은 길이에요');return}FL.memo=FL.memo||{};if(FL.memo[i])delete FL.memo[i];else FL.memo[i]=1;try{sTap()}catch(_){}flDraw()};
+const _nb76=flNewBoard;flNewBoard=function(){if(FL)FL.memo={};return _nb76.apply(this,arguments)};
+const _dr76=flDraw;flDraw=function(){_dr76.apply(this,arguments);try{if(!FL||!FL.memo)return;const n=FL.n,cs=FL.cs,gp=6,bd=$('flB'),on=new Set(flPath);let h='';
+  for(const k in FL.memo){const i=+k;if(flOwner(i)>=0||on.has(i))continue;h+='<span class="flm" style="left:'+((i%n)*(cs+gp)+cs-Math.round(cs*.36))+'px;top:'+(((i/n)|0)*(cs+gp)+2)+'px;font-size:'+Math.round(cs*.3)+'px">✕</span>'}
+  if(h)bd.insertAdjacentHTML('beforeend',h)}catch(e){}};
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.flm{position:absolute;color:var(--hot);font-weight:700;pointer-events:none;line-height:1;opacity:.85}#flMemo.on{background:var(--op);color:#fff;border-color:var(--op)}</style>');
+  const ok=$('flOk');if(ok){ok.insertAdjacentHTML('beforebegin','<button class="btn" id="flMemo">✏️ 메모</button>');$('flMemo').onclick=flMemoToggle}
+  const _gh=goHome;goHome=function(){flMemoOn=false;flMemoBtn();return _gh.apply(this,arguments)}})();
 </script>
 
 </body></html>
