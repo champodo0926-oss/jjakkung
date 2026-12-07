@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.6"</script>
+<script>window.APP_VERSION="7.7"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2930,6 +2930,14 @@ const _dr76=flDraw;flDraw=function(){_dr76.apply(this,arguments);try{if(!FL||!FL
 (function(){document.body.insertAdjacentHTML('beforeend','<style>.flm{position:absolute;color:var(--hot);font-weight:700;pointer-events:none;line-height:1;opacity:.85}#flMemo.on{background:var(--op);color:#fff;border-color:var(--op)}</style>');
   const ok=$('flOk');if(ok){ok.insertAdjacentHTML('beforebegin','<button class="btn" id="flMemo">✏️ 메모</button>');$('flMemo').onclick=flMemoToggle}
   const _gh=goHome;goHome=function(){flMemoOn=false;flMemoBtn();return _gh.apply(this,arguments)}})();
+
+/* ===== 7.7 (젠다 12-07 폰 화면): 판·버튼이 화면 아래로 잘림 → 머리 부분을 줄이고, 화면 높이에 맞춰 판 크기를 줄여요(스크롤 없이 다 보이게).
+   발열: 크기 계산은 다시 그릴 때만 ===== */
+const _dr77=flDraw;flDraw=function(){_dr77.apply(this,arguments);try{const sc=$('fill'),bd=$('flB'),wr=bd.parentElement;if(sc.hidden)return;
+  const other=sc.scrollHeight-bd.offsetHeight,avail=Math.floor(window.innerHeight-other-6),cur=wr.clientWidth,full=Math.min(window.innerWidth*.92,420);
+  const want=Math.max(220,Math.min(full,avail));if(Math.abs(want-cur)>4){wr.style.width=want+'px';_dr77.apply(this,arguments)}}catch(e){}};
+window.addEventListener('resize',()=>{try{if(FL&&!$('fill').hidden)flDraw()}catch(e){}});
+document.body.insertAdjacentHTML('beforeend','<style>#fill .flhd{padding:4px 8px 0}#fill #flMenu{width:40px;height:40px}#fill .flcur{margin-top:-10px}#fill #flScore{font-size:36px}#fill #flHp{font-size:19px;line-height:1.2}#fill .flsub{font-size:12px}#fill .flg{margin:3px 6px;height:8px}#fill #flT{margin:4px 0;gap:5px}#fill .flt{font-size:18px;padding:2px 10px}#fill #flBig{height:56px}#fill #flExp{font-size:13px;min-height:16px}#fill #flVal{font-size:38px}#fill #flB{margin:4px auto}#fill .flbtn{margin-top:2px}#fill .flbtn .btn{padding:10px 8px;font-size:15px;min-width:64px}#fill #flMsg{min-height:22px!important;font-size:13.5px;margin:4px 0 0!important}</style>');
 </script>
 
 </body></html>
