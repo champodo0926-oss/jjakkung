@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.8"</script>
+<script>window.APP_VERSION="7.9"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2934,13 +2934,21 @@ const _dr76=flDraw;flDraw=function(){_dr76.apply(this,arguments);try{if(!FL||!FL
 /* ===== 7.7 (젠다 12-07 폰 화면): 판·버튼이 화면 아래로 잘림 → 머리 부분을 줄이고, 화면 높이에 맞춰 판 크기를 줄여요(스크롤 없이 다 보이게).
    발열: 크기 계산은 다시 그릴 때만 ===== */
 const _dr77=flDraw;flDraw=function(){_dr77.apply(this,arguments);try{const sc=$('fill'),bd=$('flB'),wr=bd.parentElement;if(sc.hidden)return;
-  const other=sc.scrollHeight-bd.offsetHeight,avail=Math.floor(window.innerHeight-other-6),cur=wr.clientWidth,full=Math.min(window.innerWidth*.92,420);
-  const want=Math.max(220,Math.min(full,avail));if(Math.abs(want-cur)>4){wr.style.width=want+'px';_dr77.apply(this,arguments)}}catch(e){}};
+  const rb=document.querySelector('#fill .flbtn').getBoundingClientRect().bottom,other=rb-sc.getBoundingClientRect().top-wr.offsetHeight,avail=Math.floor(window.innerHeight-other-10),cur=wr.clientWidth,cs0=getComputedStyle(sc),full=Math.min(sc.clientWidth-parseFloat(cs0.paddingLeft)-parseFloat(cs0.paddingRight)-4,480);
+  const want=Math.max(220,Math.min(full,avail));wr.style.maxWidth='none';if(Math.abs(want-cur)>4){wr.style.width=want+'px';_dr77.apply(this,arguments)}}catch(e){}};
 window.addEventListener('resize',()=>{try{if(FL&&!$('fill').hidden)flDraw()}catch(e){}});
 document.body.insertAdjacentHTML('beforeend','<style>#fill .flhd{padding:4px 8px 0}#fill #flMenu{width:40px;height:40px}#fill .flcur{margin-top:-10px}#fill #flScore{font-size:36px}#fill #flHp{font-size:19px;line-height:1.2}#fill .flsub{font-size:12px}#fill .flg{margin:3px 6px;height:8px}#fill #flT{margin:4px 0;gap:5px}#fill .flt{font-size:18px;padding:2px 10px}#fill #flBig{height:56px}#fill #flExp{font-size:13px;min-height:16px}#fill #flVal{font-size:38px}#fill #flB{margin:4px auto}#fill .flbtn{margin-top:2px}#fill .flbtn .btn{padding:10px 8px;font-size:15px;min-width:64px}#fill #flMsg{min-height:22px!important;font-size:13.5px;margin:4px 0 0!important}</style>');
 
 /* ===== 7.8 (젠다 12-07): ↶ 되돌리기 = 아직 안 놓은 길을 한 번에 다 지워요 (한 칸씩 아님). 놓은 길은 그대로 ===== */
 $('flBk').onclick=()=>flClear();
+
+/* ===== 7.9 (젠다 12-07): 판을 크게. 맨 아래 안내 글 없앰(중요한 말은 잠깐 뜨는 알림으로), 위쪽을 한 줄로 모음:
+   [👑 최고] [현재 점수] [⚙] / [♥♥♥ · 3판]. 남는 높이를 모두 판에 줘요. 발열: 바뀐 계산 없음 ===== */
+const _ms79=flMsg;flMsg=function(h){_ms79.call(this,h);try{const t=String(h).replace(/<[^>]+>/g,'');if(/막혔어요|기다리는|시간 끝/.test(t))note(t.length>40?t.slice(0,40)+'…':t)}catch(e){}};
+(function(){const hd=document.querySelector('#fill .flhd'),cur=document.querySelector('#fill .flcur'),mid=document.querySelector('#fill .flmid'),sub=$('flSub');
+  if(hd&&cur){hd.insertBefore(cur,$('flMenu'))}if(mid&&sub)mid.appendChild(sub);
+  document.body.insertAdjacentHTML('beforeend','<style>#fill #flMsg{display:none!important}#fill .flhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px 0}#fill #flMenu{justify-self:end}#fill .flcur{margin:0}#fill #flScore{font-size:34px}#fill #flBestW b{font-size:17px}#fill .flmid{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:-2px}#fill #flHp{display:inline-block;font-size:17px}#fill .flsub{font-size:12.5px}#fill #flBig{height:50px}#fill #flVal{font-size:34px}#fill #flExp:empty{min-height:0}#fill .flbtn{margin-top:6px}#fill.scr{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:0;padding-left:8px!important;padding-right:8px!important;box-sizing:border-box}</style>');
+  const _d=flDraw;flDraw=function(){_d.apply(this,arguments);try{if(!flPath.length)$('flExp').textContent=''}catch(e){}};})();
 </script>
 
 </body></html>
