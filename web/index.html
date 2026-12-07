@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.4"</script>
+<script>window.APP_VERSION="7.5"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2908,6 +2908,12 @@ iq2Calc=function(res){let s=0,w=0;res.forEach((r,k)=>{const sp=Math.max(.3,1-.5*
   const msg=$('flMsg');msg.parentElement.insertBefore(row,msg);msg.style.minHeight='40px';msg.style.margin='6px 0 0';
   $('flBk').onclick=flBack;$('flX').onclick=flClear;$('flOk').onclick=flOk;
 })();
+
+/* ===== 7.5 (젠다 12-07): 놓기는 ✓ 놓기 버튼으로만 (확신이 들 때 누르기). 손을 떼거나 끝 칸을 다시 눌러도 안 놓여요.
+   ✕ 지우기 버튼 없앰 → ↶ 되돌리기 하나(아직 안 놓은 길만 한 칸씩, 놓은 길은 못 되돌려요) ===== */
+flUp=function(){if(!flDrag)return;flDrag=false;if(!FL)return;flDraw()};
+(function(){const x=$('flX');if(x)x.style.display='none'})();
+const _ms75=flMsg;flMsg=function(h){h=String(h).replace(' ✓ 놓기 또는 끝 칸을 한 번 더 눌러요',' 확실하면 <b>✓ 놓기</b>를 눌러요');return _ms75.call(this,h)};
 </script>
 
 </body></html>
