@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.0"</script>
+<script>window.APP_VERSION="7.1"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2292,7 +2292,7 @@ function cpHow(){const p=cpParts(),raw=cpRaw();
   $('cpBack').onclick=()=>cpOpen(cpTab);$('byN').onclick=closeModal}
 let cpTab='f';
 async function cpOpen(tb){cpTab=tb;const mk=monthKey(),me=cpScore();
-  const head='<h2>🏆 '+(+mk.slice(5))+'월 랭킹</h2><div class="seg" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px"><button id="cpF" class="'+(tb==='f'?'on':'')+'">친구</button><button id="cpA" class="'+(tb==='a'?'on':'')+'">전체</button><button id="cpX" class="'+(tb==='x'?'on':'')+'">다 채우기</button></div>';
+  const head='<h2>🏆 '+(+mk.slice(5))+'월 랭킹</h2><div class="seg" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px"><button id="cpF" class="'+(tb==='f'?'on':'')+'">친구</button><button id="cpA" class="'+(tb==='a'?'on':'')+'">전체</button><button id="cpX" class="'+(tb==='x'?'on':'')+'">도전</button></div>';
   const foot='<div class="lr me pin" id="cpMe" style="cursor:pointer"><span class="k">나</span><span class="nm">내 종합 점수<small>눌러서 점수 계산 보기</small></span><span class="v">'+me+'점</span></div><div class="row"><button class="btn" id="byN">닫기</button></div>';
   const show=body=>{modal(head+'<div class="lb" style="max-height:48vh;overflow:auto">'+body+'</div>'+foot);
     $('cpF').onclick=()=>cpOpen('f');$('cpA').onclick=()=>cpOpen('a');$('cpX').onclick=()=>cpOpen('x');$('cpMe').onclick=cpHow;$('byN').onclick=closeModal};
@@ -2308,7 +2308,7 @@ async function cpOpen(tb){cpTab=tb;const mk=monthKey(),me=cpScore();
   rows.forEach(r=>{if(r.id===ME){r.sc=me;r.b=cpRaw();try{r.r=rkIdx(rkPts())}catch(e){}}});
   if(tb==='x')rows.forEach(r=>{r.sc=r.id===ME?flP().mb.v:(r.fb||0);r.b=null});
   rows=rows.filter(r=>r.id===ME||(r.sc||0)>0||tb==='f').sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,100);
-  const sub=r=>Array.isArray(r.b)?'단계 '+r.b[0]+' · IQ '+(r.b[1]||'-')+' · 미션 '+r.b[2]+' · 출석 '+r.b[3]+' · 한판 '+r.b[4]+'점':'';
+  const sub=r=>Array.isArray(r.b)?'챕터 '+r.b[0]+' · 도전 '+(r.b[1]||0).toLocaleString('ko-KR')+' · 데일리 '+r.b[2]+' · 출석 '+r.b[3]+' · 한판 '+r.b[4]+'점':'';
   let body=rows.map((r,i)=>'<div class="lr'+(r.id===ME?' me':'')+'"><span class="k">'+(i<3&&(r.sc||0)>0?'<span style="font-size:22px">'+['🥇','🥈','🥉'][i]+'</span>':i+1)+'</span><span class="nm">'+esc(r.n||r.nick||'?')+(typeof r.r==='number'&&RK[r.r]?' <span style="font-size:12.5px;color:var(--num)">'+RK_MEDAL(r.r)+' '+rkName(r.r)+'</span>':'')+'<small style="display:block;white-space:normal">'+sub(r)+'</small></span><span class="v">'+(r.sc||0).toLocaleString('ko-KR')+'점</span></div>').join('');
   if(tb==='f'&&rows.length<=1)body+='<p class="mut c" style="margin-top:8px">한판 승부를 해 본 친구가 여기에 나와요.<br>친구를 초대해서 한 판 해 보세요!</p>';
   show(body)}
@@ -2642,7 +2642,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&ftT.length
   document.body.insertAdjacentHTML('beforeend','<style>.flhd{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 0}#flBestW small{display:block;font-size:12px;color:var(--mute)}#flBestW b{font-family:var(--fd);font-weight:400;font-size:20px;color:#d9a400}#flMenu{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:22px;color:var(--fg)}.flcur{text-align:center;margin-top:-6px}#flScore{font-family:var(--fd);font-weight:400;font-size:44px;color:var(--num);line-height:1.1}.flsub{text-align:center;font-size:13px;color:var(--mute)}.flsub b{color:var(--fg)}#flBestW.nb b,#flBestW.nb small{color:var(--ok)}.flmid{text-align:center}#flHp{display:block;font-size:22px;letter-spacing:2px;color:var(--hot)}#flHp.hit{animation:flhit .45s 1}@keyframes flhit{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}#flCombo{font-family:var(--fd);color:var(--hot);font-size:15px}#flU{display:none}</style>');
   /* 블록 블라스트처럼 단순한 머리: 왼쪽 👑 최고 점수, 가운데 큰 현재 점수, 오른쪽 ⚙ 메뉴 */
   const sc=document.querySelector('#fill .flsc'),top=document.querySelector('#fill .top');
-  if(sc){sc.outerHTML='<div class="flhd"><div id="flBestW"><small id="flBestL">최고 점수</small><b>👑 <span id="flBest">0</span></b></div><button id="flMenu" aria-label="메뉴">⚙</button></div><div class="flcur"><b id="flScore">0</b></div><div class="flmid"><span id="flHp"></span><span id="flCombo"></span></div><div class="flsub" id="flSub"></div>';
+  if(sc){sc.outerHTML='<div class="flhd"><div id="flBestW"><small id="flBestL">최고 점수</small><b><span id="flCrown">👑 </span><span id="flBest">0</span></b></div><button id="flMenu" aria-label="메뉴">⚙</button></div><div class="flcur"><b id="flScore">0</b></div><div class="flmid"><span id="flHp"></span><span id="flCombo"></span></div><div class="flsub" id="flSub"></div>';
     const sub=$('flSub');sub.append($('flTitle'),document.createTextNode(' · 합계 '),$('flSum'));if(top)top.hidden=true}
   $('flMenu').onclick=()=>flMenu();
   /* 홈: 다 채우기를 맨 위 메인 카드로 */
@@ -2653,6 +2653,120 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&ftT.length
   /* 앱을 켜면 바로 다 채우기 (처음이면 방법 안내부터) */
   if(!P.seen){P.seen=1;P.guided=1;save()}
   show('fill');flStart();if(!P.flTut)setTimeout(()=>flTut(true),200);
+})();
+
+/* ===== 7.1 (젠다 12-07): 다 채우기로 메뉴 통일 — 도전(끝없는) · 챕터 · 데일리 챌린지 · 한판 승부 · 랭킹.
+   챕터: 정해진 판 20개씩 8챕터, 차례로 열림, 실수·힌트 없이 깨면 ★3. 데일리 챌린지: 날마다 모두 같은 판, 달력 도장 + 연속 일수.
+   퍼즐 판(챕터·데일리)은 하트 없이 끝까지 풀 수 있어요(실수하면 ★ 하나씩 줄어요). 콤보 게이지 없음.
+   발열: 화면에 도는 타이머 없음(데일리 시간은 시작·끝 시각 차이만, 앱을 내리면 멈춤). 판 만들기·막힘 계산은 누를 때만 ===== */
+const CH=[['🌱','새싹',4,'+',[[3,3,5],[3,5,5],[3,5,5]]],['🌿','풀잎',4,'+−',[[3,3,5],[3,5,5],[3,5,5]]],['🌳','나무',5,'+',[[3,5,5],[3,5,5,7],[5,5,7]]],['⛰️','언덕',5,'+−',[[3,5,5],[3,5,5,7],[5,5,7]]],
+  ['🏔️','산',5,'+−×',[[3,5,5],[3,5,5,7],[5,5,7]]],['🌙','달',6,'+−',[[3,5,5,7],[5,5,7],[5,7,7]]],['⭐','별',6,'+−×',[[3,5,5,7],[5,5,7],[5,7,7]]],['🌌','은하',6,'+−×',[[5,5,7],[5,7,7],[5,7,9]]]];
+const CH_N=20;
+function chCfg(c,l){const h=CH[c-1];return{n:h[2],ops:h[3],mx:9,len:h[4][Math.min(2,(l-1)/7|0)]}}
+function flMakeSeed(o,seed){const r0=Math.random,c0=flCfg;Math.random=mul(seed);flCfg=()=>o;try{return flMake(0)}finally{Math.random=r0;flCfg=c0}}
+function fcP(){P.fc=P.fc||{s:{}};return P.fc}
+function fdP(){P.fd=P.fd||{d:{}};return P.fd}
+function chDone(c){const s=fcP().s;let n=0;for(let l=1;l<=CH_N;l++)if(s[c+'-'+l])n++;return n}
+function chOpenOk(c,l){if(TEST_UNLOCK_ALL)return true;const s=fcP().s;if(l>1)return !!s[c+'-'+(l-1)];return c===1||chDone(c-1)>=CH_N}
+function chCur(){for(let c=1;c<=CH.length;c++)if(chDone(c)<CH_N)return c;return CH.length}
+function chTotal(){return Object.keys(fcP().s).length}
+const dyDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+function dyCfg(k){const w=dyDate(k).getDay();return w===1||w===2?{n:5,ops:'+',mx:9,len:[3,5,5,7],lab:'쉬움'}:w===3||w===4?{n:5,ops:'+−',mx:9,len:[3,5,5,7],lab:'보통'}:w===5?{n:5,ops:'+−×',mx:9,len:[3,5,5,7],lab:'조금 어려움'}:{n:6,ops:'+−',mx:9,len:[3,5,5,7],lab:'어려움'}}
+function dyStreak(){const d=fdP().d,t=new Date();let n=0;const key=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!d[key(t)])t.setDate(t.getDate()-1);while(d[key(t)]){n++;t.setDate(t.getDate()-1)}return n}
+const flStarS=s=>'<span style="color:#f5b301">'+'★'.repeat(s)+'</span><span style="color:var(--line)">'+'★'.repeat(3-s)+'</span>';
+const flTime=ms=>{const s=Math.round(ms/1000);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+/* 퍼즐 판 시작 */
+function flPz(mode,cfg,seed,meta){try{flGStop()}catch(_){}const keepAcc=FL&&FL.mode===mode&&FL.seed===seed&&!FL.over?FL.acc+(FL.t0?performance.now()-FL.t0:0):0;
+  FL={mode,meta,seed,cfg,run:{board:1,score:0,combo:0,bestCombo:0,hearts:3,cont:0,undo:0,undoAd:0,hint:1,hintAd:3,hist:[],miss:0},got:[],t0:performance.now(),acc:keepAcc};
+  Object.assign(FL,flMakeSeed(cfg,seed));flPath=[];show('fill');flDraw();flMsg(mode==='dy'?'오늘은 모두 같은 판이에요. 천천히 풀어도 돼요!':'목표를 모두 만들고 <b>모든 칸</b>을 한 번씩 써요')}
+function chPlay(c,l){fcP().last=[c,l];save();flPz('ch',chCfg(c,l),hashStr('fc'+c+'-'+l),{c,l})}
+function dyPlay(){const k=todayKey();flPz('dy',dyCfg(k),hashStr('fd'+k),{k})}
+function flPzStars(){const R=FL.run;return 3-Math.min(2,R.miss+(1-R.hint)+(3-R.hintAd))}
+/* 기존 함수에 모드 나누기 */
+const _gr71=flGRun;flGRun=function(){if(FL&&FL.mode)return;return _gr71.apply(this,arguments)};
+const _lh71=flLoseHeart;flLoseHeart=function(w){if(!FL||!FL.mode)return _lh71.apply(this,arguments);const R=FL.run;R.miss++;R.combo=0;try{sLose();buzz(40)}catch(_){}
+  const hp=$('flHp');hp.classList.remove('hit');void hp.offsetWidth;hp.classList.add('hit');flDraw();return false};
+const _up71=flUp;flUp=function(){if(!FL||!FL.mode)return _up71.apply(this,arguments);if(!flDrag)return;flDrag=false;const p=flPath;flPath=[];
+  if(p.length>=3&&typeof FL.V[p[p.length-1]]==='number'){const v=flEval(p.map(i=>FL.V[i])),ti=FL.T.findIndex((t,k)=>t===v&&!FL.got.some(g=>g.ti===k));
+    if(ti>=0){flPlace(p,ti,true);FL.run.combo=0;try{sWin()}catch(_){}const left=FL.T.length-FL.got.length;toast(left?PRAISE[Math.min(PRAISE.length-1,FL.got.length-1)]:PRAISE_LAST[0],'var(--num)',FL.got.length+'/'+FL.T.length+' 찾았어요',1);flDraw();flAfter();return}
+    if(v==null){flMsg('계산이 안 되는 길이에요');flDraw();return}
+    flMsg('<span style="color:var(--hot)">'+v+'</span>는 남은 목표에 없어요 · <span style="color:#f5b301">★ −1</span>');flLoseHeart('wrong');return}
+  flDraw()};
+const _af71=flAfter;flAfter=function(){if(!FL||!FL.mode)return _af71.apply(this,arguments);
+  if(FL.got.length===FL.T.length)return flPzWin();const s=flSolve();if(s===null)return flStuck();
+  const left=FL.T.length-FL.got.length,free=FL.n*FL.n-FL.got.reduce((a,g)=>a+g.p.length,0);flMsg('목표 '+left+'개 · 빈 칸 '+free+'개 남았어요')};
+const _st71=flStuck;flStuck=function(){if(!FL||!FL.mode)return _st71.apply(this,arguments);const R=FL.run;let back=0;
+  while(FL.got.length){FL.got.pop();R.hist.pop();back++;if(flSolve()!==null)break}
+  flLoseHeart('stuck');flMsg('<b style="color:var(--hot)">막혔어요!</b> 길 '+back+'개를 되돌렸어요 · <span style="color:#f5b301">★ −1</span>')};
+const _dr71=flDraw;flDraw=function(){_dr71.apply(this,arguments);try{const pz=FL&&FL.mode,g=document.querySelector('#fill .flg');if(g)g.style.visibility=pz?'hidden':'';
+  if(!pz)return;const m=FL.meta,s=flPzStars();$('flCombo').textContent='';$('flHp').innerHTML=flStarS(s);
+  if(FL.mode==='ch'){$('flScore').textContent=m.c+'-'+m.l;$('flBestL').textContent=CH[m.c-1][0]+' '+CH[m.c-1][1]+' 챕터';$('flBest').textContent=chDone(m.c)+' / '+CH_N;$('flTitle').textContent='챕터 '+m.c;}
+  else{const d=dyDate(m.k);$('flScore').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일';$('flBestL').textContent='데일리 챌린지';$('flBest').textContent='🔥 '+dyStreak()+'일';$('flTitle').textContent=FL.cfg.lab||'오늘'}
+  $('flBestW').classList.remove('nb')}catch(e){}};
+const _dr71b=flDraw;flDraw=function(){_dr71b.apply(this,arguments);try{$('flCrown').style.display=FL&&FL.mode?'none':''}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!FL||FL.mode!=='dy'||FL.over)return;if(document.hidden){if(FL.t0){FL.acc+=performance.now()-FL.t0;FL.t0=0}}else if(!FL.t0)FL.t0=performance.now()});
+/* 판 완성 */
+function flPzWin(){const R=FL.run,m=FL.meta,st=flPzStars();FL.over=1;try{sBig()}catch(_){}flMsg('<b style="color:var(--ok);font-size:18px">모든 칸을 다 채웠어요!</b>');flDraw();
+  const c=cmP();try{cmDay()}catch(_){}
+  if(FL.mode==='ch'){const s=fcP().s,key=m.c+'-'+m.l,first=!s[key];s[key]=Math.max(s[key]||0,st);if(first)c.fc=(c.fc||0)+1;P.games=(P.games||0)+1;save();try{syncOnline()}catch(_){}
+    const last=m.l>=CH_N&&m.c>=CH.length,nx=m.l<CH_N?[m.c,m.l+1]:[m.c+1,1];
+    setTimeout(()=>{modal('<div class="c" style="font-size:44px">'+flStarS(st)+'</div><h2>'+m.c+'-'+m.l+' 완성!</h2><p class="c mut">'+(st===3?'실수 없이 완벽해요!':'실수·힌트 없이 풀면 ★3')+'</p>'+(m.l>=CH_N&&!last?'<p class="c"><b style="color:var(--ok)">🎉 '+CH[m.c-1][1]+' 챕터 끝! 다음 챕터가 열렸어요</b></p>':'')+
+      '<div class="row">'+(last?'':'<button class="btn pri" id="chNx">다음 판 ▶</button>')+'<button class="btn'+(last?' pri':'')+'" id="chLs">챕터 목록</button></div>');
+      if($('chNx'))$('chNx').onclick=()=>{closeModal();chPlay(nx[0],nx[1])};$('chLs').onclick=()=>{closeModal();chOpen(m.c)}},700);return}
+  const ms=FL.acc+(FL.t0?performance.now()-FL.t0:0),d=fdP().d,first=!d[m.k];if(first){d[m.k]={t:Math.round(ms),m:R.miss,s:st};c.fd=(c.fd||0)+1}P.games=(P.games||0)+1;save();try{syncOnline()}catch(_){}
+  setTimeout(()=>dyResult(first,ms,st),700)}
+function dyCal(){const t=new Date(),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),d=fdP().d;let h='<div class="dyc">'+'일월화수목금토'.split('').map(x=>'<i>'+x+'</i>').join('');
+  for(let i=0;i<off;i++)h+='<span></span>';for(let k=1;k<=n;k++){const key=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(k).padStart(2,'0'),r=d[key];h+='<span class="'+(r?'on':'')+(k===t.getDate()?' td':'')+'">'+(r?'⭐':k)+'</span>'}
+  return '<p class="c" style="margin:4px 0"><b>'+(mo+1)+'월</b> · 이번 달 '+Object.keys(d).filter(k=>k.startsWith(y+'-'+String(mo+1).padStart(2,'0'))).length+'일 · 🔥 연속 '+dyStreak()+'일</p>'+h+'</div>'}
+const DY_CSS='<style>.dyc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.dyc i{font-style:normal;font-size:12px;color:var(--mute);text-align:center}.dyc span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;background:var(--panel2)}.dyc span:empty{background:none}.dyc span.on{background:#ffe9a8;font-size:16px}.dyc span.td{outline:2px solid var(--num)}</style>';
+function dyResult(first,ms,st){const r=fdP().d[todayKey()]||{t:ms,m:0,s:st};
+  modal(DY_CSS+'<h2>'+(first?'🎉 오늘의 도장 꾹!':'데일리 챌린지')+'</h2><div class="c" style="font-size:30px">'+flStarS(r.s)+'</div><div class="kv"><span>걸린 시간</span><b>'+flTime(r.t)+'</b><span>실수</span><b>'+r.m+'번</b></div>'+dyCal()+
+    '<div class="row"><button class="btn pri" id="dySh">자랑하기</button><button class="btn" id="byN">닫기</button></div>');
+  $('dySh').onclick=()=>{const d=dyDate(todayKey());shareText('브레인 별셈 데일리 챌린지 '+(d.getMonth()+1)+'/'+d.getDate()+'\n'+'⭐'.repeat(r.s)+' '+flTime(r.t)+' · 🔥 '+dyStreak()+'일 연속\n오늘 판은 모두 같아요. 나보다 빨리 풀 수 있어요?\n'+STORE_URL)};
+  $('byN').onclick=()=>{closeModal();if(FL&&FL.mode==='dy'&&FL.over){FL=null;goHome()}}}
+function dyOpen(){const k=todayKey(),done=fdP().d[k];if(done)return dyResult(false,done.t,done.s);const c=dyCfg(k),d=dyDate(k);
+  modal(DY_CSS+'<h2>📅 데일리 챌린지</h2><p class="c">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 · 모두 같은 판 · <b>'+c.lab+'</b> ('+c.n+'×'+c.n+')</p>'+dyCal()+'<p class="c mut" style="font-size:13px">다 풀면 오늘 칸에 ⭐ 도장! 시간은 화면에 안 보여요. 천천히 풀어도 돼요.</p><div class="row"><button class="btn pri" id="dyGo">오늘 판 시작</button><button class="btn" id="byN">닫기</button></div>');
+  $('dyGo').onclick=()=>{closeModal();dyPlay()};$('byN').onclick=closeModal}
+function chOpen(c){c=c||chCur();const s=fcP().s,h=CH[c-1];
+  let tabs='<div class="cht">'+CH.map((x,i)=>{const ok=chOpenOk(i+1,1);return '<button data-c="'+(i+1)+'" class="'+(i+1===c?'on':'')+'"'+(ok?'':' disabled')+'>'+(ok?x[0]:'🔒')+'<small>'+(i+1)+'</small></button>'}).join('')+'</div>';
+  let g='<div class="chg">';for(let l=1;l<=CH_N;l++){const ok=chOpenOk(c,l),st=s[c+'-'+l];g+='<button data-l="'+l+'"'+(ok?'':' disabled')+' class="'+(st?'ok':'')+'"><b>'+(ok?l:'🔒')+'</b><small>'+(st?flStarS(st):'&nbsp;')+'</small></button>'}g+='</div>';
+  let rk='';try{rk='<p class="c mut" style="font-size:13px;margin:2px 0">내 계급 '+RK_MEDAL(rkIdx(rkPts()))+' '+rkName(rkIdx(rkPts()))+' · 판을 깰수록 올라가요</p>'}catch(e){}
+  modal('<style>.cht{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}.cht button{flex:0 0 auto;min-width:40px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:4px 6px;font-size:18px;line-height:1.1}.cht button small{display:block;font-size:11px;color:var(--mute)}.cht button.on{background:var(--num);border-color:var(--num)}.cht button:disabled{opacity:.45}.chg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.chg button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}.chg button b{font-family:var(--fd);font-weight:400;font-size:20px;color:var(--fg)}.chg button small{font-size:10px;letter-spacing:-1px}.chg button.ok{background:#fff3cf}.chg button:disabled{opacity:.4}</style>'+
+    '<h2>'+h[0]+' '+c+'. '+h[1]+' 챕터</h2><p class="c mut" style="margin:0">'+h[2]+'×'+h[2]+' · '+h[3].split('').join(' ')+' · '+chDone(c)+' / '+CH_N+'판</p>'+rk+tabs+g+'<div class="row"><button class="btn" id="byN">닫기</button></div>');
+  document.querySelectorAll('.cht button').forEach(b=>b.onclick=()=>{try{sTap()}catch(_){}chOpen(+b.dataset.c)});
+  document.querySelectorAll('.chg button').forEach(b=>b.onclick=()=>{closeModal();chPlay(c,+b.dataset.l)});
+  $('byN').onclick=()=>{closeModal();if(FL&&FL.mode==='ch'&&FL.over){FL=null;goHome()}}}
+/* 퍼즐 판 ⚙ 메뉴 */
+const _fm71=flMenu;flMenu=function(){if(!FL||!FL.mode)return _fm71.apply(this,arguments);if(FL.over){FL=null;goHome();return}
+  const m=FL.meta;modal('<h2>일시 정지</h2><div class="lb"><button class="btn pri wide" id="fmGo">▶ 계속하기</button><button class="btn wide" id="fmRe">↻ 처음부터</button>'+(FL.mode==='ch'?'<button class="btn wide" id="fmCh">📚 챕터 목록</button>':'')+'<button class="btn wide" id="fmHome">🏠 홈</button></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn sm" id="fmSnd">'+(P.snd?'🔊 소리 켬':'🔇 소리 끔')+'</button><button class="btn sm" id="fmHow">❓ 방법</button><button class="btn sm" id="fmSet">⚙ 설정</button></div>');
+  $('fmGo').onclick=closeModal;$('fmRe').onclick=()=>{closeModal();FL.mode==='ch'?chPlay(m.c,m.l):dyPlay()};if($('fmCh'))$('fmCh').onclick=()=>{closeModal();chOpen(m.c)};
+  $('fmHome').onclick=()=>{closeModal();FL=null;goHome()};$('fmSnd').onclick=()=>{P.snd=P.snd?0:1;save();$('fmSnd').textContent=P.snd?'🔊 소리 켬':'🔇 소리 끔'};$('fmHow').onclick=()=>flTut(false);$('fmSet').onclick=()=>settings()};
+/* 랭킹 종합 점수: 챕터 300 · 도전 200 · 데일리 200 · 출석 150 · 한판 승부 150 */
+CP_W.splice(0,CP_W.length,['챕터',300,100,'판'],['도전',200,0,''],['데일리 챌린지',200,25,'일'],['출석',150,25,'일'],['한판 승부',150,150,'점']);
+cpParts=function(){const c=cmP(),cl=x=>Math.max(0,Math.min(1,x)),mb=flP().mb.v;
+  return [cl((c.fc||0)/100)*300,mb>0?cl((Math.log10(mb)-3)/4)*200:0,cl((c.fd||0)/25)*200,cl(c.days.length/25)*150,cl((c.frp||0)/150)*150].map(Math.round)};
+cpRaw=function(){const c=cmP();return [c.fc||0,flP().mb.v,c.fd||0,c.days.length,c.frp||0]};
+cpHow=function(){const p=cpParts(),raw=cpRaw();
+  modal('<h2>종합 점수는 이렇게 매겨요</h2><p class="c mut">이번 달 기록으로 1000점 만점. 매달 1일에 새로 시작해요.</p><div class="kv">'+
+    CP_W.map((w,i)=>'<span>'+w[0]+' <small class="mut">'+(i===1?'최고 점수 1천만 점이면 만점':w[2]+w[3]+'이면 만점')+'</small></span><b>'+p[i]+' / '+w[1]+' ('+(i===1?flFmt(raw[1]):raw[i]+w[3])+')</b>').join('')+
+    '<span>합계</span><b>'+cpScore()+'점</b></div><p class="c mut" style="font-size:13px">챕터 = 이번 달 새로 깬 판 · 도전 = 이번 달 최고 점수 · 출석 = 한 판이라도 한 날 · 한판 승부 = 참여 3점 + 찾은 길 1개당 1점 + 이기면 5점</p><div class="row"><button class="btn pri" id="cpBack">순위 보기</button><button class="btn" id="byN">닫기</button></div>');
+  $('cpBack').onclick=()=>cpOpen(cpTab);$('byN').onclick=closeModal};
+const _rkp71=rkPts;rkPts=function(){return _rkp71()+chTotal()};
+/* 홈: 블록 블라스트처럼 단순하게 5개만 */
+function fhUpd(){try{const b=flP(),c=chCur(),k=todayKey(),dn=fdP().d[k];
+  $('fhRunR').innerHTML=b.best?'최고<br><b>'+flFmt(b.best)+'</b>':'';$('fhChT').textContent=CH[c-1][0]+' '+c+'. '+CH[c-1][1]+' · '+chDone(c)+'/'+CH_N+'판';$('fhChR').innerHTML='<b>'+chTotal()+'</b><br>판';
+  $('fhDyT').textContent=dn?'오늘 완료! 내일 새 판이 나와요':'오늘의 판이 기다려요 · 모두 같은 판';$('fhDyR').innerHTML=dn?'⭐':'🔥 '+dyStreak();$('fhCpR').innerHTML='<b>'+cpScore()+'</b>점'}catch(e){}}
+(function(){const pg=$('pgPlay');[...pg.children].forEach(e=>e.style.setProperty('display','none','important'));const tb=$('tabs');if(tb)tb.style.display='none';
+  const card=(id,ic,bg,t,s,r)=>'<button class="mode fh" id="'+id+'"><span class="ic" style="background:'+bg+';color:#fff">'+ic+'</span><span class="tx"><b>'+t+'</b><span id="'+id+'T">'+s+'</span></span><span class="rt" id="'+id+'R">'+(r||'')+'</span></button>';
+  pg.insertAdjacentHTML('afterbegin','<style>#fhBox{display:flex;flex-direction:column;gap:10px}#fhBox .mode{margin:0}.fh .rt b{font-family:var(--fd);font-weight:400;color:var(--num);font-size:17px}#fhRun{padding:18px 14px}#fhRun .tx b{font-size:22px}</style><div id="fhBox">'+
+    card('fhRun','▦','#e64980','도전 ▶','♥ 3개 · 끝없이 이어지는 판 · 🔥 콤보')+card('fhCh','📚','#f08c00','챕터','')+card('fhDy','📅','#1c7ed6','데일리 챌린지','')+
+    card('fhFr','👥','#0ca678','한판 승부','친구를 초대해서 실시간 1:1')+card('fhCp','🏆','#ae3ec9','이번 달 랭킹','친구·전체 순위 · 매달 1일 새로 시작')+'</div>');
+  $('fhRun').onclick=()=>{try{sTap()}catch(_){}show('fill');flStart()};$('fhCh').onclick=()=>{try{sTap()}catch(_){}chOpen()};$('fhDy').onclick=()=>{try{sTap()}catch(_){}dyOpen()};
+  $('fhFr').onclick=()=>$('mFriend').click();$('fhCp').onclick=()=>{try{sTap()}catch(_){}cpOpen('f')};
+  const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);fhUpd();return r};fhUpd();
+  const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);try{tab('Play')}catch(_){}return r};
 })();
 </script>
 
