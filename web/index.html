@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.15"</script>
+<script>window.APP_VERSION="7.16"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3186,6 +3186,232 @@ const _cm715=flCommit;flCommit=function(){if(!FL||FL.mode!=='ta')return _cm715.a
   setTimeout(()=>{if(!FL||FL.mode!=='ta'||FL.over)return;FL.lock=0;FL.got=[];if(all)taBoard();else flDraw()},all?700:350);return true};
 const _dr715=flDraw;flDraw=function(){_dr715.apply(this,arguments);try{if(!FL||FL.mode!=='ta'||!FL.done)return;
   $('flT').innerHTML=FL.T.map((t,k)=>'<span class="flt" style="'+(FL.done[k]?'background:var(--ok);color:#fff':'')+'">'+(FL.done[k]?'✓ ':'')+t+'</span>').join('')}catch(e){}};
+
+
+/* ===== 7.16 (젠다 12-11, 다른 숫자 퍼즐 앱 구성 참고): 아래 탭 4개 = 메인 · 매일 · 대결 · 프로필. 게임 규칙은 그대로.
+   매일: 이번 달 달력 + 이달의 트로피(10일 동메달 · 20일 은 · 모든 날 금) + 지난 날 다시 풀기(이번 달만) + 수상(1~12월 트로피).
+   프로필: 계급·별 + 모드별 기록(도전 / 챕터 / 매일 / 보너스·대결) + 업적(다 하면 ★ 받기).
+   발열: 전부 멈춰 있는 그림. 탭을 누를 때만 그려요. 타이머·반복 효과·네트워크 없음 ===== */
+const H16={dyOff:0,seg:'run'};
+function ymKey(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+function dyKeyOf(y,m,d){return ymKey(y,m)+'-'+String(d).padStart(2,'0')}
+function dyMonthDays(y,m){const d=fdP().d,p=ymKey(y,m)+'-';return Object.keys(d).filter(k=>k.startsWith(p)).length}
+function dyTrophy(n,full){return n>=full?['gold','금 트로피']:n>=20?['silver','은 트로피']:n>=10?['bronze','동 트로피']:['none','아직 없어요']}
+/* 연속 일수: 그날 바로 푼 날만 (지난 날 다시 풀기는 빼요) */
+dyStreak=function(){const d=fdP().d,t=new Date();let n=0;const key=x=>dyKeyOf(x.getFullYear(),x.getMonth(),x.getDate()),ok=k=>d[k]&&!d[k].late;
+  if(!ok(key(t)))t.setDate(t.getDate()-1);while(ok(key(t))){n++;t.setDate(t.getDate()-1)}return n};
+function dyLongest(){const ks=Object.keys(fdP().d).filter(k=>!fdP().d[k].late).sort();let best=0,cur=0,prev=null;
+  for(const k of ks){const t=dyDate(k).getTime();cur=prev!=null&&Math.round((t-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=t}return best}
+/* 지난 날 풀기 */
+function dyPlayKey(k){if(k===todayKey())return dyPlay();flPz('dy',dyCfg(k),hashStr('fd'+k),{k,late:1})}
+const _pz716=flPzWin;flPzWin=function(){const late=FL&&FL.mode==='dy'&&FL.meta&&FL.meta.late,k=late&&FL.meta.k,first=late&&!fdP().d[k];const r=_pz716.apply(this,arguments);
+  try{if(late&&first&&fdP().d[k])fdP().d[k].late=1;save()}catch(e){}return r};
+const _dyr716=dyResult;dyResult=function(first,ms,st){const m=FL&&FL.mode==='dy'&&FL.meta;if(!m||!m.late)return _dyr716.apply(this,arguments);
+  const r=fdP().d[m.k]||{t:ms,m:0,s:st},d=dyDate(m.k);
+  modal('<h2>'+(first?'🎉 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 도장 꾹!':(d.getMonth()+1)+'월 '+d.getDate()+'일')+'</h2><div class="c" style="font-size:30px">'+flStarS(r.s)+'</div><div class="kv"><span>걸린 시간</span><b>'+flTime(r.t)+'</b><span>실수</span><b>'+r.m+'번</b></div><p class="c mut" style="font-size:13px">지난 날은 트로피에는 들어가고, 연속 일수에는 안 들어가요.</p><div class="row"><button class="btn pri" id="byN">매일 탭으로</button></div>');
+  $('byN').onclick=()=>{closeModal();FL=null;goHome();tab('Day')}};
+/* ---- 매일 탭 ---- */
+function hDay(){const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+H16.dyOff,1),y=base.getFullYear(),mo=base.getMonth(),nd=new Date(y,mo+1,0).getDate(),off=base.getDay(),d=fdP().d,cur=H16.dyOff===0;
+  const n=dyMonthDays(y,mo),[tc,tn]=dyTrophy(n,nd),tk=todayKey(),done=d[tk];
+  let cal='<div class="h16cal">'+'일월화수목금토'.split('').map(x=>'<i>'+x+'</i>').join('');for(let i=0;i<off;i++)cal+='<span></span>';
+  for(let k=1;k<=nd;k++){const key=dyKeyOf(y,mo,k),r=d[key],fut=new Date(y,mo,k)>now,td=key===tk,can=cur&&!fut&&!r;
+    cal+='<button data-k="'+key+'" class="'+(r?'on':'')+(td?' td':'')+(fut?' fu':'')+'"'+(can||r?'':' disabled')+'>'+(r?'<b>⭐</b>':k)+'</button>'}cal+='</div>';
+  $('h16Day').innerHTML='<div class="h16hero t-'+tc+'"><div class="h16mon"><button id="h16P" aria-label="이전 달">‹</button><b>'+y+'년 '+(mo+1)+'월</b><button id="h16N" aria-label="다음 달"'+(cur?' disabled':'')+'>›</button><button id="h16Aw" class="h16aw" aria-label="수상">🏆</button></div>'+
+    '<div class="h16cup"><span>🏆</span></div><p class="h16tn">'+tn+' · '+n+'일 / '+nd+'일</p><div class="h16bar"><i style="width:'+Math.min(100,100*n/nd)+'%"></i><em style="left:'+(1000/nd)+'%">🥉</em><em style="left:'+(2000/nd)+'%">🥈</em><em style="left:calc(100% - 10px)">🥇</em></div></div>'+cal+
+    (cur?'<button class="btn pri wide" id="h16Go">'+(done?'오늘 기록 보기 ⭐':'오늘 판 플레이')+'</button><p class="c mut" style="font-size:12.5px;margin:2px 0">🔥 연속 '+dyStreak()+'일 · 지나간 날을 눌러 다시 풀 수 있어요 (이번 달만)</p>':'');
+  $('h16P').onclick=()=>{H16.dyOff--;hDay()};$('h16N').onclick=()=>{if(H16.dyOff<0){H16.dyOff++;hDay()}};$('h16Aw').onclick=hAwards;
+  if($('h16Go'))$('h16Go').onclick=()=>{try{sTap()}catch(_){}dyOpen()};
+  document.querySelectorAll('.h16cal button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,r=d[k];try{sTap()}catch(_){}if(k===tk)return dyOpen();
+    if(r){const dd=dyDate(k);modal('<h2>'+(dd.getMonth()+1)+'월 '+dd.getDate()+'일</h2><div class="c" style="font-size:30px">'+flStarS(r.s)+'</div><div class="kv"><span>걸린 시간</span><b>'+flTime(r.t)+'</b><span>실수</span><b>'+r.m+'번</b></div><div class="row"><button class="btn pri" id="byN">닫기</button></div>');$('byN').onclick=closeModal;return}
+    const dd=dyDate(k),c=dyCfg(k);modal('<h2>'+(dd.getMonth()+1)+'월 '+dd.getDate()+'일 판</h2><p class="c">놓친 날도 풀 수 있어요 · <b>'+c.lab+'</b> ('+c.n+'×'+c.n+')</p><p class="c mut" style="font-size:13px">트로피 날짜에 들어가요 (연속 일수에는 안 들어가요)</p><div class="row"><button class="btn pri" id="h16Pl">시작</button><button class="btn" id="byN">닫기</button></div>');
+    $('h16Pl').onclick=()=>{closeModal();dyPlayKey(k)};$('byN').onclick=closeModal})}
+function hAwards(){const y=new Date().getFullYear()+Math.floor((new Date().getMonth()+H16.dyOff)/12);let h='<div class="h16aws">';
+  for(let m=11;m>=0;m--){const nd=new Date(y,m+1,0).getDate(),n=dyMonthDays(y,m),[tc]=dyTrophy(n,nd);h+='<div class="t-'+tc+'"><span class="cup">🏆</span><b>'+(m+1)+'월</b><small>'+n+'일</small></div>'}
+  modal('<h2>🏆 '+y+'년 수상</h2><p class="c mut" style="margin:0 0 6px;font-size:13px">한 달에 10일 🥉 · 20일 🥈 · 모든 날 🥇</p>'+h+'</div><div class="row"><button class="btn pri" id="byN">닫기</button></div>');$('byN').onclick=closeModal}
+/* ---- 대결 탭 ---- */
+function hVs(){try{const f=P.fr||{w:0,l:0,d:0};$('h16VsSt').innerHTML='<div><b>'+(f.w||0)+'</b>승</div><div><b>'+(f.d||0)+'</b>무</div><div><b>'+(f.l||0)+'</b>패</div><div><b>'+frRate()+'%</b>승률</div>'}catch(e){}try{fhUpd()}catch(e){}}
+/* ---- 기록 ---- */
+function flStats(){const b=flP();return{runs:b.runs||0,best:b.best||0,mb:b.mb?b.mb.v:0,bd:b.bd||0,bc:b.bc||0}}
+const _af716=flAfter;flAfter=function(){const done=FL&&!FL.mode&&FL.got.length===FL.T.length;const r=_af716.apply(this,arguments);try{if(done){const b=flP();b.bd=(b.bd||0)+1;save()}}catch(e){}return r};
+const _pl716=flPlace;flPlace=function(){const r=_pl716.apply(this,arguments);try{if(FL&&!FL.mode){const b=flP();if(FL.run.bestCombo>(b.bc||0)){b.bc=FL.run.bestCombo}}}catch(e){}return r};
+function chStars(){const s=fcP().s;let t=0,p=0;for(const k in s){t+=s[k];if(s[k]>=3)p++}return{t,p}}
+function dyStats(){const d=fdP().d,ks=Object.keys(d),on=ks.filter(k=>!d[k].late),ts=ks.map(k=>d[k].t).filter(x=>x>0);return{n:ks.length,mon:dyMonthDays(new Date().getFullYear(),new Date().getMonth()),cur:dyStreak(),lg:dyLongest(),clean:ks.filter(k=>!d[k].m).length,best:ts.length?Math.min(...ts):0,avg:ts.length?ts.reduce((a,b)=>a+b,0)/ts.length:0}}
+/* ---- 업적 (다 하면 ★ 받기) ---- */
+const ACH=[
+ ['c1','📚','첫 페이지','챕터 판 1개 깨기',1,()=>chTotal(),5],['c20','📚','책벌레','챕터 판 20개 깨기',20,()=>chTotal(),10],['c80','📚','반을 넘어서','챕터 판 80개 깨기',80,()=>chTotal(),30],['c160','📚','챕터 정복','챕터 판 160개 모두 깨기',160,()=>chTotal(),100],
+ ['p10','✨','깔끔한 손','챕터 ★3 판 10개',10,()=>chStars().p,10],['p50','✨','완벽주의','챕터 ★3 판 50개',50,()=>chStars().p,40],
+ ['d1','📅','첫 도장','데일리 챌린지 1번 풀기',1,()=>dyStats().n,5],['d7','📅','일주일','데일리 7번 풀기',7,()=>dyStats().n,10],['d30','📅','한 달 꼬박','데일리 30번 풀기',30,()=>dyStats().n,30],['d100','📅','백일','데일리 100번 풀기',100,()=>dyStats().n,100],
+ ['s3','🔥','불씨','데일리 3일 연속',3,()=>dyLongest(),5],['s7','🔥','불꽃','데일리 7일 연속',7,()=>dyLongest(),20],['s30','🔥','꺼지지 않는 불','데일리 30일 연속',30,()=>dyLongest(),80],
+ ['r4','▦','만 점','도전 1만 점',1e4,()=>flStats().best,5],['r5','▦','십만 점','도전 10만 점',1e5,()=>flStats().best,10],['r6','▦','백만 점','도전 100만 점',1e6,()=>flStats().best,30],['r7','▦','천만 점','도전 1,000만 점',1e7,()=>flStats().best,100],
+ ['b10','▦','판 깨기','도전에서 판 10개 깨기',10,()=>flStats().bd,10],['b100','▦','판 깨기 달인','도전에서 판 100개 깨기',100,()=>flStats().bd,50],
+ ['q120','🧠','똑똑이','IQ 도전 120',120,()=>P.iq||0,10],['q140','🧠','천재','IQ 도전 140',140,()=>P.iq||0,40],
+ ['t10','⏱','빠른 손','3분 타임어택 10개',10,()=>taP().best,10],['t25','⏱','번개 손','3분 타임어택 25개',25,()=>taP().best,30],
+ ['v10','🔄','거꾸로 10','거꾸로 셈 10단계',10,()=>rvP().lv-1,10],['v40','🔄','거꾸로 40','거꾸로 셈 40단계',40,()=>rvP().lv-1,30],
+ ['w1','👥','첫 승리','한판 승부 1번 이기기',1,()=>(P.fr&&P.fr.w)||0,10],['w10','👥','승부사','한판 승부 10번 이기기',10,()=>(P.fr&&P.fr.w)||0,40],
+ ['st100','⭐','별 100개','별 100개 모으기',100,()=>P.coins||0,10],['st1k','⭐','별 1,000개','별 1,000개 모으기',1000,()=>P.coins||0,50]];
+function achP(){P.ach=P.ach||{};return P.ach}
+function achState(){const a=achP();return ACH.map(x=>{let v=0;try{v=x[5]()||0}catch(e){}const ok=v>=x[4];return{x,v,ok,got:!!a[x[0]]}})}
+function achCount(){const s=achState();return{ok:s.filter(z=>z.ok).length,claim:s.filter(z=>z.ok&&!z.got).length,n:ACH.length}}
+function hAch(){const s=achState(),c=achCount(),ring=p=>'<span class="h16ring" style="background:conic-gradient(var(--ok) '+(p*3.6)+'deg,var(--line) 0)"><i>'+p+'%</i></span>';
+  const row=z=>{const p=Math.min(100,Math.floor(100*z.v/z.x[4]));return '<div class="h16a'+(z.ok?' ok':'')+'">'+(z.ok?'<span class="h16ai">'+z.x[1]+'</span>':ring(p))+'<span class="tx"><b>'+z.x[2]+'</b><small>'+z.x[3]+'</small><small class="rw">★'+z.x[6]+'</small></span>'+(z.ok&&!z.got?'<button class="btn sm pri" data-a="'+z.x[0]+'">받기</button>':z.got?'<span class="mut" style="font-size:12px">받음 ✓</span>':'')+'</div>'};
+  const claim=s.filter(z=>z.ok&&!z.got),open=s.filter(z=>!z.ok).sort((a,b)=>b.v/b.x[4]-a.v/a.x[4]),done=s.filter(z=>z.got);
+  modal('<h2>🏅 업적 '+c.ok+' / '+c.n+'</h2><div class="h16al">'+(claim.length?'<div class="sec">받을 수 있어요</div>'+claim.map(row).join(''):'')+'<div class="sec">도전 중</div>'+open.map(row).join('')+(done.length?'<div class="sec">이룬 업적</div>'+done.map(row).join(''):'')+'</div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  document.querySelectorAll('.h16a button[data-a]').forEach(b=>b.onclick=()=>{const z=s.find(q=>q.x[0]===b.dataset.a);if(!z||achP()[z.x[0]])return;achP()[z.x[0]]=Date.now();stGive(z.x[6]);save();try{sBig()}catch(_){}note('★ +'+z.x[6]+' 받았어요!');hAch();try{hMe()}catch(_){}});
+  $('byN').onclick=closeModal}
+/* ---- 프로필 탭 ---- */
+function hMe(){let rk='';try{const i=rkIdx(rkPts());rk=RK_MEDAL(i)+' '+rkName(i)}catch(e){}const c=achCount(),kv=(a,b)=>'<span>'+a+'</span><b>'+b+'</b>';
+  const segs=[['run','도전'],['ch','챕터'],['dy','매일'],['etc','보너스·대결']];let body='';
+  if(H16.seg==='run'){const s=flStats();body=kv('도전한 횟수',s.runs+'번')+kv('최고 점수',flFmt(s.best))+kv('이번 달 최고',flFmt(s.mb))+kv('깬 판 (모두)',s.bd+'판')+kv('최고 콤보',s.bc?'×'+s.bc:'-')}
+  else if(H16.seg==='ch'){const s=chStars(),c2=chCur();body=kv('깬 판',chTotal()+' / '+(CH.length*CH_N))+kv('★3 판',s.p+'판')+kv('챕터에서 모은 ★',s.t+' / '+(CH.length*CH_N*3))+kv('지금 챕터',CH[c2-1][0]+' '+c2+'. '+CH[c2-1][1])}
+  else if(H16.seg==='dy'){const s=dyStats();body=kv('푼 날 (모두)',s.n+'일')+kv('이번 달',s.mon+'일')+kv('지금 연속',s.cur+'일')+kv('가장 긴 연속',s.lg+'일')+kv('실수 없이 푼 날',s.clean+'일')+kv('가장 빠른 기록',s.best?flTime(s.best):'-')+kv('평균 시간',s.avg?flTime(s.avg):'-')}
+  else{const f=P.fr||{w:0,l:0,d:0};body=kv('⏱ 타임어택 최고',taP().best+'개 ('+taP().runs+'번)')+kv('🔄 거꾸로 셈',rvP().lv+'단계')+kv('🧠 최고 IQ',P.iq||'-')+kv('👥 한판 승부',(f.w||0)+'승 '+(f.d||0)+'무 '+(f.l||0)+'패 · '+frRate()+'%')}
+  $('h16Me').innerHTML='<div class="h16pf"><div class="av">'+esc((P.nick||'?').slice(0,1))+'</div><div class="nm"><b>'+esc(P.nick||'')+'</b><small>'+rk+'</small></div><button id="h16St" class="h16st">★ '+stFmt(P.coins)+'</button></div>'+
+    '<div class="seg" style="grid-template-columns:repeat(4,1fr)">'+segs.map(([k,t])=>'<button data-s="'+k+'" class="'+(H16.seg===k?'on':'')+'">'+t+'</button>').join('')+'</div><div class="box"><div class="kv">'+body+'</div></div>'+
+    '<button class="mode" id="h16Ach"><span class="ic" style="background:#f5b301;color:#fff">🏅</span><span class="tx"><b>업적 '+c.ok+' / '+c.n+'</b><span>'+(c.claim?'<b style="color:var(--hot)">★ 받을 업적 '+c.claim+'개!</b>':'목표를 이루면 ★를 받아요')+'</span></span><span class="rt">›</span></button>'+
+    '<button class="mode" id="h16Set"><span class="ic" style="background:#868e96;color:#fff">⚙</span><span class="tx"><b>설정</b><span>닉네임 · 소리 · 진동 · 게임 방법</span></span><span class="rt">›</span></button>';
+  document.querySelectorAll('#h16Me .seg button').forEach(b=>b.onclick=()=>{H16.seg=b.dataset.s;try{sTap()}catch(_){}hMe()});
+  $('h16Ach').onclick=hAch;$('h16Set').onclick=()=>settings();$('h16St').onclick=()=>stHow()}
+/* ---- 탭 연결 ---- */
+tab=function(t){curTab=t;for(const b of document.querySelectorAll('.tab'))b.classList.toggle('on',b.dataset.t===t);for(const p of ['Play','Day','Rank','Me'])$('pg'+p).hidden=p!==t;
+  try{if(t==='Play')renderPlay();if(t==='Day')hDay();if(t==='Rank')hVs();if(t==='Me')hMe()}catch(e){}banner()};
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+   '.h16hero{border-radius:20px;padding:10px 12px 12px;color:#fff;background:linear-gradient(160deg,#3b5bdb,#5f3dc4)}.h16mon{display:grid;grid-template-columns:36px 1fr 36px 36px;align-items:center;text-align:center}.h16mon b{font-family:var(--fd);font-weight:400;font-size:20px}.h16mon button{height:34px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}.h16mon button:disabled{opacity:.3}'+
+   '.h16cup{display:flex;justify-content:center;margin:6px 0 2px}.h16cup span{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;background:rgba(255,255,255,.12)}.t-none .h16cup span{filter:grayscale(1);opacity:.55}.t-bronze .h16cup span{background:radial-gradient(#f2b27a,#b8692f)}.t-silver .h16cup span{background:radial-gradient(#f1f3f5,#adb5bd)}.t-gold .h16cup span{background:radial-gradient(#ffe066,#f59f00)}'+
+   '.h16tn{text-align:center;margin:4px 0 8px;font-size:14px}.h16bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin:0 8px 6px}.h16bar i{display:block;height:100%;border-radius:4px;background:#ffd43b}.h16bar em{position:absolute;top:-7px;font-style:normal;font-size:14px;transform:translateX(-50%)}'+
+   '.h16cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.h16cal i{font-style:normal;font-size:12px;color:var(--mute);text-align:center}.h16cal span{aspect-ratio:1}.h16cal button{aspect-ratio:1;border:0;border-radius:50%;background:var(--panel2);color:var(--fg);font-size:14px;padding:0}.h16cal button.on{background:#ffe9a8}.h16cal button.td{box-shadow:0 0 0 2px var(--num)}.h16cal button.fu{opacity:.35}.h16cal button:disabled{color:var(--mute)}'+
+   '.h16aws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.h16aws div{display:flex;flex-direction:column;align-items:center;padding:8px 0;border-radius:14px;background:var(--panel2)}.h16aws .cup{font-size:34px}.h16aws .t-none .cup{filter:grayscale(1);opacity:.35}.h16aws .t-bronze{background:#f8dcc4}.h16aws .t-silver{background:#e9ecef}.h16aws .t-gold{background:#fff3bf}.h16aws small{color:var(--mute);font-size:11.5px}'+
+   '.h16pf{display:flex;align-items:center;gap:12px;padding:4px 2px}.h16pf .av{width:52px;height:52px;border-radius:50%;background:var(--num);color:#fff;font-family:var(--fd);font-size:26px;display:flex;align-items:center;justify-content:center}.h16pf .nm{flex:1}.h16pf .nm b{display:block;font-size:19px}.h16pf .nm small{color:var(--num);font-size:13px}.h16st{border:1px solid #f3d36b;background:#fff6d6;color:#b88600;border-radius:14px;padding:6px 12px;font-family:var(--fd);font-size:18px}'+
+   '.h16al{max-height:58vh;overflow:auto}.h16a{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}.h16a .tx{flex:1;display:flex;flex-direction:column}.h16a .tx small{color:var(--mute);font-size:12.5px}.h16a .tx .rw{color:#d9a400}.h16ai{width:44px;height:44px;border-radius:50%;background:#fff3bf;display:flex;align-items:center;justify-content:center;font-size:22px}'+
+   '.h16ring{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.h16ring i{width:36px;height:36px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;color:var(--ok)}'+
+   'html.simple{--tabh:62px!important}html.simple #tabs:not([hidden]){display:block!important}#h16VsSt{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px}#h16VsSt b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:var(--num)}</style>');
+  /* 탭 다시 보이기 + 이름 바꾸기 */
+  const tb=$('tabs');tb.style.display='';const L={Play:'메인',Day:'매일',Rank:'대결',Me:'프로필'};
+  document.querySelectorAll('.tab').forEach(b=>{const t=b.dataset.t;[...b.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});b.append(L[t]);
+    if(t==='Play')b.querySelector('svg').outerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 2.8 11h2.7v9h5v-6h3v6h5v-9h2.7z"/></svg>';
+    if(t==='Rank')b.querySelector('svg').outerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l11 11M15 19l4-4M17 17l3 3M20 4L9 15M9 19l-4-4M7 17l-3 3"/></svg>'});
+  /* 매일 · 대결 · 프로필 페이지: 예전 내용 숨기고 새 내용 */
+  for(const p of ['Day','Rank','Me']){const pg=$('pg'+p);[...pg.children].forEach(e=>e.style.setProperty('display','none','important'))}
+  $('pgDay').insertAdjacentHTML('beforeend','<div id="h16Day" style="display:flex;flex-direction:column;gap:6px"></div>');
+  $('pgMe').insertAdjacentHTML('beforeend','<div id="h16Me" style="display:flex;flex-direction:column;gap:10px"></div>');
+  $('pgRank').insertAdjacentHTML('beforeend','<div id="h16Vs" style="display:flex;flex-direction:column;gap:10px"><div class="sec">친구와 대결</div><div id="h16VsA"></div><div class="box" id="h16VsSt"></div><div class="sec">이번 달 순위</div><div id="h16VsB"></div></div>');
+  const fr=$('fhFr'),cp=$('fhCp');if(fr)$('h16VsA').appendChild(fr);if(cp)$('h16VsB').appendChild(cp);
+  /* 메인: 데일리 카드는 남기고(오늘 판 바로 가기), 한판 승부·랭킹은 대결 탭으로 */
+  try{tab(curTab||'Play')}catch(e){}})();
+
+
+/* ----- 7.16 ✚ 십자 셈 (젠다: 참고 앱의 게임 방식도): 가로·세로 식이 서로 엇갈려 있고, 빈칸에 아래 숫자 조각을 끼워 모든 식을 맞춰요.
+   식은 한 줄에 하나(가 + 나 = 다). 맞는 답이면 다 정답. 쉬움 ★1 · 보통 ★2 · 어려움 ★3 · 전문가 ★4.
+   발열: 타이머 없음(걸린 시간은 시작·끝 시각 차이만). 누를 때만 다시 그려요 ----- */
+const XW_LV=[['쉬움','😊','+−',4,.4],['보통','🙂','+−×',5,.5],['어려움','😤','+−×÷',6,.6],['전문가','🧐','+−×÷',7,.72]],XW_G=9;
+function xwP(){P.xw=P.xw||{w:[0,0,0,0],b:[0,0,0,0],n:[0,0,0,0]};return P.xw}
+function xwOk(a,o,b,c){return o==='+'?a+b===c:o==='−'?a-b===c:o==='×'?a*b===c:(b&&a===b*c)}
+function xwEq(ops,fp,fv){for(let t=0;t<600;t++){const o=ops[Math.floor(Math.random()*ops.length)];let a,b,c;const R=n=>1+Math.floor(Math.random()*n);
+    if(o==='+'){a=R(20);b=R(20);c=a+b}else if(o==='−'){a=2+R(29);b=R(a-1);c=a-b}else if(o==='×'){a=1+R(8);b=1+R(8);c=a*b}else{b=1+R(8);c=1+R(8);a=b*c}
+    const v=[a,b,c];if(fp!=null&&v[fp/2]!==fv)continue;return[a,o,b,'=',c]}return null}
+function xwMake(L){const ops=XW_LV[L][2],want=XW_LV[L][3];
+  for(let tr=0;tr<200;tr++){const g={},eqs=[],at=(r,c)=>r>=0&&c>=0&&r<XW_G&&c<XW_G?g[r*XW_G+c]:undefined,inb=(r,c)=>r>=0&&c>=0&&r<XW_G&&c<XW_G;
+    const put=(r0,c0,d,vals)=>{const ks=[];vals.forEach((v,i)=>{const r=r0+(d?i:0),c=c0+(d?0:i),k=r*XW_G+c;g[k]={v,t:i%2?(i===3?'=':'o'):'n',u:(g[k]?g[k].u:0)+1};ks.push(k)});eqs.push({ks,d})};
+    const e0=xwEq(ops);put(4,2,0,e0);
+    for(let a=0;a<300&&eqs.length<want;a++){const cand=Object.keys(g).map(Number).filter(k=>g[k].t==='n'&&g[k].u===1);if(!cand.length)break;
+      const k=cand[Math.floor(Math.random()*cand.length)],eq=eqs.find(e=>e.ks.includes(k)),d=1-eq.d,p=[0,2,4][Math.floor(Math.random()*3)],r=(k/XW_G)|0,c=k%XW_G;
+      const r0=r-(d?p:0),c0=c-(d?0:p);let ok=true;
+      for(let i=-1;i<=5&&ok;i++){const rr=r0+(d?i:0),cc=c0+(d?0:i);if(i===p)continue;
+        if(i<0||i>4){if(at(rr,cc))ok=false;continue}
+        if(!inb(rr,cc)||at(rr,cc)){ok=false;continue}
+        const s1=d?at(rr,cc-1):at(rr-1,cc),s2=d?at(rr,cc+1):at(rr+1,cc);if(s1||s2)ok=false}
+      if(!ok)continue;const ne=xwEq(ops,p,g[k].v);if(!ne)continue;put(r0,c0,d,ne)}
+    if(eqs.length<want)continue;
+    const nums=Object.keys(g).map(Number).filter(k=>g[k].t==='n'),nb=Math.max(3,Math.round(nums.length*XW_LV[L][4]));
+    for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+    const blank=nums.slice(0,nb);return{g,eqs,blank}}
+  return null}
+let XQ=null;
+function xwStart(L){const m=xwMake(L);if(!m){note('판을 만들지 못했어요. 다시 눌러 주세요');return}
+  XQ=Object.assign(m,{L,f:{},sel:null,hint:3,t0:Date.now(),acc:0,done:0});XQ.pool=XQ.blank.map(k=>({v:m.g[k].v,at:null})).sort((a,b)=>a.v-b.v);XQ.sel=XQ.blank[0];show('xw');xwDraw()}
+function xwVal(k){const c=XQ.g[k];if(c.t!=='n')return c.v;if(!XQ.blank.includes(k))return c.v;const i=XQ.f[k];return i==null?null:XQ.pool[i].v}
+function xwEqState(e){const v=e.ks.map(xwVal);if(v.some(x=>x==null))return 0;return xwOk(v[0],v[1],v[2],v[4])?1:-1}
+function xwDraw(){if(!XQ)return;const ks=Object.keys(XQ.g).map(Number),rs=ks.map(k=>(k/XW_G)|0),cs=ks.map(k=>k%XW_G),r0=Math.min(...rs),c0=Math.min(...cs),R=Math.max(...rs)-r0+1,C=Math.max(...cs)-c0+1;
+  const W=Math.min(window.innerWidth-16,460),sz=Math.floor(Math.min(48,(W-2*(C-1))/C,(window.innerHeight*.5)/R));
+  const bad=new Set(),good=new Set();XQ.eqs.forEach(e=>{const s=xwEqState(e);if(s<0)e.ks.forEach(k=>bad.add(k));if(s>0)e.ks.forEach(k=>good.add(k))});
+  let h='';for(const k of ks){const c=XQ.g[k],r=((k/XW_G)|0)-r0,cc=k%XW_G-c0,bl=XQ.blank.includes(k),v=xwVal(k);
+    h+='<'+(bl?'button':'span')+' data-k="'+k+'" class="xc '+c.t+(bl?' bl':'')+(bl&&v!=null?' fill':'')+(XQ.sel===k?' sel':'')+(bad.has(k)&&bl?' bad':'')+(good.has(k)?' good':'')+'" style="left:'+(cc*(sz+2))+'px;top:'+(r*(sz+2))+'px;width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*(String(v).length>2?.36:.46))+'px">'+(v==null?'':v)+'</'+(bl?'button':'span')+'>'}
+  const bd=$('xwB');bd.style.width=(C*(sz+2)-2)+'px';bd.style.height=(R*(sz+2)-2)+'px';bd.innerHTML=h;
+  $('xwPool').innerHTML=XQ.pool.map((p,i)=>'<button class="xt'+(p.at!=null?' used':'')+'" data-i="'+i+'"'+(p.at!=null?' disabled':'')+'>'+p.v+'</button>').join('');
+  $('xwLv').textContent=XW_LV[XQ.L][1]+' '+XW_LV[XQ.L][0];$('xwH').textContent='💡 '+XQ.hint;$('xwH').disabled=!XQ.hint||XQ.done;
+  bd.querySelectorAll('.bl').forEach(b=>b.onclick=()=>{if(XQ.done)return;const k=+b.dataset.k;if(XQ.sel===k&&XQ.f[k]!=null){xwTake(k)}else XQ.sel=k;try{sTap()}catch(_){}xwDraw()});
+  document.querySelectorAll('#xwPool .xt').forEach(b=>b.onclick=()=>xwPut(+b.dataset.i))}
+function xwTake(k){const i=XQ.f[k];if(i==null)return;XQ.pool[i].at=null;delete XQ.f[k]}
+function xwPut(i){if(!XQ||XQ.done)return;let k=XQ.sel;if(k==null||!XQ.blank.includes(k))k=XQ.blank.find(x=>XQ.f[x]==null);if(k==null)return;
+  xwTake(k);XQ.f[k]=i;XQ.pool[i].at=k;try{sStep(1)}catch(_){}
+  const nx=XQ.blank.find(x=>XQ.f[x]==null);XQ.sel=nx!=null?nx:k;xwDraw();xwCheck()}
+function xwHint(){if(!XQ||XQ.done||!XQ.hint)return;const k=XQ.blank.find(x=>xwVal(x)!==XQ.g[x].v);if(k==null)return;XQ.hint--;xwTake(k);
+  let i=XQ.pool.findIndex(p=>p.v===XQ.g[k].v&&p.at==null);if(i<0){i=XQ.pool.findIndex(p=>p.v===XQ.g[k].v);xwTake(XQ.pool[i].at)}XQ.f[k]=i;XQ.pool[i].at=k;XQ.sel=k;try{sTap()}catch(_){}xwDraw();xwCheck()}
+function xwCheck(){if(!XQ.blank.every(k=>XQ.f[k]!=null))return;if(!XQ.eqs.every(e=>xwEqState(e)>0)){try{sLose()}catch(_){}note('틀린 식이 빨갛게 보여요 · 칸을 다시 눌러 바꿔요');return}
+  XQ.done=1;const ms=Date.now()-XQ.t0,p=xwP(),L=XQ.L,nb=!p.b[L]||ms<p.b[L];p.w[L]++;if(nb)p.b[L]=ms;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(L+1),' ('+XW_LV[L][0]+')');save();try{sBig()}catch(_){}xwDraw();
+  setTimeout(()=>{modal('<h2>🎉 다 맞혔어요!</h2><div class="kv"><span>난이도</span><b>'+XW_LV[L][1]+' '+XW_LV[L][0]+'</b><span>걸린 시간</span><b>'+flTime(ms)+(nb?' 🏆':'')+'</b><span>가장 빠른 기록</span><b>'+flTime(p.b[L])+'</b><span>푼 판</span><b>'+p.w[L]+'판</b></div><div class="row"><button class="btn pri" id="xwNx">새 판</button><button class="btn" id="byN">홈으로</button></div>');
+    $('xwNx').onclick=()=>{closeModal();xwStart(L)};$('byN').onclick=()=>{closeModal();XQ=null;goHome()}},500)}
+function xwNew(){modal('<h2>✚ 십자 셈 · 새 게임</h2><p class="c mut" style="margin:0 0 8px;font-size:13.5px">가로·세로 식의 빈칸에 아래 숫자 조각을 끼워 모든 식을 맞춰요</p><div class="lb">'+XW_LV.map((x,i)=>'<button class="btn wide xwl" data-l="'+i+'" style="justify-content:flex-start;gap:10px;display:flex;align-items:center"><span style="font-size:22px">'+x[1]+'</span><b style="flex:1;text-align:left">'+x[0]+'</b><small class="mut">'+x[2].split('').join(' ')+' · ★'+(i+1)+'</small></button>').join('')+'</div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  document.querySelectorAll('.xwl').forEach(b=>b.onclick=()=>{closeModal();try{sTap()}catch(_){}xwStart(+b.dataset.l)});$('byN').onclick=closeModal}
+function xwHow(){modal('<h2>✚ 십자 셈</h2><p style="font-size:15.5px;line-height:1.6">가로·세로 식이 서로 엇갈려 있어요. <b>빈칸</b>을 누르고 아래 <b>숫자 조각</b>을 골라 넣어요.<br><br>예) 7 + <b style="color:var(--num)">?</b> = 12 → <b style="color:var(--num)">5</b><br><br>엇갈린 칸의 숫자는 두 식에 같이 쓰여요. 모든 식이 맞으면 성공! 넣은 칸을 다시 누르면 조각이 돌아가요.<br>식이 틀리면 빨갛게, 맞으면 초록으로 보여요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>#xw .rvtop{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:4px}#xw .rvtop button{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:18px;color:var(--fg)}#xw h3{margin:0;text-align:center;font-family:var(--fd);font-weight:400;font-size:20px}#xwLv{display:block;text-align:center;color:var(--mute);font-size:13px}'+
+   '#xwB{position:relative;margin:12px auto}.xc{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:var(--fd);background:var(--panel2);color:var(--fg);border:0;padding:0}.xc.o{color:var(--op);background:transparent}.xc.\\={color:var(--mute);background:transparent}'+
+   '.xc.bl{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}.xc.bl.fill{color:var(--num);background:#fff3cf}.xc.sel{box-shadow:inset 0 0 0 3px var(--num)}.xc.bad{background:#ffe3e3!important;color:var(--hot)!important}.xc.good:not(.o):not(.\\=){background:#d3f9d8}.xc.good.bl{color:#2b8a3e}'+
+   '#xwPool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}.xt{min-width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-family:var(--fd);font-size:22px;color:var(--fg)}.xt.used{opacity:.2}</style>');
+  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="xw" hidden><div class="rvtop"><button id="xwBack" aria-label="뒤로">‹</button><h3>✚ 십자 셈</h3><button id="xwNewB" aria-label="새 게임">↻</button><button id="xwQ" aria-label="방법">?</button></div><span id="xwLv"></span><div id="xwB"></div><div id="xwPool"></div><div class="rvrow"><button class="btn" id="xwH">💡 3</button></div></section>');
+  $('xwBack').onclick=()=>{XQ=null;goHome()};$('xwQ').onclick=xwHow;$('xwH').onclick=xwHint;$('xwNewB').onclick=xwNew;
+  const _ab=window.__appBack;window.__appBack=function(){if(!$('xw').hidden&&$('ov').hidden){XQ=null;goHome();return true}return _ab()};
+  const iq=$('fhIq')||$('fhDy');if(iq)iq.insertAdjacentHTML('afterend','<button class="mode fh" id="fhXw"><span class="ic" style="background:#2f9e44;color:#fff">✚</span><span class="tx"><b>십자 셈</b><span>가로세로 식의 빈칸에 숫자 조각 끼우기</span></span><span class="rt" id="fhXwR"></span></button>');
+  $('fhXw').onclick=()=>{try{sTap()}catch(_){}xwNew();if(!P.xwHow){P.xwHow=1;save();xwHow()}};
+  const _fu=fhUpd;fhUpd=function(){_fu.apply(this,arguments);try{const n=xwP().w.reduce((a,b)=>a+b,0);$('fhXwR').innerHTML=n?'<b>'+n+'</b><br>판':''}catch(e){}};
+  ACH.push(['x1','✚','십자 첫걸음','십자 셈 1판 풀기',1,()=>xwP().w.reduce((a,b)=>a+b,0),5],['x20','✚','십자 고수','십자 셈 20판 풀기',20,()=>xwP().w.reduce((a,b)=>a+b,0),30],['x3','✚','전문가','십자 셈 전문가 1판',1,()=>xwP().w[3],30]);
+  const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{if(H16.seg==='etc'){const p=xwP(),kv=document.querySelector('#h16Me .box .kv');if(kv)kv.insertAdjacentHTML('afterbegin',XW_LV.map((x,i)=>'<span>✚ 십자 셈 '+x[0]+'</span><b>'+p.w[i]+'판'+(p.b[i]?' · 최고 '+flTime(p.b[i]):'')+'</b>').join(''))}}catch(e){}return r};
+  const _sh=stHow;stHow=function(){const r=_sh.apply(this,arguments);try{const kv=document.querySelector('#ovc .kv');if(kv)kv.insertAdjacentHTML('beforeend','<span>✚ 십자 셈</span><b>쉬움 ★1 ~ 전문가 ★4</b>')}catch(e){}return r};
+  try{fhUpd()}catch(e){}})();
+
+
+/* ----- 7.16 메인 화면 심플하게 (젠다: 사진처럼): 가운데 데일리 챌린지 카드 하나 + 양옆 둥근 버튼(챕터 · 도전) + 아래 큰 버튼 2개(계속 · 새 게임).
+   나머지 게임(IQ · 십자 셈 · 타임어택 · 거꾸로 셈)은 '새 게임'에서 골라요. 발열: 멈춰 있는 화면, 누를 때만 그려요 ----- */
+const LM={run:'▦ 도전',ch:'📚 챕터',xw:'✚ 십자 셈',ta:'⏱ 3분 타임어택',rv:'🔄 거꾸로 셈',iq:'🧠 IQ 도전'};
+function lmSet(m,x){P.lm=Object.assign({m},x||{});save()}
+const _fs17=flStart;flStart=function(){lmSet('run');return _fs17.apply(this,arguments)};
+const _cp17=chPlay;chPlay=function(c,l){lmSet('ch');return _cp17.apply(this,arguments)};
+const _xs17=xwStart;xwStart=function(L){lmSet('xw',{L});return _xs17.apply(this,arguments)};
+const _ts17=taStart;taStart=function(){lmSet('ta');return _ts17.apply(this,arguments)};
+const _rs17=rvStart;rvStart=function(){lmSet('rv');return _rs17.apply(this,arguments)};
+const _iq17=iq2Open;iq2Open=function(){lmSet('iq');return _iq17.apply(this,arguments)};
+function chNext(){const c=chCur(),s=fcP().s;for(let l=1;l<=CH_N;l++)if(!s[c+'-'+l])return[c,l];return[c,CH_N]}
+function goCont(){const m=(P.lm&&P.lm.m)||'run';try{sTap()}catch(_){}
+  if(m==='run'){if(FL&&!FL.mode&&!FL.over){show('fill');flDraw();return}show('fill');return flStart()}
+  if(m==='ch'){const [c,l]=chNext();return chPlay(c,l)}
+  if(m==='xw'){if(XQ&&!XQ.done){show('xw');return xwDraw()}return xwStart(P.lm.L||0)}
+  if(m==='ta')return taStart();if(m==='rv')return rvStart();if(m==='iq')return iq2Open()}
+function newGame(){const it=(id,ic,bg,t,s)=>'<button class="mode" id="'+id+'"><span class="ic" style="background:'+bg+';color:#fff">'+ic+'</span><span class="tx"><b>'+t+'</b><span>'+s+'</span></span></button>';
+  modal('<h2>새 게임</h2><div class="lb">'+it('ngRun','▦','#e64980','도전','♥ 3개 · 끝없이 이어지는 판')+it('ngCh','📚','#f08c00','챕터','정해진 판을 차례로 · ★3 모으기')+it('ngXw','✚','#2f9e44','십자 셈','쉬움 · 보통 · 어려움 · 전문가')+it('ngIq','🧠','#7950f2','IQ 도전','5판 · 하루 3번')+
+    '<div class="sec">보너스 게임</div>'+it('ngTa','⏱','#e8590c','3분 타임어택','3분 동안 목표를 최대한 많이')+it('ngRv','🔄','#1098ad','거꾸로 셈','빈 칸에 숫자를 넣어 목표 만들기')+'</div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  const go=(id,f)=>$(id).onclick=()=>{closeModal();try{sTap()}catch(_){}f()};
+  go('ngRun',()=>{show('fill');flStart()});go('ngCh',()=>chOpen());go('ngXw',()=>{xwNew();if(!P.xwHow){P.xwHow=1;save();xwHow()}});go('ngIq',()=>iq2Open());go('ngTa',()=>taStart());go('ngRv',()=>{rvStart();if(!P.rvHow2){P.rvHow2=1;save();rvHow()}});
+  $('byN').onclick=closeModal}
+function h17Upd(){try{const k=todayKey(),dn=fdP().d[k],d=dyDate(k),[c,l]=chNext(),b=flP().best,m=(P.lm&&P.lm.m)||'run';
+  $('h17DyD').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 · '+dyCfg(k).lab;$('h17DyB').textContent=dn?'오늘 완료 ⭐ 기록 보기':'플레이';$('h17DyB').classList.toggle('done',!!dn);$('h17DyS').textContent='🔥 연속 '+dyStreak()+'일';
+  $('h17ChT').textContent=c+'-'+l;$('h17RuT').textContent=b?flFmt(b):'끝없는';$('h17St').textContent='★ '+stFmt(P.coins);
+  $('h17CoS').textContent=LM[m]+(m==='ch'?' '+c+'-'+l:m==='xw'&&P.lm.L!=null?' '+XW_LV[P.lm.L][0]:'')}catch(e){}}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>#fhBox{display:none!important}#h17{display:flex;flex-direction:column;flex:1;min-height:calc(100vh - 150px);gap:12px}'+
+   '.h17top{display:flex;justify-content:flex-end;gap:8px;margin-top:-4px}.h17top button{height:38px;border-radius:19px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:15px;color:var(--fg)}#h17St{border-color:#f3d36b;background:#fff6d6;color:#b88600;font-family:var(--fd);font-size:17px}'+
+   '.h17dy{align-self:center;width:min(70vw,250px);margin-top:6px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgba(80,60,140,.12);padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}'+
+   '.h17dy .bd{width:62px;height:62px;border-radius:50%;background:radial-gradient(#ffe066,#f59f00);display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;margin-bottom:4px}.h17dy b{font-family:var(--fd);font-weight:400;font-size:21px}.h17dy small{color:var(--mute);font-size:13px}'+
+   '#h17DyB{margin-top:8px;border:0;border-radius:16px;background:var(--panel2);color:var(--num);font-family:var(--fd);font-size:18px;padding:8px 26px}#h17DyB.done{color:var(--ok);font-size:14px}'+
+   '.h17side{display:flex;justify-content:space-between;padding:0 4px}.h17rb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--fg)}.h17rb .c{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.12)}.h17rb small{font-size:13px;border-radius:10px;background:var(--panel);border:1px solid var(--line);padding:2px 10px;font-family:var(--fd)}'+
+   '.h17bt{margin-top:auto;display:flex;flex-direction:column;gap:10px}#h17Co{border:0;border-radius:22px;background:var(--num);color:#fff;padding:12px;font-family:var(--fd);font-size:22px;line-height:1.2}#h17Co small{display:block;font-family:inherit;font-size:13px;opacity:.85}#h17Ng{border:2px solid var(--line);border-radius:22px;background:var(--panel);color:var(--num);padding:14px;font-family:var(--fd);font-size:22px}</style>');
+  const pg=$('pgPlay');pg.insertAdjacentHTML('afterbegin','<div id="h17"><div class="h17top"><button id="h17St">★ 0</button><button id="h17Rk" aria-label="랭킹">🏆</button></div>'+
+    '<div class="h17dy"><span class="bd">📅</span><b>데일리 챌린지</b><small id="h17DyD"></small><small id="h17DyS"></small><button id="h17DyB">플레이</button></div>'+
+    '<div class="h17side"><button class="h17rb" id="h17Ch"><span class="c" style="background:#f08c00">📚</span><small>챕터 <span id="h17ChT"></span></small></button><button class="h17rb" id="h17Ru"><span class="c" style="background:#e64980">▦</span><small id="h17RuT">끝없는</small></button></div>'+
+    '<div class="h17bt"><button id="h17Co">계속<small id="h17CoS"></small></button><button id="h17Ng">새 게임</button></div></div>');
+  $('h17St').onclick=()=>{try{sTap()}catch(_){}stHow()};$('h17Rk').onclick=()=>{try{sTap()}catch(_){}cpOpen('f')};$('h17DyB').onclick=()=>{try{sTap()}catch(_){}dyOpen()};
+  $('h17Ch').onclick=()=>{try{sTap()}catch(_){}chOpen()};$('h17Ru').onclick=()=>{try{sTap()}catch(_){}show('fill');flStart()};$('h17Co').onclick=goCont;$('h17Ng').onclick=()=>{try{sTap()}catch(_){}newGame()};
+  const _fu=fhUpd;fhUpd=function(){_fu.apply(this,arguments);h17Upd()};h17Upd()})();
 
 </script>
 
