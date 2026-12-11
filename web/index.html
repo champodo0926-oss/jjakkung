@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.11"</script>
+<script>window.APP_VERSION="7.12"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3025,6 +3025,17 @@ const _fh711=fhUpd;fhUpd=function(){_fh711.apply(this,arguments);try{$('fhStN').
   /* 방법 안내에 별 한 줄 */
   const _tut=flTut;flTut=function(){const r=_tut.apply(this,arguments);try{const ul=document.querySelector('#ovc .ftl');if(ul)ul.insertAdjacentHTML('beforeend','<li>판을 다 채우면 <b style="color:#d9a400">★</b>를 받아요. 이번 달 랭킹은 ★ 개수로!</li>')}catch(e){}return r};
   try{fhUpd()}catch(e){}flDraw&&FL&&flDraw()})();
+
+
+/* ===== 7.12 (젠다 12-11): 목표값이 맞아도 그 길로 가면 남은 칸을 다 못 채우면 되돌아가요(규칙 그대로).
+   이제 왜 되돌아갔는지 알려 줘요: 합계 자리에 "20은 맞았지만, 이렇게 가면 남은 칸을 다 못 채워요"를 다음에 칸을 누를 때까지 보여줘요.
+   발열: 글자만 바뀌어요. 막혔을 때 한 번 그리고 끝. 타이머·반복 효과 없음 ===== */
+const stJosa=v=>{const d=Math.abs(v)%10;return [2,4,5,9].includes(d)?'는':'은'};
+const _st712=flStuck;flStuck=function(){const g=FL&&FL.got.length?FL.got[FL.got.length-1]:null,v=g?FL.T[g.ti]:null;const r=_st712.apply(this,arguments);
+  try{if(FL&&v!=null){FL.why=v;flPath=[];flDraw();note(v+stJosa(v)+' 맞았지만, 남은 칸을 다 못 채워요')}}catch(e){}return r};
+const _dr712=flDraw;flDraw=function(){_dr712.apply(this,arguments);try{if(!FL)return;if(flPath.length){FL.why=null;return}if(FL.why==null)return;
+  const b=$('flVal'),e=$('flExp');b.textContent=FL.why;b.className='no';e.innerHTML='<span class="flwhy"><b>'+FL.why+stJosa(FL.why)+' 맞았지만</b>, 이렇게 가면 남은 칸을 다 못 채워요</span>'}catch(e){}};
+document.body.insertAdjacentHTML('beforeend','<style>#fill .flwhy{color:var(--hot);font-size:13.5px;letter-spacing:0;white-space:nowrap}</style>');
 
 </script>
 
