@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.12"</script>
+<script>window.APP_VERSION="7.13"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3036,6 +3036,97 @@ const _st712=flStuck;flStuck=function(){const g=FL&&FL.got.length?FL.got[FL.got.
 const _dr712=flDraw;flDraw=function(){_dr712.apply(this,arguments);try{if(!FL)return;if(flPath.length){FL.why=null;return}if(FL.why==null)return;
   const b=$('flVal'),e=$('flExp');b.textContent=FL.why;b.className='no';e.innerHTML='<span class="flwhy"><b>'+FL.why+stJosa(FL.why)+' 맞았지만</b>, 이렇게 가면 남은 칸을 다 못 채워요</span>'}catch(e){}};
 document.body.insertAdjacentHTML('beforeend','<style>#fill .flwhy{color:var(--hot);font-size:13.5px;letter-spacing:0;white-space:nowrap}</style>');
+
+
+/* ===== 7.13 (젠다 12-11): 보너스 게임 2개. 규칙은 그대로(숫자·기호를 이어 목표 만들기), 방식만 달라요.
+   ⏱ 3분 타임어택: 3분 동안 목표를 최대한 많이 맞혀요. 맞히면 바로 새 판·새 목표. 마지막 10초는 시간이 깜빡여요. 5개마다 ★1.
+   🔄 거꾸로 셈: 길이 미리 그려져 있고 기호 칸이 비어 있어요. + − × ÷ 를 채워 목표를 만들어요(맞는 답이면 다 정답). 3문제마다 ★1.
+   발열: 타임어택은 게임 중에만 1초 타이머 하나 + 시간 막대(CSS 한 번). 깜빡임은 마지막 10초에 10번만, 끝나면 멈춤.
+   끝나거나, 홈으로 가거나, 앱을 내리면 타이머를 멈춰요. 거꾸로 셈은 타이머 없음(누를 때만 그려요) ===== */
+const TA_MS=180000;
+function taP(){P.ta=P.ta||{best:0,runs:0};return P.ta}
+function taCfg(h){return h<5?{n:4,ops:'+',mx:9,len:[3,3,5]}:h<10?{n:4,ops:'+−',mx:9,len:[3,5,5]}:h<20?{n:5,ops:'+−',mx:9,len:[3,5,5,7]}:{n:5,ops:'+−×',mx:9,len:[3,5,5,7]}}
+function taStart(){try{flGStop()}catch(_){}taStop();
+  FL={mode:'ta',meta:{},seed:0,cfg:null,run:{board:1,score:0,combo:0,bestCombo:0,hearts:3,cont:0,undo:0,undoAd:0,hint:0,hintAd:0,hist:[],miss:0},got:[],hits:0,left:TA_MS,acc:0};
+  show('fill');closeModal();taBoard();taRun()}
+function taBoard(){const cfg=taCfg(FL.hits),m=flMakeSeed(cfg,(Math.random()*2147483647)|0);Object.assign(FL,m,{cfg,got:[],memo:{}});FL.T=[m.T[Math.floor(Math.random()*m.T.length)]];flPath=[];flDrag=false;flDraw()}
+function taFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function taLeft(){return FL.tS?Math.max(0,FL.left-(performance.now()-FL.tS)):FL.left}
+function taTick(){if(!FL||FL.mode!=='ta')return taStop();const l=taLeft(),e=$('taClk');if(e){e.textContent='⏱ '+taFmt(l);if(l<=10500&&!FL.blink){FL.blink=1;e.classList.add('tablink')}}}
+function taRun(){if(!FL||FL.mode!=='ta'||FL.over||FL.tS)return;FL.tS=performance.now();FL.to=setTimeout(taEnd,FL.left);FL.iv=setInterval(taTick,1000);
+  const i=$('flGi');if(i){i.style.transition='none';i.style.width=(100*FL.left/TA_MS)+'%';void i.offsetWidth;i.style.transition='width '+FL.left+'ms linear';i.style.width='0'}
+  if(FL.blink){const e=$('taClk');if(e){e.classList.remove('tablink');void e.offsetWidth;e.classList.add('tablink')}}taTick()}
+function taPause(){if(!FL||FL.mode!=='ta'||!FL.tS)return;FL.left=taLeft();FL.tS=0;clearTimeout(FL.to);clearInterval(FL.iv);FL.to=FL.iv=0;
+  const i=$('flGi');if(i){const w=getComputedStyle(i).width;i.style.transition='none';i.style.width=w}const e=$('taClk');if(e)e.classList.remove('tablink')}
+function taStop(){try{if(FL&&FL.mode==='ta'){clearTimeout(FL.to);clearInterval(FL.iv);FL.to=FL.iv=0;FL.tS=0}}catch(e){}}
+function taEnd(){if(!FL||FL.mode!=='ta'||FL.over)return;FL.left=0;taStop();FL.over=1;flDrag=false;flPath=[];const e=$('taClk');if(e){e.classList.remove('tablink');e.textContent='⏱ 0:00'}
+  const h=FL.hits,b=taP(),nb=h>b.best;if(nb)b.best=h;b.runs++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;const st=Math.floor(h/5);if(st)stPend=stLine(stGive(st),' (맞힌 5개마다 ★1)');save();try{syncOnline()}catch(_){}
+  try{sBig()}catch(_){}flDraw();
+  modal('<h2>'+(nb?'🎉 새 기록!':'⏱ 시간 끝!')+'</h2><div class="big">'+h+'개</div><p class="c mut" style="margin:0">3분 동안 맞힌 목표</p><div class="kv"><span>내 최고 기록</span><b>'+b.best+'개</b></div>'+
+    '<div class="row"><button class="btn pri" id="taAg">다시 도전</button><button class="btn" id="taSh">자랑하기</button><button class="btn" id="byN">홈으로</button></div>');
+  $('taAg').onclick=()=>{closeModal();taStart()};$('taSh').onclick=()=>shareText('브레인 별셈 3분 타임어택 ⏱\n3분 동안 '+h+'개 맞혔어요!\n나보다 많이 맞힐 수 있어요?\n'+STORE_URL);$('byN').onclick=()=>{closeModal();FL=null;goHome()}}
+const _cm713=flCommit;flCommit=function(){if(!FL||FL.mode!=='ta')return _cm713.apply(this,arguments);if(FL.over||FL.lock)return true;if(flMatch()<0)return false;
+  FL.hits++;FL.lock=1;const p=flPath.slice();FL.got=[{p,ti:0,c:FL_COL[FL.hits%FL_COL.length]}];flPath=[];try{sWin()}catch(_){}toast(PRAISE[Math.floor(Math.random()*PRAISE.length)],'var(--num)',FL.hits+'개째',1);flDraw();
+  setTimeout(()=>{if(!FL||FL.mode!=='ta'||FL.over)return;FL.lock=0;taBoard()},350);return true};
+const _dr713=flDraw;flDraw=function(){_dr713.apply(this,arguments);try{const ta=FL&&FL.mode==='ta';const hb=$('flH'),mb=$('flMemo');if(hb&&ta)hb.style.display='none';if(mb)mb.style.display=ta?'none':'';
+  if(!ta)return;const g=document.querySelector('#fill .flg');if(g)g.style.visibility='';
+  $('flScore').textContent=FL.hits+'개';$('flBestL').textContent='최고 기록';$('flBest').textContent=Math.max(taP().best,FL.hits)+'개';$('flCrown').style.display='';$('flCombo').textContent='';$('flTitle').textContent='3분 타임어택';
+  if(!$('taClk'))$('flHp').innerHTML='<span id="taClk">⏱ '+taFmt(taLeft())+'</span>';$('flBestW').classList.remove('nb')}catch(e){}};
+const _fm713=flMenu;flMenu=function(){if(!FL||FL.mode!=='ta')return _fm713.apply(this,arguments);if(FL.over){FL=null;goHome();return}taPause();
+  modal('<h2>일시 정지</h2><p class="c">남은 시간 <b style="font-family:var(--fd);font-size:22px">'+taFmt(FL.left)+'</b> · 맞힌 목표 <b>'+FL.hits+'개</b></p><div class="lb"><button class="btn pri wide" id="fmGo">▶ 계속하기</button><button class="btn wide" id="fmRe">↻ 처음부터</button><button class="btn wide" id="fmHome">🏠 홈</button></div>');
+  $('fmGo').onclick=()=>{closeModal();taRun()};$('fmRe').onclick=()=>{closeModal();taStart()};$('fmHome').onclick=()=>{closeModal();taStop();FL=null;goHome()}};
+document.addEventListener('visibilitychange',()=>{try{if(FL&&FL.mode==='ta'&&!FL.over&&document.hidden&&FL.tS){taPause();flMenu()}}catch(e){}});
+const _gh713=goHome;goHome=function(){try{if(FL&&FL.mode==='ta'){taStop();FL=null}}catch(e){}return _gh713.apply(this,arguments)};
+
+/* ----- 🔄 거꾸로 셈 ----- */
+function rvP(){P.rv=P.rv||{lv:1,n:0};return P.rv}
+function rvCfg(lv){return lv<=5?{k:3,ops:'+−'}:lv<=15?{k:3,ops:'+−×'}:lv<=30?{k:4,ops:'+−×'}:{k:4,ops:'+−×÷'}}
+let RV=null;
+function rvMake(lv){const c=rvCfg(lv);for(let t=0;t<500;t++){const nums=[],ops=[];for(let i=0;i<c.k;i++)nums.push(1+Math.floor(Math.random()*9));for(let i=0;i<c.k-1;i++)ops.push(c.ops[Math.floor(Math.random()*c.ops.length)]);
+    if(ops.includes('÷')&&t<400){/* ÷가 나누어떨어지게 */}
+    const vals=[];nums.forEach((n,i)=>{vals.push(n);if(i<ops.length)vals.push(ops[i])});const v=flEval(vals);if(v==null||v<2)continue;if(c.ops.includes('÷')&&!ops.includes('÷')&&t<300)continue;return{nums,sol:ops,T:v,ops:c.ops}}
+  return{nums:[2,3,4],sol:['+','×'],T:20,ops:'+×'}}
+function rvStart(){const p=rvP();RV=Object.assign(rvMake(p.lv),{f:[],sel:0,hint:1,lock:0});RV.f=RV.sol.map(()=>null);show('rv');rvDraw()}
+function rvVals(){const v=[];RV.nums.forEach((n,i)=>{v.push(n);if(i<RV.f.length)v.push(RV.f[i])});return v}
+function rvDraw(){if(!RV)return;const p=rvP(),vals=rvVals(),full=RV.f.every(x=>x);
+  let h='';RV.nums.forEach((n,i)=>{h+='<span class="rvn">'+n+'</span>';if(i<RV.f.length)h+='<button class="rvo'+(RV.f[i]?' on':'')+(RV.sel===i?' sel':'')+'" data-i="'+i+'">'+(RV.f[i]||'?')+'</button>'});
+  $('rvPath').innerHTML=h;$('rvT').textContent=RV.T;$('rvLv').textContent=p.lv+'단계';
+  let res='',cls='';if(full){const v=flEval(vals);if(v===RV.T){res='= '+v;cls='ok'}else{const r=flRaw(vals);res='= '+String(v==null?r.v:v).replace('-','−');cls='no';if(v==null)res+=' <small>'+r.why+'</small>'}}else res='= ?';
+  $('rvRes').innerHTML=res;$('rvRes').className=cls;
+  $('rvOps').innerHTML=RV.ops.split('').map(o=>'<button class="btn rvb" data-o="'+o+'">'+o+'</button>').join('');
+  $('rvH').textContent='💡 힌트 '+RV.hint;$('rvH').disabled=!RV.hint;
+  document.querySelectorAll('#rvPath .rvo').forEach(b=>b.onclick=()=>{if(RV.lock)return;RV.sel=+b.dataset.i;try{sTap()}catch(_){}rvDraw()});
+  document.querySelectorAll('#rvOps .rvb').forEach(b=>b.onclick=()=>rvPut(b.dataset.o))}
+function rvPut(o){if(!RV||RV.lock)return;RV.f[RV.sel]=o;try{sTap()}catch(_){}const nx=RV.f.findIndex((x,k)=>!x&&k>RV.sel),any=RV.f.findIndex(x=>!x);RV.sel=nx>=0?nx:any>=0?any:RV.sel;rvDraw();rvCheck()}
+function rvCheck(){if(!RV.f.every(x=>x))return;const v=flEval(rvVals());if(v!==RV.T){try{sLose()}catch(_){}return}
+  RV.lock=1;const p=rvP();p.lv++;p.n++;try{cmDay()}catch(_){}let st=0;if(p.n%3===0)st=stGive(1);save();try{sWin()}catch(_){}
+  toast(PRAISE[Math.floor(Math.random()*PRAISE.length)],'var(--ok)',st?'★ +1 (3문제마다)':(3-p.n%3)+'문제 더 풀면 ★1',1);
+  setTimeout(()=>{if(RV&&!$('rv').hidden)rvStart()},1100)}
+function rvHint(){if(!RV||RV.lock||!RV.hint)return;/* 정답 중 하나를 골라, 비었거나 틀린 칸 하나를 채워요 */
+  const i=RV.f.findIndex((x,k)=>x!==RV.sol[k]);if(i<0)return;RV.hint--;RV.f[i]=RV.sol[i];RV.sel=i;try{sTap()}catch(_){}rvDraw();rvCheck()}
+function rvClear(){if(!RV||RV.lock)return;RV.f=RV.f.map(()=>null);RV.sel=0;try{sTap()}catch(_){}rvDraw()}
+function rvHow(){modal('<h2>🔄 거꾸로 셈</h2><p style="font-size:15.5px;line-height:1.6">길은 이미 그려져 있어요. <b style="color:var(--op)">?</b> 칸에 <b>+ − × ÷</b> 를 넣어서 <b style="color:var(--num)">목표 숫자</b>를 만들어요.<br>계산은 지금처럼 <b>앞에서부터 차례로</b>예요.<br><br>예) 4 <b style="color:var(--op)">+</b> 3 <b style="color:var(--op)">×</b> 2 → 4+3=7 → 7×2 = <b style="color:var(--num)">14</b><br><br>맞는 답이면 여러 개여도 다 정답! 3문제마다 <b style="color:#d9a400">★1</b>.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>#taClk{font-family:var(--fd);font-size:20px;color:var(--fg)}#taClk.tablink{color:var(--hot);animation:tablink 1s steps(2,jump-none) 10}@keyframes tablink{0%{opacity:1}100%{opacity:.25}}'+
+   '#rv .rvtop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}#rv .rvtop button{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:20px;color:var(--fg)}#rv h3{margin:0;text-align:center;font-family:var(--fd);font-weight:400;font-size:22px}'+
+   '#rvLv{display:block;text-align:center;color:var(--mute);font-size:13px}.rvtg{text-align:center;margin:22px 0 6px}.rvtg small{display:block;color:var(--mute);font-size:13px}.rvtg b{font-family:var(--fd);font-weight:400;font-size:56px;color:var(--num);line-height:1.1}'+
+   '#rvPath{display:flex;justify-content:center;align-items:center;gap:6px;margin:18px 0 8px;position:relative}#rvPath:before{content:"";position:absolute;left:30px;right:30px;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:var(--path);opacity:.35}'+
+   '.rvn,.rvo{position:relative;width:min(13vw,56px);height:min(13vw,56px);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:28px}.rvn{background:var(--path);color:var(--pathtx)}'+
+   '.rvo{border:2px dashed var(--op);background:var(--panel);color:var(--op);padding:0}.rvo.on{border-style:solid;background:var(--panel2)}.rvo.sel{box-shadow:0 0 0 3px var(--op)}'+
+   '#rvRes{text-align:center;font-family:var(--fd);font-size:34px;min-height:44px;color:var(--fg)}#rvRes.ok{color:var(--ok)}#rvRes.no{color:var(--hot)}#rvRes small{display:block;font-family:inherit;font-size:13px}'+
+   '#rvOps{display:flex;justify-content:center;gap:10px;margin:14px 0}#rvOps .rvb{width:68px;height:62px;font-family:var(--fd);font-size:32px;color:var(--op);padding:0}.rvrow{display:flex;justify-content:center;gap:8px}</style>');
+  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="rv" hidden><div class="rvtop"><button id="rvBack" aria-label="뒤로">‹</button><h3>🔄 거꾸로 셈</h3><button id="rvQ" aria-label="방법">?</button></div><span id="rvLv"></span>'+
+    '<div class="rvtg"><small>목표</small><b id="rvT">0</b></div><div id="rvPath"></div><div id="rvRes"></div><div id="rvOps"></div><div class="rvrow"><button class="btn" id="rvC">↶ 다시 넣기</button><button class="btn" id="rvH">💡 힌트</button></div>'+
+    '<p class="c mut" style="font-size:13px;margin-top:14px">? 칸을 누르고 기호를 골라요 · 앞에서부터 차례로 계산</p></section>');
+  $('rvBack').onclick=()=>{RV=null;goHome()};$('rvQ').onclick=rvHow;$('rvC').onclick=rvClear;$('rvH').onclick=rvHint;
+  const _ab=window.__appBack;window.__appBack=function(){if(!$('rv').hidden&&$('ov').hidden){RV=null;goHome();return true}return _ab()};
+  /* 홈: 보너스 게임 */
+  const box=$('fhBox'),card=(id,ic,bg,t,s)=>'<button class="mode fh" id="'+id+'"><span class="ic" style="background:'+bg+';color:#fff">'+ic+'</span><span class="tx"><b>'+t+'</b><span>'+s+'</span></span><span class="rt" id="'+id+'R"></span></button>';
+  if(box)box.insertAdjacentHTML('beforeend','<div class="sec">보너스 게임</div>'+card('fhTa','⏱','#e8590c','3분 타임어택','3분 동안 목표를 최대한 많이!')+card('fhRv','🔄','#1098ad','거꾸로 셈','빈 칸에 + − × ÷ 를 넣어 목표 만들기'));
+  $('fhTa').onclick=()=>{try{sTap()}catch(_){}taStart()};$('fhRv').onclick=()=>{try{sTap()}catch(_){}rvStart();if(!P.rvHow){P.rvHow=1;save();rvHow()}};
+  const _fu=fhUpd;fhUpd=function(){_fu.apply(this,arguments);try{const b=taP().best;$('fhTaR').innerHTML=b?'최고<br><b>'+b+'개</b>':'';$('fhRvR').innerHTML='<b>'+rvP().lv+'</b><br>단계'}catch(e){}};
+  const _sh=stHow;stHow=function(){const r=_sh.apply(this,arguments);try{const kv=document.querySelector('#ovc .kv');if(kv)kv.insertAdjacentHTML('beforeend','<span>⏱ 3분 타임어택</span><b>맞힌 5개마다 ★1</b><span>🔄 거꾸로 셈</span><b>3문제마다 ★1</b>')}catch(e){}return r};
+  try{fhUpd()}catch(e){}})();
 
 </script>
 
