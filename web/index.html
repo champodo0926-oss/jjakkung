@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.14"</script>
+<script>window.APP_VERSION="7.15"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3163,6 +3163,29 @@ rvHow=function(){modal('<h2>🔄 거꾸로 셈</h2><p style="font-size:15.5px;li
   try{document.querySelector('#rv p.mut').textContent='? 칸을 누르고 숫자를 골라요 · 앞에서부터 차례로 계산'}catch(e){}
   document.body.insertAdjacentHTML('beforeend','<style>.rvq{border-color:var(--num)!important;color:var(--num)!important}.rvq.on{background:#fff3cf!important}.rvq.sel{box-shadow:0 0 0 3px var(--num)!important}.rvx{font-family:var(--fd);font-size:28px;color:var(--op);width:min(9vw,36px);text-align:center;position:relative}#rvPath{gap:4px}.rvkp{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}#rvOps .rvb{width:72px;height:54px;color:var(--fg)}#rv .rvtg{margin:14px 0 4px}#rvPath{margin:12px 0 6px}#rvOps{margin:8px 0}</style>');
   $('fhRv').onclick=()=>{try{sTap()}catch(_){}rvStart();if(!P.rvHow2){P.rvHow2=1;save();rvHow()}}})();
+
+
+/* ===== 7.15 (젠다 12-11): 3분 타임어택 = 한 판에 목표 5개. 5개를 다 찾으면 다음 판. 찾은 목표 수가 점수.
+   길은 칸을 다시 써도 돼요(놓은 길은 잠깐 색칠 후 지워져요). 목표 5개는 그 판에서 실제로 만들 수 있는 값만 골라요.
+   발열: 목표 고르기는 새 판에서 한 번만(작은 탐색). 타이머는 7.13 그대로(게임 중에만 1초 하나) ===== */
+function taVals(n,V){const out={};
+  for(let s=0;s<n*n;s++){if(typeof V[s]!=='number')continue;const vis=new Uint8Array(n*n);vis[s]=1;
+    const dfs=(last,v,len)=>{if(len>=3)out[v]=1;if(len>=7)return;
+      for(const o of flNb(n,last)){if(vis[o]||typeof V[o]==='number')continue;vis[o]=1;
+        for(const m of flNb(n,o)){if(vis[m]||typeof V[m]!=='number')continue;const nv=ap(v,V[o],V[m]);if(nv==null||nv<0||nv>99||!Number.isInteger(nv))continue;vis[m]=1;dfs(m,nv,len+2);vis[m]=0}
+        vis[o]=0}};dfs(s,V[s],1)}
+  return Object.keys(out).map(Number).filter(v=>v>=2)}
+taBoard=function(){const cfg=taCfg(FL.hits);let m,vals=[];for(let t=0;t<30;t++){m=flMakeSeed(cfg,(Math.random()*2147483647)|0);if(!m)continue;vals=taVals(m.n,m.V);if(vals.length>=5)break}
+  for(let i=vals.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[vals[i],vals[j]]=[vals[j],vals[i]]}
+  Object.assign(FL,m,{cfg,got:[],memo:{},done:[]});FL.T=vals.slice(0,5).sort((a,b)=>a-b);FL.done=FL.T.map(()=>0);flPath=[];flDrag=false;flDraw()};
+const _mt715=flMatch;flMatch=function(){if(!FL||FL.mode!=='ta')return _mt715.apply(this,arguments);const p=flPath;if(p.length<3||typeof FL.V[p[p.length-1]]!=='number')return -1;
+  const v=flEval(p.map(i=>FL.V[i]));return FL.T.findIndex((t,k)=>t===v&&!FL.done[k])};
+const _cm715=flCommit;flCommit=function(){if(!FL||FL.mode!=='ta')return _cm715.apply(this,arguments);if(FL.over||FL.lock)return true;const k=flMatch();if(k<0)return false;
+  FL.hits++;FL.done[k]=1;const p=flPath.slice(),all=FL.done.every(x=>x);FL.got=[{p,ti:k,c:FL_COL[FL.hits%FL_COL.length]}];flPath=[];FL.lock=1;try{sWin()}catch(_){}
+  toast(all?'판 완성! 다음 판':PRAISE[Math.floor(Math.random()*PRAISE.length)],all?'var(--ok)':'var(--num)',(FL.done.filter(x=>x).length)+'/5 · 모두 '+FL.hits+'개',1);flDraw();
+  setTimeout(()=>{if(!FL||FL.mode!=='ta'||FL.over)return;FL.lock=0;FL.got=[];if(all)taBoard();else flDraw()},all?700:350);return true};
+const _dr715=flDraw;flDraw=function(){_dr715.apply(this,arguments);try{if(!FL||FL.mode!=='ta'||!FL.done)return;
+  $('flT').innerHTML=FL.T.map((t,k)=>'<span class="flt" style="'+(FL.done[k]?'background:var(--ok);color:#fff':'')+'">'+(FL.done[k]?'✓ ':'')+t+'</span>').join('')}catch(e){}};
 
 </script>
 
