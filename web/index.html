@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.13"</script>
+<script>window.APP_VERSION="7.14"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3127,6 +3127,42 @@ function rvHow(){modal('<h2>🔄 거꾸로 셈</h2><p style="font-size:15.5px;li
   const _fu=fhUpd;fhUpd=function(){_fu.apply(this,arguments);try{const b=taP().best;$('fhTaR').innerHTML=b?'최고<br><b>'+b+'개</b>':'';$('fhRvR').innerHTML='<b>'+rvP().lv+'</b><br>단계'}catch(e){}};
   const _sh=stHow;stHow=function(){const r=_sh.apply(this,arguments);try{const kv=document.querySelector('#ovc .kv');if(kv)kv.insertAdjacentHTML('beforeend','<span>⏱ 3분 타임어택</span><b>맞힌 5개마다 ★1</b><span>🔄 거꾸로 셈</span><b>3문제마다 ★1</b>')}catch(e){}return r};
   try{fhUpd()}catch(e){}})();
+
+
+/* ===== 7.14 (젠다 12-11): 거꾸로 셈 = 기호는 보이고, 빈 칸에 숫자(1~9)를 넣어 목표를 만들어요. 맞는 답이면 다 정답.
+   단계: 1~5 숫자 3개·빈칸 1 (+−) · 6~15 빈칸 1~2 (+−×) · 16~30 숫자 4개·빈칸 2 (+−×) · 31~ 빈칸 2~3 (+−×÷).
+   발열: 타이머 없음, 누를 때만 다시 그려요 ===== */
+rvCfg=function(lv){return lv<=5?{k:3,b:[1],ops:'+−'}:lv<=15?{k:3,b:[1,2],ops:'+−×'}:lv<=30?{k:4,b:[2],ops:'+−×'}:{k:4,b:[2,3],ops:'+−×÷'}};
+rvMake=function(lv){const c=rvCfg(lv);for(let t=0;t<800;t++){const nums=[],ops=[];for(let i=0;i<c.k;i++)nums.push(1+Math.floor(Math.random()*9));for(let i=0;i<c.k-1;i++)ops.push(c.ops[Math.floor(Math.random()*c.ops.length)]);
+    if(c.ops.includes('÷')&&!ops.includes('÷')&&t<500)continue;if(ops.includes('×')&&nums.some((n,i)=>n===1&&(ops[i-1]==='×'||ops[i]==='×'))&&t<600)continue;
+    const vals=[];nums.forEach((n,i)=>{vals.push(n);if(i<ops.length)vals.push(ops[i])});const v=flEval(vals);if(v==null||v<2)continue;
+    const nb=c.b[Math.floor(Math.random()*c.b.length)],idx=[...nums.keys()].sort(()=>Math.random()-.5).slice(0,nb).sort((a,b)=>a-b);
+    return{sol:nums,ops,blank:idx,T:v}}
+  return{sol:[2,3,4],ops:['+','×'],blank:[1],T:20}};
+rvStart=function(){const p=rvP();RV=Object.assign(rvMake(p.lv),{sel:0,hint:1,lock:0});RV.f=RV.sol.map((n,i)=>RV.blank.includes(i)?null:n);RV.sel=RV.blank[0];show('rv');rvDraw()};
+rvVals=function(){const v=[];RV.f.forEach((n,i)=>{v.push(n);if(i<RV.ops.length)v.push(RV.ops[i])});return v};
+rvDraw=function(){if(!RV)return;const p=rvP(),vals=rvVals(),full=RV.f.every(x=>x!=null);
+  let h='';RV.f.forEach((n,i)=>{const bl=RV.blank.includes(i);h+=bl?'<button class="rvo rvq'+(n!=null?' on':'')+(RV.sel===i?' sel':'')+'" data-i="'+i+'">'+(n!=null?n:'?')+'</button>':'<span class="rvn">'+n+'</span>';if(i<RV.ops.length)h+='<span class="rvx">'+RV.ops[i]+'</span>'});
+  $('rvPath').innerHTML=h;$('rvT').textContent=RV.T;$('rvLv').textContent=p.lv+'단계';
+  let res='',cls='';if(full){const v=flEval(vals);if(v===RV.T){res='= '+v;cls='ok'}else{const r=flRaw(vals);res='= '+String(v==null?r.v:v).replace('-','−');cls='no';if(v==null)res+=' <small>'+r.why+'</small>'}}else res='= ?';
+  $('rvRes').innerHTML=res;$('rvRes').className=cls;
+  $('rvOps').innerHTML='<div class="rvkp">'+[1,2,3,4,5,6,7,8,9].map(d=>'<button class="btn rvb" data-d="'+d+'">'+d+'</button>').join('')+'</div>';
+  $('rvH').textContent='💡 힌트 '+RV.hint;$('rvH').disabled=!RV.hint;
+  document.querySelectorAll('#rvPath .rvq').forEach(b=>b.onclick=()=>{if(RV.lock)return;RV.sel=+b.dataset.i;try{sTap()}catch(_){}rvDraw()});
+  document.querySelectorAll('#rvOps .rvb').forEach(b=>b.onclick=()=>rvPut(+b.dataset.d))};
+rvPut=function(d){if(!RV||RV.lock)return;RV.f[RV.sel]=d;try{sTap()}catch(_){}const bl=RV.blank,k=bl.indexOf(RV.sel),nx=bl.find((i,j)=>j>k&&RV.f[i]==null),any=bl.find(i=>RV.f[i]==null);RV.sel=nx!=null?nx:any!=null?any:RV.sel;rvDraw();rvCheck()};
+rvCheck=function(){if(!RV.f.every(x=>x!=null))return;const v=flEval(rvVals());if(v!==RV.T){try{sLose()}catch(_){}return}
+  RV.lock=1;const p=rvP();p.lv++;p.n++;try{cmDay()}catch(_){}let st=0;if(p.n%3===0)st=stGive(1);save();try{sWin()}catch(_){}
+  toast(PRAISE[Math.floor(Math.random()*PRAISE.length)],'var(--ok)',st?'★ +1 (3문제마다)':(3-p.n%3)+'문제 더 풀면 ★1',1);
+  setTimeout(()=>{if(RV&&!$('rv').hidden)rvStart()},1100)};
+rvHint=function(){if(!RV||RV.lock||!RV.hint)return;const i=RV.blank.find(k=>RV.f[k]!==RV.sol[k]);if(i==null)return;RV.hint--;RV.f[i]=RV.sol[i];RV.sel=i;try{sTap()}catch(_){}rvDraw();rvCheck()};
+rvClear=function(){if(!RV||RV.lock)return;RV.blank.forEach(i=>RV.f[i]=null);RV.sel=RV.blank[0];try{sTap()}catch(_){}rvDraw()};
+rvHow=function(){modal('<h2>🔄 거꾸로 셈</h2><p style="font-size:15.5px;line-height:1.6">길과 기호는 이미 놓여 있어요. <b style="color:var(--num)">?</b> 칸에 <b>숫자 1~9</b>를 넣어서 <b style="color:var(--num)">목표 숫자</b>를 만들어요.<br>계산은 지금처럼 <b>앞에서부터 차례로</b>예요.<br><br>예) 4 + <b style="color:var(--num)">?</b> × 2 = 14 → ?는 <b style="color:var(--num)">3</b> (4+3=7 → 7×2=14)<br><br>맞는 답이면 여러 개여도 다 정답! 3문제마다 <b style="color:#d9a400">★1</b>.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+(function(){$('rvC').onclick=rvClear;$('rvH').onclick=rvHint;$('rvQ').onclick=rvHow;$('rvC').textContent='↶ 다시 넣기';
+  try{$('fhRv').querySelector('.tx span').textContent='빈 칸에 숫자를 넣어 목표 만들기'}catch(e){}
+  try{document.querySelector('#rv p.mut').textContent='? 칸을 누르고 숫자를 골라요 · 앞에서부터 차례로 계산'}catch(e){}
+  document.body.insertAdjacentHTML('beforeend','<style>.rvq{border-color:var(--num)!important;color:var(--num)!important}.rvq.on{background:#fff3cf!important}.rvq.sel{box-shadow:0 0 0 3px var(--num)!important}.rvx{font-family:var(--fd);font-size:28px;color:var(--op);width:min(9vw,36px);text-align:center;position:relative}#rvPath{gap:4px}.rvkp{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}#rvOps .rvb{width:72px;height:54px;color:var(--fg)}#rv .rvtg{margin:14px 0 4px}#rvPath{margin:12px 0 6px}#rvOps{margin:8px 0}</style>');
+  $('fhRv').onclick=()=>{try{sTap()}catch(_){}rvStart();if(!P.rvHow2){P.rvHow2=1;save();rvHow()}}})();
 
 </script>
 
