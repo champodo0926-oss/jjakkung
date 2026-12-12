@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.39"</script>
+<script>window.APP_VERSION="7.40"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4831,59 +4831,60 @@ document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</st
 const BR_OFF=['spd'];
 (function(){for(let i=BR_A.length-1;i>=0;i--)if(BR_OFF.includes(BR_A[i][0]))BR_A.splice(i,1)})();
 
+let TST=10;function tsTgt(lv){if(lv<10)return 10;if(lv<20)return 15;if(lv<30)return 20;return[15,20,25,12,18,10][lv%6]}
 /* ===== 7.36 (젠다 12-12): ✨ 열 모아 별 = 시간제한 없는 단계 모드 (끝없이). 판마다 모든 숫자를 10으로 묶어 비우면 다음 단계.
    판은 "거꾸로 쌓기"로 만들어서 반드시 다 비울 수 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 💡 힌트(판마다 3번).
    단계가 오르면: 판이 커지고(5×6 → 8×10), 한 번에 묶는 숫자가 2개 → 5개까지 늘어요.
    발열: 타이머 없음. 손가락 움직일 때만 네모 하나 그리기 ===== */
 const TN_STAGE=true;let TS=null;
 function tsCfg(lv){if(lv<=3)return{C:5,R:6,mx:2};if(lv<=8)return{C:6,R:7,mx:3};if(lv<=15)return{C:7,R:9,mx:4};if(lv<=25)return{C:8,R:10,mx:4};return{C:8,R:10,mx:5}}
-function tsSplit(n){/* n개 숫자(1~9)로 합 10 */for(let t=0;t<50;t++){const a=[];let s=10;for(let i=0;i<n-1;i++){const hi=Math.min(9,s-(n-1-i));const v=1+Math.floor(Math.random()*Math.max(1,hi));a.push(v);s-=v}if(s>=1&&s<=9){a.push(s);return shuf(a)}}return null}
-function tsMake(lv){const{C,R,mx}=tsCfg(lv);let best=null;
+function tsSplit(n){/* n개 숫자(1~9)로 목표 합 TST */for(let t=0;t<50;t++){const a=[];let s=TST;for(let i=0;i<n-1;i++){const hi=Math.min(9,s-(n-1-i)),lo=Math.max(1,s-9*(n-1-i));if(hi<lo)break;const v=lo+Math.floor(Math.random()*(hi-lo+1));a.push(v);s-=v}if(s>=1&&s<=9){a.push(s);return shuf(a)}}return null}
+function tsMake(lv){const{C,R,mx}=tsCfg(lv);TST=tsTgt(lv);const kmin=Math.max(2,Math.ceil(TST/9));let best=null;
   for(let tr=0;tr<30;tr++){const g=Array(R*C).fill(0),groups=[];let fails=0;
     while(fails<300){const r0=Math.floor(Math.random()*R),c0=Math.floor(Math.random()*C);if(g[r0*C+c0]){fails++;continue}
       const h=1+Math.floor(Math.random()*Math.min(3,R)),w=1+Math.floor(Math.random()*Math.min(3,C));if(h*w<2){fails++;continue}
       const r1=Math.max(0,Math.min(R-h,r0-Math.floor(Math.random()*h))),c1=Math.max(0,Math.min(C-w,c0-Math.floor(Math.random()*w)));
       const cells=[];let ok=1;for(let r=r1;r<r1+h;r++)for(let c=c1;c<c1+w;c++){if(g[r*C+c])ok=0;cells.push(r*C+c)}if(!ok){fails++;continue}
-      const k=Math.min(cells.length,2+Math.floor(Math.random()*(mx-1)));const pick=shuf(cells.slice()).slice(0,k);if(!pick.includes(r0*C+c0))pick[0]=r0*C+c0;
+      const k=Math.min(cells.length,Math.max(kmin,2+Math.floor(Math.random()*(mx-1))));if(k<kmin){fails++;continue}const pick=shuf(cells.slice()).slice(0,k);if(!pick.includes(r0*C+c0))pick[0]=r0*C+c0;
       const v=tsSplit(pick.length);if(!v){fails++;continue}pick.forEach((i,j)=>g[i]=v[j]);groups.push({cells:pick,r:[r1,r1+h-1,c1,c1+w-1]});fails=0}
     const fill=g.filter(x=>x).length/(R*C);if(!best||fill>best.fill)best={g,groups:groups.reverse(),fill,C,R};if(fill>.86)break}
   return best}
-function tsHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">10</b>이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function tsHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">목표 합</b>(처음엔 10)이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>단계가 오르면 목표 합이 15, 20…으로 바뀌어요. 화면 가운데에 이번 목표가 보여요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 function tsStart(){const p=tnP();p.lv=p.lv||1;const lv=p.lv,m=tsMake(lv);TS=Object.assign(m,{lv,h:[],hint:3,sel:null,t0:Date.now(),done:0,moves:0});
   bgsScreen('✨ 열 모아 별 · '+lv+'단계',tsHow,()=>tsStart());
-  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig"></span><span class="tsleft">남은 별 <b id="tsN">0</b></span></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="hfbt"><button class="btn" id="tsU">↶ 되돌리기</button><button class="btn" id="tsH">💡 힌트 3</button></div>';
+  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig" data-t="'+TST+'"></span><span class="tsleft">남은 별 <b id="tsN">0</b></span></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="hfbt"><button class="btn" id="tsU">↶ 되돌리기</button><button class="btn" id="tsH">💡 힌트 3</button></div>';
   const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-16,top=$('tnBd').getBoundingClientRect().top,H=window.innerHeight-top-90;
   TS.cs=Math.max(30,Math.min(56,Math.floor(Math.min(W/TS.C,H/TS.R))));const G=$('tnG');G.style.gridTemplateColumns='repeat('+TS.C+','+TS.cs+'px)';G.style.gridAutoRows=TS.cs+'px';G.style.fontSize=Math.round(TS.cs*.48)+'px';
-  G.onpointerdown=tsDown;G.onpointermove=tsMove;G.onpointerup=G.onpointercancel=tsUp;$('tsU').onclick=tsUndo;$('tsH').onclick=tsHint;tsDraw();if(!P.tsHow){P.tsHow=1;save();tsHow()}}
+  G.onpointerdown=tsDown;G.onpointermove=tsMove;G.onpointerup=G.onpointercancel=tsUp;$('tsU').onclick=tsUndo;$('tsH').onclick=tsHint;tsDraw();if(!P.tsHow){P.tsHow=1;save();tsHow()}else if(lv>1&&tsTgt(lv)!==tsTgt(lv-1))setTimeout(()=>note('이번 단계 목표는 합 '+TST+'!'),300)}
 function tsDraw(){$('tnG').innerHTML=TS.g.map((v,i)=>'<span data-i="'+i+'"'+(v?'':' class="e"')+'>'+(v||'')+'</span>').join('');$('tsN').textContent=TS.g.filter(v=>v).length;$('tsU').disabled=!TS.h.length;$('tsH').textContent='💡 힌트 '+TS.hint;$('tsH').disabled=!TS.hint}
 function tsCell(e){const R=$('tnG').getBoundingClientRect();return[Math.max(0,Math.min(TS.R-1,Math.floor((e.clientY-R.top)/TS.cs))),Math.max(0,Math.min(TS.C-1,Math.floor((e.clientX-R.left)/TS.cs)))]}
 function tsRect(){const s=TS.sel;return[Math.min(s.r0,s.r1),Math.max(s.r0,s.r1),Math.min(s.c0,s.c1),Math.max(s.c0,s.c1)]}
 function tsSumR(a,b,c,d){let s=0,n=0;for(let r=a;r<=b;r++)for(let k=c;k<=d;k++){const v=TS.g[r*TS.C+k];s+=v;if(v)n++}return[s,n]}
 function tsDown(e){if(!TS||TS.done)return;const[r,c]=tsCell(e);TS.sel={r0:r,c0:c,r1:r,c1:c};try{$('tnG').setPointerCapture(e.pointerId)}catch(_){}tsShow()}
 function tsMove(e){if(!TS||!TS.sel)return;const[r,c]=tsCell(e);if(r===TS.sel.r1&&c===TS.sel.c1)return;TS.sel.r1=r;TS.sel.c1=c;tsShow()}
-function tsShow(){const el=$('tnSel'),cs=TS.cs,[a,b,c,d]=tsRect(),[s]=tsSumR(a,b,c,d);el.hidden=false;el.style.transform='translate('+(c*cs+8)+'px,'+(a*cs+8)+'px)';el.style.width=(d-c+1)*cs+'px';el.style.height=(b-a+1)*cs+'px';el.className='tnsel'+(s===10?' ok':s>10?' over':'');
-  const t=$('tnSum');t.textContent=s;t.className='tsbig on'+(s===10?' ok':s>10?' over':'')}
-function tsAny(){const C=TS.C;for(let a=0;a<TS.R;a++)for(let b=a;b<TS.R;b++)for(let c=0;c<C;c++)for(let d=c;d<C;d++){const[s,n]=tsSumR(a,b,c,d);if(s===10&&n)return[a,b,c,d];if(s>10)break}return null}
+function tsShow(){const el=$('tnSel'),cs=TS.cs,[a,b,c,d]=tsRect(),[s]=tsSumR(a,b,c,d);el.hidden=false;el.style.transform='translate('+(c*cs+8)+'px,'+(a*cs+8)+'px)';el.style.width=(d-c+1)*cs+'px';el.style.height=(b-a+1)*cs+'px';el.className='tnsel'+(s===TST?' ok':s>TST?' over':'');
+  const t=$('tnSum');t.textContent=s;t.className='tsbig on'+(s===TST?' ok':s>TST?' over':'')}
+function tsAny(){const C=TS.C;for(let a=0;a<TS.R;a++)for(let b=a;b<TS.R;b++)for(let c=0;c<C;c++)for(let d=c;d<C;d++){const[s,n]=tsSumR(a,b,c,d);if(s===TST&&n)return[a,b,c,d];if(s>TST)break}return null}
 function tsClear(a,b,c,d){const G=$('tnG');let n=0;TS.h.push(TS.g.slice());if(TS.h.length>60)TS.h.shift();for(let r=a;r<=b;r++)for(let k=c;k<=d;k++){const i=r*TS.C+k;if(!TS.g[i])continue;TS.g[i]=0;n++;const e=G.children[i];e.className='pop';e.textContent=''}
   TS.moves++;$('tsN').textContent=TS.g.filter(v=>v).length;$('tsU').disabled=false;try{sStep(Math.min(8,1+n))}catch(_){}buzz(n>2?18:10);
   if(TS.g.every(v=>!v)){TS.done=1;const p=tnP();p.lv++;p.ln=(p.ln||0)+1;const sec=Math.round((Date.now()-TS.t0)/1000);setTimeout(()=>bgLvWin('✨ 판을 다 비웠어요!',TS.lv+'단계 · '+(sec>=60?Math.floor(sec/60)+'분 ':'')+sec%60+'초',TS.lv%5?1:3,tsStart),300);return}
   if(!tsAny())setTimeout(()=>{if(TS&&!TS.done)note('막혔어요! ↶ 되돌리기로 다른 순서를 찾아봐요')},420)}
-function tsUp(){if(!TS||!TS.sel)return;const[a,b,c,d]=tsRect(),[s,n]=tsSumR(a,b,c,d);TS.sel=null;$('tnSel').hidden=true;$('tnSum').textContent='';$('tnSum').className='tsbig';if(s!==10||!n||TS.done)return;tsClear(a,b,c,d)}
+function tsUp(){if(!TS||!TS.sel)return;const[a,b,c,d]=tsRect(),[s,n]=tsSumR(a,b,c,d);TS.sel=null;$('tnSel').hidden=true;$('tnSum').textContent='';$('tnSum').className='tsbig';if(s!==TST||!n||TS.done)return;tsClear(a,b,c,d)}
 function tsUndo(){if(!TS||TS.done||!TS.h.length)return;TS.g=TS.h.pop();try{sTap()}catch(_){}tsDraw()}
 /* 힌트: 지금 판에서 끝까지 비울 수 있는 첫 묶음을 찾아 반짝 (못 찾으면 되돌리기 안내) */
 function tsSolve(g,depth){const C=TS.C,R=TS.R,key=g.join(''),memo=tsSolve.m||(tsSolve.m=new Map());if(g.every(v=>!v))return[];if(memo.has(key))return memo.get(key);if(++tsSolve.cnt>20000)return null;
-  for(let a=0;a<R;a++)for(let b=a;b<R;b++)for(let c=0;c<C;c++)for(let d=c;d<C;d++){let s=0,n=0;for(let r=a;r<=b&&s<=10;r++)for(let k=c;k<=d;k++){s+=g[r*C+k];if(g[r*C+k])n++}
-    if(s===10&&n){const h=g.slice();for(let r=a;r<=b;r++)for(let k=c;k<=d;k++)h[r*C+k]=0;const rest=tsSolve(h);if(rest){const out=[[a,b,c,d]].concat(rest);memo.set(key,out);return out}}if(s>10)break}
+  for(let a=0;a<R;a++)for(let b=a;b<R;b++)for(let c=0;c<C;c++)for(let d=c;d<C;d++){let s=0,n=0;for(let r=a;r<=b&&s<=TST;r++)for(let k=c;k<=d;k++){s+=g[r*C+k];if(g[r*C+k])n++}
+    if(s===TST&&n){const h=g.slice();for(let r=a;r<=b;r++)for(let k=c;k<=d;k++)h[r*C+k]=0;const rest=tsSolve(h);if(rest){const out=[[a,b,c,d]].concat(rest);memo.set(key,out);return out}}if(s>TST)break}
   memo.set(key,null);return null}
 function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.cnt=0;
   /* 만든 순서 그대로 아직 남아 있으면 그 묶음부터 */
-  let q=null;for(const gp of TS.groups){if(gp.cells.every(i=>TS.g[i])){const[a,b,c,d]=gp.r;const[s,n]=tsSumR(a,b,c,d);if(s===10&&n===gp.cells.length){q=gp.r;break}}if(gp.cells.some(i=>TS.g[i]))break}
+  let q=null;for(const gp of TS.groups){if(gp.cells.every(i=>TS.g[i])){const[a,b,c,d]=gp.r;const[s,n]=tsSumR(a,b,c,d);if(s===TST&&n===gp.cells.length){q=gp.r;break}}if(gp.cells.some(i=>TS.g[i]))break}
   if(!q){const sol=tsSolve(TS.g.slice());q=sol&&sol[0]}
   if(!q){note('이대로는 다 못 비워요. ↶ 되돌리기를 눌러 봐요');return}
   TS.hint--;const[a,b,c,d]=q,el=$('tnSel'),cs=TS.cs;el.hidden=false;el.className='tnsel ok';el.style.transform='translate('+(c*cs+8)+'px,'+(a*cs+8)+'px)';el.style.width=(d-c+1)*cs+'px';el.style.height=(b-a+1)*cs+'px';
   setTimeout(()=>{if(TS&&!TS.sel)$('tnSel').hidden=true},1300);try{sTap()}catch(_){}tsDraw()}
 (function(){const _ts=tnStart;tnStart=function(){return TN_STAGE?tsStart():_ts()};
-  for(const b of BG)if(b[0]==='tn'){b[3]='네모로 묶어 합 10 · 판 비우기';b[6]=()=>(tnP().lv||1)+'단계'}for(const m of MODES)if(m[0]==='tn')m[5]=()=>(tnP().lv||1)+'단계';
+  for(const b of BG)if(b[0]==='tn'){b[3]='네모로 묶어 목표 합 만들기 · 판 비우기';b[6]=()=>(tnP().lv||1)+'단계'}for(const m of MODES)if(m[0]==='tn')m[5]=()=>(tnP().lv||1)+'단계';
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN_STAGE&&TS)return 50+Math.min(45,TS.lv*1.5)-(3-TS.hint)*6;return _bs(g)};
   for(const a of ACH)if(a[0]==='tn1'){a[3]='열 모아 별 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
 })();
@@ -4956,7 +4957,7 @@ const _sdCheck0=sdCheck;sdCheck=function(){if(!SD||!SD.stage)return _sdCheck0();
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
-.tsbig:empty::before{content:'합 10 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
+.tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
 .tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style>
 
 </body></html>
