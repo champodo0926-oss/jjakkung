@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.21"</script>
+<script>window.APP_VERSION="7.22"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3897,6 +3897,73 @@ function arHow(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m,f={wb:wbStart,sc:scStart,ar:arStart}[m];if(f){BGON=1;BGK=m;try{sTap()}catch(_){}return f()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['wb1','🧪','별가루 모으기','별가루 병 5단계',5,()=>wbP().n,10],['sc1','🔩','나사 풀기','별 나사 풀기 5단계',5,()=>scP().n,10],['ar1','🏹','화살 별','화살 별 빼내기 5단계',5,()=>arP().n,10]);
 })();
+
+/* ===== 7.22 (젠다 12-12): 📊 나의 두뇌 리포트. 게임 기록으로 5개 영역(수 감각·공간 지각·논리·집중력·순발력) 점수를 내고
+   별 모양 그래프(멈춘 그림) + 지난주와 비교 + 가장 자신 있는 영역 / 더 연습해 볼 영역 + 추천 게임. 오늘의 두뇌 게임도 연습할 영역에서 골라요.
+   건강·효과 주장 문구 없음(재미로 보는 게임 기록 지표). 발열: 기록은 게임이 끝날 때 한 줄 저장, 그래프는 열 때 한 번만 그림. 애니메이션·타이머 없음 ===== */
+const BR_A=[['num','수 감각','🔢',['main','xw','rv','iq']],['spa','공간 지각','🧊',['cb','bp','ns','sl']],['log','논리','🧩',['wb','sc','ar']],['foc','집중력','🎯',['sn']],['spd','순발력','⚡',['ta']]];
+const brCl=v=>Math.max(5,Math.min(100,Math.round(v)));
+function brP(){P.br=P.br||{log:[]};return P.br}
+function brArea(g){const a=BR_A.find(x=>x[3].includes(g));return a?a[0]:null}
+function brRec(g,s){if(!brArea(g)||!isFinite(s))return;const L=brP().log;L.push({t:Date.now(),g,s:brCl(s)});if(L.length>400)L.splice(0,L.length-400);save()}
+function brScoreNow(g){try{switch(g){
+  case 'xw':return 45+XQ.L*15+((Date.now()-XQ.t0)<90000?10:0);case 'rv':return 50+Math.min(45,rvP().lv);case 'ta':return 20+FL.hits*3;
+  case 'sn':{const ms=Date.now()-SN.t0+SN.pen;return 130-ms/1000*3*(20/SN.n)}case 'sl':return SL.n===3?110-SL.m*3:120-SL.m*1.5;
+  case 'cb':return CB.N===3?120-CB.m:115-CB.m*3;case 'bp':return 25+BP.sc/25;case 'ns':return NS.n===3?120-NS.m*1.2:130-NS.m*.5;
+  case 'wb':return 60+WB.lv*2-WB.ex*10;case 'sc':return 60+SC.lv*2-SC.buf.length*3;case 'ar':return 45+AR.lv*2+AR.hp*8}}catch(e){}return 60}
+(function(){const _c=cmDay;cmDay=function(){const r=_c.apply(this,arguments);try{if(BGON&&BGK&&BGK!=='iq'){brRec(BGK,brScoreNow(BGK))}}catch(e){}return r};
+  const _l=bgLose;bgLose=function(){try{if(BGK)brRec(BGK,30)}catch(e){}return _l.apply(this,arguments)};
+  const _w=flPzWin;flPzWin=function(){try{if(FL&&!FL.over&&(FL.mode==='ch'||FL.mode==='dy'))brRec('main',40+20*flPzStars())}catch(e){}return _w.apply(this,arguments)};
+  const _e=flEnd;flEnd=function(){try{if(FL&&!FL.mode&&FL.run)brRec('main',30+(FL.run.stars||0)*8)}catch(e){}return _e.apply(this,arguments)};
+  const _q=iq2Result;iq2Result=function(){const r=_q.apply(this,arguments);try{if(P.iq)brRec('iq',(iq2Calc(IQF.res)-70)/80*100)}catch(e){}return r};
+  const _g=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(BG.some(x=>x[0]===m))BGK=m;return _g.apply(this,arguments)};$('h18Co').onclick=goCont})();
+function brStat(){const now=Date.now(),D=864e5,L=brP().log;return BR_A.map(([k,nm,ic,gs])=>{const e=L.filter(x=>gs.includes(x.g)&&now-x.t<30*D),last=e.slice(-10);
+  const avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:null,w1=avg(e.filter(x=>now-x.t<7*D)),w2=avg(e.filter(x=>now-x.t>=7*D&&now-x.t<14*D));
+  return{k,nm,ic,gs,n:e.length,v:last.length?Math.round(avg(last)):null,d:w1!=null&&w2!=null?Math.round(w1-w2):null}})}
+function brPick(a){const gs=a.gs.filter(g=>BG.some(x=>x[0]===g)),L=brP().log,cnt=g=>L.filter(x=>x.g===g).length;return gs.slice().sort((x,y)=>cnt(x)-cnt(y))[0]}
+function brWeak(S){S=S||brStat();const none=S.filter(a=>a.v==null);if(none.length)return none[0];return S.slice().sort((a,b)=>a.v-b.v)[0]}
+const _bgRec721=bgRec;bgRec=function(){const k=todayKey();P.bgRc=P.bgRc||{};if(P.bgRc.d!==k){let g=null;try{if(brP().log.length>=3)g=brPick(brWeak())}catch(e){}if(!g||!BG.some(x=>x[0]===g))g=_bgRec721()[0];P.bgRc={d:k,g};save()}
+  return BG.find(x=>x[0]===P.bgRc.g)||_bgRec721()};
+function brSvg(S){const W=300,cx=150,cy=150,R=100,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=r=>S.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let s='<svg viewBox="-34 0 '+(W+68)+' 300" class="brsvg">';[25,50,75,100].forEach(p=>s+='<polygon points="'+poly(R*p/100)+'" fill="none" stroke="rgba(255,255,255,'+(p===100?.35:.14)+')" stroke-width="1"/>');
+  S.forEach((_,i)=>{const[x,y]=pt(i,R);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(255,255,255,.14)"/>'});
+  const vp=S.map((a,i)=>pt(i,R*(a.v||0)/100).map(v=>v.toFixed(1)).join(',')).join(' ');s+='<polygon points="'+vp+'" fill="rgba(255,212,59,.35)" stroke="#ffd43b" stroke-width="2.5" stroke-linejoin="round"/>';
+  S.forEach((a,i)=>{const[x,y]=pt(i,R*(a.v||0)/100);if(a.v!=null)s+='<path d="'+stD(x,y+.6,7)+'" fill="#fff3bf" stroke="#f59f00" stroke-width="1"/>';const[lx,ly]=pt(i,R+28);
+    s+='<text x="'+lx.toFixed(1)+'" y="'+(ly-4).toFixed(1)+'" text-anchor="middle" font-size="13" fill="#fff">'+a.ic+' '+a.nm+'</text><text x="'+lx.toFixed(1)+'" y="'+(ly+13).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+(a.v==null?'#adb5bd':'#ffe066')+'">'+(a.v==null?'기록 없음':a.v+'점')+'</text>'});
+  return s+'</svg>'}
+function brOpen(){const S=brStat(),has=S.filter(a=>a.v!=null),best=has.slice().sort((a,b)=>b.v-a.v)[0],weak=brWeak(S),wg=brPick(weak),G=BG.find(x=>x[0]===wg);
+  const bar=a=>'<div class="brrow"><span>'+a.ic+' '+a.nm+'</span><i><b style="width:'+(a.v||0)+'%"></b></i><em>'+(a.v==null?'-':a.v)+'</em><small class="'+(a.d>0?'up':a.d<0?'dn':'')+'">'+(a.d==null?'':a.d>0?'▲'+a.d:a.d<0?'▼'+(-a.d):'－')+'</small></div>';
+  modal('<div class="brm"><h2>📊 나의 두뇌 리포트</h2><div class="brsky" style="background:'+SKY_BG+'">'+brSvg(S)+'</div>'+
+    (best?'<p class="brtx">⭐ 가장 자신 있는 영역은 <b>'+best.nm+'</b>이에요.</p>':'<p class="brtx">두뇌 게임을 하면 영역별 점수가 쌓여요.</p>')+
+    '<p class="brtx">🌱 '+(weak.v==null?'아직 기록이 없는 영역은 <b>'+weak.nm+'</b>이에요. 한번 해 볼까요?':'더 연습해 볼 영역은 <b>'+weak.nm+'</b>이에요.')+'</p>'+
+    (G?'<button class="btn pri wide" id="brGo">'+G[1]+' '+G[2]+' 하러 가기 ('+weak.nm+')</button>':'')+
+    '<div class="brbars">'+S.map(bar).join('')+'</div><p class="mut" style="font-size:11.5px;margin:6px 0 0;line-height:1.45">최근 30일 게임 기록(최근 10판)으로 계산한 재미용 점수예요. ▲▼는 지난주와 비교한 변화예요.</p>'+
+    '<div class="row"><button class="btn" id="byN">닫기</button></div></div>');
+  $('byN').onclick=closeModal;if(G)$('brGo').onclick=()=>{closeModal();bgPlay(wg)}}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.brm h2{margin-bottom:8px}.brsky{border-radius:20px 20px 20px 8px;padding:4px}.brsvg{display:block;width:100%;max-width:360px;margin:0 auto}.brtx{margin:8px 2px 0;font-size:14.5px;line-height:1.45}#brGo{margin:10px 0 4px}'+
+  '.brbars{margin-top:8px;display:flex;flex-direction:column;gap:6px}.brrow{display:grid;grid-template-columns:96px 1fr 30px 34px;align-items:center;gap:6px;font-size:13px}.brrow i{height:9px;border-radius:5px;background:var(--panel2,#eee);overflow:hidden}.brrow i b{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#f59f00);border-radius:5px}.brrow em{font-style:normal;font-weight:700;text-align:right}.brrow small{font-size:11.5px;color:var(--mute)}.brrow small.up{color:#2f9e44}.brrow small.dn{color:#e8590c}'+
+  '.brbtn{display:flex;align-items:center;gap:6px;margin-top:10px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;padding:8px 12px;font-size:14px;font-family:var(--fd)}'+
+  '.brcard{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:18px 18px 18px 6px;padding:10px 12px;margin:10px 0;color:var(--fg);text-align:left}.brcard b{font-family:var(--fd);font-weight:400;font-size:17px}.brcard small{display:block;color:var(--mute);font-size:12px}.brcard .i{font-size:26px}.brcard .go{margin-left:auto;color:var(--num)}</style>');
+  const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);const h=document.querySelector('#bgs .bghero');if(h&&!$('brHub')){h.insertAdjacentHTML('beforeend','<button class="brbtn" id="brHub">📊 나의 두뇌 리포트 보기</button>');$('brHub').onclick=()=>{try{sTap()}catch(_){}brOpen()}}return r};
+  const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const m=$('h16Me');if(m&&!$('brMe')){const S=brStat(),h=S.filter(a=>a.v!=null),b=h.sort((a,c)=>c.v-a.v)[0];
+    const me=m.querySelector('.h18me');const html='<button class="brcard" id="brMe"><span class="i">📊</span><span><b>나의 두뇌 리포트</b><small>'+(b?'가장 자신 있는 영역: '+b.nm:'다섯 영역 점수를 별 그래프로 봐요')+'</small></span><span class="go">▶</span></button>';
+    if(me)me.insertAdjacentHTML('afterend',html);else m.insertAdjacentHTML('afterbegin',html);$('brMe').onclick=()=>{try{sTap()}catch(_){}brOpen()}}}catch(e){}return r};
+  try{if(curTab==='Me')hMe()}catch(e){}})();
+/* 7.22 두뇌 유형 카드 (재미로 보기) — 가장 높은 영역 기준, 과학 검사처럼 말하지 않음 */
+const BR_T={num:['🔢','계산형','숫자를 보면 길이 먼저 보이는 타입'],spa:['🧊','공간형','머릿속에서 모양을 척척 돌려 보는 타입'],log:['🧩','논리형','순서를 차근차근 따져 푸는 타입'],foc:['🎯','집중형','한번 보면 놓치지 않는 타입'],spd:['⚡','순발형','번뜩이면 손이 먼저 움직이는 타입']};
+const _brO722=brOpen;brOpen=function(){const r=_brO722.apply(this,arguments);try{const S=brStat(),h=S.filter(a=>a.v!=null).sort((a,b)=>b.v-a.v),b=h[0],t=b&&h.length>=2?BR_T[b.k]:null;
+  const card='<div class="brtype" style="background:'+SKY_BG+'"><small>나의 두뇌 유형 · 재미로 보기</small>'+(t?'<b>'+t[0]+' '+t[1]+'</b><p>'+t[2]+'</p>':'<b>🔭 알아보는 중…</b><p>두 가지 영역 이상 해 보면 유형이 나와요</p>')+'</div>';
+  const m=document.querySelector('.brm h2');if(m)m.insertAdjacentHTML('afterend',card);
+  if(t){const row=document.querySelector('.brm .row');if(row){row.insertAdjacentHTML('afterbegin','<button class="btn pri" id="brSh">자랑하기</button>');
+    $('brSh').onclick=()=>shareText('🧠 나의 두뇌 유형: '+t[0]+' '+t[1]+'\n'+t[2]+'\n'+S.map(a=>a.ic+' '+a.nm+' '+(a.v==null?'-':a.v+'점')).join('\n')+'\n\n브레인 별셈에서 나도 해 보기 👉 '+STORE_URL)}}}catch(e){}return r};
+document.body.insertAdjacentHTML('beforeend','<style>.brtype{color:#fff;border-radius:20px 20px 20px 8px;padding:12px 16px;margin-bottom:8px;text-align:center}.brtype small{opacity:.75;font-size:12px}.brtype b{display:block;font-family:var(--fd);font-weight:400;font-size:26px;color:#ffe066;margin:2px 0}.brtype p{margin:0;font-size:14px;opacity:.92}</style>');
+/* 7.22 두뇌 지수 (재미로 보는 IQ): 기록이 있는 영역 평균(0~100) → 100 기준 스케일(70~150). 진짜 IQ 검사가 아님 안내 */
+function brIdx(S){const h=(S||brStat()).filter(a=>a.v!=null);if(h.length<2)return null;const m=h.reduce((s,a)=>s+a.v,0)/h.length;return Math.max(70,Math.min(150,Math.round(100+(m-60)*1.1)))}
+const _brO722c=brOpen;brOpen=function(){const r=_brO722c.apply(this,arguments);try{const S=brStat(),q=brIdx(S),t=document.querySelector('.brm .brtype');
+  if(t)t.insertAdjacentHTML('afterbegin','<div class="bridx"><span>두뇌 지수</span><b>'+(q==null?'?':q)+'</b><em>재미로 보는 IQ</em></div>');
+  const h=document.querySelector('.brm .brsky');if(h)h.insertAdjacentHTML('beforebegin','<p class="mut" style="font-size:11.5px;margin:-2px 0 8px;text-align:center">게임 기록으로 만든 재미용 숫자예요. 실제 IQ 검사가 아니에요.</p>');
+  const sh=$('brSh');if(sh&&q!=null){const o=sh.onclick;sh.onclick=()=>{const _s=shareText;shareText=function(x){shareText=_s;return _s('🧠 나의 두뇌 지수 '+q+' (재미로 보는 IQ)\n'+x)};o()}}}catch(e){}return r};
+document.body.insertAdjacentHTML('beforeend','<style>.bridx{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-bottom:6px;padding-bottom:8px;border-bottom:1px dashed rgba(255,255,255,.25)}.bridx span{font-size:14px;opacity:.85}.bridx b{font-family:var(--fd);font-weight:400;font-size:44px;color:#fff;line-height:1}.bridx em{font-style:normal;font-size:12px;opacity:.7}</style>');
 </script>
 
 </body></html>
