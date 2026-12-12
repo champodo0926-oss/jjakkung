@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.47"</script>
+<script>window.APP_VERSION="7.48"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5241,6 +5241,17 @@ lwHow=function(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;li
 (function(){document.body.insertAdjacentHTML('beforeend','<style>.lwpg{width:min(100%,400px);margin:0 auto 8px}.lwbar{position:relative;height:12px;border-radius:6px;background:#e9e4fb;overflow:visible}.lwbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#ffd43b,#f59f00);transition:width .25s}'+
   '.lwbar b{position:absolute;top:-4px;width:3px;height:20px;border-radius:2px;background:#5f56b0;margin-left:-1px}.lwpt{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:14px;color:var(--fg)}.lwpt>span b{font-family:var(--fd);font-size:24px;color:var(--num)}#lwT{font-family:var(--fd);font-size:18px}.lwpt small{font-size:13px;color:var(--mute)}.lwpt small.ok{color:#2b8a3e;font-weight:700}</style>')})();
 
+
+/* 7.48 (젠다 12-12): 💎 별빛 보석 · 🔎 틀린 그림 찾기 숨김 (코드는 그대로, BG_OFF에서 빼면 다시 나와요) */
+(function(){['jw','hf'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
+  for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
+  for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
+  BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
+  for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
+  if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
+  if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}
+  /* 집중력 게임이 비어서: 숨은 줄을 찾는 열 모아 별을 집중력으로 옮김 */
+  const nu=BR_A.find(a=>a[0]==='num'),fo=BR_A.find(a=>a[0]==='foc');if(nu&&fo&&!fo[3].length){nu[3]=nu[3].filter(g=>g!=='tn');fo[3].push('tn')}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
