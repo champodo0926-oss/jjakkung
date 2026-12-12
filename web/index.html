@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.27"</script>
+<script>window.APP_VERSION="7.28"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4210,6 +4210,36 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try
   const stopAll=()=>{ckStop();if(CK)CK.done=1;mmStop();if(MM)MM.done=1};const _gh=goHome;goHome=function(){stopAll();return _gh.apply(this,arguments)};const _bo=bgOpen;bgOpen=function(){if(CK&&!CK.done||MM&&!MM.done)stopAll();return _bo.apply(this,arguments)};
   ACH.push(['od1','🔍','눈썰미 별','다른 별 찾기 20개',1,()=>odP().b>=20?1:0,20],['mm1','🧮','기억의 별','숫자 기억 7자리',1,()=>mmP().b>=7?1:0,20],['ck1','🎨','색깔 번개','색 글자 20개',1,()=>ckP().b>=20?1:0,20]);
 })();
+
+/* ===== 7.28 (젠다 12-12 휴대폰 화면 보고): 별 스도쿠 3×3 묶음이 확실히 보이게 + 내가 넣은 숫자 색 구분.
+   별 나사 풀기 다시 다듬기: 판에 두께(아래 그림자 한 줄, 흐림 없음), 위층일수록 앞에 · 나사는 모두 맨 위에 그려서 잠긴 나사는 흐리게 + 🔒,
+   풀 수 있는 나사는 밝은 테두리. 상자 칸이 찰 때 한 번 반짝, 판이 다 풀리면 떨어지는 효과 0.38초 한 번. 첫 판 짧은 안내.
+   발열: 그림자는 흐림 없는 한 줄, 효과는 한 번씩, 타이머·반복 없음 ===== */
+const SC_PL=[['#9775fa','#7048e8'],['#4dabf7','#1c7ed6'],['#38d9a9','#0ca678'],['#ffa94d','#f76707'],['#f783ac','#d6336c'],['#ffd43b','#f59f00']];
+scDraw=function(){const B=$('scB');if(!B)return;const W=Math.min(B.parentNode.clientWidth||window.innerWidth*.9,340),u=W/6;B.style.width=W+'px';B.style.height=(u*8)+'px';
+  let h=SC.pl.map((q,i)=>{if(q.gone)return'';const c=SC_PL[q.c];return'<div class="scp2" id="scp'+i+'" style="left:'+(q.x*u+2)+'px;top:'+(q.y*u+2)+'px;width:'+(q.w*u-4)+'px;height:'+(q.h*u-4)+'px;z-index:'+(q.l+1)+';background:linear-gradient(160deg,'+c[0]+','+c[1]+');--d:'+c[1]+'">'+
+    SC.sw.filter(s=>s.p===i&&!s.gone).map(s=>'<i class="hole" style="left:'+((s.x-q.x)*u-2-13)+'px;top:'+((s.y-q.y)*u-2-13)+'px"></i>').join('')+'</div>'}).join('');
+  h+=SC.sw.map((s,i)=>{if(s.gone)return'';const lk=scCov(s);return'<button class="scs2'+(lk?' lk':'')+'" data-i="'+i+'" style="left:'+(s.x*u-17)+'px;top:'+(s.y*u-17)+'px;--c:'+SC_C[s.c]+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6.5)+'" fill="#fff"/></svg>'+(lk?'<em>🔒</em>':'')+'</button>'}).join('');
+  B.innerHTML=h;B.querySelectorAll('.scs2').forEach(e=>e.onclick=()=>scTap(+e.dataset.i));scBoxes()};
+function scBoxes(){const c=SC.boxes[SC.bi],nx=SC.boxes[SC.bi+1],left=SC.boxes.length-SC.bi;
+  $('scBx').innerHTML=c==null?'':'<div class="scbox2" style="--c:'+SC_C[c]+'"><small>지금 담는 상자 · 이 색 나사만</small><div>'+[0,1,2].map(k=>'<i'+(k<SC.box.length?' class="on"':'')+'>'+(k<SC.box.length?'★':'')+'</i>').join('')+'</div></div>'+(nx!=null?'<div class="scbox2 nx" style="--c:'+SC_C[nx]+'"><small>다음</small><div><i></i><i></i><i></i></div></div>':'')+'<div class="scleft">상자 '+left+'개 남음</div>';
+  $('scF').innerHTML='<small>보관함 '+SC.buf.length+'/5 · 색이 다른 나사가 잠깐 쉬는 곳 (꽉 차면 끝)</small><div>'+[0,1,2,3,4].map(k=>'<i'+(SC.buf[k]!=null?' class="on" style="--c:'+SC_C[SC.buf[k]]+'"':'')+'>'+(SC.buf[k]!=null?'★':'')+'</i>').join('')+'</div>'}
+scDraw2=function(i){const e=document.querySelector('.scs2[data-i="'+i+'"]');if(e)e.remove();scBoxes()};
+(function(){const _t=scTap;scTap=function(i){const s=SC&&SC.sw[i];if(s&&!SC.done&&scCov(s)){buzz(25);const e=document.querySelector('.scs2[data-i="'+i+'"]');if(e){e.classList.remove('no');void e.offsetWidth;e.classList.add('no')}try{note('🔒 위에 있는 판을 먼저 풀어야 해요')}catch(_){}return}
+    const bi=SC.bi,bl=SC.box.length;const r=_t.apply(this,arguments);try{const sl=document.querySelectorAll('#scBx .scbox2:first-child i');const k=SC.bi===bi?SC.box.length-1:-1;if(k>=0&&sl[k]&&SC.box.length>bl)sl[k].classList.add('pop');else if(SC.bi>bi){const b=document.querySelector('#scBx .scbox2');if(b)b.classList.add('pop')}}catch(e){}return r};
+  const _s=scStart;scStart=function(){const r=_s.apply(this,arguments);try{const B=$('scB');if(B&&!$('scTip'))B.insertAdjacentHTML('afterend','<p class="c mut" id="scTip" style="font-size:12.5px;margin:8px 0 0">🔒 잠긴 나사는 위에 판이 덮고 있어요 · 위에 있는 판일수록 앞에 보여요</p>')}catch(e){}return r};
+  scHow=function(){modal('<h2>🔩 별 나사 풀기</h2><div style="font-size:15px;line-height:1.6;text-align:left"><p style="margin:4px 0">① 판들이 별 나사로 겹겹이 박혀 있어요. <b>밝은 나사</b>는 풀 수 있고, <b>🔒 흐린 나사</b>는 위에 다른 판이 덮고 있어요.</p><p style="margin:4px 0">② 푼 나사는 위쪽 <b>지금 담는 상자</b>와 색이 같으면 상자로, 다르면 아래 <b>보관함</b>(5칸)으로 가요. 상자가 3개 차면 다음 상자가 와요.</p><p style="margin:4px 0">③ 나사가 다 빠진 판은 떨어져요. 보관함이 꽉 차기 전에 모든 판을 풀면 성공!</p></div><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+   '.scp2{position:absolute;box-sizing:border-box;border-radius:14px;border:2px solid rgba(255,255,255,.55);box-shadow:0 5px 0 var(--d),0 7px 0 rgba(0,0,0,.28);transition:transform .38s ease-in,opacity .38s}.scp2.fall,.scp.fall{transform:translateY(120%) rotate(10deg);opacity:0}.scp2 .hole{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.28)}'+
+   '.scs2{position:absolute;z-index:100;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--c);padding:5px;box-sizing:border-box;box-shadow:0 3px 0 rgba(0,0,0,.35)}.scs2 svg{width:100%;height:100%}.scs2.lk{filter:grayscale(.75) brightness(.55);border-color:rgba(255,255,255,.4);box-shadow:none}.scs2 em{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:13px;filter:none}.scs2.no{animation:scno .25s 1}'+
+   '.scbox2{background:var(--panel);border:3px solid var(--c);border-radius:16px 16px 16px 6px;padding:5px 12px 7px;text-align:center}.scbox2.nx{opacity:.55;transform:scale(.85);border-width:2px}.scbox2 small{font-size:11.5px;color:var(--mute);display:block}.scbox2 div{display:flex;gap:8px;justify-content:center;margin-top:3px}'+
+   '.scbox2 i{width:26px;height:26px;border-radius:50%;border:2px dashed var(--c);box-sizing:border-box;font-style:normal;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}.scbox2 i.on{background:var(--c);border-style:solid}.scbox2 i.pop,.scbox2.pop{animation:scpop .3s 1}@keyframes scpop{50%{transform:scale(1.25)}}'+
+   '.scleft{align-self:center;font-size:12px;color:var(--mute)}#scBx{align-items:center;flex-wrap:wrap}'+
+   '.scbf i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:13px}.scbf i.on{background:var(--c);border-color:#fff}'+
+   /* 스도쿠: 3×3 묶음마다 판을 따로, 사이를 넓게 */
+   '.sdg{gap:7px!important;padding:8px!important}.sdb{gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,212,59,.45)}.sdb:nth-child(even){background:rgba(255,255,255,.14)}'+
+   '.sdg button{border-radius:5px;background:rgba(10,12,40,.35)}.sdg button.us{background:rgba(255,212,59,.16);color:#ffe066}.sdg button.gv{background:rgba(255,255,255,.9);color:#2e2245}'+
+   '</style>');})();
 </script>
 
 </body></html>
