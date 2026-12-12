@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.40"</script>
+<script>window.APP_VERSION="7.41"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3740,34 +3740,34 @@ const BP_S=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0]
   [[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],
   [[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,1],[2,0]],[[0,0],[0,1],[1,0],[2,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[1,0],[1,1],[1,2],[0,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
   [[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,2],[1,2],[2,2],[2,1],[2,0]],[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]];
-let BP=null;
+let BP=null,BPN=8;
 function bpP(){P.bp=P.bp||{b:0,n:0};return P.bp}
 function bpPiece(){const w=BP_S.map(s=>s.length<=2?2:s.length<=4?4:s.length===9?1:2);let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(t>=w[i]){t-=w[i];i++}return{s:BP_S[i],c:Math.floor(Math.random()*BP_C.length)}}
-function bpFits(s,r,c){return s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<8&&C>=0&&C<8&&BP.g[R*8+C]<0})}
-function bpAny(p){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bpFits(p.s,r,c))return true;return false}
-function bpLines(s,r,c){const g=BP.g.slice();s.forEach(([y,x])=>g[(r+y)*8+c+x]=9);const rows=[],cols=[];for(let i=0;i<8;i++){let a=1,b=1;for(let j=0;j<8;j++){if(g[i*8+j]<0)a=0;if(g[j*8+i]<0)b=0}if(a)rows.push(i);if(b)cols.push(i)}return{rows,cols}}
+function bpFits(s,r,c){return s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<BPN&&C>=0&&C<BPN&&BP.g[R*BPN+C]<0})}
+function bpAny(p){for(let r=0;r<BPN;r++)for(let c=0;c<BPN;c++)if(bpFits(p.s,r,c))return true;return false}
+function bpLines(s,r,c){const g=BP.g.slice();s.forEach(([y,x])=>g[(r+y)*BPN+c+x]=9);const rows=[],cols=[];for(let i=0;i<BPN;i++){let a=1,b=1;for(let j=0;j<BPN;j++){if(g[i*BPN+j]<0)a=0;if(g[j*BPN+i]<0)b=0}if(a)rows.push(i);if(b)cols.push(i)}return{rows,cols}}
 const bpStar=(col)=>'<svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6)+'" fill="#fff" fill-opacity=".55"/></svg>';
 function bpCell(i){const v=BP.g[i];return v<0?'':'<i style="background:'+BP_C[v]+'">'+bpStar()+'</i>'}
-function bpStart(){BP={g:Array(64).fill(-1),t:[bpPiece(),bpPiece(),bpPiece()],sc:0,cb:0,mv:0,done:0};bgsScreen('🧩 별 조각 놓기',bpHow,bpStart);
-  $('bgpB').innerHTML='<div class="bphd"><span>최고 <b>'+bpP().b+'</b></span><span class="sc" id="bpS">0</span><span id="bpCb"></span></div><div class="bpb" id="bpB" style="background:'+SKY_BG+'">'+[...Array(64).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="bpdrag" id="bpD" hidden></div>';
+function bpStart(){BP={g:Array(BPN*BPN).fill(-1),t:[bpPiece(),bpPiece(),bpPiece()],sc:0,cb:0,mv:0,done:0};bgsScreen('🧩 별 조각 놓기',bpHow,bpStart);
+  $('bgpB').innerHTML='<div class="bphd"><span>최고 <b>'+bpP().b+'</b></span><span class="sc" id="bpS">0</span><span id="bpCb"></span></div><div class="bpb" id="bpB" style="background:'+SKY_BG+'">'+[...Array(BPN*BPN).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="bpdrag" id="bpD" hidden></div>';
   bpDraw();bpTray();if(!P.bpHow){P.bpHow=1;save();bpHow()}}
 function bpDraw(){document.querySelectorAll('#bpB .bpc').forEach((e,i)=>{e.innerHTML=bpCell(i);e.className='bpc'});$('bpS').textContent=BP.sc.toLocaleString();$('bpCb').textContent=BP.cb>1?'콤보 ×'+BP.cb:''}
 function bpPieceHtml(p,u){const h=Math.max(...p.s.map(a=>a[0]))+1,w=Math.max(...p.s.map(a=>a[1]))+1;return'<div class="bpp" style="width:'+w*u+'px;height:'+h*u+'px">'+p.s.map(([y,x])=>'<i style="left:'+x*u+'px;top:'+y*u+'px;width:'+(u-2)+'px;height:'+(u-2)+'px;background:'+BP_C[p.c]+'">'+bpStar()+'</i>').join('')+'</div>'}
 function bpTray(){const T=$('bpT');T.innerHTML=BP.t.map((p,k)=>'<div class="bps" data-k="'+k+'">'+(p?bpPieceHtml(p,22):'')+'</div>').join('');
   T.querySelectorAll('.bps').forEach(el=>{const k=+el.dataset.k;if(BP.t[k]&&!bpAny(BP.t[k]))el.classList.add('no');el.onpointerdown=e=>bpGrab(e,k)})}
-function bpGrab(e,k){const p=BP.t[k];if(!p||BP.done||BP.busy)return;e.preventDefault();const B=$('bpB').getBoundingClientRect(),u=B.width/8,D=$('bpD');
+function bpGrab(e,k){const p=BP.t[k];if(!p||BP.done||BP.busy)return;e.preventDefault();const B=$('bpB').getBoundingClientRect(),u=B.width/BPN,D=$('bpD');
   D.innerHTML=bpPieceHtml(p,u);D.hidden=false;const ph=(Math.max(...p.s.map(a=>a[0]))+1)*u,pw=(Math.max(...p.s.map(a=>a[1]))+1)*u;
   let at=null,last='';const src=e.currentTarget;src.style.opacity=.25;try{sTap()}catch(_){}
   const mv=ev=>{const x=ev.clientX-pw/2,y=ev.clientY-ph-Math.max(44,u*1.2);D.style.transform='translate('+x+'px,'+y+'px)';
     const c=Math.round((x-B.left)/u),r=Math.round((y-B.top)/u),ok=bpFits(p.s,r,c),key=ok?r+','+c:'';if(key===last)return;last=key;at=ok?[r,c]:null;
     document.querySelectorAll('#bpB .bpc.gh,#bpB .bpc.ln').forEach(el=>el.classList.remove('gh','ln'));if(!ok)return;
-    const cs=$('bpB').children;p.s.forEach(([yy,xx])=>cs[(r+yy)*8+c+xx].classList.add('gh'));const L=bpLines(p.s,r,c);
-    L.rows.forEach(i=>{for(let j=0;j<8;j++)cs[i*8+j].classList.add('ln')});L.cols.forEach(i=>{for(let j=0;j<8;j++)cs[j*8+i].classList.add('ln')})};
+    const cs=$('bpB').children;p.s.forEach(([yy,xx])=>cs[(r+yy)*BPN+c+xx].classList.add('gh'));const L=bpLines(p.s,r,c);
+    L.rows.forEach(i=>{for(let j=0;j<BPN;j++)cs[i*BPN+j].classList.add('ln')});L.cols.forEach(i=>{for(let j=0;j<BPN;j++)cs[j*BPN+i].classList.add('ln')})};
   const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);D.hidden=true;src.style.opacity='';
     document.querySelectorAll('#bpB .bpc.gh,#bpB .bpc.ln').forEach(el=>el.classList.remove('gh','ln'));if(at)bpPlace(k,at[0],at[1])};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);mv(e)}
-function bpPlace(k,r,c){const p=BP.t[k];const L=bpLines(p.s,r,c);p.s.forEach(([y,x])=>BP.g[(r+y)*8+c+x]=p.c);BP.t[k]=null;BP.mv++;BP.sc+=p.s.length;
-  const cl=new Set();L.rows.forEach(i=>{for(let j=0;j<8;j++)cl.add(i*8+j)});L.cols.forEach(i=>{for(let j=0;j<8;j++)cl.add(j*8+i)});const n=L.rows.length+L.cols.length;
+function bpPlace(k,r,c){const p=BP.t[k];const L=bpLines(p.s,r,c);p.s.forEach(([y,x])=>BP.g[(r+y)*BPN+c+x]=p.c);BP.t[k]=null;BP.mv++;BP.sc+=p.s.length;
+  const cl=new Set();L.rows.forEach(i=>{for(let j=0;j<BPN;j++)cl.add(i*BPN+j)});L.cols.forEach(i=>{for(let j=0;j<BPN;j++)cl.add(j*BPN+i)});const n=L.rows.length+L.cols.length;
   try{sStep(3)}catch(_){}buzz(12);
   if(n){BP.cb++;const pts=n*80*n+(BP.cb-1)*60*n;BP.sc+=pts;const cs=$('bpB').children;bpDraw();cl.forEach(i=>{cs[i].classList.add('pop')});BP.busy=1;
     setTimeout(()=>{try{sStep(Math.min(14,5+BP.cb+n))}catch(_){}},90);buzz(35);
@@ -4895,25 +4895,25 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
 const BG_STAGE=true;
 /* --- 🧩 별 조각 놓기: 단계마다 황금 별을 모두 지우기. 놓을 곳이 없으면 끝이 아니라 되돌리기 --- */
 const BP_GOLD=BP_C.length;BP_C.push('#ffd43b');
-function bpCfg(lv){return{gold:Math.min(14,2+Math.ceil(lv/2)),rock:lv>6?Math.min(8,(lv-6)>>1):0,big:1+Math.min(1.5,lv/16)}}
-const _bpPiece0=bpPiece;bpPiece=function(){const big=BP&&BP.stage?BP.big:1,w=BP_S.map(s=>s.length<=2?2:s.length<=4?4:s.length===9?1*big:2*big);let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(t>=w[i]){t-=w[i];i++}return{s:BP_S[i],c:Math.floor(Math.random()*BP_GOLD)}};
-function bpSeqOk(ts){const fit=(g,s,r,c)=>s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<8&&C>=0&&C<8&&g[R*8+C]<0});
+function bpCfg(lv){const N=lv<=5?5:lv<=12?6:lv<=22?7:8;return{N,gold:Math.min(Math.round(N*N*.22),2+Math.ceil(lv/2)),rock:N>5?Math.min(N,(lv-5)>>1):0,big:1+Math.min(1.5,lv/16)}}
+const _bpPiece0=bpPiece;bpPiece=function(){const big=BP&&BP.stage?BP.big:1,w=BP_S.map(s=>{const L=s.length,D=Math.max(...s.map(a=>Math.max(a[0],a[1])))+1;if(D>BPN||(BPN<=5&&L>=5)||(BPN<=6&&L===9))return 0;return L<=2?2:L<=4?4:L===9?1*big:2*big});let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(t>=w[i]||!w[i])){t-=w[i];i++}while(!w[i])i--;return{s:BP_S[i],c:Math.floor(Math.random()*BP_GOLD)}};
+function bpSeqOk(ts){const fit=(g,s,r,c)=>s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<BPN&&C>=0&&C<BPN&&g[R*BPN+C]<0});
   for(const pm of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){const g=BP.g.slice();let ok=true;
-    for(const i of pm){const s=ts[i].s;let best=null,bs=-1;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(fit(g,s,r,c)){const h=g.slice();s.forEach(([y,x])=>h[(r+y)*8+c+x]=0);let n=0;for(let k=0;k<8;k++){let a=1,b=1;for(let j=0;j<8;j++){if(h[k*8+j]<0)a=0;if(h[j*8+k]<0)b=0}n+=a+b}if(n>bs){bs=n;best=[r,c]}}
-      if(!best){ok=false;break}const[r,c]=best;s.forEach(([y,x])=>g[(r+y)*8+c+x]=0);const rows=[],cols=[];for(let k=0;k<8;k++){let a=1,b=1;for(let j=0;j<8;j++){if(g[k*8+j]<0)a=0;if(g[j*8+k]<0)b=0}if(a)rows.push(k);if(b)cols.push(k)}
-      rows.forEach(k=>{for(let j=0;j<8;j++)g[k*8+j]=-1});cols.forEach(k=>{for(let j=0;j<8;j++)g[j*8+k]=-1})}
+    for(const i of pm){const s=ts[i].s;let best=null,bs=-1;for(let r=0;r<BPN;r++)for(let c=0;c<BPN;c++)if(fit(g,s,r,c)){const h=g.slice();s.forEach(([y,x])=>h[(r+y)*BPN+c+x]=0);let n=0;for(let k=0;k<BPN;k++){let a=1,b=1;for(let j=0;j<BPN;j++){if(h[k*BPN+j]<0)a=0;if(h[j*BPN+k]<0)b=0}n+=a+b}if(n>bs){bs=n;best=[r,c]}}
+      if(!best){ok=false;break}const[r,c]=best;s.forEach(([y,x])=>g[(r+y)*BPN+c+x]=0);const rows=[],cols=[];for(let k=0;k<BPN;k++){let a=1,b=1;for(let j=0;j<BPN;j++){if(g[k*BPN+j]<0)a=0;if(g[j*BPN+k]<0)b=0}if(a)rows.push(k);if(b)cols.push(k)}
+      rows.forEach(k=>{for(let j=0;j<BPN;j++)g[k*BPN+j]=-1});cols.forEach(k=>{for(let j=0;j<BPN;j++)g[j*BPN+k]=-1})}
     if(ok)return true}return false}
 function bpDeal(){let ts;for(let t=0;t<60;t++){ts=[0,1,2].map(()=>bpPiece());if(bpSeqOk(ts))return ts}
   for(let t=0;t<60;t++){ts=[0,1,2].map(()=>{let p;for(let k=0;k<30;k++){p=bpPiece();if(p.s.length<=3)break}return p});if(bpSeqOk(ts))return ts}
   return[0,1,2].map(()=>({s:BP_S[0],c:Math.floor(Math.random()*BP_GOLD)}))}
 const _bpCell0=bpCell;bpCell=function(i){const v=BP.g[i];if(v===BP_GOLD)return'<i class="bpgold"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,7.4)+'" fill="#fff8db"/></svg></i>';return _bpCell0(i)};
 function bpGoldN(){return BP.g.filter(v=>v===BP_GOLD).length}
-const _bpStart0=bpStart;bpStart=function(){if(!BG_STAGE)return _bpStart0();const p=bpP();p.lv=p.lv||1;const lv=p.lv,c=bpCfg(lv);
-  const g=Array(64).fill(-1),rc=Array(8).fill(0),cc=Array(8).fill(0),put=(v,n)=>{let t=0;while(n>0&&t<500){t++;const i=Math.floor(Math.random()*64),r=i>>3,k=i&7;if(g[i]>=0||rc[r]>=6||cc[k]>=6)continue;g[i]=v===null?Math.floor(Math.random()*BP_GOLD):v;rc[r]++;cc[k]++;n--}};
+const _bpStart0=bpStart;bpStart=function(){if(!BG_STAGE)return _bpStart0();const p=bpP();p.lv=p.lv||1;const lv=p.lv,c=bpCfg(lv);BPN=c.N;
+  const g=Array(BPN*BPN).fill(-1),rc=Array(BPN).fill(0),cc=Array(BPN).fill(0),put=(v,n)=>{let t=0;while(n>0&&t<500){t++;const i=Math.floor(Math.random()*BPN*BPN),r=Math.floor(i/BPN),k=i%BPN;if(g[i]>=0||rc[r]>=BPN-2||cc[k]>=BPN-2)continue;g[i]=v===null?Math.floor(Math.random()*BP_GOLD):v;rc[r]++;cc[k]++;n--}};
   put(BP_GOLD,c.gold);put(null,c.rock);
   BP={g,t:[],sc:0,cb:0,mv:0,done:0,stage:1,lv,big:c.big,h:[],t0:Date.now()};BP.t=bpDeal();
   bgsScreen('🧩 별 조각 놓기 · '+lv+'단계',bpHow,()=>bpStart());
-  $('bgpB').innerHTML='<div class="bphd"><span>'+lv+'단계</span><span class="bpgl" id="bpGl"></span><span id="bpCb"></span></div><span id="bpS" hidden></span><div class="bpb" id="bpB" style="background:'+SKY_BG+'">'+[...Array(64).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="hfbt"><button class="btn" id="bpU">↶ 되돌리기</button></div><div class="bpdrag" id="bpD" hidden></div>';
+  $('bgpB').innerHTML='<div class="bphd"><span>'+lv+'단계</span><span class="bpgl" id="bpGl"></span><span id="bpCb"></span></div><span id="bpS" hidden></span><div class="bpb" id="bpB" style="grid-template-columns:repeat('+BPN+',1fr);gap:'+(BPN<7?5:3)+'px;background:'+SKY_BG+'">'+[...Array(BPN*BPN).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="hfbt"><button class="btn" id="bpU">↶ 되돌리기</button></div><div class="bpdrag" id="bpD" hidden></div>';
   $('bpU').onclick=bpUndo;bpDraw();bpTray();if(!P.bpHow2){P.bpHow2=1;P.bpHow=1;save();bpHow()}};
 const _bpDraw0=bpDraw;bpDraw=function(){_bpDraw0();if(BP&&BP.stage){const n=bpGoldN();$('bpGl').innerHTML='<b>'+n+'</b><small>황금 별 남음</small>';const u=$('bpU');if(u)u.disabled=!BP.h.length}};
 const _bpPlace0=bpPlace;bpPlace=function(k,r,c){if(BP&&BP.stage){BP.h.push({g:BP.g.slice(),t:BP.t.slice(),sc:BP.sc,cb:BP.cb,mv:BP.mv});if(BP.h.length>40)BP.h.shift()}return _bpPlace0(k,r,c)};
