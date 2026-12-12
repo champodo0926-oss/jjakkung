@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.37"</script>
+<script>window.APP_VERSION="7.38"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4292,17 +4292,17 @@ document.body.insertAdjacentHTML('beforeend','<style>.slgoal{text-align:center;f
 document.body.insertAdjacentHTML('beforeend','<style>#xw{gap:10px}#xwLv{display:inline-block!important;margin:0 auto;padding:3px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px}#xwB{position:relative;margin:4px auto 0!important;padding:0!important;box-sizing:border-box!important;border-radius:22px 22px 22px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 rgba(30,20,70,.2);flex-shrink:0}#xwB .xc{border-radius:10px 10px 10px 4px;line-height:1;font-weight:400}#xwB .xc.n{background:linear-gradient(180deg,#fff,#eceaf6);color:#2e2245;box-shadow:inset 0 -3px 0 rgba(46,34,69,.12)}#xwB .xc.o,#xwB .xc.\\=,#xwB .xc[class~="="]{background:transparent!important;box-shadow:none!important;color:#c9bfff}#xwB .xc.bl{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,212,59,.55);color:#ffe066}#xwB .xc.bl.fill{background:linear-gradient(180deg,#fff9db,#ffe066);color:#7a5200;box-shadow:inset 0 -3px 0 rgba(122,82,0,.18)}#xwB .xc.sel{box-shadow:inset 0 0 0 3px #ffd43b,0 0 0 3px rgba(255,212,59,.28)!important}#xwB .xc.good.n,#xwB .xc.good.bl.fill{background:linear-gradient(180deg,#ebfbee,#c3fae8);color:#1b6e3a}#xwB .xc.bad{background:#ffe3e3!important;color:#e03131!important}#xwPool{display:block!important;margin:6px auto 0!important;width:min(100%,420px);box-sizing:border-box;padding:10px 12px 12px;border-radius:20px 20px 20px 6px;background:var(--panel);border:1px solid var(--line)}.xwph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:13px}.xwph span{font-family:var(--fd);font-size:15px}.xwph small{color:var(--mute)}.xwpc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}#xwPool .xt{min-width:0;height:50px;font-size:21px;border-radius:14px 14px 14px 5px;box-shadow:inset 0 -3px 0 rgba(122,82,0,.16)}#xwPool .xt.used{opacity:.22;box-shadow:none}#xw .rvrow{display:flex;justify-content:center}#xwH{min-width:140px}</style>');
 
 /* ===== 7.29 (젠다 12-12): IQ 도전 · 3분 타임어택은 두뇌 게임 목록에서 숨기고(코드 그대로), 새 게임 2개.
-   🔟 별 10 묶기 (수 감각, 드래그로 네모를 그려 합 10) · ⭐ 별 잡기 (순발력, 튀어나온 별 빨리 누르기).
+   🔟 열 모아 별 (수 감각, 드래그로 네모를 그려 합 10) · ⭐ 별 잡기 (순발력, 튀어나온 별 빨리 누르기).
    발열: 둘 다 판이 진행될 때만 CSS 막대 한 번 + setTimeout 몇 개(끝나면 0개), 그리기는 손가락 움직일 때만, 앱 내리면 멈춤 ===== */
-/* ---- 🔟 별 10 묶기 ---- */
+/* ---- 🔟 열 모아 별 ---- */
 const TN_MS=120000,TN_C=8,TN_R=11;let TN=null;
 function tnP(){P.tn=P.tn||{b:0,n:0};return P.tn}
-function tnHow(){modal('<h2>✨ 별 10 묶기</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요.<br>묶은 숫자를 다 더해서 <b style="color:var(--num)">10</b>이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>2분 동안 별을 몇 개 모을 수 있을까요? 많이 묶을수록 점수가 커요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function tnHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요.<br>묶은 숫자를 다 더해서 <b style="color:var(--num)">10</b>이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>2분 동안 별을 몇 개 모을 수 있을까요? 많이 묶을수록 점수가 커요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 function tnGen(){const g=[];for(let i=0;i<TN_R*TN_C;i++){const r=Math.random();g.push(r<.5?1+Math.floor(Math.random()*5):r<.85?5+Math.floor(Math.random()*5):1+Math.floor(Math.random()*9))}return g}
 function tnAny(){const C=TN_C,R=TN_R,S=[...Array((R+1)*(C+1))].fill(0),g=TN.g,at=(r,c)=>r*(C+1)+c;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)S[at(r+1,c+1)]=g[r*C+c]+S[at(r,c+1)]+S[at(r+1,c)]-S[at(r,c)];
   for(let r1=0;r1<R;r1++)for(let r2=r1;r2<R;r2++)for(let c1=0;c1<C;c1++)for(let c2=c1;c2<C;c2++){const s=S[at(r2+1,c2+1)]-S[at(r1,c2+1)]-S[at(r2+1,c1)]+S[at(r1,c1)];if(s===10)return 1;if(s>10)break}return 0}
-function tnStart(){tnStop();TN={g:tnGen(),sc:0,left:TN_MS,t0:0,T:0,done:0,sel:null,run:0};bgsScreen('✨ 별 10 묶기',tnHow,()=>{tnStop();tnStart()});
+function tnStart(){tnStop();TN={g:tnGen(),sc:0,left:TN_MS,t0:0,T:0,done:0,sel:null,run:0};bgsScreen('✨ 열 모아 별',tnHow,()=>{tnStop();tnStart()});
   $('bgpB').innerHTML='<div class="qchd"><span>최고 <b>'+tnP().b+'</b></span><span class="sc" id="tnS">0</span><span id="tnSum" class="tnsum"></span></div><div class="qcbar"><i id="tnBar"></i></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="row tngo" style="justify-content:center;margin-top:12px"><button class="btn pri" id="tnGo">▶ 시작 (2분)</button></div>';
   const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-16,top=$('tnBd').getBoundingClientRect().top,H=window.innerHeight-top-80;
   TN.cs=Math.max(28,Math.floor(Math.min(W/TN_C,H/TN_R)));const G=$('tnG');G.style.gridTemplateColumns='repeat('+TN_C+','+TN.cs+'px)';G.style.gridAutoRows=TN.cs+'px';G.style.fontSize=Math.round(TN.cs*.48)+'px';
@@ -4364,14 +4364,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try
   if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');
   /* 새 게임 + 영역 */
   BR_A.find(a=>a[0]==='num')[3].push('tn');BR_A.find(a=>a[0]==='spd')[3].push('wk');
-  BG.push(['tn','✨','별 10 묶기','네모로 묶어 합 10 만들기 · 2분','#1098ad',()=>tnStart(),()=>{const b=tnP().b;return b?'최고 '+b+'개':''}],['wk','⭐','별 잡기','튀어나온 별 빨리 누르기 · 30초','#f59f00',()=>wkStart(),()=>{const b=wkP().b;return b?'최고 '+b+'점':''}]);
-  MODES.push(['tn','✨','별 10 묶기','#1098ad',()=>bgPlay('tn'),()=>{const b=tnP().b;return b?'최고 '+b+'개':'2분'}],['wk','⭐','별 잡기','#f59f00',()=>bgPlay('wk'),()=>{const b=wkP().b;return b?'최고 '+b+'점':'30초'}]);
+  BG.push(['tn','✨','열 모아 별','네모로 묶어 합 10 만들기 · 2분','#1098ad',()=>tnStart(),()=>{const b=tnP().b;return b?'최고 '+b+'개':''}],['wk','⭐','별 잡기','튀어나온 별 빨리 누르기 · 30초','#f59f00',()=>wkStart(),()=>{const b=wkP().b;return b?'최고 '+b+'점':''}]);
+  MODES.push(['tn','✨','열 모아 별','#1098ad',()=>bgPlay('tn'),()=>{const b=tnP().b;return b?'최고 '+b+'개':'2분'}],['wk','⭐','별 잡기','#f59f00',()=>bgPlay('wk'),()=>{const b=wkP().b;return b?'최고 '+b+'점':'30초'}]);
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN)return 15+TN.sc*.75;if(g==='wk'&&WK)return 15+WK.sc*1.6-WK.miss;return _bs(g)};
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m,f={tn:tnStart,wk:wkStart}[m];if(f){BGON=1;BGK=m;try{sTap()}catch(_){}return f()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   const _bp=bgPlay;bgPlay=function(k){if(k==='tn'||k==='wk'){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(k);return g[5]()}return _bp.apply(this,arguments)};
   const _ab=window.__appBack;window.__appBack=function(){if($('ov').hidden&&!$('bgp').hidden){tnStop();wkStop()}return _ab()};
   const _bo=bgOpen;bgOpen=function(){tnStop();wkStop();return _bo.apply(this,arguments)};$('bgpBack').onclick=()=>{try{snStop()}catch(_){}bgOpen()};
-  ACH.push(['tn1','✨','별 10 묶기','한 판에 별 60개',60,()=>tnP().b,15],['wk1','⭐','별 잡기','한 판에 30점',30,()=>wkP().b,15]);
+  ACH.push(['tn1','✨','열 모아 별','한 판에 별 60개',60,()=>tnP().b,15],['wk1','⭐','별 잡기','한 판에 30점',30,()=>wkP().b,15]);
   document.body.insertAdjacentHTML('beforeend','<style>'+
    '.qcbar i.low{background:linear-gradient(90deg,#ff8787,#fa5252)}'+
    '.tnsum{text-align:right;font-family:var(--fd);font-size:17px;color:var(--mute)}.tnsum.ok{color:#2b8a3e}.tnsum.over{color:var(--hot)}'+
@@ -4831,7 +4831,7 @@ document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</st
 const BR_OFF=['spd'];
 (function(){for(let i=BR_A.length-1;i>=0;i--)if(BR_OFF.includes(BR_A[i][0]))BR_A.splice(i,1)})();
 
-/* ===== 7.36 (젠다 12-12): ✨ 별 10 묶기 = 시간제한 없는 단계 모드 (끝없이). 판마다 모든 숫자를 10으로 묶어 비우면 다음 단계.
+/* ===== 7.36 (젠다 12-12): ✨ 열 모아 별 = 시간제한 없는 단계 모드 (끝없이). 판마다 모든 숫자를 10으로 묶어 비우면 다음 단계.
    판은 "거꾸로 쌓기"로 만들어서 반드시 다 비울 수 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 💡 힌트(판마다 3번).
    단계가 오르면: 판이 커지고(5×6 → 8×10), 한 번에 묶는 숫자가 2개 → 5개까지 늘어요.
    발열: 타이머 없음. 손가락 움직일 때만 네모 하나 그리기 ===== */
@@ -4848,9 +4848,9 @@ function tsMake(lv){const{C,R,mx}=tsCfg(lv);let best=null;
       const v=tsSplit(pick.length);if(!v){fails++;continue}pick.forEach((i,j)=>g[i]=v[j]);groups.push({cells:pick,r:[r1,r1+h-1,c1,c1+w-1]});fails=0}
     const fill=g.filter(x=>x).length/(R*C);if(!best||fill>best.fill)best={g,groups:groups.reverse(),fill,C,R};if(fill>.86)break}
   return best}
-function tsHow(){modal('<h2>✨ 별 10 묶기</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">10</b>이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function tsHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">10</b>이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 function tsStart(){const p=tnP();p.lv=p.lv||1;const lv=p.lv,m=tsMake(lv);TS=Object.assign(m,{lv,h:[],hint:3,sel:null,t0:Date.now(),done:0,moves:0});
-  bgsScreen('✨ 별 10 묶기 · '+lv+'단계',tsHow,()=>tsStart());
+  bgsScreen('✨ 열 모아 별 · '+lv+'단계',tsHow,()=>tsStart());
   $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig"></span><span class="tsleft">남은 별 <b id="tsN">0</b></span></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="hfbt"><button class="btn" id="tsU">↶ 되돌리기</button><button class="btn" id="tsH">💡 힌트 3</button></div>';
   const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-16,top=$('tnBd').getBoundingClientRect().top,H=window.innerHeight-top-90;
   TS.cs=Math.max(30,Math.min(56,Math.floor(Math.min(W/TS.C,H/TS.R))));const G=$('tnG');G.style.gridTemplateColumns='repeat('+TS.C+','+TS.cs+'px)';G.style.gridAutoRows=TS.cs+'px';G.style.fontSize=Math.round(TS.cs*.48)+'px';
@@ -4885,7 +4885,7 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
 (function(){const _ts=tnStart;tnStart=function(){return TN_STAGE?tsStart():_ts()};
   for(const b of BG)if(b[0]==='tn'){b[3]='네모로 묶어 합 10 · 판 비우기';b[6]=()=>(tnP().lv||1)+'단계'}for(const m of MODES)if(m[0]==='tn')m[5]=()=>(tnP().lv||1)+'단계';
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN_STAGE&&TS)return 50+Math.min(45,TS.lv*1.5)-(3-TS.hint)*6;return _bs(g)};
-  for(const a of ACH)if(a[0]==='tn1'){a[3]='별 10 묶기 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
+  for(const a of ACH)if(a[0]==='tn1'){a[3]='열 모아 별 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
