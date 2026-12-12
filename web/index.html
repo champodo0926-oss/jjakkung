@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.48"</script>
+<script>window.APP_VERSION="7.49"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5081,7 +5081,7 @@ function tsFail(){if(!TS)return;TS.done=1;bgLose('😢 또 막혔어요',TS.lv+'
    발열: 타이머 없음, 손가락 움직일 때만 띠 1개 다시 그림. ===== */
 const TS_LINE=true;let LW=null;
 const LW_BC=['#ffd43b','#74c0fc','#ff8fab','#8ce99a','#b197fc','#ffa94d','#63e6be','#e599f7'];
-function lwCfg(lv){const N=lv<=3?5:lv<=8?6:lv<=15?7:8,T=lv<=5?10:lv<=12?15:lv<=20?20:[20,25,18,30,22,27][lv%6],minL=lv<=3?2:lv<=15?3:4,K=Math.min(8,3+Math.floor(lv/5));return{N,T,minL,K}}
+function lwCfg(lv){const N=lv<=2?3:lv<=5?4:lv<=9?5:lv<=14?6:lv<=21?7:8,T=lv<=5?10:lv<=12?15:lv<=20?20:[20,25,18,30,22,27][lv%6],minL=lv<=5?2:lv<=15?3:4,K=Math.min(8,N<=3?2:N<=4?3:3+Math.floor(lv/5));return{N,T,minL,K}}
 const LW_D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
 function lwSplit(T,L){for(let t=0;t<60;t++){const a=[];let s=T,ok=true;for(let i=0;i<L-1;i++){const rest=L-1-i,hi=Math.min(9,s-rest),lo=Math.max(1,s-9*rest);if(hi<lo){ok=false;break}const v=lo+Math.floor(Math.random()*(hi-lo+1));a.push(v);s-=v}if(ok&&s>=1&&s<=9){a.push(s);return a}}return null}
 function lwCells(r,c,d,L){const o=[];for(let k=0;k<L;k++)o.push((r+d[0]*k)*LW.N+(c+d[1]*k));return o}
@@ -5097,7 +5097,7 @@ function lwMake(lv){const c=lwCfg(lv),N=c.N;LW={lv,N,T:c.T,minL:c.minL,K:c.K,g:A
 function lwStart(){const p=tnP();p.lv=p.lv||1;lwMake(p.lv);const lv=LW.lv;
   bgsScreen('✨ 열 모아 별 · '+lv+'단계',lwHow,()=>lwStart());
   $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig" data-t="'+LW.T+'"></span><span class="tsleft" id="lwN"></span></div><p class="c mut" style="margin:0 0 8px;font-size:13px">숫자 <b>'+LW.minL+'개 이상</b> · 가로·세로·대각선으로 그어요</p><div class="lwb" id="lwB"><div class="lwg" id="lwG"></div><svg class="lws" id="lwS"></svg></div><div class="hfbt"><button class="btn" id="lwH">💡 힌트 3</button></div>';
-  const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-20,top=$('lwB').getBoundingClientRect().top,H=window.innerHeight-top-90;LW.cs=Math.max(32,Math.min(58,Math.floor(Math.min(W/LW.N,H/LW.N))));
+  const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-20,top=$('lwB').getBoundingClientRect().top,H=window.innerHeight-top-90;LW.cs=Math.max(32,Math.min(LW.N<=4?84:LW.N<=5?66:58,Math.floor(Math.min(W/LW.N,H/LW.N))));
   const G=$('lwG');G.style.gridTemplateColumns='repeat('+LW.N+','+LW.cs+'px)';G.style.gridAutoRows=LW.cs+'px';G.style.fontSize=Math.round(LW.cs*.5)+'px';G.innerHTML=LW.g.map(v=>'<span>'+v+'</span>').join('');
   const S=$('lwS'),wh=LW.cs*LW.N;S.setAttribute('viewBox','0 0 '+wh+' '+wh);S.style.width=S.style.height=wh+'px';
   G.onpointerdown=lwDown;G.onpointermove=lwMove;G.onpointerup=G.onpointercancel=lwUp;$('lwH').onclick=lwHint;lwDraw();if(!P.lwHow){P.lwHow=1;P.tsHow=1;save();lwHow()}}
@@ -5214,9 +5214,9 @@ jwHow=function(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15px;line
 
 /* ===== 7.47 (젠다): 열 모아 별 = 한 판에서 최대한 많이 찾기. 판 안의 정답 줄 전체(TOT)를 세어 "찾은 줄 7 / 18" 표시,
    통과 개수(K≈40%)를 넘기면 '다음 단계' 버튼, 계속 더 찾으면 ★ 보너스(4줄마다 +1, 전부 찾으면 +3). 줄끼리 겹쳐도 돼요. ===== */
-const _lwMake0=lwMake;lwMake=function(lv){const want=lv<=3?9:lv<=8?11:lv<=15?13:15;let best=null;
+const _lwMake0=lwMake;lwMake=function(lv){const want=[0,0,0,4,6,9,11,13,15][lwCfg(lv).N];let best=null;
   for(let t=0;t<25;t++){_lwMake0(lv);LW.all=lwAll();if(!best||LW.all.length>best.all.length)best=LW;if(LW.all.length>=want&&LW.all.length<=want+14)break}
-  LW=best;LW.TOT=LW.all.length;LW.K=Math.max(3,Math.min(LW.TOT,Math.round(LW.TOT*.4)));return LW};
+  LW=best;LW.TOT=LW.all.length;LW.K=Math.max(LW.N<=3?2:3,Math.min(LW.TOT,Math.round(LW.TOT*.4)));return LW};
 const _lwStart0=lwStart;lwStart=function(){_lwStart0();const n=$('lwN');if(n)n.remove();
   document.querySelector('#bgpB .tshd').insertAdjacentHTML('beforeend','<span></span>');
   $('lwB').insertAdjacentHTML('beforebegin','<div class="lwpg"><div class="lwbar"><i id="lwBarI"></i><b id="lwBarK"></b></div><div class="lwpt"><span>찾은 줄 <b id="lwF">0</b> / <span id="lwT"></span></span><small id="lwPass"></small></div></div>');
