@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.26"</script>
+<script>window.APP_VERSION="7.27"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3709,7 +3709,7 @@ document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify
    발열: 타이머·반복 없음. 끌 때 칸이 바뀔 때만 다시 그림, 지울 때 0.45초 효과 한 번. 가만히 있으면 계산 0 ===== */
 let BGK=null;
 function bgRec(){const k=BG[hashStr('bg'+todayKey())%BG.length];return k}
-function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar','sd'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
+function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar','sd','mt','qc','od','mm','ck'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
 (function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 두뇌 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
 /* ---- 🧩 별 조각 놓기 ---- */
 const BP_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];
@@ -4093,6 +4093,122 @@ function sdHow(){modal('<h2>⭐ 별 스도쿠</h2><p style="font-size:15.5px;lin
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='sd'&&SD)return 55+SD.lv*15-SD.mis*5-(3-SD.hint)*6;return _bs(g)};
   const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='sd'){BGON=1;BGK='sd';try{sTap()}catch(_){}return sdOpen()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['sd1','⭐','첫 스도쿠','별 스도쿠 1판',1,()=>{const w=sdP().w;return w[0]+w[1]+w[2]},10],['sd3','⭐','어려운 스도쿠','별 스도쿠 어려움 1판',1,()=>sdP().w[2],30]);
+})();
+
+/* ===== 7.27 (젠다 12-12): 두뇌 게임 정리 — "퍼즐 종합 비타민". 영역마다 2~3개만.
+   숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요): 🟪 별 밀기 판, 🔩 별 나사 풀기.
+   새 게임: 🃏 별 짝 찾기(집중력) · ⚡ 번개 비교(순발력).
+   발열: 짝 찾기는 누를 때만 그림 + 뒤집기 0.25초 한 번. 번개 비교는 30초 동안 CSS 막대 한 번 + 끝 setTimeout 하나, 앱 내리면 멈춤 ===== */
+const BG_OFF=[];/* 젠다: 지금은 하나도 숨기지 않기. 나중에 정리할 때 키를 넣으면 숨겨져요 */
+/* ---- 🃏 별 짝 찾기 ---- */
+const MT_I=['🌙','⭐','☄️','🪐','🌟','✨','🌍','☀️','🌈','🔭','🚀','🌌'];let MT=null;
+function mtP(){P.mt=P.mt||{lv:1,n:0};return P.mt}
+function mtStart(){const lv=mtP().lv,pr=lv<4?6:lv<9?8:10,cols=pr===6?3:4;const ic=shuf(MT_I.slice()).slice(0,pr),cards=shuf(ic.concat(ic));MT={lv,pr,cols,c:cards,open:[],got:new Set(),mv:0,busy:0};
+  bgsScreen('🃏 별 짝 찾기 · '+lv+'단계',mtHow,()=>mtStart());
+  $('bgpB').innerHTML='<p class="c" style="font-family:var(--fd);font-size:19px;margin:6px 0">뒤집은 횟수 <b style="color:var(--num)" id="mtM">0</b> <small class="mut" style="font-size:13px">· 짝 '+pr+'개</small></p><div class="mtg" id="mtG" style="grid-template-columns:repeat('+cols+',1fr);background:'+SKY_BG+'">'+cards.map((e,i)=>'<button data-i="'+i+'"><span class="bk"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6)+'" fill="#ffd43b" fill-opacity=".55"/></svg></span><span class="fr">'+e+'</span></button>').join('')+'</div>';
+  $('mtG').querySelectorAll('button').forEach(b=>b.onclick=()=>mtTap(+b.dataset.i));if(!P.mtHow){P.mtHow=1;save();mtHow()}}
+function mtTap(i){if(MT.busy||MT.got.has(i)||MT.open.includes(i))return;const B=$('mtG').children;B[i].classList.add('up');MT.open.push(i);try{sTap()}catch(_){}
+  if(MT.open.length<2)return;MT.mv++;$('mtM').textContent=MT.mv;const[a,b]=MT.open;
+  if(MT.c[a]===MT.c[b]){MT.got.add(a);MT.got.add(b);MT.open=[];B[a].classList.add('ok');B[b].classList.add('ok');try{sStep(3+MT.got.size/2%6)}catch(_){}buzz(10);
+    if(MT.got.size===MT.c.length){const p=mtP();p.lv++;p.n++;bgLvWin('🃏 짝을 다 찾았어요!',MT.lv+'단계 · '+MT.mv+'번 뒤집었어요',2,mtStart)}}
+  else{MT.busy=1;setTimeout(()=>{B[a].classList.remove('up');B[b].classList.remove('up');MT.open=[];MT.busy=0},750)}}
+function mtHow(){modal('<h2>🃏 별 짝 찾기</h2><p style="font-size:15.5px;line-height:1.6">카드를 두 장씩 뒤집어서 <b>같은 그림 짝</b>을 찾아요.<br>짝이 아니면 다시 덮여요. 어디에 뭐가 있었는지 잘 기억해 두세요!<br>적게 뒤집을수록 좋아요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+/* ---- ⚡ 번개 비교 ---- */
+const QC_MS=30000;let QC=null;
+function qcP(){P.qc=P.qc||{b:0,n:0};return P.qc}
+function qcExpr(lv){const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));if(lv<5){const v=R(1,30);return[String(v),v]}if(lv<10){const a=R(2,20),b=R(1,15);return Math.random()<.5?[a+' + '+b,a+b]:[(a+b)+' − '+b,a]}
+  const t=Math.random();if(t<.4){const a=R(2,9),b=R(2,9);return[a+' × '+b,a*b]}if(t<.7){const a=R(10,40),b=R(5,30);return[a+' + '+b,a+b]}const a=R(20,60),b=R(3,19);return[a+' − '+b,a-b]}
+function qcNext(){let A,B;do{A=qcExpr(QC.sc);B=qcExpr(QC.sc)}while(A[1]===B[1]||Math.abs(A[1]-B[1])>(QC.sc<10?40:25));QC.q=[A,B];
+  $('qcL').innerHTML=A[0];$('qcR').innerHTML=B[0];$('qcS').textContent=QC.sc}
+function qcStart(){QC={sc:0,miss:0,left:QC_MS,t0:0,T:0,done:0};bgsScreen('⚡ 번개 비교',qcHow,()=>{qcStop();qcStart()});
+  $('bgpB').innerHTML='<div class="qchd"><span>최고 <b>'+qcP().b+'</b></span><span class="sc" id="qcS">0</span><span id="qcMi"></span></div><div class="qcbar"><i id="qcBar"></i></div><p class="c mut" style="margin:10px 0 6px;font-size:14px">더 <b style="color:var(--num)">큰</b> 쪽을 빨리 눌러요!</p><div class="qcc"><button id="qcL"></button><button id="qcR"></button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" id="qcGo">▶ 시작 (30초)</button></div>';
+  $('qcL').onclick=()=>qcPick(0);$('qcR').onclick=()=>qcPick(1);$('qcGo').onclick=qcRun;$('qcL').disabled=$('qcR').disabled=true;if(!P.qcHow){P.qcHow=1;save();qcHow()}}
+function qcRun(){if(!QC||QC.done)return;const g=$('qcGo');if(g)g.parentNode.remove();$('qcL').disabled=$('qcR').disabled=false;if(!QC.q)qcNext();QC.t0=performance.now();
+  const b=$('qcBar');b.style.transition='none';b.style.width=(QC.left/QC_MS*100)+'%';void b.offsetWidth;b.style.transition='width '+QC.left+'ms linear';b.style.width='0%';QC.T=setTimeout(qcEnd,QC.left)}
+function qcStop(){if(QC&&QC.T){clearTimeout(QC.T);QC.T=0;QC.left=Math.max(0,QC.left-(performance.now()-QC.t0));const b=$('qcBar');if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}}
+function qcPick(k){if(!QC||QC.done||!QC.T)return;const A=QC.q[0][1],B=QC.q[1][1],ok=(k===0)===(A>B),el=k?$('qcR'):$('qcL');
+  if(ok){QC.sc++;try{sStep(2+QC.sc%6)}catch(_){}buzz(8)}else{QC.miss++;buzz(40);el.classList.remove('no');void el.offsetWidth;el.classList.add('no');$('qcMi').textContent='실수 '+QC.miss}qcNext()}
+function qcEnd(){if(!QC||QC.done)return;QC.T=0;QC.done=1;const p=qcP(),nb=QC.sc>p.b;if(nb)p.b=QC.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(QC.sc/6)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
+  modal('<h2>'+(nb?'⚡ 새 최고 기록!':'⚡ 시간 끝')+'</h2><div class="big">'+QC.sc+'개</div><div class="kv"><span>실수</span><b>'+QC.miss+'</b><span>최고 기록</span><b>'+p.b+'개</b></div><div class="row"><button class="btn pri" id="qcA">다시 하기</button></div>');$('qcA').onclick=()=>{closeModal();qcStart()}}
+function qcHow(){modal('<h2>⚡ 번개 비교</h2><p style="font-size:15.5px;line-height:1.6">두 카드 중 <b>더 큰 수</b>가 나오는 쪽을 눌러요.<br>처음엔 숫자, 맞힐수록 덧셈·뺄셈·곱셈이 나와요.<br>30초 동안 몇 개 맞히는지 도전! (앱을 내리면 멈춰요)</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&QC&&QC.T&&!QC.done){qcStop();try{const P2=$('bgpB');if(P2&&!$('qcGo')){P2.insertAdjacentHTML('beforeend','<div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" id="qcGo">▶ 계속하기</button></div>');$('qcGo').onclick=qcRun}}catch(e){}}});
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.mtg{display:grid;gap:8px;padding:10px;border-radius:20px 20px 20px 8px;width:min(100%,380px);box-sizing:border-box;margin:0 auto}.mtg button{aspect-ratio:3/4;border:0;padding:0;position:relative;background:none;perspective:400px;min-width:0}'+
+  '.mtg span{position:absolute;inset:0;border-radius:12px 12px 12px 4px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;transition:transform .25s}.mtg .bk{background:#2c2a6b;box-shadow:inset 0 0 0 2px rgba(255,212,59,.35)}.mtg .bk svg{width:55%}.mtg .fr{background:#fff9db;font-size:30px;transform:rotateY(180deg)}'+
+  '.mtg button.up .bk{transform:rotateY(180deg)}.mtg button.up .fr{transform:rotateY(0)}.mtg button.ok .fr{background:#ffe066;box-shadow:inset 0 0 0 2px #f59f00}'+
+  '.qchd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:6px 4px;font-size:13px;color:var(--mute)}.qchd b{color:var(--fg)}.qchd .sc{font-family:var(--fd);font-size:40px;color:var(--num)}.qchd>span:last-child{text-align:right}'+
+  '.qcbar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:0 4px}.qcbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd43b,#f59f00);border-radius:6px}'+
+  '.qcc{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,380px);margin:0 auto}.qcc button{aspect-ratio:1;border:0;border-radius:24px 24px 24px 8px;background:'+SKY_BG.replace(/'/g,'')+';color:#ffe066;font-family:var(--fd);font-size:34px;box-shadow:0 4px 0 rgba(0,0,0,.18)}.qcc button:disabled{opacity:.5}.qcc button.no{animation:scno .25s 1}</style>');
+  /* 숨기기 */
+  for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
+  for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
+  BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
+  if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
+  if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');
+  /* 새 게임 추가 + 영역 */
+  BR_A.find(a=>a[0]==='foc')[3].push('mt');BR_A.find(a=>a[0]==='spd')[3].push('qc');
+  BG.push(['mt','🃏','별 짝 찾기','카드를 뒤집어 같은 그림 짝 찾기','#d6336c',()=>mtStart(),()=>mtP().lv+'단계'],['qc','⚡','번개 비교','30초 동안 더 큰 쪽 빨리 누르기','#e8590c',()=>qcStart(),()=>{const b=qcP().b;return b?'최고 '+b+'개':''}]);
+  MODES.push(['mt','🃏','별 짝 찾기','#d6336c',()=>bgPlay('mt'),()=>mtP().lv+'단계'],['qc','⚡','번개 비교','#e8590c',()=>bgPlay('qc'),()=>{const b=qcP().b;return b?'최고 '+b+'개':'30초'}]);
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='mt'&&MT)return 115-(MT.mv/MT.pr-1)*45;if(g==='qc'&&QC)return 15+QC.sc*3.5-QC.miss*3;return _bs(g)};
+  const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m,f={mt:mtStart,qc:qcStart}[m];if(f){BGON=1;BGK=m;try{sTap()}catch(_){}return f()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const _gh=goHome;goHome=function(){qcStop();if(QC)QC.done=1;return _gh.apply(this,arguments)};
+  const _bo=bgOpen;bgOpen=function(){qcStop();if(QC&&!QC.done)QC.done=1;return _bo.apply(this,arguments)};
+  ACH.push(['mt1','🃏','짝꿍 별','별 짝 찾기 5단계',5,()=>mtP().n,10],['qc1','⚡','번개 손','번개 비교 20개',1,()=>qcP().b>=20?1:0,20]);
+  try{h17Upd()}catch(e){}
+})();
+/* ---- 🔍 다른 별 찾기 (집중력): 하나만 살짝 다른 색 별 찾기. 누를 때만 그림 ---- */
+let OD=null;function odP(){P.od=P.od||{b:0,n:0};return P.od}
+function odStart(){OD={lv:1,miss:0,done:0};bgsScreen('🔍 다른 별 찾기',odHow,()=>odStart());
+  $('bgpB').innerHTML='<div class="qchd"><span>최고 <b>'+odP().b+'</b></span><span class="sc" id="odS">1</span><span id="odH"></span></div><div class="odg" id="odG" style="background:'+SKY_BG+'"></div><p class="c mut" style="font-size:13px;margin:10px 0 0">색이 살짝 다른 별 하나를 찾아요 · 틀리면 하트 −1</p>';odNext();if(!P.odHow){P.odHow=1;save();odHow()}}
+function odNext(){const n=Math.min(7,2+Math.floor(OD.lv/3)),d=Math.max(5,34-OD.lv*1.4),h=Math.floor(Math.random()*360),L=55+Math.floor(Math.random()*12),odd=Math.floor(Math.random()*n*n);OD.odd=odd;
+  const c=`hsl(${h},75%,${L}%)`,c2=`hsl(${h},75%,${L+(Math.random()<.5?-d:d)}%)`;const G=$('odG');G.style.gridTemplateColumns='repeat('+n+',1fr)';
+  G.innerHTML=[...Array(n*n).keys()].map(i=>'<button data-i="'+i+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,9.4)+'" fill="'+(i===odd?c2:c)+'"/></svg></button>').join('');G.querySelectorAll('button').forEach(b=>b.onclick=()=>odTap(+b.dataset.i));
+  $('odS').textContent=OD.lv;$('odH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(3-OD.miss)+'</span>'+'♡'.repeat(OD.miss)}
+function odTap(i){if(OD.done)return;if(i===OD.odd){OD.lv++;try{sStep(2+OD.lv%6)}catch(_){}buzz(8);odNext();return}OD.miss++;buzz(40);const e=$('odG').children[i];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');
+  if(OD.miss>=3){OD.done=1;const s=OD.lv-1,p=odP(),nb=s>p.b;if(nb)p.b=s;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(s/6)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
+    $('odG').children[OD.odd].classList.add('hl');setTimeout(()=>{modal('<h2>'+(nb?'🔍 새 최고 기록!':'🔍 하트가 다 떨어졌어요')+'</h2><div class="big">'+s+'개</div><div class="kv"><span>최고 기록</span><b>'+p.b+'개</b></div><div class="row"><button class="btn pri" id="odA">다시 하기</button></div>');$('odA').onclick=()=>{closeModal();odStart()}},700);return}
+  odNext()}
+function odHow(){modal('<h2>🔍 다른 별 찾기</h2><p style="font-size:15.5px;line-height:1.6">별들 중에 <b>색이 살짝 다른 별 하나</b>를 찾아 눌러요.<br>맞힐수록 별이 많아지고 색 차이가 작아져요. 틀리면 하트 −1 (하트 3개).</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+/* ---- 🔢 숫자 기억 (집중력): 잠깐 보인 숫자를 순서대로. 보여줄 때 setTimeout 한 번 ---- */
+let MM=null;function mmP(){P.mm=P.mm||{b:0,n:0};return P.mm}
+function mmStart(){MM={len:3,hp:3,seq:'',inp:'',st:0,done:0,T:0};bgsScreen('🧮 숫자 기억',mmHow,()=>{mmStop();mmStart()});
+  $('bgpB').innerHTML='<div class="qchd"><span>최고 <b>'+mmP().b+'자리</b></span><span class="sc" id="mmL">3</span><span id="mmH"></span></div><div class="mmbox" id="mmB" style="background:'+SKY_BG+'"></div><div class="sdpad mmpad" id="mmK">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(v=>'<button data-v="'+v+'">'+v+'</button>').join('')+'</div>';
+  $('mmK').querySelectorAll('button').forEach(b=>b.onclick=()=>mmKey(b.dataset.v));mmShow();if(!P.mmHow){P.mmHow=1;save();mmHow()}}
+function mmStop(){if(MM&&MM.T){clearTimeout(MM.T);MM.T=0}}
+function mmShow(){let s='';for(let i=0;i<MM.len;i++)s+=Math.floor(Math.random()*10);MM.seq=s;MM.inp='';MM.st=0;$('mmL').textContent=MM.len;$('mmH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(MM.hp)+'</span>'+'♡'.repeat(3-MM.hp);
+  $('mmB').innerHTML='<small>잘 기억해요!</small><b>'+s.split('').join(' ')+'</b>';$('mmK').classList.add('off');mmStop();MM.T=setTimeout(()=>{MM.T=0;MM.st=1;$('mmK').classList.remove('off');mmIn()},900+MM.len*450)}
+function mmIn(){$('mmB').innerHTML='<small>순서대로 입력해요 ('+MM.len+'자리)</small><b>'+(MM.inp.split('').join(' ')||'&nbsp;')+'<i>'+'_ '.repeat(MM.len-MM.inp.length)+'</i></b>'}
+function mmKey(v){if(!MM||MM.done||!MM.st)return;if(v==='⌫'){MM.inp=MM.inp.slice(0,-1);mmIn();return}if(v==='✓'){if(MM.inp.length===MM.len)mmCheck();return}if(MM.inp.length>=MM.len)return;MM.inp+=v;try{sTap()}catch(_){}mmIn();if(MM.inp.length===MM.len)setTimeout(mmCheck,150)}
+function mmCheck(){if(!MM.st)return;MM.st=0;if(MM.inp===MM.seq){MM.len++;try{sStep(3+MM.len%6)}catch(_){}buzz(10);$('mmB').innerHTML='<b style="color:#8ce99a">맞았어요!</b>';MM.T=setTimeout(mmShow,600);return}
+  MM.hp--;buzz(40);try{sStep(1)}catch(_){}$('mmB').innerHTML='<small>정답</small><b style="color:#ffa8a8">'+MM.seq.split('').join(' ')+'</b>';
+  if(MM.hp<=0){MM.done=1;const s=MM.len-1,p=mmP(),nb=s>p.b;if(nb)p.b=s;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,s-3))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
+    setTimeout(()=>{modal('<h2>'+(nb?'🧮 새 최고 기록!':'🧮 끝')+'</h2><div class="big">'+s+'자리</div><div class="kv"><span>최고 기록</span><b>'+p.b+'자리</b></div><div class="row"><button class="btn pri" id="mmA">다시 하기</button></div>');$('mmA').onclick=()=>{closeModal();mmStart()}},900);return}
+  MM.T=setTimeout(mmShow,1300)}
+function mmHow(){modal('<h2>🧮 숫자 기억</h2><p style="font-size:15.5px;line-height:1.6">숫자가 <b>잠깐 보였다가 사라져요</b>. 본 순서대로 입력해요.<br>맞히면 한 자리씩 길어지고, 틀리면 하트 −1 (하트 3개).</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+/* ---- 🎨 색 글자 (순발력): 글자 뜻 말고 글자 '색'을 빨리 고르기. 30초, CSS 막대 + setTimeout 하나, 앱 내리면 멈춤 ---- */
+const CK_C=[['빨강','#f03e3e'],['파랑','#1c7ed6'],['초록','#2f9e44'],['노랑','#f59f00']];let CK=null;function ckP(){P.ck=P.ck||{b:0,n:0};return P.ck}
+function ckStart(){CK={sc:0,miss:0,left:30000,T:0,t0:0,done:0};bgsScreen('🎨 색 글자',ckHow,()=>{ckStop();ckStart()});
+  $('bgpB').innerHTML='<div class="qchd"><span>최고 <b>'+ckP().b+'</b></span><span class="sc" id="ckS">0</span><span id="ckMi"></span></div><div class="qcbar"><i id="ckBar"></i></div><div class="ckw" id="ckW" style="background:'+SKY_BG+'">준비!</div><p class="c mut" style="margin:6px 0;font-size:14px">글자의 <b>뜻</b>이 아니라 <b style="color:var(--num)">색</b>을 골라요</p><div class="ckb" id="ckB">'+CK_C.map((c,i)=>'<button data-i="'+i+'">'+c[0]+'</button>').join('')+'</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="ckGo">▶ 시작 (30초)</button></div>';
+  $('ckB').querySelectorAll('button').forEach(b=>b.onclick=()=>ckPick(+b.dataset.i));$('ckGo').onclick=ckRun;if(!P.ckHow){P.ckHow=1;save();ckHow()}}
+function ckNext(){const w=Math.floor(Math.random()*4);let c=Math.floor(Math.random()*4);if(Math.random()<.75)while(c===w)c=Math.floor(Math.random()*4);CK.ans=c;const W=$('ckW');W.textContent=CK_C[w][0];W.style.color=CK_C[c][1];$('ckS').textContent=CK.sc}
+function ckRun(){if(!CK||CK.done)return;const g=$('ckGo');if(g)g.parentNode.remove();if(CK.ans==null)ckNext();CK.t0=performance.now();const b=$('ckBar');b.style.transition='none';b.style.width=(CK.left/300)+'%';void b.offsetWidth;b.style.transition='width '+CK.left+'ms linear';b.style.width='0%';CK.T=setTimeout(ckEnd,CK.left)}
+function ckStop(){if(CK&&CK.T){clearTimeout(CK.T);CK.T=0;CK.left=Math.max(0,CK.left-(performance.now()-CK.t0));const b=$('ckBar');if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}}
+function ckPick(i){if(!CK||CK.done||!CK.T)return;if(i===CK.ans){CK.sc++;try{sStep(2+CK.sc%6)}catch(_){}buzz(8)}else{CK.miss++;buzz(40);const e=$('ckB').children[i];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');$('ckMi').textContent='실수 '+CK.miss}ckNext()}
+function ckEnd(){if(!CK||CK.done)return;CK.T=0;CK.done=1;const p=ckP(),nb=CK.sc>p.b;if(nb)p.b=CK.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(CK.sc/6)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
+  modal('<h2>'+(nb?'🎨 새 최고 기록!':'🎨 시간 끝')+'</h2><div class="big">'+CK.sc+'개</div><div class="kv"><span>실수</span><b>'+CK.miss+'</b><span>최고 기록</span><b>'+p.b+'개</b></div><div class="row"><button class="btn pri" id="ckA">다시 하기</button></div>');$('ckA').onclick=()=>{closeModal();ckStart()}}
+function ckHow(){modal('<h2>🎨 색 글자</h2><p style="font-size:15.5px;line-height:1.6">"빨강"이 <b style="color:#1c7ed6">파란색</b>으로 쓰여 있으면 <b>파랑</b>을 눌러요.<br>글자 뜻에 속지 말고 <b>색</b>만 보고 빨리!<br>30초 동안 몇 개 맞히는지 도전 (앱을 내리면 멈춰요).</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try{if(CK&&CK.T&&!CK.done){ckStop();const B=$('bgpB');if(B&&!$('ckGo')){B.insertAdjacentHTML('beforeend','<div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="ckGo">▶ 계속하기</button></div>');$('ckGo').onclick=ckRun}}
+  if(MM&&MM.T&&!MM.done){mmStop();MM.st=0;const B=$('mmB');if(B)B.innerHTML='<small>멈췄어요</small><b>다시 볼게요</b>';MM.T=setTimeout(mmShow,900)}}catch(e){}});
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.odg{display:grid;gap:6px;padding:10px;border-radius:20px 20px 20px 8px;width:min(100%,380px);box-sizing:border-box;margin:0 auto}.odg button{aspect-ratio:1;border:0;padding:6%;background:rgba(255,255,255,.06);border-radius:12px;min-width:0}.odg svg{width:100%;height:100%}.odg button.no{animation:scno .25s 1}.odg button.hl{box-shadow:inset 0 0 0 3px #fff}'+
+  '.mmbox{border-radius:20px 20px 20px 8px;color:#fff;text-align:center;padding:18px 8px;margin:6px 0 12px;min-height:84px}.mmbox small{display:block;opacity:.75;font-size:13px}.mmbox b{font-family:var(--fd);font-weight:400;font-size:36px;letter-spacing:2px;color:#ffe066;word-break:break-all}.mmbox i{font-style:normal;opacity:.5}'+
+  '.mmpad{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(100%,300px)!important}.mmpad.off{opacity:.35;pointer-events:none}'+
+  '.ckw{border-radius:20px 20px 20px 8px;text-align:center;font-family:var(--fd);font-size:56px;padding:26px 0;margin:12px 0 4px;background-color:#1b1f4b}.ckb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px);margin:0 auto}.ckb button{border:1px solid var(--line);background:var(--panel);border-radius:18px 18px 18px 6px;padding:16px 0;font-family:var(--fd);font-size:22px;color:var(--fg)}.ckb button.no{animation:scno .25s 1}</style>');
+  BR_A.find(a=>a[0]==='foc')[3].push('od','mm');BR_A.find(a=>a[0]==='spd')[3].push('ck');
+  BG.push(['od','🔍','다른 별 찾기','색이 살짝 다른 별 하나 찾기','#7048e8',()=>odStart(),()=>{const b=odP().b;return b?'최고 '+b+'개':''}],['mm','🧮','숫자 기억','잠깐 본 숫자를 순서대로','#1098ad',()=>mmStart(),()=>{const b=mmP().b;return b?'최고 '+b+'자리':''}],['ck','🎨','색 글자','글자 뜻 말고 색을 빨리 고르기','#e64980',()=>ckStart(),()=>{const b=ckP().b;return b?'최고 '+b+'개':''}]);
+  MODES.push(['od','🔍','다른 별 찾기','#7048e8',()=>bgPlay('od'),()=>BG.find(x=>x[0]==='od')[6]()||'색 차이 찾기'],['mm','🧮','숫자 기억','#1098ad',()=>bgPlay('mm'),()=>BG.find(x=>x[0]==='mm')[6]()||'순서 기억'],['ck','🎨','색 글자','#e64980',()=>bgPlay('ck'),()=>BG.find(x=>x[0]==='ck')[6]()||'30초']);
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='od'&&OD)return 15+(OD.lv-1)*2.6;if(g==='mm'&&MM)return 5+(MM.len-1)*9;if(g==='ck'&&CK)return 15+CK.sc*3-CK.miss*3;return _bs(g)};
+  const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m,f={od:odStart,mm:mmStart,ck:ckStart}[m];if(f){BGON=1;BGK=m;try{sTap()}catch(_){}return f()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const stopAll=()=>{ckStop();if(CK)CK.done=1;mmStop();if(MM)MM.done=1};const _gh=goHome;goHome=function(){stopAll();return _gh.apply(this,arguments)};const _bo=bgOpen;bgOpen=function(){if(CK&&!CK.done||MM&&!MM.done)stopAll();return _bo.apply(this,arguments)};
+  ACH.push(['od1','🔍','눈썰미 별','다른 별 찾기 20개',1,()=>odP().b>=20?1:0,20],['mm1','🧮','기억의 별','숫자 기억 7자리',1,()=>mmP().b>=7?1:0,20],['ck1','🎨','색깔 번개','색 글자 20개',1,()=>ckP().b>=20?1:0,20]);
 })();
 </script>
 
