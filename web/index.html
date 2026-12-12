@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.19"</script>
+<script>window.APP_VERSION="7.20"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3682,6 +3682,25 @@ cbCheck=function(){if(!cbSolved())return;CB.done=1;const p=cbP(),n=CB.N,k=n===3?
   const g=BG.find(x=>x[0]==='cb');if(g){g[3]='2×2 쉬움 · 3×3 보통';g[5]=()=>cbOpen();g[6]=lb}
   const m=MODES.find(x=>x[0]==='cb');if(m){m[4]=()=>cbOpen();m[5]=()=>lb()||'2×2 · 3×3'}})();
 
+
+/* ===== 7.20 (젠다 12-12): 별 주사위 펼친 그림(여섯 면 십자 지도) + 정면을 바라보는 기본 시점.
+   펼친 그림은 돌린 뒤 한 번만 다시 그려요. 누르면 주사위가 정면으로 돌아와요.
+   발열: 타이머·반복 없음. 가만히 있을 때 계산량 0 ===== */
+const CB_FRONT=[-16,-18];
+function cbNet(){const el=$('cbNet');if(!el||!CB.st)return;const N=CB.N||2,u=N===3?11:16,g=2,F=N*u+g*2;
+  const pos={0:[1,0],5:[0,1],2:[1,1],4:[2,1],3:[3,1],1:[1,2]},I=cbI;let r='';
+  CB.st.forEach(s=>{const f=cbFace(s.n),[x,y,z]=s.p;let col,row;
+    if(f===2){col=I(x);row=N-1-I(y)}else if(f===3){col=N-1-I(x);row=N-1-I(y)}else if(f===4){col=N-1-I(z);row=N-1-I(y)}
+    else if(f===5){col=I(z);row=N-1-I(y)}else if(f===0){col=I(x);row=I(z)}else{col=I(x);row=N-1-I(z)}
+    const o=pos[f];r+='<rect x="'+(o[0]*F+g+col*u+.6)+'" y="'+(o[1]*F+g+row*u+.6)+'" width="'+(u-1.2)+'" height="'+(u-1.2)+'" rx="2" fill="'+CB_C[s.c]+'"/>'});
+  const W=4*F,H=3*F;el.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect x="'+F+'" y="'+F+'" width="'+F+'" height="'+F+'" rx="4" fill="none" stroke="var(--num)" stroke-width="1.5"/>'+r+'</svg>'}
+(function(){const _d=cbDraw;cbDraw=function(){_d.apply(this,arguments);cbNet()};
+  const _s=cbStart;cbStart=function(n){const r=_s.apply(this,arguments);const w=$('cbW');
+    if(w&&CB.st&&!CB.fv){CB.fv=1;CB.rx=CB_FRONT[0];CB.ry=CB_FRONT[1];
+      if(!$('cbNet')){w.insertAdjacentHTML('afterend','<div id="cbNet" class="cbnet" title="누르면 정면으로"></div><p class="c mut" style="font-size:12px;margin:0 0 4px">펼친 그림 (테두리 칸 = 앞면) · 누르면 정면으로 돌아와요</p>');
+        $('cbNet').onclick=()=>{if(CB.busy)return;CB.rx=CB_FRONT[0];CB.ry=CB_FRONT[1];$('cbC').style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)'}}
+      cbDraw()}return r}})();
+document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify-content:center;margin:2px 0 2px;color:var(--mut,#888)}#bgp .cbw{min-height:200px}</style>');
 </script>
 
 </body></html>
