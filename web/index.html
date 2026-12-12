@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.17"</script>
+<script>window.APP_VERSION="7.18"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3523,6 +3523,114 @@ hMe=function(){let rk='';try{const i=rkIdx(rkPts());rk=RK_MEDAL(i)+' '+rkName(i)
   $('h18St').onclick=()=>{try{sTap()}catch(_){}stHow()};$('h18Rk').onclick=()=>{try{sTap()}catch(_){}cpOpen('f')};$('h18Go').onclick=()=>{try{sTap()}catch(_){}dyOpen()};$('h18Co').onclick=goCont;
   MODES.forEach(m=>{$('h18m_'+m[0]).onclick=()=>{try{sTap()}catch(_){}m[4]()}});
   try{h17Upd()}catch(e){}try{if(curTab==='Day')hDay();if(curTab==='Me')hMe()}catch(e){}})();
+
+
+/* ===== 7.18 (젠다 12-12): 🧠 두뇌 게임 모음. 일시 정지의 "다른 게임"은 "🧠 두뇌 게임"으로, 두뇌 게임이 끝나면 "다른 두뇌 게임" 버튼.
+   새 두뇌 게임 3개: 🔢 숫자 콕콕(섞인 1~20을 차례로 빨리 누르기) · 🟪 별 밀기 판(줄을 밀어 가로줄 색 맞추기) · 🎲 별 주사위(2×2 입체, 여섯 면 색 맞추기).
+   발열: 숫자 콕콕은 하는 동안만 1초 타이머(끝·나가기·앱 내리면 멈춤). 밀기 판·주사위는 타이머·애니메이션 없음, 누르거나 끌 때만 다시 그려요 ===== */
+let BGON=0;
+function bgBtn(){return '<button class="btn" id="bgMore">🧠 다른 두뇌 게임</button>'}
+function bgBind(){const b=$('bgMore');if(b)b.onclick=()=>{closeModal();FL=null;try{taStop()}catch(_){}bgOpen()}}
+const _md718=modal;modal=function(h){const r=_md718.apply(this,arguments);try{if(BGON&&/<h2>/.test(h)&&/(다 맞혔어요|시간 끝|새 기록|IQ 도전 결과|IQ 새 기록|다 맞췄어요|끝까지 눌렀어요)/.test(h)){const row=$('ovc').querySelector('.row');if(row&&!$('bgMore')){row.insertAdjacentHTML('beforeend',bgBtn());bgBind()}}}catch(e){}return r};
+/* 일시 정지 메뉴 */
+const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🧠 두뇌 게임</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
+/* ---- 두뇌 게임 화면 ---- */
+const BG=[['xw','✚','십자 셈','가로세로 식의 빈칸에 숫자 조각','#2f9e44',()=>{xwNew();if(!P.xwHow){P.xwHow=1;save();xwHow()}},()=>{const n=xwP().w.reduce((a,b)=>a+b,0);return n?n+'판':''}],
+  ['sn','🔢','숫자 콕콕','섞인 숫자를 1부터 차례로 빨리','#d6336c',()=>snOpen(),()=>{const b=snP().b20;return b?'최고 '+(b/1000).toFixed(1)+'초':''}],
+  ['sl','🟪','별 밀기 판','줄을 밀어 가로줄 색 맞추기','#7048e8',()=>slOpen(),()=>{const b=slP().b3;return b?'최소 '+b+'번':''}],
+  ['cb','🎲','별 주사위','돌려서 여섯 면 색 맞추기','#1971c2',()=>cbStart(),()=>{const b=cbP().b;return b?'최소 '+b+'번':''}],
+  ['rv','🔄','거꾸로 셈','빈 칸에 숫자를 넣어 목표 만들기','#1098ad',()=>{rvStart();if(!P.rvHow2){P.rvHow2=1;save();rvHow()}},()=>rvP().lv+'단계'],
+  ['ta','⏱','3분 타임어택','3분 동안 목표를 최대한 많이','#e8590c',()=>taStart(),()=>{const b=taP().best;return b?'최고 '+b+'개':''}],
+  ['iq','🧠','IQ 도전','5판 · 하루 3번','#5f3dc4',()=>iq2Open(),()=>P.iq?'IQ '+P.iq:'']];
+function bgOpen(){BGON=0;try{closeModal()}catch(_){}show('bgs');$('bgList').innerHTML=BG.map(g=>'<button class="bgt" data-g="'+g[0]+'" style="--c:'+g[4]+'"><span class="i">'+g[1]+'</span><b>'+g[2]+'</b><small>'+g[3]+'</small><em>'+g[6]()+'</em></button>').join('');
+  document.querySelectorAll('#bgList .bgt').forEach(b=>b.onclick=()=>{const g=BG.find(x=>x[0]===b.dataset.g);try{sTap()}catch(_){}BGON=1;lmSet(g[0]==='sn'||g[0]==='sl'||g[0]==='cb'?g[0]:P.lm&&P.lm.m||'run');g[5]()})}
+/* ---- 공용 화면 (새 두뇌 게임 3개) ---- */
+function bgsScreen(title,how,redo){show('bgp');$('bgpT').textContent=title;$('bgpQ').onclick=how;$('bgpR').onclick=redo;$('bgpB').innerHTML=''}
+/* ---- 🔢 숫자 콕콕 ---- */
+function snP(){P.sn=P.sn||{b20:0,b30:0,n:0};return P.sn}
+let SN=null;
+function snOpen(){modal('<h2>🔢 숫자 콕콕</h2><p class="c">섞인 숫자를 <b>1부터 차례로</b> 빨리 눌러요.</p><div class="lb"><button class="btn pri wide" id="sn20">1 ~ 20 (5×4)</button><button class="btn wide" id="sn30">1 ~ 30 (6×5)</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  $('sn20').onclick=()=>{closeModal();snStart(20)};$('sn30').onclick=()=>{closeModal();snStart(30)};$('byN').onclick=closeModal}
+function snHow(){modal('<h2>🔢 숫자 콕콕</h2><p style="font-size:15.5px;line-height:1.6">판에 숫자가 섞여 있어요. <b>1, 2, 3 …</b> 차례로 눌러요. 누른 숫자는 별이 돼요.<br>틀린 숫자를 누르면 1초가 더해져요. 빠를수록 좋아요!</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function snStop(){if(SN){clearInterval(SN.iv);SN.iv=0}}
+function snStart(n){snStop();const a=[...Array(n).keys()].map(i=>i+1);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  SN={n,a,next:1,pen:0,t0:0,iv:0,el:0};bgsScreen('🔢 숫자 콕콕',snHow,()=>snStart(n));
+  $('bgpB').innerHTML='<div class="snhd"><span>다음 <b id="snN">1</b></span><span id="snT">0초</span></div><div class="sng" id="snG" style="grid-template-columns:repeat('+(n===20?5:6)+',1fr)">'+a.map(v=>'<button data-v="'+v+'">'+v+'</button>').join('')+'</div><p class="c mut" style="font-size:13px">1을 누르면 시간이 시작돼요</p>';
+  $('snG').querySelectorAll('button').forEach(b=>b.onclick=()=>snTap(b))}
+function snTick(){if(!SN||!SN.t0)return;const e=$('snT');if(e)e.textContent=Math.floor((Date.now()-SN.t0+SN.pen)/1000)+'초'}
+function snTap(b){if(!SN||SN.done)return;const v=+b.dataset.v;
+  if(v!==SN.next){if(b.classList.contains('ok'))return;SN.pen+=SN.t0?1000:0;try{sLose();buzz(30)}catch(_){}b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');snTick();return}
+  if(v===1){SN.t0=Date.now();SN.iv=setInterval(snTick,1000)}try{sStep(1+(v-1)%8)}catch(_){}b.classList.add('ok');b.innerHTML='<i>★</i>'+v;SN.next++;$('snN').textContent=SN.next>SN.n?'끝!':SN.next;
+  if(SN.next>SN.n){SN.done=1;snStop();const ms=Date.now()-SN.t0+SN.pen,p=snP(),k='b'+SN.n,nb=!p[k]||ms<p[k];if(nb)p[k]=ms;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(1));save();try{sBig()}catch(_){}snTick();
+    BGON=1;modal('<h2>'+(nb?'🎉 새 기록!':'끝까지 눌렀어요')+'</h2><div class="big">'+(ms/1000).toFixed(1)+'초</div><div class="kv"><span>1 ~ '+SN.n+' 최고 기록</span><b>'+(p[k]/1000).toFixed(1)+'초</b>'+(SN.pen?'<span>틀려서 더해진 시간</span><b>'+SN.pen/1000+'초</b>':'')+'</div><div class="row"><button class="btn pri" id="snA">다시</button><button class="btn" id="snS">자랑하기</button></div>');
+    $('snA').onclick=()=>{closeModal();snStart(SN.n)};$('snS').onclick=()=>shareText('브레인 별셈 숫자 콕콕 🔢\n1~'+SN.n+'을 '+(ms/1000).toFixed(1)+'초에 다 눌렀어요!\n나보다 빨리 할 수 있어요?\n'+STORE_URL)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SN&&SN.iv&&!SN.done){/* 앱을 내리면 멈춤: 처음부터 */snStop();SN.done=1;try{note('앱을 나가서 이번 판은 멈췄어요')}catch(_){}setTimeout(()=>{try{if(!$('bgp').hidden&&SN)snStart(SN.n)}catch(_){}},300)}});
+/* ---- 🟪 별 밀기 판 ---- */
+function slP(){P.sl=P.sl||{b3:0,b4:0,n:0};return P.sl}
+const SL_C=['#e64980','#7950f2','#1098ad','#fab005'];
+let SL=null;
+function slOpen(){modal('<h2>🟪 별 밀기 판</h2><p class="c">줄을 밀어서 <b>가로줄마다 같은 색</b>으로 맞춰요.</p><div class="lb"><button class="btn pri wide" id="sl3">3 × 3 · 가볍게</button><button class="btn wide" id="sl4">4 × 4 · 머리 쓰기</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  $('sl3').onclick=()=>{closeModal();slStart(3)};$('sl4').onclick=()=>{closeModal();slStart(4)};$('byN').onclick=closeModal}
+function slHow(){modal('<h2>🟪 별 밀기 판</h2><p style="font-size:15.5px;line-height:1.6">판 가장자리의 화살표를 누르면 그 줄이 한 칸씩 밀려요 (끝에 있던 별은 반대쪽으로 넘어가요).<br>가로줄 하나하나를 <b>같은 색 별</b>로 채우면 성공! 적은 횟수로 맞출수록 좋아요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function slMove(g,n,t,i,d){const at=(r,c)=>r*n+c;if(t==='r'){const row=[...Array(n).keys()].map(c=>g[at(i,c)]);for(let c=0;c<n;c++)g[at(i,(c+d+n)%n)]=row[c]}else{const col=[...Array(n).keys()].map(r=>g[at(r,i)]);for(let r=0;r<n;r++)g[at((r+d+n)%n,i)]=col[r]}}
+function slDone(g,n){for(let r=0;r<n;r++)for(let c=1;c<n;c++)if(g[r*n+c]!==g[r*n])return false;return true}
+function slStart(n){const g=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)g.push(r);let k=0;while(k<(n===3?6:12)||slDone(g,n)){slMove(g,n,Math.random()<.5?'r':'c',Math.floor(Math.random()*n),Math.random()<.5?1:-1);k++}
+  SL={n,g,m:0};bgsScreen('🟪 별 밀기 판',slHow,()=>slStart(n));slDraw()}
+function slDraw(){const n=SL.n,N=n+2,cs=Math.floor(Math.min(window.innerWidth-24,420)/N);let h='<div class="slg" style="grid-template-columns:repeat('+N+','+cs+'px);grid-auto-rows:'+cs+'px">';
+  for(let R=0;R<N;R++)for(let C=0;C<N;C++){const r=R-1,c=C-1,inR=r>=0&&r<n,inC=c>=0&&c<n;
+    if(inR&&inC){const v=SL.g[r*n+c];h+='<span class="slc" style="background:'+SL_C[v]+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,7)+'" fill="#fff" fill-opacity=".85"/></svg></span>'}
+    else if(inR&&(c<0||c>=n))h+='<button class="sla" data-t="r" data-i="'+r+'" data-d="'+(c<0?-1:1)+'">'+(c<0?'◀':'▶')+'</button>';
+    else if(inC&&(r<0||r>=n))h+='<button class="sla" data-t="c" data-i="'+c+'" data-d="'+(r<0?-1:1)+'">'+(r<0?'▲':'▼')+'</button>';else h+='<span></span>'}
+  h+='</div><p class="c" style="font-family:var(--fd);font-size:20px;margin:8px 0 0">움직인 횟수 <b style="color:var(--num)">'+SL.m+'</b></p><p class="c mut" style="font-size:13px">목표: 가로줄마다 같은 색 · 최소 기록 '+(slP()['b'+n]||'-')+'번</p>';
+  $('bgpB').innerHTML=h;$('bgpB').querySelectorAll('.sla').forEach(b=>b.onclick=()=>{if(SL.done)return;slMove(SL.g,SL.n,b.dataset.t,+b.dataset.i,+b.dataset.d);SL.m++;try{sStep(1+SL.m%6)}catch(_){}slDraw();slCheck()})}
+function slCheck(){if(!slDone(SL.g,SL.n))return;SL.done=1;const p=slP(),k='b'+SL.n,nb=!p[k]||SL.m<p[k];if(nb)p[k]=SL.m;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(SL.n===3?1:2));save();try{sBig()}catch(_){}
+  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+SL.m+'번</div><div class="kv"><span>'+SL.n+'×'+SL.n+' 최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="slA">새 판</button></div>');$('slA').onclick=()=>{closeModal();slStart(SL.n)}},350)}
+/* ---- 🎲 별 주사위 (2×2 입체) ---- */
+function cbP(){P.cb=P.cb||{b:0,n:0};return P.cb}
+const CB_C=['#fab005','#e9ecef','#e64980','#7950f2','#1098ad','#2f9e44'];/* 위 · 아래 · 앞 · 뒤 · 오른쪽 · 왼쪽 */
+let CB=null;
+function cbFace(nm){return nm[1]===1?0:nm[1]===-1?1:nm[2]===1?2:nm[2]===-1?3:nm[0]===1?4:5}
+function cbRot(v,ax,dir){let [x,y,z]=v;for(let k=0;k<(dir>0?1:3);k++){if(ax===0)[y,z]=[-z,y];else if(ax===1)[x,z]=[z,-x];else[x,y]=[-y,x]}return[x,y,z]}
+function cbTurn(ax,side,dir){CB.st.forEach(s=>{if(s.p[ax]===side){s.p=cbRot(s.p,ax,dir);s.n=cbRot(s.n,ax,dir)}})}
+function cbSolved(){const f={};for(const s of CB.st){const k=cbFace(s.n);if(f[k]==null)f[k]=s.c;else if(f[k]!==s.c)return false}return true}
+const CB_MV=[[1,1,'위'],[0,1,'오른쪽'],[2,1,'앞']];
+function cbStart(){const st=[];for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const p=[x,y,z];[[x,0,0],[0,y,0],[0,0,z]].forEach(nm=>st.push({p:p.slice(),n:nm,c:cbFace(nm)}))}
+  CB={st,m:0,rx:-28,ry:-38};let k=0;while(k<12||cbSolved()){const mv=CB_MV[Math.floor(Math.random()*3)];cbTurn(mv[0],mv[1],Math.random()<.5?1:-1);k++}
+  bgsScreen('🎲 별 주사위',cbHow,cbStart);
+  $('bgpB').innerHTML='<div class="cbw" id="cbW"><div class="cb" id="cbC"></div></div><p class="c mut" style="font-size:13px;margin:0">주사위를 끌어서 돌려 보고, 아래 버튼으로 한 층씩 돌려요</p><div class="cbbt">'+CB_MV.map((m,i)=>'<div><small>'+m[2]+'</small><button class="btn" data-i="'+i+'" data-d="1">↻</button><button class="btn" data-i="'+i+'" data-d="-1">↺</button></div>').join('')+'</div><p class="c" style="font-family:var(--fd);font-size:19px;margin:4px 0">돌린 횟수 <b style="color:var(--num)" id="cbM">0</b> <small class="mut" style="font-size:13px">· 최소 '+(cbP().b||'-')+'번</small></p>';
+  $('bgpB').querySelectorAll('.cbbt button').forEach(b=>b.onclick=()=>{if(CB.done)return;const m=CB_MV[+b.dataset.i];cbTurn(m[0],m[1],+b.dataset.d);CB.m++;try{sStep(1+CB.m%6)}catch(_){}cbDraw();cbCheck()});
+  const w=$('cbW');let d=null;w.onpointerdown=e=>{d=[e.clientX,e.clientY,CB.rx,CB.ry];try{w.setPointerCapture(e.pointerId)}catch(_){}};
+  w.onpointermove=e=>{if(!d)return;CB.ry=d[3]+(e.clientX-d[0])*.6;CB.rx=Math.max(-80,Math.min(80,d[2]-(e.clientY-d[1])*.6));$('cbC').style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)'};w.onpointerup=w.onpointercancel=()=>{d=null};
+  cbDraw()}
+function cbHow(){modal('<h2>🎲 별 주사위</h2><p style="font-size:15.5px;line-height:1.6">여섯 면에 별 스티커가 섞여 있어요. <b>위 · 오른쪽 · 앞</b> 층을 ↻ ↺ 로 돌려서 <b>면마다 한 가지 색</b>으로 맞춰요.<br>주사위를 손가락으로 끌면 뒷면도 볼 수 있어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function cbDraw(){const S=Math.min(window.innerWidth*.42,170),h=S/2,F=[['rotateX(90deg)',s=>[s.p[0],s.p[2]]],['rotateX(-90deg)',s=>[s.p[0],-s.p[2]]],['',s=>[s.p[0],-s.p[1]]],['rotateY(180deg)',s=>[-s.p[0],-s.p[1]]],['rotateY(90deg)',s=>[-s.p[2],-s.p[1]]],['rotateY(-90deg)',s=>[s.p[2],-s.p[1]]]];
+  let html='';F.forEach(([tf,uv],fi)=>{const cells=[];CB.st.filter(s=>cbFace(s.n)===fi).forEach(s=>{const [u,v]=uv(s);cells[((v+1)/2)*2+(u+1)/2]=s.c});
+    html+='<div class="cbf" style="width:'+S+'px;height:'+S+'px;transform:'+tf+' translateZ('+h+'px)">'+cells.map(c=>'<span style="background:'+CB_C[c]+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6.5)+'" fill="'+(c===1?'#adb5bd':'#fff')+'" fill-opacity=".8"/></svg></span>').join('')+'</div>'});
+  const c=$('cbC');c.style.width=c.style.height=S+'px';c.style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)';c.innerHTML=html;$('cbW').style.height=(S*1.75)+'px';$('cbM').textContent=CB.m}
+function cbCheck(){if(!cbSolved())return;CB.done=1;const p=cbP(),nb=!p.b||CB.m<p.b;if(nb)p.b=CB.m;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(3));save();try{sBig()}catch(_){}
+  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+CB.m+'번</div><div class="kv"><span>최소 기록</span><b>'+p.b+'번'+(nb?' 🏆':'')+'</b><span>맞춘 주사위</span><b>'+p.n+'개</b></div><div class="row"><button class="btn pri" id="cbA">새 주사위</button></div>');$('cbA').onclick=()=>{closeModal();cbStart()}},400)}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>#bgs .rvtop,#bgp .rvtop{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:4px}#bgs .rvtop{grid-template-columns:44px 1fr 44px}#bgs .rvtop button,#bgp .rvtop button{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:18px;color:var(--fg)}#bgs h3,#bgp h3{margin:0;text-align:center;font-family:var(--fd);font-weight:400;font-size:21px}'+
+   '.bghero{border-radius:22px 22px 22px 8px;color:#fff;padding:14px 16px;margin:8px 0 10px}.bghero b{font-family:var(--fd);font-weight:400;font-size:20px}.bghero p{margin:2px 0 0;font-size:13px;opacity:.85}'+
+   '#bgList{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bgt{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:18px 18px 18px 6px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--fg);border-top:5px solid var(--c)}.bgt .i{font-size:26px}.bgt b{font-family:var(--fd);font-weight:400;font-size:18px}.bgt small{font-size:12px;color:var(--mute);line-height:1.3}.bgt em{font-style:normal;font-size:12px;color:var(--c);font-weight:700;min-height:15px}'+
+   '.snhd{display:flex;justify-content:space-between;font-family:var(--fd);font-size:22px;margin:10px 4px}.snhd b{color:var(--num);font-weight:400;font-size:30px}.sng{display:grid;gap:6px}.sng button{aspect-ratio:1;border:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--fd);font-size:24px;color:var(--fg);position:relative}.sng button.ok{background:#2c2a6b;color:#ffffff55}.sng button.ok i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd43b;font-style:normal;font-size:30px}.sng button.bad{animation:snbad .35s 1}@keyframes snbad{0%,100%{background:var(--panel)}40%{background:#ffc9c9}}'+
+   '.slg{display:grid;gap:4px;justify-content:center;margin:16px auto 0}.slc{border-radius:12px;display:flex;align-items:center;justify-content:center}.slc svg{width:62%;height:62%}.sla{border:0;border-radius:12px;background:var(--panel2);color:var(--op);font-size:18px}'+
+   '.cbw{perspective:700px;display:flex;align-items:center;justify-content:center;touch-action:none;margin-top:6px}.cb{position:relative;transform-style:preserve-3d}.cbf{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;box-sizing:border-box;background:#1b1f4b;border-radius:10px;backface-visibility:hidden}.cbf span{border-radius:8px;display:flex;align-items:center;justify-content:center}.cbf svg{width:70%;height:70%}'+
+   '.cbbt{display:flex;justify-content:center;gap:10px;margin-top:10px}.cbbt div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 8px}.cbbt small{font-size:12px;color:var(--mute)}.cbbt .btn{min-width:56px;padding:8px 6px;font-size:20px}</style>');
+  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="bgs" hidden><div class="rvtop"><button id="bgsBack" aria-label="홈">‹</button><h3>🧠 두뇌 게임</h3><span></span></div><div class="bghero" style="background:'+SKY_BG+'"><b>오늘은 어떤 머리를 써 볼까요?</b><p>생각하는 게임 모음 · 다 하면 언제든 여기로 돌아와요</p></div><div id="bgList"></div></section>'+
+    '<section class="scr" id="bgp" hidden><div class="rvtop"><button id="bgpBack" aria-label="두뇌 게임">‹</button><h3 id="bgpT"></h3><button id="bgpR" aria-label="새 판">↻</button><button id="bgpQ" aria-label="방법">?</button></div><div id="bgpB"></div></section>');
+  $('bgsBack').onclick=()=>goHome();$('bgpBack').onclick=()=>{snStop();bgOpen()};
+  $('xwBack').onclick=()=>{const b=BGON;XQ=null;b?bgOpen():goHome()};$('rvBack').onclick=()=>{const b=BGON;RV=null;b?bgOpen():goHome()};
+  const _ab=window.__appBack;window.__appBack=function(){if($('ov').hidden){if(!$('bgp').hidden){snStop();bgOpen();return true}if(!$('bgs').hidden){goHome();return true}if(BGON&&(!$('xw').hidden||!$('rv').hidden)){XQ=null;RV=null;bgOpen();return true}}return _ab()};
+  const _gh=goHome;goHome=function(){snStop();BGON=0;return _gh.apply(this,arguments)};
+  /* 메인 타일: 도전 · 챕터 · 🧠 두뇌 게임 */
+  ['xw','iq','ta','rv'].forEach(k=>{const e=$('h18m_'+k);if(e)e.style.display='none'});
+  const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>두뇌 게임<small>'+BG.length+'가지</small></button>');
+  $('h18m_bg').onclick=()=>{try{sTap()}catch(_){}bgOpen()};
+  MODES.push(['sn','🔢','숫자 콕콕','#d6336c',()=>snOpen(),()=>BG[1][6]()||'1부터 차례로'],['sl','🟪','별 밀기 판','#7048e8',()=>slOpen(),()=>BG[2][6]()||'줄 밀기'],['cb','🎲','별 주사위','#1971c2',()=>cbStart(),()=>BG[3][6]()||'여섯 면 맞추기']);
+  const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='sn'||m==='sl'||m==='cb'){BGON=1;try{sTap()}catch(_){}return m==='sn'?snOpen():m==='sl'?slOpen():cbStart()}if(['xw','ta','rv','iq'].includes(m))BGON=1;return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  ACH.push(['sn1','🔢','콕콕 첫걸음','숫자 콕콕 1번 끝내기',1,()=>snP().n,5],['sn2','🔢','번개 손가락','1~20을 15초 안에',1,()=>snP().b20&&snP().b20<=15000?1:0,20],['sl1','🟪','별 밀기','별 밀기 판 1번 맞추기',1,()=>slP().n,5],['cb1','🎲','별 주사위 첫 성공','별 주사위 1번 맞추기',1,()=>cbP().n,20],['cb10','🎲','주사위 달인','별 주사위 10번 맞추기',10,()=>cbP().n,50]);
+  try{h17Upd()}catch(e){}})();
 
 </script>
 
