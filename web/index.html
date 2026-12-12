@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.18"</script>
+<script>window.APP_VERSION="7.19"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3631,6 +3631,56 @@ function cbCheck(){if(!cbSolved())return;CB.done=1;const p=cbP(),nb=!p.b||CB.m<p
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='sn'||m==='sl'||m==='cb'){BGON=1;try{sTap()}catch(_){}return m==='sn'?snOpen():m==='sl'?slOpen():cbStart()}if(['xw','ta','rv','iq'].includes(m))BGON=1;return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['sn1','🔢','콕콕 첫걸음','숫자 콕콕 1번 끝내기',1,()=>snP().n,5],['sn2','🔢','번개 손가락','1~20을 15초 안에',1,()=>snP().b20&&snP().b20<=15000?1:0,20],['sl1','🟪','별 밀기','별 밀기 판 1번 맞추기',1,()=>slP().n,5],['cb1','🎲','별 주사위 첫 성공','별 주사위 1번 맞추기',1,()=>cbP().n,20],['cb10','🎲','주사위 달인','별 주사위 10번 맞추기',10,()=>cbP().n,50]);
   try{h17Upd()}catch(e){}})();
+
+
+/* ===== 7.19 (젠다 12-12): 별 주사위를 진짜처럼 손가락으로 돌려요. 2×2 쉬움 · 3×3 보통 두 가지. 스티커를 밀면 그 층이 손가락을 따라 돌고,
+   손을 떼면 딱 맞게 90°로 돌아가 멈춰요(0.16초). 빈 곳을 끌면 주사위 전체를 돌려 봐요. 버튼 없음.
+   발열: 그림은 손가락이 움직일 때와 손을 뗀 뒤 0.16초만 바뀌어요. 멈추면 아무것도 안 그려요(타이머·반복 없음) ===== */
+const CB_AX=['X','Y','Z'],CB_SG=[-1,1,-1];/* 모델 축 → CSS 회전, 방향 부호 */
+function cbView(v){/* 모델 좌표 → 화면 (rotateX(rx) rotateY(ry)) */let [x,y,z]=[v[0],-v[1],v[2]];const a=CB.ry*Math.PI/180,b=CB.rx*Math.PI/180;
+  let x1=x*Math.cos(a)+z*Math.sin(a),z1=-x*Math.sin(a)+z*Math.cos(a);let y2=y*Math.cos(b)-z1*Math.sin(b);return[x1,y2]}
+function cbVel(ax,r){return ax===0?[0,-r[2],r[1]]:ax===1?[r[2],0,-r[0]]:[-r[1],r[0],0]}
+function cbS(){return CB.N===3?Math.min(window.innerWidth*.56,212):Math.min(window.innerWidth*.46,180)}
+function cbI(p){return CB.N===3?p+1:(p+1)/2}
+cbDraw=function(){const N=CB.N||2,S=cbS(),c=S/N,h=c/2,FT={'0,0,1':'','0,0,-1':'rotateY(180deg)','1,0,0':'rotateY(90deg)','-1,0,0':'rotateY(-90deg)','0,1,0':'rotateX(90deg)','0,-1,0':'rotateX(-90deg)'};
+  const cubes={};CB.st.forEach((s,i)=>{const k=s.p.join(',');(cubes[k]=cubes[k]||[]).push(i)});let html='';
+  for(const k in cubes){const p=k.split(',').map(Number);let f='';
+    for(const nk in FT){const si=cubes[k].find(i=>CB.st[i].n.join(',')===nk);const s=si!=null?CB.st[si]:null;
+      f+='<div class="cbq'+(s?' st':'')+'"'+(s?' data-s="'+si+'"':'')+' style="width:'+c+'px;height:'+c+'px;transform:'+FT[nk]+' translateZ('+h+'px)">'+(s?'<span style="background:'+CB_C[s.c]+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6.5)+'" fill="'+(s.c===1?'#adb5bd':'#fff')+'" fill-opacity=".8"/></svg></span>':'')+'</div>'}
+    html+='<div class="cbu" data-p="'+k+'" style="width:'+c+'px;height:'+c+'px;transform:translate3d('+(cbI(p[0])*c)+'px,'+((N-1-cbI(p[1]))*c)+'px,'+((cbI(p[2])-(N-1)/2)*c)+'px)">'+f+'</div>'}
+  const C=$('cbC');C.style.width=C.style.height=S+'px';C.style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)';C.innerHTML=html;$('cbW').style.height=(S*1.7)+'px';$('cbM').textContent=CB.m};
+cbStart=function(n){n=n===3||n===2?n:cbP().ln;if(!n)return cbOpen();cbP().ln=n;const V=n===3?[-1,0,1]:[-1,1],st=[];
+  for(const x of V)for(const y of V)for(const z of V){if(Math.abs(x)+Math.abs(y)+Math.abs(z)===0)continue;const p=[x,y,z];[[x,0,0],[0,y,0],[0,0,z]].forEach(nm=>{if(nm.some(v=>v))st.push({p:p.slice(),n:nm,c:cbFace(nm)})})}
+  CB={st,m:0,rx:-28,ry:-38,N:n};let k=0,la=-1;const K=n===3?20:12;while(k<K||cbSolved()){let ax=Math.floor(Math.random()*3);if(ax===la)ax=(ax+1+Math.floor(Math.random()*2))%3;la=ax;cbTurn(ax,Math.random()<.5?1:-1,Math.random()<.5?1:-1);k++}
+  bgsScreen('🎲 별 주사위 '+n+'×'+n,cbHow,()=>cbStart(CB.N));
+  $('bgpB').innerHTML='<div class="cbw" id="cbW"><div class="cb" id="cbC"></div></div><p class="c mut" style="font-size:13px;margin:0">별 스티커를 밀면 그 층이 돌아가요 · 빈 곳을 끌면 주사위가 돌아요</p><p class="c" style="font-family:var(--fd);font-size:19px;margin:6px 0">돌린 횟수 <b style="color:var(--num)" id="cbM">0</b> <small class="mut" style="font-size:13px">· 최소 '+(cbBest(n)||'-')+'번</small></p>';
+  const w=$('cbW');let d=null;
+  w.onpointerdown=e=>{if(CB.busy||CB.done&&false)return;const t=e.target.closest('.cbq.st');try{w.setPointerCapture(e.pointerId)}catch(_){}
+    d={x:e.clientX,y:e.clientY,rx:CB.rx,ry:CB.ry,s:t?+t.dataset.s:null,ax:null}};
+  w.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(d.s==null||CB.done){CB.ry=d.ry+dx*.6;CB.rx=Math.max(-80,Math.min(80,d.rx-dy*.6));$('cbC').style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)';return}
+    if(d.ax==null){if(Math.hypot(dx,dy)<10)return;const s=CB.st[d.s],r=s.p.map((v,i)=>v+s.n[i]*.9);let best=null;
+      for(let ax=0;ax<3;ax++){if(s.n[ax])continue;const sv=cbView(cbVel(ax,r)),L=Math.hypot(sv[0],sv[1])||1,u=[sv[0]/L,sv[1]/L],dot=(dx*u[0]+dy*u[1])/Math.hypot(dx,dy);if(!best||Math.abs(dot)>Math.abs(best.dot))best={ax,u,dot}}
+      d.ax=best.ax;d.u=best.u;d.side=s.p[best.ax];const g=document.createElement('div');g.className='cbg';$('cbC').appendChild(g);
+      document.querySelectorAll('#cbC .cbu').forEach(el=>{const p=el.dataset.p.split(',').map(Number);if(p[d.ax]===d.side)g.appendChild(el)});d.g=g}
+    const px=cbS()*.75;d.ang=Math.max(-120,Math.min(120,(dx*d.u[0]+dy*d.u[1])/px*90));
+    d.g.style.transform='rotate'+CB_AX[d.ax]+'('+(CB_SG[d.ax]*d.ang)+'deg)'};
+  w.onpointerup=w.onpointercancel=()=>{if(!d)return;const D=d;d=null;if(D.ax==null||!D.g)return;
+    const dir=Math.abs(D.ang)>35?Math.sign(D.ang):0;CB.busy=1;D.g.style.transition='transform .16s ease-out';void D.g.offsetWidth;D.g.style.transform='rotate'+CB_AX[D.ax]+'('+(CB_SG[D.ax]*dir*90)+'deg)';
+    let fin=false;const end=()=>{if(fin)return;fin=true;CB.busy=0;if(dir){cbTurn(D.ax,D.side,dir);CB.m++;try{sStep(1+CB.m%6)}catch(_){}}cbDraw();if(dir)cbCheck()};
+    D.g.addEventListener('transitionend',end,{once:true});setTimeout(end,260)};
+  cbDraw()};
+cbHow=function(){modal('<h2>🎲 별 주사위</h2><p style="font-size:15.5px;line-height:1.6">여섯 면에 별 스티커가 섞여 있어요. <b>별 스티커를 손가락으로 밀면</b> 그 층이 따라 돌아가요. 손을 떼면 딱 맞게 멈춰요.<br><b>빈 곳을 끌면</b> 주사위 전체를 돌려서 뒷면도 볼 수 있어요.<br>면마다 한 가지 색으로 맞추면 성공!<br><b>2×2 쉬움</b>은 작은 주사위, <b>3×3 보통</b>은 가운데 줄도 돌릴 수 있어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+document.body.insertAdjacentHTML('beforeend','<style>.cbg,.cbu{position:absolute;left:0;top:0;transform-style:preserve-3d}.cbg{width:100%;height:100%}.cbq{position:absolute;left:0;top:0;background:#1b1f4b;box-sizing:border-box;padding:3px;backface-visibility:hidden;border-radius:6px}.cbq span{display:flex;width:100%;height:100%;border-radius:7px;align-items:center;justify-content:center}.cbq svg{width:70%;height:70%}#cbC{transform-style:preserve-3d}.cbw{min-height:240px}</style>');
+
+function cbBest(n){const p=cbP();return n===3?p.b3:p.b}
+function cbOpen(){const p=cbP();modal('<h2>🎲 별 주사위</h2><p class="c">돌려서 <b>여섯 면 색</b>을 맞춰요.</p><div class="lb"><button class="btn pri wide" id="cb2">2 × 2 · 쉬움'+(p.b?' <small>(최소 '+p.b+'번)</small>':'')+'</button><button class="btn wide" id="cb3">3 × 3 · 보통'+(p.b3?' <small>(최소 '+p.b3+'번)</small>':'')+'</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  $('cb2').onclick=()=>{closeModal();cbStart(2)};$('cb3').onclick=()=>{closeModal();cbStart(3)};$('byN').onclick=closeModal}
+cbCheck=function(){if(!cbSolved())return;CB.done=1;const p=cbP(),n=CB.N,k=n===3?'b3':'b',nb=!p[k]||CB.m<p[k];if(nb)p[k]=CB.m;p.n++;if(n===3)p.n3=(p.n3||0)+1;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(n===3?5:3));save();try{sBig()}catch(_){}
+  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><p class="c mut" style="margin:0">'+n+' × '+n+' 별 주사위</p><div class="big">'+CB.m+'번</div><div class="kv"><span>최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b><span>맞춘 주사위</span><b>'+p.n+'개</b></div><div class="row"><button class="btn pri" id="cbA">새 주사위</button><button class="btn" id="cbZ">'+(n===3?'2 × 2':'3 × 3')+' 하기</button></div>');$('cbA').onclick=()=>{closeModal();cbStart(n)};$('cbZ').onclick=()=>{closeModal();cbStart(n===3?2:3)}},400)};
+(function(){const lb=()=>{const p=cbP(),a=[];if(p.b)a.push('2×2 '+p.b+'번');if(p.b3)a.push('3×3 '+p.b3+'번');return a.join(' · ')};
+  const g=BG.find(x=>x[0]==='cb');if(g){g[3]='2×2 쉬움 · 3×3 보통';g[5]=()=>cbOpen();g[6]=lb}
+  const m=MODES.find(x=>x[0]==='cb');if(m){m[4]=()=>cbOpen();m[5]=()=>lb()||'2×2 · 3×3'}})();
 
 </script>
 
