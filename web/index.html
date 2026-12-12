@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.20"</script>
+<script>window.APP_VERSION="7.21"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3627,7 +3627,7 @@ function cbCheck(){if(!cbSolved())return;CB.done=1;const p=cbP(),nb=!p.b||CB.m<p
   ['xw','iq','ta','rv'].forEach(k=>{const e=$('h18m_'+k);if(e)e.style.display='none'});
   const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>두뇌 게임<small>'+BG.length+'가지</small></button>');
   $('h18m_bg').onclick=()=>{try{sTap()}catch(_){}bgOpen()};
-  MODES.push(['sn','🔢','숫자 콕콕','#d6336c',()=>snOpen(),()=>BG[1][6]()||'1부터 차례로'],['sl','🟪','별 밀기 판','#7048e8',()=>slOpen(),()=>BG[2][6]()||'줄 밀기'],['cb','🎲','별 주사위','#1971c2',()=>cbStart(),()=>BG[3][6]()||'여섯 면 맞추기']);
+  MODES.push(['sn','🔢','숫자 콕콕','#d6336c',()=>snOpen(),()=>BG.find(x=>x[0]==='sn')[6]()||'1부터 차례로'],['sl','🟪','별 밀기 판','#7048e8',()=>slOpen(),()=>BG.find(x=>x[0]==='sl')[6]()||'줄 밀기'],['cb','🎲','별 주사위','#1971c2',()=>cbStart(),()=>BG.find(x=>x[0]==='cb')[6]()||'여섯 면 맞추기']);
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='sn'||m==='sl'||m==='cb'){BGON=1;try{sTap()}catch(_){}return m==='sn'?snOpen():m==='sl'?slOpen():cbStart()}if(['xw','ta','rv','iq'].includes(m))BGON=1;return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['sn1','🔢','콕콕 첫걸음','숫자 콕콕 1번 끝내기',1,()=>snP().n,5],['sn2','🔢','번개 손가락','1~20을 15초 안에',1,()=>snP().b20&&snP().b20<=15000?1:0,20],['sl1','🟪','별 밀기','별 밀기 판 1번 맞추기',1,()=>slP().n,5],['cb1','🎲','별 주사위 첫 성공','별 주사위 1번 맞추기',1,()=>cbP().n,20],['cb10','🎲','주사위 달인','별 주사위 10번 맞추기',10,()=>cbP().n,50]);
   try{h17Upd()}catch(e){}})();
@@ -3701,6 +3701,202 @@ function cbNet(){const el=$('cbNet');if(!el||!CB.st)return;const N=CB.N||2,u=N==
         $('cbNet').onclick=()=>{if(CB.busy)return;CB.rx=CB_FRONT[0];CB.ry=CB_FRONT[1];$('cbC').style.transform='rotateX('+CB.rx+'deg) rotateY('+CB.ry+'deg)'}}
       cbDraw()}return r}})();
 document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify-content:center;margin:2px 0 2px;color:var(--mut,#888)}#bgp .cbw{min-height:200px}</style>');
+
+/* ===== 7.21 (젠다 12-12): 구성 다듬기 + 새 두뇌 게임 🧩 별 조각 놓기.
+   홈: 별셈(도전·챕터)이 주인공 → 큰 타일 2개, 두뇌 게임은 아래 작은 줄 하나 + 오늘의 두뇌 게임 추천(처음 끝내면 ★+2).
+   두뇌 게임 ★도 같은 별(랭킹·꾸미기)로 모여요.
+   별 조각 놓기: 8×8 밤하늘 판에 조각 3개를 끌어다 놓고, 가로·세로 줄이 꽉 차면 별이 한 번 반짝이며 사라져요. 연속으로 지우면 콤보.
+   발열: 타이머·반복 없음. 끌 때 칸이 바뀔 때만 다시 그림, 지울 때 0.45초 효과 한 번. 가만히 있으면 계산 0 ===== */
+let BGK=null;
+function bgRec(){const k=BG[hashStr('bg'+todayKey())%BG.length];return k}
+function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
+(function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 두뇌 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
+/* ---- 🧩 별 조각 놓기 ---- */
+const BP_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];
+const BP_S=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+  [[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],
+  [[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,1],[2,0]],[[0,0],[0,1],[1,0],[2,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[1,0],[1,1],[1,2],[0,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
+  [[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,2],[1,2],[2,2],[2,1],[2,0]],[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]];
+let BP=null;
+function bpP(){P.bp=P.bp||{b:0,n:0};return P.bp}
+function bpPiece(){const w=BP_S.map(s=>s.length<=2?2:s.length<=4?4:s.length===9?1:2);let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(t>=w[i]){t-=w[i];i++}return{s:BP_S[i],c:Math.floor(Math.random()*BP_C.length)}}
+function bpFits(s,r,c){return s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<8&&C>=0&&C<8&&BP.g[R*8+C]<0})}
+function bpAny(p){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bpFits(p.s,r,c))return true;return false}
+function bpLines(s,r,c){const g=BP.g.slice();s.forEach(([y,x])=>g[(r+y)*8+c+x]=9);const rows=[],cols=[];for(let i=0;i<8;i++){let a=1,b=1;for(let j=0;j<8;j++){if(g[i*8+j]<0)a=0;if(g[j*8+i]<0)b=0}if(a)rows.push(i);if(b)cols.push(i)}return{rows,cols}}
+const bpStar=(col)=>'<svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6)+'" fill="#fff" fill-opacity=".55"/></svg>';
+function bpCell(i){const v=BP.g[i];return v<0?'':'<i style="background:'+BP_C[v]+'">'+bpStar()+'</i>'}
+function bpStart(){BP={g:Array(64).fill(-1),t:[bpPiece(),bpPiece(),bpPiece()],sc:0,cb:0,mv:0,done:0};bgsScreen('🧩 별 조각 놓기',bpHow,bpStart);
+  $('bgpB').innerHTML='<div class="bphd"><span>최고 <b>'+bpP().b+'</b></span><span class="sc" id="bpS">0</span><span id="bpCb"></span></div><div class="bpb" id="bpB" style="background:'+SKY_BG+'">'+[...Array(64).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="bpdrag" id="bpD" hidden></div>';
+  bpDraw();bpTray();if(!P.bpHow){P.bpHow=1;save();bpHow()}}
+function bpDraw(){document.querySelectorAll('#bpB .bpc').forEach((e,i)=>{e.innerHTML=bpCell(i);e.className='bpc'});$('bpS').textContent=BP.sc.toLocaleString();$('bpCb').textContent=BP.cb>1?'콤보 ×'+BP.cb:''}
+function bpPieceHtml(p,u){const h=Math.max(...p.s.map(a=>a[0]))+1,w=Math.max(...p.s.map(a=>a[1]))+1;return'<div class="bpp" style="width:'+w*u+'px;height:'+h*u+'px">'+p.s.map(([y,x])=>'<i style="left:'+x*u+'px;top:'+y*u+'px;width:'+(u-2)+'px;height:'+(u-2)+'px;background:'+BP_C[p.c]+'">'+bpStar()+'</i>').join('')+'</div>'}
+function bpTray(){const T=$('bpT');T.innerHTML=BP.t.map((p,k)=>'<div class="bps" data-k="'+k+'">'+(p?bpPieceHtml(p,22):'')+'</div>').join('');
+  T.querySelectorAll('.bps').forEach(el=>{const k=+el.dataset.k;if(BP.t[k]&&!bpAny(BP.t[k]))el.classList.add('no');el.onpointerdown=e=>bpGrab(e,k)})}
+function bpGrab(e,k){const p=BP.t[k];if(!p||BP.done||BP.busy)return;e.preventDefault();const B=$('bpB').getBoundingClientRect(),u=B.width/8,D=$('bpD');
+  D.innerHTML=bpPieceHtml(p,u);D.hidden=false;const ph=(Math.max(...p.s.map(a=>a[0]))+1)*u,pw=(Math.max(...p.s.map(a=>a[1]))+1)*u;
+  let at=null,last='';const src=e.currentTarget;src.style.opacity=.25;try{sTap()}catch(_){}
+  const mv=ev=>{const x=ev.clientX-pw/2,y=ev.clientY-ph-Math.max(44,u*1.2);D.style.transform='translate('+x+'px,'+y+'px)';
+    const c=Math.round((x-B.left)/u),r=Math.round((y-B.top)/u),ok=bpFits(p.s,r,c),key=ok?r+','+c:'';if(key===last)return;last=key;at=ok?[r,c]:null;
+    document.querySelectorAll('#bpB .bpc.gh,#bpB .bpc.ln').forEach(el=>el.classList.remove('gh','ln'));if(!ok)return;
+    const cs=$('bpB').children;p.s.forEach(([yy,xx])=>cs[(r+yy)*8+c+xx].classList.add('gh'));const L=bpLines(p.s,r,c);
+    L.rows.forEach(i=>{for(let j=0;j<8;j++)cs[i*8+j].classList.add('ln')});L.cols.forEach(i=>{for(let j=0;j<8;j++)cs[j*8+i].classList.add('ln')})};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);D.hidden=true;src.style.opacity='';
+    document.querySelectorAll('#bpB .bpc.gh,#bpB .bpc.ln').forEach(el=>el.classList.remove('gh','ln'));if(at)bpPlace(k,at[0],at[1])};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);mv(e)}
+function bpPlace(k,r,c){const p=BP.t[k];const L=bpLines(p.s,r,c);p.s.forEach(([y,x])=>BP.g[(r+y)*8+c+x]=p.c);BP.t[k]=null;BP.mv++;BP.sc+=p.s.length;
+  const cl=new Set();L.rows.forEach(i=>{for(let j=0;j<8;j++)cl.add(i*8+j)});L.cols.forEach(i=>{for(let j=0;j<8;j++)cl.add(j*8+i)});const n=L.rows.length+L.cols.length;
+  try{sStep(3)}catch(_){}buzz(12);
+  if(n){BP.cb++;const pts=n*80*n+(BP.cb-1)*60*n;BP.sc+=pts;const cs=$('bpB').children;bpDraw();cl.forEach(i=>{cs[i].classList.add('pop')});BP.busy=1;
+    setTimeout(()=>{try{sStep(Math.min(14,5+BP.cb+n))}catch(_){}},90);buzz(35);
+    toast((n>1?n+'줄 ':'')+(BP.cb>1?'콤보 ×'+BP.cb:'반짝!'),'#f59f00','+'+pts,1);
+    setTimeout(()=>{cl.forEach(i=>BP.g[i]=-1);BP.busy=0;bpNext()},450)}else{BP.cb=0;bpDraw();bpNext()}}
+function bpNext(){if(BP.t.every(x=>!x))BP.t=[bpPiece(),bpPiece(),bpPiece()];bpDraw();bpTray();if(!BP.t.some(p=>p&&bpAny(p)))setTimeout(bpOver,500)}
+function bpOver(){if(!BP||BP.done)return;BP.done=1;const p=bpP(),nb=BP.sc>p.b;if(nb)p.b=BP.sc;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;const st=Math.min(10,1+Math.floor(BP.sc/400));stPend=stLine(stGive(st));save();try{nb?sBig():sWin()}catch(_){}
+  BGON=1;modal('<h2>'+(nb?'🏆 새 최고 기록!':'🧩 더 놓을 곳이 없어요')+'</h2><div class="big">'+BP.sc.toLocaleString()+'</div><div class="kv"><span>최고 점수</span><b>'+p.b.toLocaleString()+'</b><span>놓은 조각</span><b>'+BP.mv+'개</b></div><div class="row"><button class="btn pri" id="bpA">다시 하기</button></div>');$('bpA').onclick=()=>{closeModal();bpStart()}}
+function bpHow(){modal('<h2>🧩 별 조각 놓기</h2><p style="font-size:15.5px;line-height:1.6">아래 별 조각을 <b>끌어서 판에 놓아요</b>.<br>가로줄이나 세로줄이 꽉 차면 별이 반짝이며 사라져요. 한 번에 여러 줄, 연속으로 지우면 <b>콤보</b> 점수!<br>조각 3개를 다 놓으면 새 조각이 와요. 놓을 곳이 없으면 끝.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>.bphd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:6px 4px 8px;font-size:13px;color:var(--mute)}.bphd b{color:var(--fg)}.bphd .sc{font-family:var(--fd);font-size:34px;color:var(--num)}.bphd #bpCb{text-align:right;color:#f59f00;font-weight:700}'+
+   '.bpb{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:8px;border-radius:20px 20px 20px 8px;width:min(92vw,380px);box-sizing:border-box;margin:0 auto;touch-action:none}'+
+   '.bpc{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.07);position:relative}.bpc i,.bpp i{position:absolute;inset:0;border-radius:7px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.bpc svg,.bpp svg{width:66%;height:66%}'+
+   '.bpc.gh{background:rgba(255,224,102,.35)}.bpc.ln i{filter:brightness(1.25)}.bpc.ln{box-shadow:0 0 0 2px #ffe066}'+
+   '.bpc.pop i{animation:bppop .45s ease-out 1 forwards}@keyframes bppop{0%{transform:scale(1)}35%{transform:scale(1.18);background:#fff3bf}100%{transform:scale(.2);opacity:0}}'+
+   '.bpt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px auto 0;width:min(92vw,380px);touch-action:none}.bps{height:118px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:var(--panel);border:1px solid var(--line)}.bps.no{opacity:.35}'+
+   '.bpp{position:relative}.bpp i{position:absolute;inset:auto;border-radius:5px}.bpdrag{position:fixed;left:0;top:0;pointer-events:none;z-index:60}.bpdrag .bpp i{border-radius:7px}'+
+   '.h18grid.two{grid-template-columns:1fr 1fr}.h18grid.two .h18m{padding:18px 4px 16px;font-size:20px}.h18grid.two .h18m .i{font-size:34px}'+
+   '.h21bg{display:flex;gap:8px;margin-top:10px}.h21bg button{border:1px solid var(--line);background:var(--panel);border-radius:16px 16px 16px 6px;padding:9px 12px;color:var(--fg);display:flex;align-items:center;gap:8px;text-align:left}.h21bg #h21All{flex:0 0 auto;font-family:var(--fd);font-size:15px}.h21bg #h21Rec{flex:1;min-width:0}.h21bg #h21Rec small{display:block;font-size:11.5px;color:var(--mute)}.h21bg #h21Rec b{font-family:var(--fd);font-weight:400;font-size:15px}.h21bg .i{font-size:22px}.h21bg em{margin-left:auto;font-style:normal;color:#f59f00;font-size:12px;font-weight:700;white-space:nowrap}'+
+   '.bgrec{outline:3px solid #ffd43b;outline-offset:-1px}.bgrec:before{content:"오늘의 추천 ★+2";position:absolute;right:8px;top:8px;font-size:10.5px;background:#ffd43b;color:#5a3d00;border-radius:8px;padding:1px 6px;font-weight:700}</style>');
+  BG.unshift(['bp','🧩','별 조각 놓기','조각을 놓아 줄을 채우면 반짝','#f59f00',()=>bpStart(),()=>{const b=bpP().b;return b?'최고 '+b.toLocaleString():''}]);
+  const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);const rec=bgRec()[0],done=P.bgr===todayKey();
+    document.querySelectorAll('#bgList .bgt').forEach(b=>{b.onclick=()=>bgPlay(b.dataset.g);if(b.dataset.g===rec&&!done)b.classList.add('bgrec')});
+    const h=document.querySelector('#bgs .bghero p');if(h)h.textContent='여기서 모은 ★도 별셈 랭킹·꾸미기 별로 모여요';return r};
+  /* 홈: 도전·챕터 크게, 두뇌 게임은 작은 줄 */
+  const t=$('h18m_bg');if(t)t.remove();const gr=document.querySelector('.h18grid');
+  if(gr){gr.classList.add('two');gr.insertAdjacentHTML('afterend','<div class="h21bg"><button id="h21All"><span class="i">🧠</span>두뇌 게임</button><button id="h21Rec"><span class="i" id="h21RI"></span><span><small>오늘의 두뇌 게임</small><b id="h21RT"></b></span><em id="h21RE"></em></button></div>');
+    $('h21All').onclick=()=>{try{sTap()}catch(_){}bgOpen()};$('h21Rec').onclick=()=>bgPlay(bgRec()[0])}
+  const up=()=>{try{const g=bgRec();$('h21RI').textContent=g[1];$('h21RT').textContent=g[2];$('h21RE').textContent=P.bgr===todayKey()?'✓ 완료':'★+2'}catch(_){}};
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);up();return r};up();
+  MODES.push(['bp','🧩','별 조각 놓기','#f59f00',()=>bgPlay('bp'),()=>BG.find(x=>x[0]==='bp')[6]()||'줄 채우기']);
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='bp'){BGON=1;BGK='bp';try{sTap()}catch(_){}return bpStart()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const _gh=goHome;goHome=function(){BGK=null;if(BP)BP.done=1;return _gh.apply(this,arguments)};
+  ACH.push(['bp1','🧩','첫 별 조각','별 조각 놓기 1판',1,()=>bpP().n,5],['bp2','🧩','반짝 천 점','별 조각 놓기 1,000점',1,()=>bpP().b>=1000?1:0,20]);
+})();
+/* ---- 🔟 숫자 밀기 (7.21, 젠다): 빈칸 하나, 숫자 타일을 눌러 밀어 1부터 차례로. 3×3 · 4×4. 발열: 누를 때만 다시 그림, 타이머 없음(시간은 시작·끝 시각만) ---- */
+let NS=null;
+function nsP(){P.ns=P.ns||{b3:0,b4:0,n:0};return P.ns}
+function nsOpen(){const p=nsP();modal('<h2>🔟 숫자 밀기</h2><p class="c">숫자를 밀어서 <b>1부터 차례로</b> 맞춰요.</p><div class="lb"><button class="btn pri wide" id="ns3">3 × 3 · 1~8'+(p.b3?' <small>(최소 '+p.b3+'번)</small>':'')+'</button><button class="btn wide" id="ns4">4 × 4 · 1~15'+(p.b4?' <small>(최소 '+p.b4+'번)</small>':'')+'</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  $('ns3').onclick=()=>{closeModal();nsStart(3)};$('ns4').onclick=()=>{closeModal();nsStart(4)};$('byN').onclick=closeModal}
+function nsSolved(){return NS.g.every((v,i)=>i===NS.g.length-1?v===0:v===i+1)}
+function nsSlide(i){const n=NS.n,e=NS.g.indexOf(0),r=Math.floor(i/n),c=i%n,er=Math.floor(e/n),ec=e%n;if(i===e||(r!==er&&c!==ec))return 0;
+  const st=r===er?(c<ec?-1:1):(r<er?-n:n);let k=e;while(k!==i){NS.g[k]=NS.g[k+st];k+=st}NS.g[i]=0;return 1}
+function nsStart(n){n=n===4?4:3;const g=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));NS={n,g,m:0,t0:0,done:0};
+  let k=0,last=-1;while(k<(n===4?220:90)||nsSolved()){const e=NS.g.indexOf(0),nb=[e-n,e+n,e%n?e-1:-1,e%n<n-1?e+1:-1].filter(x=>x>=0&&x<n*n&&x!==last);const t=nb[Math.floor(Math.random()*nb.length)];last=e;nsSlide(t);k++}
+  bgsScreen('🔟 숫자 밀기 '+n+'×'+n,nsHow,()=>nsStart(NS.n));
+  $('bgpB').innerHTML='<p class="c" style="font-family:var(--fd);font-size:19px;margin:8px 0">밀은 횟수 <b style="color:var(--num)" id="nsM">0</b> <small class="mut" style="font-size:13px">· 최소 '+((n===3?nsP().b3:nsP().b4)||'-')+'번</small></p><div class="nsg" id="nsG" style="grid-template-columns:repeat('+n+',1fr);background:'+SKY_BG+'"></div><p class="c mut" style="font-size:13px;margin:10px 0 0">빈칸과 같은 줄의 숫자를 누르면 밀려요</p>';
+  nsDraw();if(!P.nsHow){P.nsHow=1;save();nsHow()}}
+function nsDraw(){const G=$('nsG');if(!G)return;const n=NS.n;G.innerHTML=NS.g.map((v,i)=>v?'<button data-i="'+i+'" class="'+(v===i+1?'ok':'')+'" style="font-size:'+(n===3?34:26)+'px">'+v+'</button>':'<span></span>').join('');
+  G.querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();nsTap(+b.dataset.i)});$('nsM').textContent=NS.m}
+function nsTap(i){if(NS.done)return;if(!nsSlide(i)){buzz(8);return}if(!NS.t0)NS.t0=Date.now();NS.m++;try{sStep(2+NS.m%6)}catch(_){}nsDraw();
+  if(nsSolved()){NS.done=1;const ms=Date.now()-NS.t0,p=nsP(),k='b'+NS.n,nb=!p[k]||NS.m<p[k];if(nb)p[k]=NS.m;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(NS.n===4?5:3));save();try{sBig()}catch(_){}
+    BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><p class="c mut" style="margin:0">'+NS.n+' × '+NS.n+' 숫자 밀기</p><div class="big">'+NS.m+'번</div><div class="kv"><span>걸린 시간</span><b>'+(ms/1000).toFixed(1)+'초</b><span>최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="nsA">새 판</button><button class="btn" id="nsZ">'+(NS.n===3?'4 × 4':'3 × 3')+' 하기</button></div>');$('nsA').onclick=()=>{closeModal();nsStart(NS.n)};$('nsZ').onclick=()=>{closeModal();nsStart(NS.n===3?4:3)}},350)}}
+function nsHow(){modal('<h2>🔟 숫자 밀기</h2><p style="font-size:15.5px;line-height:1.6">판에 빈칸이 하나 있어요. <b>빈칸과 같은 가로줄·세로줄의 숫자</b>를 누르면 빈칸 쪽으로 밀려요.<br>1, 2, 3… 차례로 놓고 빈칸이 오른쪽 아래에 오면 성공! 적게 밀수록 좋아요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.nsg{display:grid;gap:6px;padding:8px;border-radius:20px 20px 20px 8px;width:min(88vw,360px);box-sizing:border-box;margin:0 auto;touch-action:none}.nsg button,.nsg span{aspect-ratio:1;border-radius:14px 14px 14px 5px}.nsg button{border:0;background:#fff9db;color:#5a3d00;font-family:var(--fd);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}.nsg button.ok{background:#ffe066}.nsg span{background:rgba(255,255,255,.06)}</style>');
+  BG.splice(1,0,['ns','🔟','숫자 밀기','빈칸으로 숫자를 밀어 1부터 차례로','#e8590c',()=>nsOpen(),()=>{const p=nsP(),a=[];if(p.b3)a.push('3×3 '+p.b3+'번');if(p.b4)a.push('4×4 '+p.b4+'번');return a.join(' · ')}]);
+  MODES.push(['ns','🔟','숫자 밀기','#e8590c',()=>bgPlay('ns'),()=>BG.find(x=>x[0]==='ns')[6]()||'1부터 차례로']);
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='ns'){BGON=1;BGK='ns';try{sTap()}catch(_){}return nsOpen()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  ACH.push(['ns1','🔟','숫자 밀기 첫 성공','숫자 밀기 1번 맞추기',1,()=>nsP().n,10]);
+})();
+/* ---- 7.21 (젠다): 두뇌 게임 3개 더 — 🧪 별가루 병 · 🔩 별 나사 풀기 · 🏹 화살 별 빼내기. 모두 누를 때만 다시 그림, 효과는 한 번(0.12~0.4초), 타이머 없음 ---- */
+function bgLvWin(t,sub,st,next,again){stPend=stLine(stGive(st));P.games=(P.games||0)+1;try{cmDay()}catch(_){}save();try{sWin()}catch(_){}BGON=1;
+  setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lwN">다음 단계 ▶</button><button class="btn" id="lwB">🧠 다른 두뇌 게임</button></div>');$('lwN').onclick=()=>{closeModal();next()};$('lwB').onclick=()=>{closeModal();bgOpen()}},350)}
+function bgLose(t,sub,again){try{sStep(1)}catch(_){}buzz(60);BGON=1;setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lsA">다시 하기</button><button class="btn" id="lsB">🧠 다른 두뇌 게임</button></div>');$('lsA').onclick=()=>{closeModal();again()};$('lsB').onclick=()=>{closeModal();bgOpen()}},300)}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ===== 🧪 별가루 병 ===== */
+const WB_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14','#4dabf7','#f783ac'];let WB=null;
+function wbP(){P.wb=P.wb||{lv:1,n:0};return P.wb}
+function wbTop(b){if(!b.length)return[-1,0];const c=b[b.length-1];let n=0;for(let i=b.length-1;i>=0&&b[i]===c;i--)n++;return[c,n]}
+function wbCan(B,f,t,cap){if(f===t||!B[f].length||B[t].length>=cap)return 0;const[c,n]=wbTop(B[f]);if(B[t].length&&B[t][B[t].length-1]!==c)return 0;if(!B[t].length&&n===B[f].length)return 0;return Math.min(n,cap-B[t].length)}
+function wbWin(B,cap){return B.every(b=>!b.length||b.length===cap&&b.every(v=>v===b[0]))}
+function wbSolve(B0,cap){const seen=new Set();let nodes=0;const go=B=>{if(wbWin(B,cap))return 1;if(++nodes>40000)return 0;const k=B.map(b=>b.join('')).sort().join('|');if(seen.has(k))return 0;seen.add(k);
+  for(let f=0;f<B.length;f++)for(let t=0;t<B.length;t++){const m=wbCan(B,f,t,cap);if(!m)continue;const C=B.map(b=>b.slice());for(let i=0;i<m;i++)C[t].push(C[f].pop());if(go(C))return 1}return 0};return go(B0)}
+function wbStart(){const lv=wbP().lv,k=Math.min(8,3+Math.floor((lv-1)/3)),cap=4;let B;
+  for(let tr=0;tr<40;tr++){const u=shuf([].concat(...[...Array(k).keys()].map(c=>[c,c,c,c])));B=[...Array(k).keys()].map(i=>u.slice(i*4,i*4+4));if(B.some(b=>b.every(v=>v===b[0])))continue;B.push([],[]);if(wbSolve(B,cap))break}
+  WB={b:B,cap,sel:-1,h:[],lv,ex:0,m:0};bgsScreen('🧪 별가루 병 · '+lv+'단계',wbHow,()=>wbStart());
+  $('bgpB').innerHTML='<p class="c mut" style="font-size:13px;margin:6px 0 0">병을 눌러 들고, 다른 병을 눌러 별가루를 부어요</p><div class="wbw" id="wbW" style="background:'+SKY_BG+'"></div><div style="display:flex;justify-content:center;gap:10px;margin-top:12px"><button class="btn" id="wbU">↶ 되돌리기</button><button class="btn" id="wbE">＋ 빈 병 (1번)</button></div>';
+  $('wbU').onclick=()=>{if(!WB.h.length)return;WB.b=WB.h.pop();WB.sel=-1;wbDraw()};$('wbE').onclick=()=>{if(WB.ex)return;WB.ex=1;WB.b.push([]);$('wbE').disabled=true;wbDraw()};
+  wbDraw();if(!P.wbHow){P.wbHow=1;save();wbHow()}}
+function wbDraw(){const W=$('wbW');if(!W)return;const n=WB.b.length,per=n>6?Math.ceil(n/2):n;W.style.gridTemplateColumns='repeat('+per+',1fr)';
+  W.innerHTML=WB.b.map((b,i)=>{const full=b.length===WB.cap&&b.every(v=>v===b[0]);return'<button class="wbb'+(WB.sel===i?' up':'')+(full?' ok':'')+'" data-i="'+i+'"><span class="cap">'+(full?'★':'')+'</span><span class="gl">'+b.map(c=>'<i style="background:'+WB_C[c]+'"></i>').join('')+'</span></button>'}).join('');
+  W.querySelectorAll('.wbb').forEach(e=>e.onclick=()=>wbTap(+e.dataset.i))}
+function wbTap(i){if(WB.sel<0){if(!WB.b[i].length)return;WB.sel=i;try{sTap()}catch(_){}wbDraw();return}
+  const f=WB.sel;WB.sel=-1;if(f===i){wbDraw();return}const m=wbCan(WB.b,f,i,WB.cap);if(!m){if(WB.b[i].length&&WB.b[f].length)buzz(20);wbDraw();return}
+  WB.h.push(WB.b.map(b=>b.slice()));if(WB.h.length>30)WB.h.shift();for(let k=0;k<m;k++)WB.b[i].push(WB.b[f].pop());WB.m++;try{sStep(2+WB.b[i].length)}catch(_){}buzz(10);wbDraw();
+  if(wbWin(WB.b,WB.cap)){const p=wbP();p.lv++;p.n++;bgLvWin('🧪 별가루를 다 모았어요!',WB.lv+'단계 · '+WB.m+'번 부었어요',2,wbStart)}}
+function wbHow(){modal('<h2>🧪 별가루 병</h2><p style="font-size:15.5px;line-height:1.6">병을 누르면 들려요. 다른 병을 누르면 <b>맨 위 별가루</b>를 부어요.<br>빈 병이거나 <b>맨 위가 같은 색</b>일 때만 부을 수 있어요.<br>병마다 한 가지 색으로 가득 채우면 성공! 막히면 ↶ 되돌리기, 빈 병 하나 더(한 번).</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+/* ===== 🔩 별 나사 풀기 ===== */
+const SC_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];let SC=null;
+function scP(){P.scw=P.scw||{lv:1,n:0};return P.scw}
+function scCov(s){const a=SC.pl[s.p];return SC.pl.some(q=>!q.gone&&q.l>a.l&&s.x>q.x&&s.x<q.x+q.w&&s.y>q.y&&s.y<q.y+q.h)}
+function scStart(){const lv=scP().lv,np=lv<4?6:lv<10?9:12;let pl,sw;
+  for(let tr=0;tr<60;tr++){pl=[];sw=[];for(let i=0;i<np;i++){for(let at=0;at<80;at++){const w=2+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*3),x=Math.floor(Math.random()*(7-w)),y=Math.floor(Math.random()*(9-h));
+      const pts=Math.random()<.5?[[x+.5,y+.5],[x+w-.5,y+h-.5]]:[[x+w-.5,y+.5],[x+.5,y+h-.5]];if(pts.some(([a,b])=>sw.some(s=>Math.abs(s.x-a)<1&&Math.abs(s.y-b)<1)))continue;
+      pl.push({x,y,w,h,l:pl.length,gone:0,c:pl.length%6});pts.forEach(([a,b])=>sw.push({x:a,y:b,p:pl.length-1,gone:0}));break}}if(pl.length===np)break}
+  if(pl.length%3){const k=pl.length-pl.length%3;pl=pl.slice(0,k);sw=sw.filter(s=>s.p<k)}
+  SC={pl,sw,lv,box:[],buf:[],bi:0,done:0};const ord=[];while(ord.length<sw.length){const fr=sw.filter(s=>!s.gone&&!scCov(s));const s=fr[Math.floor(Math.random()*fr.length)];s.gone=1;ord.push(s);const q=pl[s.p];if(sw.every(t=>t.p!==s.p||t.gone))q.gone=1}
+  const nc=Math.min(6,3+Math.floor(lv/3));let last=-1;SC.boxes=[];for(let i=0;i<ord.length;i+=3){let c;do{c=Math.floor(Math.random()*nc)}while(c===last&&nc>1);last=c;SC.boxes.push(c);ord.slice(i,i+3).forEach(s=>s.c=c)}
+  sw.forEach(s=>s.gone=0);pl.forEach(q=>q.gone=0);
+  bgsScreen('🔩 별 나사 풀기 · '+lv+'단계',scHow,()=>scStart());
+  $('bgpB').innerHTML='<div class="scbx" id="scBx"></div><div class="scbd" id="scB" style="background:'+SKY_BG+'"></div><div class="scbf" id="scF"></div>';scDraw();if(!P.scHow){P.scHow=1;save();scHow()}}
+function scDraw(){const B=$('scB');if(!B)return;const W=Math.min(window.innerWidth*.86,330),u=W/6;B.style.width=W+'px';B.style.height=(u*8)+'px';
+  B.innerHTML=SC.pl.map((q,i)=>q.gone?'':'<div class="scp" id="scp'+i+'" style="left:'+q.x*u+'px;top:'+q.y*u+'px;width:'+q.w*u+'px;height:'+q.h*u+'px;z-index:'+(q.l*2+1)+';--c:'+['#9775fa','#4dabf7','#63e6be','#ffa94d','#f783ac','#ffd43b'][q.c]+'"></div>').join('')+
+    SC.sw.map((s,i)=>s.gone?'':'<button class="scs" data-i="'+i+'" style="left:'+(s.x*u-15)+'px;top:'+(s.y*u-15)+'px;z-index:'+(SC.pl[s.p].l*2+2)+';--c:'+SC_C[s.c]+'"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,6)+'" fill="#fff"/></svg></button>').join('');
+  B.querySelectorAll('.scs').forEach(e=>e.onclick=()=>scTap(+e.dataset.i));
+  const c=SC.boxes[SC.bi],nx=SC.boxes[SC.bi+1];$('scBx').innerHTML=c==null?'':'<div class="scbox" style="--c:'+SC_C[c]+'"><small>담는 상자</small><div>'+[0,1,2].map(k=>'<i'+(k<SC.box.length?' class="on"':'')+'></i>').join('')+'</div></div>'+(nx!=null?'<div class="scbox nx" style="--c:'+SC_C[nx]+'"><small>다음</small><div><i></i><i></i><i></i></div></div>':'');
+  $('scF').innerHTML='<small>보관함 '+SC.buf.length+'/5</small><div>'+[0,1,2,3,4].map(k=>'<i'+(SC.buf[k]!=null?' style="background:'+SC_C[SC.buf[k]]+'"':'')+'></i>').join('')+'</div>'}
+function scTap(i){if(SC.done)return;const s=SC.sw[i];if(scCov(s)){buzz(25);const e=document.querySelector('.scs[data-i="'+i+'"]');if(e){e.classList.remove('no');void e.offsetWidth;e.classList.add('no')}return}
+  s.gone=1;try{sStep(3+SC.box.length)}catch(_){}buzz(10);if(s.c===SC.boxes[SC.bi]&&SC.box.length<3)SC.box.push(s.c);else SC.buf.push(s.c);
+  const fill=()=>{while(SC.box.length===3){SC.bi++;SC.box=[];try{sStep(8)}catch(_){}const c=SC.boxes[SC.bi];if(c==null)break;for(let k=0;k<SC.buf.length&&SC.box.length<3;)if(SC.buf[k]===c){SC.buf.splice(k,1);SC.box.push(c)}else k++}};fill();
+  const q=SC.pl[s.p],fall=SC.sw.every(t=>t.p!==s.p||t.gone);if(fall){const e=$('scp'+s.p);q.gone=1;if(e){e.classList.add('fall')}}
+  setTimeout(scDraw,fall?380:0);if(fall)scDraw2(i);else scDraw();
+  if(SC.sw.every(t=>t.gone)){SC.done=1;const p=scP();p.lv++;p.n++;bgLvWin('🔩 판을 다 풀었어요!',SC.lv+'단계 성공',2,scStart);return}
+  if(SC.buf.length>=5){SC.done=1;bgLose('🔩 보관함이 꽉 찼어요','상자 색에 맞는 나사부터 풀어 보세요',scStart)}}
+function scDraw2(i){const e=document.querySelector('.scs[data-i="'+i+'"]');if(e)e.remove();const c=SC.boxes[SC.bi];try{const B=$('scBx'),F=$('scF');const tmp=SC.pl;scDraw.__skip=1}catch(_){}
+  const c2=SC.boxes[SC.bi],nx=SC.boxes[SC.bi+1];$('scBx').innerHTML=c2==null?'':'<div class="scbox" style="--c:'+SC_C[c2]+'"><small>담는 상자</small><div>'+[0,1,2].map(k=>'<i'+(k<SC.box.length?' class="on"':'')+'></i>').join('')+'</div></div>'+(nx!=null?'<div class="scbox nx" style="--c:'+SC_C[nx]+'"><small>다음</small><div><i></i><i></i><i></i></div></div>':'');
+  $('scF').innerHTML='<small>보관함 '+SC.buf.length+'/5</small><div>'+[0,1,2,3,4].map(k=>'<i'+(SC.buf[k]!=null?' style="background:'+SC_C[SC.buf[k]]+'"':'')+'></i>').join('')+'</div>'}
+function scHow(){modal('<h2>🔩 별 나사 풀기</h2><p style="font-size:15.5px;line-height:1.6">유리판이 별 나사로 겹겹이 박혀 있어요. <b>위에 다른 판이 덮지 않은 나사</b>만 풀 수 있어요.<br>푼 나사는 <b>같은 색 상자</b>로 가요(3개 차면 다음 상자). 색이 다르면 보관함(5칸)으로.<br>나사가 다 빠진 판은 떨어져요. 보관함이 꽉 차기 전에 판을 다 풀면 성공!</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+/* ===== 🏹 화살 별 빼내기 ===== */
+const AR_D=[[-1,0],[0,1],[1,0],[0,-1]],AR_C=['#7950f2','#f59f00','#1098ad','#e64980'];let AR=null;
+function arP(){P.ar=P.ar||{lv:1,n:0};return P.ar}
+function arRay(g,n,r,c,d){let y=r+AR_D[d][0],x=c+AR_D[d][1];while(y>=0&&y<n&&x>=0&&x<n){if(g[y*n+x]>=0)return 0;y+=AR_D[d][0];x+=AR_D[d][1]}return 1}
+function arStart(){const lv=arP().lv,n=lv<4?4:lv<9?5:lv<16?6:7;const g=Array(n*n).fill(-1);
+  shuf([...Array(n*n).keys()]).forEach(i=>{const r=Math.floor(i/n),c=i%n;const L=[r,n-1-c,n-1-r,c],ds=shuf([0,1,2,3]).filter(d=>arRay(g,n,r,c,d)).sort((x,y)=>L[y]-L[x]+(Math.random()-.5)*1.5);if(ds.length)g[i]=ds[0]});
+  AR={g,n,lv,hp:3,done:0,busy:0};bgsScreen('🏹 화살 별 빼내기 · '+lv+'단계',arHow,()=>arStart());
+  $('bgpB').innerHTML='<p class="c" style="font-size:20px;margin:6px 0" id="arH"></p><div class="arg" id="arG" style="grid-template-columns:repeat('+n+',1fr);background:'+SKY_BG+'"></div><p class="c mut" style="font-size:13px;margin:10px 0 0">화살 방향으로 길이 열린 별만 날아가요</p>';arDraw();if(!P.arHow){P.arHow=1;save();arHow()}}
+function arDraw(){const G=$('arG');if(!G)return;$('arH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(AR.hp)+'</span>'+'♡'.repeat(3-AR.hp);
+  G.innerHTML=AR.g.map((d,i)=>d<0?'<span></span>':'<button data-i="'+i+'" style="background:'+AR_C[d]+'"><svg viewBox="0 0 24 24" style="transform:rotate('+(d*90)+'deg)"><path d="M12 3 5 11h4.5v9h5v-9H19z" fill="#fff"/></svg></button>').join('');
+  G.querySelectorAll('button').forEach(b=>b.onclick=()=>arTap(+b.dataset.i))}
+function arTap(i){if(AR.done)return;const n=AR.n,d=AR.g[i];if(d<0)return;const r=Math.floor(i/n),c=i%n,e=document.querySelector('#arG button[data-i="'+i+'"]');
+  if(!arRay(AR.g,n,r,c,d)){AR.hp--;buzz(40);try{sStep(1)}catch(_){}if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}$('arH').textContent='♥'.repeat(AR.hp)+'♡'.repeat(3-AR.hp);
+    if(AR.hp<=0){AR.done=1;bgLose('🏹 하트가 다 떨어졌어요','막힌 별을 누르면 하트가 줄어요. 길이 열린 별부터!',arStart)}return}
+  AR.g[i]=-1;try{sStep(3+(AR.g.filter(v=>v<0).length%6))}catch(_){}buzz(8);
+  if(e){e.style.transition='transform .28s ease-in,opacity .28s';e.style.transform='translate('+AR_D[d][1]*420+'px,'+AR_D[d][0]*420+'px)';e.style.opacity='0';e.style.pointerEvents='none';e.style.zIndex=5}
+  if(AR.g.every(v=>v<0)){AR.done=1;const p=arP();p.lv++;p.n++;bgLvWin('🏹 별을 다 빼냈어요!',AR.lv+'단계 · 남은 하트 '+AR.hp,2,arStart)}}
+function arHow(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15.5px;line-height:1.6">별 블록마다 화살표가 있어요. 누르면 <b>화살표 방향으로 날아가요</b>.<br>가는 길에 다른 블록이 있으면 부딪혀서 하트 −1 (하트 3개).<br>순서를 잘 생각해서 판을 모두 비우면 성공!</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  '.wbw{display:grid;gap:10px 6px;padding:22px 10px 14px;border-radius:20px 20px 20px 8px;margin:10px auto 0;width:min(94vw,390px);box-sizing:border-box;justify-items:center}'+
+  '.wbb{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;transition:transform .12s;width:100%;max-width:52px}.wbb.up{transform:translateY(-16px)}.wbb .cap{height:16px;color:#ffd43b;font-size:14px;line-height:16px}'+
+  '.wbb .gl{display:flex;flex-direction:column-reverse;width:100%;height:150px;box-sizing:border-box;padding:4px 4px 5px;border:2px solid rgba(255,255,255,.55);border-top-width:0;border-radius:6px 6px 22px 22px;background:rgba(255,255,255,.08);gap:2px;overflow:hidden}.wbb.up .gl{border-color:#ffe066}.wbb.ok .gl{border-color:#ffd43b}'+
+  '.wbb .gl i{height:calc((100% - 6px)/4);flex:0 0 auto;border-radius:4px}.wbb .gl i:first-child{border-radius:4px 4px 16px 16px}'+
+  '.scbx{display:flex;justify-content:center;gap:10px;margin:4px 0 8px;min-height:62px}.scbox{background:var(--panel);border:2px solid var(--c);border-radius:14px 14px 14px 5px;padding:4px 10px;text-align:center}.scbox.nx{opacity:.5;transform:scale(.85)}.scbox small{font-size:11px;color:var(--mute)}.scbox div{display:flex;gap:6px}.scbox i{width:20px;height:20px;border-radius:50%;border:2px dashed var(--c);box-sizing:border-box}.scbox i.on{background:var(--c);border-style:solid}'+
+  '.scbd{position:relative;margin:0 auto;border-radius:18px;overflow:hidden}.scp{position:absolute;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--c) 42%,transparent);border:2px solid color-mix(in srgb,var(--c) 85%,#fff);transition:transform .38s ease-in,opacity .38s}.scp.fall{transform:translateY(110%) rotate(8deg);opacity:0}'+
+  '.scs{position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid var(--c);background:#1b1f4b;padding:3px;box-sizing:border-box}.scs svg{width:100%;height:100%}.scs.no{animation:scno .25s 1}@keyframes scno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}'+
+  '.scbf{text-align:center;margin-top:10px}.scbf small{font-size:12px;color:var(--mute)}.scbf div{display:flex;justify-content:center;gap:8px;margin-top:4px}.scbf i{width:26px;height:26px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}'+
+  '.arg{display:grid;gap:5px;padding:8px;border-radius:20px 20px 20px 8px;width:min(90vw,370px);box-sizing:border-box;margin:0 auto;overflow:hidden}.arg span,.arg button{aspect-ratio:1;border-radius:12px 12px 12px 4px;min-width:0;width:100%;box-sizing:border-box}.arg span{background:rgba(255,255,255,.05)}.arg button{border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);position:relative}.arg svg{width:58%;height:58%}.arg button.bump{animation:arb .25s 1}@keyframes arb{30%{transform:scale(.88)}60%{transform:scale(1.06)}}'+
+  '</style>');
+  BG.push(['wb','🧪','별가루 병','병을 부어 한 색씩 모으기','#4dabf7',()=>wbStart(),()=>wbP().lv+'단계'],['sc','🔩','별 나사 풀기','덮이지 않은 나사부터 풀기','#868e96',()=>scStart(),()=>scP().lv+'단계'],['ar','🏹','화살 별 빼내기','화살 방향 길이 열린 별부터','#7950f2',()=>arStart(),()=>arP().lv+'단계']);
+  MODES.push(['wb','🧪','별가루 병','#4dabf7',()=>bgPlay('wb'),()=>wbP().lv+'단계'],['sc','🔩','별 나사 풀기','#868e96',()=>bgPlay('sc'),()=>scP().lv+'단계'],['ar','🏹','화살 별 빼내기','#7950f2',()=>bgPlay('ar'),()=>arP().lv+'단계']);
+  const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m,f={wb:wbStart,sc:scStart,ar:arStart}[m];if(f){BGON=1;BGK=m;try{sTap()}catch(_){}return f()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  ACH.push(['wb1','🧪','별가루 모으기','별가루 병 5단계',5,()=>wbP().n,10],['sc1','🔩','나사 풀기','별 나사 풀기 5단계',5,()=>scP().n,10],['ar1','🏹','화살 별','화살 별 빼내기 5단계',5,()=>arP().n,10]);
+})();
 </script>
 
 </body></html>
