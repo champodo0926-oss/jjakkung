@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.34"</script>
+<script>window.APP_VERSION="7.35"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3969,7 +3969,7 @@ function brPick(a){const gs=a.gs.filter(g=>BG.some(x=>x[0]===g)),L=brP().log,cnt
 function brWeak(S){S=S||brStat();const none=S.filter(a=>a.v==null);if(none.length)return none[0];return S.slice().sort((a,b)=>a.v-b.v)[0]}
 const _bgRec721=bgRec;bgRec=function(){const k=todayKey();P.bgRc=P.bgRc||{};if(P.bgRc.d!==k){let g=null;try{if(brP().log.length>=3)g=brPick(brWeak())}catch(e){}if(!g||!BG.some(x=>x[0]===g))g=_bgRec721()[0];P.bgRc={d:k,g};save()}
   return BG.find(x=>x[0]===P.bgRc.g)||_bgRec721()};
-function brSvg(S){const W=300,cx=150,cy=150,R=100,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=r=>S.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
+function brSvg(S){const W=300,cx=150,cy=150,R=100,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/S.length;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=r=>S.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
   let s='<svg viewBox="-34 0 '+(W+68)+' 300" class="brsvg">';[25,50,75,100].forEach(p=>s+='<polygon points="'+poly(R*p/100)+'" fill="none" stroke="rgba(255,255,255,'+(p===100?.35:.14)+')" stroke-width="1"/>');
   S.forEach((_,i)=>{const[x,y]=pt(i,R);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(255,255,255,.14)"/>'});
   const vp=S.map((a,i)=>pt(i,R*(a.v||0)/100).map(v=>v.toFixed(1)).join(',')).join(' ');s+='<polygon points="'+vp+'" fill="rgba(255,212,59,.35)" stroke="#ffd43b" stroke-width="2.5" stroke-linejoin="round"/>';
@@ -4826,6 +4826,10 @@ document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</st
     BG.forEach(b=>{const e=els.find(x=>x.dataset.g===b[0]);if(e)g.appendChild(e)});L.innerHTML='';L.appendChild(sec)}}catch(e){}return r};
   document.body.insertAdjacentHTML('beforeend','<style>.bgflat{margin-top:4px}</style>');
 })();
+
+/* ===== 7.35 (젠다 12-12 "순발력 게임은 빼"): 두뇌 리포트 영역 4개(수 감각·공간 지각·논리·집중력). BR_OFF에서 빼면 순발력이 다시 나와요 ===== */
+const BR_OFF=['spd'];
+(function(){for(let i=BR_A.length-1;i>=0;i--)if(BR_OFF.includes(BR_A[i][0]))BR_A.splice(i,1)})();
 </script>
 
 </body></html>
