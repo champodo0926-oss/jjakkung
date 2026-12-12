@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.41"</script>
+<script>window.APP_VERSION="7.42"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4954,6 +4954,118 @@ const _sdCheck0=sdCheck;sdCheck=function(){if(!SD||!SD.stage)return _sdCheck0();
   BG.forEach(b=>{if(S[b[0]])b[6]=S[b[0]]});MODES.forEach(m=>{if(S[m[0]])m[5]=S[m[0]]});
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='xw'&&XQ&&XQ.stage)return 50+Math.min(45,xwLv()*1.5)-(3-XQ.hint)*6;if(g==='ns'&&NS&&NS.stage)return 50+Math.min(45,NS.lv*1.5);if(g==='bp'&&BP&&BP.stage)return 50+Math.min(45,BP.lv*1.5);return _bs(g)};
   document.body.insertAdjacentHTML('beforeend','<style>.bpgold{background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 55%,#e8a400)!important;box-shadow:inset 0 -3px 0 rgba(150,90,0,.35),0 0 0 2px #fff3bf!important}.bpgl{display:flex;flex-direction:column;align-items:center;line-height:1}.bpgl b{font-family:var(--fd);font-size:34px;color:#e8a400}.bpgl small{font-size:12px;color:var(--mute);margin-top:2px}</style>')})();
+
+/* ===== 7.42 (젠다 12-12): 💎 별빛 보석 = 3개 맞추기 (자리 바꿔 같은 보석 3개 이상).
+   우리만의 밤하늘 보석 디자인(별·하트·달·물방울·다이아·육각, 색마다 모양이 달라 색약도 구분). 끝없는 단계, 시간제한 없음, 이동 횟수만.
+   특수 보석: 4개 = 별똥별(줄 지우기), ㄱ·T자 = 초신성(3×3), 5개 = 은하(한 색 모두). 장애물: 먹구름(1~2겹), 자물쇠.
+   막힘 없음: 바꿀 곳이 없으면 자동 섞기. 발열: 타이머 없음, 움직일 때만 그림, 터지는 효과 0.2초 한 번. ===== */
+let JW=null;
+function jwP(){P.jw=P.jw||{lv:1,n:0};return P.jw}
+const JW_COL=['#ffd43b','#ff6b9d','#4dabf7','#51cf66','#b197fc','#ff922b'],JW_LT=['#fff3bf','#ffd6e5','#d0ebff','#d3f9d8','#ede5ff','#ffe8cc'],JW_DK=['#d99a00','#d6336c','#1c7ed6','#2b8a3e','#7048e8','#e8590c'];
+const JW_SH=[()=>stD(20,21.5,16,.5),()=>'M20 34C8 26 4 19 7 12.5C10 6.5 17 7 20 12.5C23 7 30 6.5 33 12.5C36 19 32 26 20 34Z',()=>'M20 5.5A14.5 14.5 0 1 0 20.01 5.5Z',()=>'M20 4.5L34 20L20 35.5L6 20Z',()=>'M25 5A15 15 0 1 0 35 27A12 12 0 0 1 25 5Z',()=>'M20 5L33.5 12.7L33.5 27.3L20 35L6.5 27.3L6.5 12.7Z'];
+const JW_HL=[[17,15],[13,13],[15,13],[16,14],[13,14],[15,13]];
+function jwGemSvg(g){if(g.s==='x')return'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#241c4f" stroke="#ffe066" stroke-width="1.6"/>'+[[14,15,'#ffd43b'],[25,13,'#ff6b9d'],[27,24,'#4dabf7'],[16,27,'#51cf66'],[21,20,'#fff']].map(([x,y,c])=>'<path d="'+stD(x,y,3.6,.45)+'" fill="'+c+'"/>').join('')+'</svg>';
+  const c=g.c;let h='<svg viewBox="0 0 40 40"><path d="'+JW_SH[c]()+'" fill="url(#jwg'+c+')" stroke="'+JW_DK[c]+'" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="'+JW_HL[c][0]+'" cy="'+JW_HL[c][1]+'" rx="4.5" ry="2.6" fill="#fff" opacity=".6"/>';
+  if(g.s==='h')h+='<rect x="3" y="15.5" width="34" height="3" rx="1.5" fill="#fff" opacity=".9"/><rect x="3" y="22" width="34" height="3" rx="1.5" fill="#fff" opacity=".9"/>';
+  if(g.s==='v')h+='<rect x="15.5" y="3" width="3" height="34" rx="1.5" fill="#fff" opacity=".9"/><rect x="22" y="3" width="3" height="34" rx="1.5" fill="#fff" opacity=".9"/>';
+  if(g.s==='b')h+='<circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>';
+  return h+'</svg>'}
+const JW_SHAPE=[(r,c,N)=>1,(r,c,N)=>!((r===0||r===N-1)&&(c===0||c===N-1)),(r,c,N)=>{const a=N>>1,b=(N-1)>>1;return!((r===a||r===b)&&(c===a||c===b))},(r,c,N)=>{const m=(N-1)/2;return Math.abs(r-m)+Math.abs(c-m)<=m+(N>=7?1.5:1)},(r,c,N)=>!((c===0||c===N-1)&&(r===N>>1||r===(N>>1)-1)),(r,c,N)=>!((r<2||r>N-3)&&(c<2||c>N-3)&&!((r===1||r===N-2)&&(c===1||c===N-2)))];
+function jwCfg(lv){const N=lv<=4?6:lv<=12?7:8,K=lv<=2?4:lv<=9?5:6,sh=lv<6?0:lv%6,t=lv<=2?0:lv%3;
+  return{N,K,sh,cols:t===0?(lv<=1?1:2):t===2?1:0,need:Math.min(40,12+lv),cloud:t>0,dbl:lv>=10?Math.min(.5,(lv-8)*.04):0,locks:lv>=15?Math.min(10,2+((lv-15)/3|0)):0}}
+const jwRand=()=>Math.floor(Math.random()*JW.K);
+function jwElig(i){const g=JW.G[i];return JW.M[i]&&g&&g.c>=0}
+function jwRuns(){const N=JW.N,G=JW.G,R=[];for(let d=0;d<2;d++)for(let a=0;a<N;a++){let b=0;while(b<N){const i=d?b*N+a:a*N+b;if(!jwElig(i)){b++;continue}const col=G[i].c,cs=[i];let e=b+1;while(e<N){const j=d?e*N+a:a*N+e;if(!jwElig(j)||G[j].c!==col)break;cs.push(j);e++}if(cs.length>=3)R.push({d:d?'v':'h',cells:cs});b=e}}return R}
+function jwOkCell(i){return JW.M[i]&&JW.G[i]&&!JW.L[i]}
+function jwHasMove(){const N=JW.N,G=JW.G;for(let i=0;i<N*N;i++){if(!jwOkCell(i))continue;for(const j of [i%N<N-1?i+1:-1,i+N<N*N?i+N:-1]){if(j<0||!jwOkCell(j))continue;
+  if(G[i].s==='x'||G[j].s==='x'||(G[i].s&&G[j].s))return[i,j];[G[i],G[j]]=[G[j],G[i]];const ok=jwRuns().some(r=>r.cells.includes(i)||r.cells.includes(j));[G[i],G[j]]=[G[j],G[i]];if(ok)return[i,j]}}return null}
+function jwShuffle(){const idx=[];for(let i=0;i<JW.N*JW.N;i++)if(jwOkCell(i))idx.push(i);const gs=idx.map(i=>JW.G[i]);
+  for(let t=0;t<200;t++){shuf(gs);idx.forEach((i,k)=>JW.G[i]=gs[k]);if(!jwRuns().length&&jwHasMove())return}
+  for(let t=0;t<200;t++){idx.forEach(i=>{if(!JW.G[i].s)JW.G[i]={c:jwRand(),s:0}});if(!jwRuns().length&&jwHasMove())return}}
+function jwMake(lv){const c=jwCfg(lv),N=c.N,M=[],G=[],L=[],CL=[];for(let r=0;r<N;r++)for(let k=0;k<N;k++){M.push(JW_SHAPE[c.sh](r,k,N)?1:0);G.push(null);L.push(0);CL.push(0)}
+  JW={lv,N,K:c.K,M,G,L,CL,need:Array(6).fill(0),cloud:c.cloud,mv:0,busy:0,done:0,sel:-1,extra:0,hint:3};
+  const pl=[];M.forEach((m,i)=>{if(m)pl.push(i)});
+  for(const i of pl){const r=Math.floor(i/N),k=i%N;let col,t=0;do{col=jwRand();t++}while(t<30&&((k>=2&&jwElig(i-1)&&jwElig(i-2)&&G[i-1].c===col&&G[i-2].c===col)||(r>=2&&jwElig(i-N)&&jwElig(i-2*N)&&G[i-N].c===col&&G[i-2*N].c===col)));G[i]={c:col,s:0}}
+  if(jwRuns().length||!jwHasMove())jwShuffle();
+  const cs=shuf([...Array(c.K).keys()]).slice(0,c.cols);cs.forEach(k=>JW.need[k]=c.need);JW.need0=JW.need.slice();
+  let ncl=0;if(c.cloud){ncl=Math.min(Math.round(pl.length*.5),6+Math.round(lv*.8));shuf(pl.slice()).slice(0,ncl).forEach(i=>CL[i]=Math.random()<c.dbl?2:1)}
+  if(c.locks)shuf(pl.slice()).slice(0,c.locks).forEach(i=>L[i]=1);if(!jwHasMove()){L.fill(0)}
+  const layers=CL.reduce((a,b)=>a+b,0);JW.mv=Math.ceil(cs.length*c.need*c.K/9.5+layers*.6+c.locks*.5)+6+(cs.length&&c.cloud?6:0);JW.mv0=JW.mv;return JW}
+function jwPlan(pre,moved){const N=JW.N,G=JW.G,clear=new Set(pre||[]),make=[],unlock=[];
+  if(!pre){const runs=jwRuns();if(!runs.length)return null;const hc=new Map(),vc=new Map();runs.forEach((r,ri)=>r.cells.forEach(i=>(r.d==='h'?hc:vc).set(i,ri)));const used=new Set(),mk=new Set();
+    for(const[i,ri]of hc)if(vc.has(i)){const rj=vc.get(i);if(!used.has(ri)&&!used.has(rj)){make.push({i,c:G[i].c,s:'b'});mk.add(i);used.add(ri);used.add(rj)}}
+    runs.forEach((r,ri)=>{if(!used.has(ri)&&r.cells.length>=4){let pv=r.cells.find(i=>moved&&moved.includes(i));if(pv==null)pv=r.cells[r.cells.length>>1];if(!mk.has(pv)){mk.add(pv);make.push({i:pv,c:r.cells.length>=5?-1:G[pv].c,s:r.cells.length>=5?'x':r.d})}}r.cells.forEach(i=>clear.add(i))});
+    for(const i of[...clear])if(JW.L[i]){clear.delete(i);unlock.push(i)}}
+  const q=[...clear],add=i=>{if(i<0||i>=N*N||!JW.M[i]||!G[i]||clear.has(i))return;clear.add(i);q.push(i)};
+  while(q.length){const i=q.pop(),g=G[i];if(!g||!g.s||(pre&&pre.has&&pre.has(i)&&g.s==='x'))continue;const r=Math.floor(i/N),c=i%N;
+    if(g.s==='h')for(let k=0;k<N;k++)add(r*N+k);else if(g.s==='v')for(let k=0;k<N;k++)add(k*N+c);else if(g.s==='b'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N)add(rr*N+cc)}}
+    else if(g.s==='x'){const cnt=Array(6).fill(0);G.forEach((h,k)=>{if(h&&h.c>=0&&JW.M[k]&&!clear.has(k))cnt[h.c]++});const col=cnt.indexOf(Math.max(...cnt));G.forEach((h,k)=>{if(h&&h.c===col)add(k)})}}
+  return{clear,make,unlock}}
+function jwApply(pl){const N=JW.N,G=JW.G,fall=Array(N*N).fill(0);pl.unlock.forEach(i=>JW.L[i]=0);
+  const nb=new Set();for(const i of pl.clear){const r=Math.floor(i/N),c=i%N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{const j=y*N+x;if(y>=0&&y<N&&x>=0&&x<N&&JW.CL[j]&&!pl.clear.has(j))nb.add(j)})}nb.forEach(j=>JW.CL[j]--);
+  for(const i of pl.clear){const g=G[i];if(g&&g.c>=0&&JW.need[g.c]>0)JW.need[g.c]--;if(JW.CL[i]>0)JW.CL[i]--;G[i]=null;JW.L[i]=0}
+  pl.make.forEach(m=>G[m.i]={c:m.c,s:m.s});
+  for(let c=0;c<N;c++){const list=[];for(let r=0;r<N;r++){const i=r*N+c;if(JW.M[i]&&!JW.L[i])list.push(i)}const gs=[];list.forEach((i,x)=>{if(G[i])gs.push([G[i],x])});const k=list.length-gs.length;
+    list.forEach((i,x)=>{if(x<k){G[i]={c:jwRand(),s:0};fall[i]=k}else{const[g,ox]=gs[x-k];G[i]=g;fall[i]=x-ox}})}
+  return fall}
+function jwWon(){return JW.need.every(n=>n<=0)&&(!JW.cloud||JW.CL.every(n=>!n))}
+/* --- 화면 --- */
+function jwStart(){const p=jwP();p.lv=p.lv||1;jwMake(p.lv);const lv=JW.lv;
+  bgsScreen('💎 별빛 보석 · '+lv+'단계',jwHow,()=>jwStart());
+  $('bgpB').innerHTML='<div class="jwhd"><span class="jwmv"><b id="jwMv"></b><small>남은 이동</small></span><span class="jwgo" id="jwGo"></span><span class="jwlv">'+lv+'단계</span></div><div class="jwb" id="jwB" style="grid-template-columns:repeat('+JW.N+',1fr);background:'+SKY_BG+'"></div><div class="hfbt"><button class="btn" id="jwH">💡 힌트 3</button></div>';
+  $('jwH').onclick=jwHint;const B=$('jwB');B.onpointerdown=jwDown;B.onpointermove=jwMove;B.onpointerup=B.onpointercancel=()=>{JW&&(JW.ds=null)};
+  jwDraw();if(!P.jwHow){P.jwHow=1;save();jwHow()}}
+function jwDraw(fall,sw){const B=$('jwB');if(!B||!JW)return;const N=JW.N;let h='';
+  for(let i=0;i<N*N;i++){if(!JW.M[i]){h+='<div class="jc x"></div>';continue}const g=JW.G[i],d=fall&&fall[i]||0,s=sw&&sw[i];
+    h+='<div class="jc'+(JW.CL[i]?' cl'+JW.CL[i]:'')+(JW.L[i]?' lk':'')+(JW.sel===i?' sel':'')+'" data-i="'+i+'">'+(g?'<i class="jg'+(d?' f':'')+(s?' sw':'')+'" style="'+(d?'--d:'+d+';':'')+(s?'--dx:'+s[0]+';--dy:'+s[1]:'')+'">'+jwGemSvg(g)+'</i>':'')+'</div>'}
+  B.innerHTML=h;jwHud()}
+function jwHud(){$('jwMv').textContent=JW.mv;const cl=JW.CL.filter(n=>n).length;
+  $('jwGo').innerHTML=JW.need.map((n,c)=>n||JW.need0&&JW.need0[c]?'<span class="'+(n?'':'ok')+'"><svg viewBox="0 0 40 40"><path d="'+JW_SH[c]()+'" fill="'+JW_COL[c]+'"/></svg><b>'+(n?n:'✓')+'</b></span>':'').join('')+(JW.cloud?'<span class="'+(cl?'':'ok')+'"><i class="jwcl"></i><b>'+(cl||'✓')+'</b></span>':'');
+  const hb=$('jwH');if(hb){hb.textContent='💡 힌트 '+JW.hint;hb.disabled=!JW.hint||JW.busy}}
+function jwCellAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('#jwB .jc');return c&&c.dataset.i!=null?+c.dataset.i:-1}
+function jwDown(e){if(!JW||JW.busy||JW.done)return;const i=jwCellAt(e);if(i<0)return;e.preventDefault();
+  if(JW.sel>=0&&JW.sel!==i&&jwAdj(JW.sel,i)){const a=JW.sel;JW.sel=-1;jwSwap(a,i);return}
+  JW.ds={i,x:e.clientX,y:e.clientY};JW.sel=i;document.querySelectorAll('#jwB .jc.sel').forEach(x=>x.classList.remove('sel'));const c=$('jwB').children[i];if(c)c.classList.add('sel');try{sTap()}catch(_){}}
+function jwMove(e){if(!JW||!JW.ds||JW.busy)return;const dx=e.clientX-JW.ds.x,dy=e.clientY-JW.ds.y,u=$('jwB').getBoundingClientRect().width/JW.N;if(Math.max(Math.abs(dx),Math.abs(dy))<u*.35)return;
+  const i=JW.ds.i,N=JW.N,r=Math.floor(i/N),c=i%N;JW.ds=null;let j=-1;if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&c<N-1)j=i+1;if(dx<0&&c>0)j=i-1}else{if(dy>0&&r<N-1)j=i+N;if(dy<0&&r>0)j=i-N}if(j>=0){JW.sel=-1;jwSwap(i,j)}}
+function jwAdj(a,b){const N=JW.N;return(Math.abs(a-b)===1&&Math.floor(a/N)===Math.floor(b/N))||Math.abs(a-b)===N}
+const jwWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function jwSwap(a,b){if(!JW||JW.busy||JW.done)return;if(!jwOkCell(a)||!jwOkCell(b)){buzz(10);jwDraw();return}
+  const G=JW.G,N=JW.N,ga=G[a],gb=G[b],dx=(b%N)-(a%N),dy=Math.floor(b/N)-Math.floor(a/N);JW.busy=1;
+  [G[a],G[b]]=[G[b],G[a]];const sw={};sw[a]=[dx,dy];sw[b]=[-dx,-dy];jwDraw(null,sw);try{sStep(2)}catch(_){}await jwWait(160);
+  let pre=null;if(ga.s==='x'||gb.s==='x'){pre=new Set();if(ga.s==='x'&&gb.s==='x')G.forEach((g,i)=>{if(g&&JW.M[i])pre.add(i)});else{const o=ga.s==='x'?gb:ga,col=o.c;G.forEach((g,i)=>{if(g&&g.c===col)pre.add(i)});pre.add(a);pre.add(b)}}
+  else if(ga.s&&gb.s)pre=new Set([a,b]);
+  else if(!jwRuns().some(r=>r.cells.includes(a)||r.cells.includes(b))){[G[a],G[b]]=[G[b],G[a]];const s2={};s2[a]=[dx,dy];s2[b]=[-dx,-dy];jwDraw(null,s2);buzz(25);await jwWait(170);JW.busy=0;jwHud();return}
+  JW.mv--;await jwRun(pre,[a,b])}
+async function jwRun(pre,moved){let combo=0,first=true;while(JW){const pl=jwPlan(first?pre:null,first?moved:null);first=false;if(!pl)break;combo++;
+    const B=$('jwB');if(!B)return;pl.clear.forEach(i=>{const e=B.children[i]&&B.children[i].querySelector('.jg');if(e)e.classList.add('p')});try{sStep(Math.min(14,2+combo*2))}catch(_){}buzz(combo>2?20:10);
+    if(combo>=3&&combo%2)toast(['멋져요!','반짝반짝!','눈부셔요!','은하 폭발!'][Math.min(3,(combo-3)>>1)],'#b197fc','',1);
+    await jwWait(200);if(!JW)return;const fall=jwApply(pl);jwDraw(fall);await jwWait(230)}
+  if(!JW)return;JW.busy=0;
+  if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin('💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번',lv%5?1:3,jwStart);return}
+  if(JW.mv<=0){JW.busy=1;jwHud();setTimeout(jwLose,350);return}
+  if(!jwHasMove()){jwShuffle();note('바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
+function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>💎 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 두뇌 게임</button></div>');
+  if(!JW.extra)$('jwX').onclick=()=>{closeModal();JW.extra=1;JW.mv+=5;JW.busy=0;jwHud()};$('jwR').onclick=()=>{closeModal();jwStart()};$('jwO').onclick=()=>{closeModal();bgOpen()}}
+function jwHint(){if(!JW||JW.busy||JW.done||!JW.hint)return;const m=jwHasMove();if(!m)return;JW.hint--;const B=$('jwB');m.forEach(i=>B.children[i].classList.add('hn'));try{sTap()}catch(_){}jwHud();setTimeout(()=>{document.querySelectorAll('#jwB .hn').forEach(x=>x.classList.remove('hn'))},1500)}
+function jwHow(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15.5px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요.<br>위에 있는 <b>목표</b>를 이동 횟수 안에 다 채우면 다음 단계! 시간제한은 없어요.<br><br>4개 맞추면 <b>별똥별</b>(한 줄 지우기), ㄱ·T자는 <b>초신성</b>(주변 3×3), 5개는 <b>은하</b>(바꾼 색 모두 지우기).<br>☁️ 먹구름은 그 칸이나 바로 옆에서 보석을 터뜨리면 한 겹씩 걷혀요. 🔒 자물쇠 보석은 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+JW_COL.map((c,k)=>'<linearGradient id="jwg'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+JW_LT[k]+'"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+JW_DK[k]+'"/></linearGradient>').join('')+'</defs></svg>'+
+   '<style>.jwhd{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:4px 4px 8px}.jwmv{display:flex;flex-direction:column;align-items:center;min-width:62px;line-height:1}.jwmv b{font-family:var(--fd);font-size:34px;color:var(--num)}.jwmv small,.jwlv{font-size:12px;color:var(--mute)}.jwlv{font-size:14px}'+
+   '.jwgo{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.jwgo>span{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 9px}.jwgo svg{width:22px;height:22px}.jwgo b{font-family:var(--fd);font-size:18px;color:var(--fg)}.jwgo .ok b{color:#2b8a3e}.jwcl{width:22px;height:16px;border-radius:9px;background:#aeb4e8;box-shadow:inset 0 -3px 0 #8a90cf;display:inline-block}'+
+   '.jwb{display:grid;gap:3px;padding:7px;border-radius:20px 20px 20px 8px;width:min(100%,400px);box-sizing:border-box;margin:0 auto;touch-action:none;user-select:none}'+
+   '.jc{aspect-ratio:1;position:relative;border-radius:9px;background:rgba(255,255,255,.08)}.jc.x{background:none}.jc.cl1{background:rgba(190,196,245,.42);box-shadow:inset 0 -3px 0 rgba(120,128,210,.45)}.jc.cl2{background:rgba(222,226,255,.7);box-shadow:inset 0 0 0 2px #fff,inset 0 -3px 0 rgba(120,128,210,.5)}'+
+   '.jc.sel{box-shadow:inset 0 0 0 3px #ffe066}.jc.hn{box-shadow:inset 0 0 0 3px #69db7c;background:rgba(105,219,124,.25)}.jc.lk:after{content:"";position:absolute;inset:4%;border-radius:9px;border:3px solid rgba(255,255,255,.8);box-shadow:inset 0 0 0 2px rgba(80,70,140,.5);pointer-events:none}.jc.lk:before{content:"🔒";position:absolute;right:1px;bottom:0;font-size:11px;z-index:2}'+
+   '.jg{position:absolute;inset:7%;display:block;pointer-events:none}.jg svg{width:100%;height:100%;display:block}.jg.f{animation:jwf .22s ease-in 1 both}@keyframes jwf{from{transform:translateY(calc(var(--d) * -112%))}to{transform:none}}'+
+   '.jg.sw{animation:jws .15s ease-out 1 both}@keyframes jws{from{transform:translate(calc(var(--dx) * 112%),calc(var(--dy) * 112%))}to{transform:none}}.jg.p{animation:jwp .2s ease-out 1 forwards}@keyframes jwp{to{transform:scale(1.35);opacity:0}}</style>');
+  BG.push(['jw','💎','별빛 보석','같은 보석 3개를 바꿔 맞추기','#d6336c',()=>{jwStart();try{lmSet('jw')}catch(_){}},()=>jwP().lv+'단계']);
+  MODES.push(['jw','💎','별빛 보석','#d6336c',()=>bgPlay('jw'),()=>jwP().lv+'단계']);
+  try{const f=BR_A.find(a=>a[0]==='foc');if(f&&!f[3].includes('jw'))f[3].push('jw')}catch(_){}
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='jw'&&JW)return 50+Math.min(45,JW.lv*1.5)-(3-JW.hint)*5;return _bs(g)};
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='jw'){BGON=1;BGK='jw';try{sTap()}catch(_){}return jwStart()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const _gh=goHome;goHome=function(){JW=null;return _gh.apply(this,arguments)};
+  ACH.push(['jw1','💎','첫 보석','별빛 보석 1단계',1,()=>jwP().n,5],['jw2','💎','보석 왕관','별빛 보석 20단계',20,()=>jwP().n,30]);
+})();
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
