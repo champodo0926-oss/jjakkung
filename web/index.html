@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.33"</script>
+<script>window.APP_VERSION="7.34"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4697,7 +4697,7 @@ function hf3Make(lv){const c=hf2Cfg(lv);let a=Math.floor(Math.random()*1e9);cons
     else{HF.miss++;buzz(25);const s=6/HF.s,g=W.querySelector('.mk');g.insertAdjacentHTML('beforeend','<path class="hfx" d="M'+(x-s)+' '+(y-s)+'L'+(x+s)+' '+(y+s)+'M'+(x+s)+' '+(y-s)+'L'+(x-s)+' '+(y+s)+'"/>');const last=g.lastElementChild;setTimeout(()=>{try{last.remove()}catch(_){}},650)}};
   hf2Hint=function(){if(!HF||HF.done||!HF.hint)return;const i=HF.dif.findIndex((_,j)=>!HF.found.has(j));if(i<0)return;HF.hint--;const d=HF.dif[i];
     hf2Mk('<circle class="hfhint" cx="'+d.x.toFixed(1)+'" cy="'+d.y.toFixed(1)+'" r="'+(d.r+18).toFixed(1)+'"/>');setTimeout(()=>{document.querySelectorAll('.hf2w .hfhint').forEach(e=>e.remove())},1500);try{sTap()}catch(_){}hf2List()};
-  for(const b of BG)if(b[0]==='hf'){b[2]='틀린 그림 찾기';b[3]='위아래 그림에서 다른 곳 찾기 · 장면 8가지'}for(const b of MODES)if(b[0]==='hf')b[2]='틀린 그림 찾기';
+  for(const b of BG)if(b[0]==='hf'){b[2]='틀린 그림 찾기';b[3]='위아래 그림에서 다른 곳 찾기 · 장면 100장'}for(const b of MODES)if(b[0]==='hf')b[2]='틀린 그림 찾기';
 })();
 
 
@@ -4809,6 +4809,23 @@ const _hf3S=hf3Scene;hf3Scene=function(k,R){if(k<8)return _hf3S(k,R);const j=(v,
 
 /* 7.33: 게임 화면 안의 z-index(나사 100 등)가 안내창(.ov z30) 위로 올라오지 않게 화면마다 쌓임 범위를 가둠 */
 document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</style>');
+
+/* ===== 7.34 (젠다 12-12): 두뇌 게임 정리. 영역별 묶음 없이 한 목록. 숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요):
+   별 잡기·색 글자·번개 비교·다른 별 찾기·숫자 기억·숫자 콕콕·별 짝 찾기·별 나사 풀기·별 밀기 판·별 주사위·거꾸로 셈 (+ 7.29의 IQ·타임어택) ===== */
+(function(){['wk','ck','qc','od','mm','sn','mt','sc','sl','cb','rv'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
+  for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
+  for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
+  BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
+  for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
+  if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
+  if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');
+  /* 약한 영역에 게임이 없으면 추천은 게임이 있는 영역에서 */
+  const _bw=brWeak;brWeak=function(S){S=(S||brStat()).filter(a=>(a.gs||[]).some(g=>BG.some(x=>x[0]===g)));return _bw(S.length?S:undefined)};
+  /* 한 목록으로 */
+  const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);try{const L=$('bgList'),els=[...L.querySelectorAll('.bgt')];if(els.length){const sec=document.createElement('div');sec.className='bgsec bgflat';sec.innerHTML='<div class="g"></div>';const g=sec.firstChild;
+    BG.forEach(b=>{const e=els.find(x=>x.dataset.g===b[0]);if(e)g.appendChild(e)});L.innerHTML='';L.appendChild(sec)}}catch(e){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>.bgflat{margin-top:4px}</style>');
+})();
 </script>
 
 </body></html>
