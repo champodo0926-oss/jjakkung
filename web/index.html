@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.38"</script>
+<script>window.APP_VERSION="7.39"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3535,7 +3535,7 @@ hMe=function(){let rk='';try{const i=rkIdx(rkPts());rk=RK_MEDAL(i)+' '+rkName(i)
 let BGON=0;
 function bgBtn(){return '<button class="btn" id="bgMore">🧠 다른 두뇌 게임</button>'}
 function bgBind(){const b=$('bgMore');if(b)b.onclick=()=>{closeModal();FL=null;try{taStop()}catch(_){}bgOpen()}}
-const _md718=modal;modal=function(h){const r=_md718.apply(this,arguments);try{if(BGON&&/<h2>/.test(h)&&/(다 맞혔어요|시간 끝|새 기록|IQ 도전 결과|IQ 새 기록|다 맞췄어요|끝까지 눌렀어요)/.test(h)){const row=$('ovc').querySelector('.row');if(row&&!$('bgMore')){row.insertAdjacentHTML('beforeend',bgBtn());bgBind()}}}catch(e){}return r};
+const _md718=modal;modal=function(h){const r=_md718.apply(this,arguments);try{if(BGON&&/<h2>/.test(h)&&!/id="lwB"/.test(h)&&/(다 맞혔어요|시간 끝|새 기록|IQ 도전 결과|IQ 새 기록|다 맞췄어요|끝까지 눌렀어요)/.test(h)){const row=$('ovc').querySelector('.row');if(row&&!$('bgMore')){row.insertAdjacentHTML('beforeend',bgBtn());bgBind()}}}catch(e){}return r};
 /* 일시 정지 메뉴 */
 const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🧠 두뇌 게임</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
 /* ---- 두뇌 게임 화면 ---- */
@@ -4094,7 +4094,7 @@ function sdOk(g,i,v){const r=Math.floor(i/9),c=i%9,br=r-r%3,bc=c-c%3;for(let k=0
 function sdCount(g,lim){let n=0;const go=()=>{let bi=-1,bc=null;for(let i=0;i<81;i++)if(!g[i]){const c=[];for(let v=1;v<=9;v++)if(sdOk(g,i,v))c.push(v);if(!c.length)return;if(!bc||c.length<bc.length){bi=i;bc=c;if(c.length===1)break}}
   if(bi<0){n++;return}for(const v of bc){g[bi]=v;go();g[bi]=0;if(n>=lim)return}};go();return n}
 function sdFull(){const g=Array(81).fill(0);const go=i=>{if(i===81)return true;for(const v of shuf([1,2,3,4,5,6,7,8,9]))if(sdOk(g,i,v)){g[i]=v;if(go(i+1))return true;g[i]=0}return false};go(0);return g}
-function sdMake(lv){const sol=sdFull(),g=sol.slice(),target=[40,32,26][lv];let giv=81;
+function sdMake(lv){const sol=sdFull(),g=sol.slice(),target=(typeof SD_T!=="undefined"&&SD_T)||[40,32,26][lv];let giv=81;
   for(const i of shuf([...Array(81).keys()])){if(giv<=target)break;const v=g[i];g[i]=0;if(sdCount(g.slice(),2)!==1)g[i]=v;else giv--}return{g,sol}}
 function sdOpen(){const p=sdP(),L=['쉬움','보통','어려움'];modal('<h2>⭐ 별 스도쿠</h2><p class="c">가로·세로·작은 3×3 칸에 <b>1~9가 한 번씩</b>.</p><div class="lb">'+L.map((n,i)=>'<button class="btn wide'+(i?'':' pri')+'" id="sdL'+i+'">'+['🌱','🌙','🌌'][i]+' '+n+(p.w[i]?' <small>('+p.w[i]+'판'+(p.b[i]?' · 최고 '+flTime(p.b[i]):'')+')</small>':'')+'</button>').join('')+'</div><div class="row"><button class="btn" id="byN">닫기</button></div>');
   [0,1,2].forEach(i=>$('sdL'+i).onclick=()=>{closeModal();sdStart(i)});$('byN').onclick=closeModal}
@@ -4887,6 +4887,73 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN_STAGE&&TS)return 50+Math.min(45,TS.lv*1.5)-(3-TS.hint)*6;return _bs(g)};
   for(const a of ACH)if(a[0]==='tn1'){a[3]='열 모아 별 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
 })();
+/* ===== 7.39 (젠다 12-12): 남은 두뇌 게임 시간제한 없이 끝없는 단계로.
+   별 조각 놓기 · 숫자 밀기 · 십자 셈 · 별 스도쿠 → 단계 모드 (판은 정답에서 만들거나 섞어서 만들어 항상 풀 수 있음).
+   별가루 병 · 화살 별 빼내기 · 틀린 그림 찾기 · 열 모아 별 = 이미 단계 모드 (그대로).
+   발열: 타이머 없음, 누를 때만 다시 그림. ===== */
+const BG_STAGE=true;
+/* --- 🧩 별 조각 놓기: 단계마다 황금 별을 모두 지우기. 놓을 곳이 없으면 끝이 아니라 되돌리기 --- */
+const BP_GOLD=BP_C.length;BP_C.push('#ffd43b');
+function bpCfg(lv){return{gold:Math.min(14,2+Math.ceil(lv/2)),rock:lv>6?Math.min(8,(lv-6)>>1):0,big:1+Math.min(1.5,lv/16)}}
+const _bpPiece0=bpPiece;bpPiece=function(){const big=BP&&BP.stage?BP.big:1,w=BP_S.map(s=>s.length<=2?2:s.length<=4?4:s.length===9?1*big:2*big);let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(t>=w[i]){t-=w[i];i++}return{s:BP_S[i],c:Math.floor(Math.random()*BP_GOLD)}};
+function bpSeqOk(ts){const fit=(g,s,r,c)=>s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&R<8&&C>=0&&C<8&&g[R*8+C]<0});
+  for(const pm of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){const g=BP.g.slice();let ok=true;
+    for(const i of pm){const s=ts[i].s;let best=null,bs=-1;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(fit(g,s,r,c)){const h=g.slice();s.forEach(([y,x])=>h[(r+y)*8+c+x]=0);let n=0;for(let k=0;k<8;k++){let a=1,b=1;for(let j=0;j<8;j++){if(h[k*8+j]<0)a=0;if(h[j*8+k]<0)b=0}n+=a+b}if(n>bs){bs=n;best=[r,c]}}
+      if(!best){ok=false;break}const[r,c]=best;s.forEach(([y,x])=>g[(r+y)*8+c+x]=0);const rows=[],cols=[];for(let k=0;k<8;k++){let a=1,b=1;for(let j=0;j<8;j++){if(g[k*8+j]<0)a=0;if(g[j*8+k]<0)b=0}if(a)rows.push(k);if(b)cols.push(k)}
+      rows.forEach(k=>{for(let j=0;j<8;j++)g[k*8+j]=-1});cols.forEach(k=>{for(let j=0;j<8;j++)g[j*8+k]=-1})}
+    if(ok)return true}return false}
+function bpDeal(){let ts;for(let t=0;t<60;t++){ts=[0,1,2].map(()=>bpPiece());if(bpSeqOk(ts))return ts}
+  for(let t=0;t<60;t++){ts=[0,1,2].map(()=>{let p;for(let k=0;k<30;k++){p=bpPiece();if(p.s.length<=3)break}return p});if(bpSeqOk(ts))return ts}
+  return[0,1,2].map(()=>({s:BP_S[0],c:Math.floor(Math.random()*BP_GOLD)}))}
+const _bpCell0=bpCell;bpCell=function(i){const v=BP.g[i];if(v===BP_GOLD)return'<i class="bpgold"><svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,7.4)+'" fill="#fff8db"/></svg></i>';return _bpCell0(i)};
+function bpGoldN(){return BP.g.filter(v=>v===BP_GOLD).length}
+const _bpStart0=bpStart;bpStart=function(){if(!BG_STAGE)return _bpStart0();const p=bpP();p.lv=p.lv||1;const lv=p.lv,c=bpCfg(lv);
+  const g=Array(64).fill(-1),rc=Array(8).fill(0),cc=Array(8).fill(0),put=(v,n)=>{let t=0;while(n>0&&t<500){t++;const i=Math.floor(Math.random()*64),r=i>>3,k=i&7;if(g[i]>=0||rc[r]>=6||cc[k]>=6)continue;g[i]=v===null?Math.floor(Math.random()*BP_GOLD):v;rc[r]++;cc[k]++;n--}};
+  put(BP_GOLD,c.gold);put(null,c.rock);
+  BP={g,t:[],sc:0,cb:0,mv:0,done:0,stage:1,lv,big:c.big,h:[],t0:Date.now()};BP.t=bpDeal();
+  bgsScreen('🧩 별 조각 놓기 · '+lv+'단계',bpHow,()=>bpStart());
+  $('bgpB').innerHTML='<div class="bphd"><span>'+lv+'단계</span><span class="bpgl" id="bpGl"></span><span id="bpCb"></span></div><span id="bpS" hidden></span><div class="bpb" id="bpB" style="background:'+SKY_BG+'">'+[...Array(64).keys()].map(i=>'<div class="bpc" data-i="'+i+'"></div>').join('')+'</div><div class="bpt" id="bpT"></div><div class="hfbt"><button class="btn" id="bpU">↶ 되돌리기</button></div><div class="bpdrag" id="bpD" hidden></div>';
+  $('bpU').onclick=bpUndo;bpDraw();bpTray();if(!P.bpHow2){P.bpHow2=1;P.bpHow=1;save();bpHow()}};
+const _bpDraw0=bpDraw;bpDraw=function(){_bpDraw0();if(BP&&BP.stage){const n=bpGoldN();$('bpGl').innerHTML='<b>'+n+'</b><small>황금 별 남음</small>';const u=$('bpU');if(u)u.disabled=!BP.h.length}};
+const _bpPlace0=bpPlace;bpPlace=function(k,r,c){if(BP&&BP.stage){BP.h.push({g:BP.g.slice(),t:BP.t.slice(),sc:BP.sc,cb:BP.cb,mv:BP.mv});if(BP.h.length>40)BP.h.shift()}return _bpPlace0(k,r,c)};
+function bpUndo(){if(!BP||!BP.stage||BP.busy||BP.done||!BP.h.length)return;Object.assign(BP,BP.h.pop());try{sTap()}catch(_){}closeModal();bpDraw();bpTray()}
+const _bpNext0=bpNext;bpNext=function(){if(!BP||!BP.stage)return _bpNext0();if(BP.done)return;if(BP.t.every(x=>!x))BP.t=bpDeal();bpDraw();bpTray();
+  if(!bpGoldN()){BP.done=1;const p=bpP();p.lv++;p.n++;if(BP.sc>p.b)p.b=BP.sc;const lv=BP.lv;bgLvWin('🧩 황금 별을 다 지웠어요!',lv+'단계 · 조각 '+BP.mv+'개',lv%5?1:3,bpStart);return}
+  if(!BP.t.some(p=>p&&bpAny(p)))setTimeout(()=>{if(!BP||BP.done)return;try{sStep(1)}catch(_){}modal('<h2>🧩 놓을 곳이 없어요</h2><p class="c">끝난 게 아니에요! 되돌려서 다른 자리에 놓아 봐요.</p><div class="row"><button class="btn pri" id="bpUu">↶ 되돌리기</button><button class="btn" id="bpRr">↻ 이 단계 다시</button></div>');$('bpUu').onclick=bpUndo;$('bpRr').onclick=()=>{closeModal();bpStart()}},450)};
+const _bpHow0=bpHow;bpHow=function(){if(!BG_STAGE)return _bpHow0();modal('<h2>🧩 별 조각 놓기</h2><p style="font-size:15.5px;line-height:1.6">아래 별 조각을 <b>끌어서 판에 놓아요</b>. 가로줄이나 세로줄이 꽉 차면 사라져요.<br><br>판에 있는 <b style="color:#e8a400">황금 별</b>을 줄과 함께 <b>모두 지우면</b> 다음 단계! 시간제한은 없어요.<br>놓을 곳이 없으면 ↶ 되돌리기로 다른 자리를 찾아요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+/* --- 🔟 숫자 밀기: 단계마다 섞는 횟수 ↑, 3×3 → 4×4 → 5×5 (섞어서 만들어 항상 풀 수 있음) --- */
+function nsCfg(lv){if(lv<=2)return{n:3,k:8+lv*4};if(lv<=10)return{n:3,k:20+(lv-3)*10};if(lv<=20)return{n:4,k:30+(lv-11)*20};if(lv<=30)return{n:4,k:240};return{n:5,k:Math.min(500,200+(lv-31)*20)}}
+const _nsStart0=nsStart;nsStart=function(n){if(!BG_STAGE)return _nsStart0(n);const p=nsP();p.lv=p.lv||1;const lv=p.lv,c=nsCfg(lv);n=c.n;
+  const g=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));NS={n,g,m:0,t0:0,done:0,stage:1,lv};
+  let k=0,last=-1;while(k<c.k||nsSolved()){const e=NS.g.indexOf(0),nb=[e-n,e+n,e%n?e-1:-1,e%n<n-1?e+1:-1].filter(x=>x>=0&&x<n*n&&x!==last);const t=nb[Math.floor(Math.random()*nb.length)];last=e;nsSlide(t);k++}
+  bgsScreen('🔟 숫자 밀기 · '+lv+'단계',nsHow,()=>nsStart());
+  $('bgpB').innerHTML='<p class="c" style="font-family:var(--fd);font-size:19px;margin:8px 0">'+n+'×'+n+' · 밀은 횟수 <b style="color:var(--num)" id="nsM">0</b></p><div class="nsg" id="nsG" style="grid-template-columns:repeat('+n+',1fr);background:'+SKY_BG+'"></div><p class="c mut" style="font-size:13px;margin:10px 0 0">빈칸과 같은 줄의 숫자를 누르면 밀려요 · 시간제한 없음</p>';
+  nsDraw();if(n===5)$('nsG').querySelectorAll('button').forEach(b=>b.style.fontSize='22px');if(!P.nsHow){P.nsHow=1;save();nsHow()}};
+const _nsDraw0=nsDraw;nsDraw=function(){_nsDraw0();if(NS&&NS.n===5)$('nsG').querySelectorAll('button').forEach(b=>b.style.fontSize='22px')};
+nsOpen=function(){nsStart()};
+const _nsTap0=nsTap;nsTap=function(i){if(!NS||!NS.stage)return _nsTap0(i);if(NS.done)return;if(!nsSlide(i)){buzz(8);return}if(!NS.t0)NS.t0=Date.now();NS.m++;try{sStep(2+NS.m%6)}catch(_){}nsDraw();
+  if(nsSolved()){NS.done=1;const p=nsP(),lv=NS.lv,k='b'+NS.n;if(NS.n<5&&(!p[k]||NS.m<p[k]))p[k]=NS.m;p.lv++;p.n++;try{sBig()}catch(_){}bgLvWin('🎉 다 맞췄어요!',lv+'단계 · '+NS.m+'번 밀었어요',lv%5?1:3,()=>nsStart())}};
+/* --- ✚ 십자 셈: 단계마다 식 개수 · 연산 · 빈칸 비율 ↑ (정답에서 만들어 항상 풀 수 있음, 맞는 답이면 다 정답) --- */
+function xwCfg(lv){const n=lv+'단계';if(lv<=3)return[n,'✚','+−',3,.35];if(lv<=7)return[n,'✚','+−',4,.4];if(lv<=12)return[n,'✚','+−×',4,.45];if(lv<=18)return[n,'✚','+−×',5,.5];if(lv<=25)return[n,'✚','+−×÷',5,.55];if(lv<=35)return[n,'✚','+−×÷',6,.6];return[n,'✚','+−×÷',7,.7]}
+function xwLv(){const p=xwP();p.lv=p.lv||1;return p.lv}
+XW_LV[4]=xwCfg(xwLv());
+const _xwStart0=xwStart;xwStart=function(L){if(!BG_STAGE)return _xwStart0(L);XW_LV[4]=xwCfg(xwLv());const r=_xwStart0(4);if(XQ)XQ.stage=1;return r};
+xwNew=function(){xwStart(4);if(!P.xwHow){P.xwHow=1;save();xwHow()}};$('xwNewB').onclick=()=>{try{sTap()}catch(_){}xwStart(4)};
+const _xwCheck0=xwCheck;xwCheck=function(){if(!XQ||!XQ.stage)return _xwCheck0();if(!XQ.blank.every(k=>XQ.f[k]!=null))return;if(!XQ.eqs.every(e=>xwEqState(e)>0)){try{sLose()}catch(_){}note('틀린 식이 빨갛게 보여요 · 칸을 다시 눌러 바꿔요');return}
+  XQ.done=1;const ms=Date.now()-XQ.t0,p=xwP(),lv=p.lv,b=lv<8?0:lv<19?1:lv<36?2:3;p.w[b]++;p.lv++;try{sBig()}catch(_){}xwDraw();bgLvWin('🎉 다 맞혔어요!',lv+'단계 · '+flTime(ms),lv%5?1:3,()=>xwStart(4))};
+/* --- ⭐ 별 스도쿠: 단계마다 주어진 숫자 46 → 25개로 줄어듦 (답이 하나뿐인 판만) --- */
+let SD_T=0;
+const _sdStart0=sdStart;sdStart=function(){if(!BG_STAGE)return _sdStart0.apply(this,arguments);const p=sdP();p.lv=p.lv||1;const lv=p.lv;SD_T=Math.max(25,46-lv);const L=SD_T>=38?0:SD_T>=30?1:2;
+  _sdStart0(L);SD_T=0;SD.stage=1;SD.slv=lv;$('bgpT').textContent='⭐ 별 스도쿠 · '+lv+'단계';$('bgpR').onclick=()=>sdStart()};
+sdOpen=function(){sdStart()};
+const _sdCheck0=sdCheck;sdCheck=function(){if(!SD||!SD.stage)return _sdCheck0();if(!SD.g.every((v,i)=>v===SD.sol[i]))return;SD.done=1;const ms=Date.now()-SD.t0,p=sdP(),lv=SD.slv;p.w[SD.lv]++;p.lv++;try{sBig()}catch(_){}
+  bgLvWin('⭐ 다 맞췄어요!',lv+'단계 · '+flTime(ms)+' · 실수 '+SD.mis,lv%5?1:3,()=>sdStart())};
+/* 허브·모드 표시 = N단계 */
+(function(){const S={bp:()=>(bpP().lv||1)+'단계',ns:()=>(nsP().lv||1)+'단계',xw:()=>xwLv()+'단계',sd:()=>(sdP().lv||1)+'단계'};
+  BG.forEach(b=>{if(S[b[0]])b[6]=S[b[0]]});MODES.forEach(m=>{if(S[m[0]])m[5]=S[m[0]]});
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='xw'&&XQ&&XQ.stage)return 50+Math.min(45,xwLv()*1.5)-(3-XQ.hint)*6;if(g==='ns'&&NS&&NS.stage)return 50+Math.min(45,NS.lv*1.5);if(g==='bp'&&BP&&BP.stage)return 50+Math.min(45,BP.lv*1.5);return _bs(g)};
+  document.body.insertAdjacentHTML('beforeend','<style>.bpgold{background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 55%,#e8a400)!important;box-shadow:inset 0 -3px 0 rgba(150,90,0,.35),0 0 0 2px #fff3bf!important}.bpgl{display:flex;flex-direction:column;align-items:center;line-height:1}.bpgl b{font-family:var(--fd);font-size:34px;color:#e8a400}.bpgl small{font-size:12px;color:var(--mute);margin-top:2px}</style>')})();
+
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 10 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
