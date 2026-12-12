@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.24"</script>
+<script>window.APP_VERSION="7.25"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4037,6 +4037,9 @@ let MAINR=0;
       sec.innerHTML='<h4>'+a.ic+' '+a.nm+' 게임<small>'+(a.v==null?'아직 기록 없음':'내 점수 <b>'+a.v+'</b>')+'</small></h4><div class="g"></div>';const g=sec.querySelector('.g');gs.forEach(k=>{g.appendChild(els[k]);delete els[k]});box.appendChild(sec)});
     const rest=Object.values(els);if(rest.length){const sec=document.createElement('div');sec.className='bgsec';sec.innerHTML='<h4>✨ 그 밖의 게임</h4><div class="g"></div>';rest.forEach(e=>sec.querySelector('.g').appendChild(e));box.appendChild(sec)}
     L.innerHTML='';L.appendChild(box);L.classList.add('grp')}catch(e){}return r}})();
+
+/* 7.25 (젠다): 두뇌 게임 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
+document.body.insertAdjacentHTML('beforeend','<style>#bgs,#bgp,#xw,#rv{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}#bgs>*,#bgp>*{flex-shrink:0}.card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}</style>');
 </script>
 
 </body></html>
