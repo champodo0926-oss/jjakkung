@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.22"</script>
+<script>window.APP_VERSION="7.23"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3964,6 +3964,69 @@ const _brO722c=brOpen;brOpen=function(){const r=_brO722c.apply(this,arguments);t
   const h=document.querySelector('.brm .brsky');if(h)h.insertAdjacentHTML('beforebegin','<p class="mut" style="font-size:11.5px;margin:-2px 0 8px;text-align:center">게임 기록으로 만든 재미용 숫자예요. 실제 IQ 검사가 아니에요.</p>');
   const sh=$('brSh');if(sh&&q!=null){const o=sh.onclick;sh.onclick=()=>{const _s=shareText;shareText=function(x){shareText=_s;return _s('🧠 나의 두뇌 지수 '+q+' (재미로 보는 IQ)\n'+x)};o()}}}catch(e){}return r};
 document.body.insertAdjacentHTML('beforeend','<style>.bridx{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-bottom:6px;padding-bottom:8px;border-bottom:1px dashed rgba(255,255,255,.25)}.bridx span{font-size:14px;opacity:.85}.bridx b{font-family:var(--fd);font-weight:400;font-size:44px;color:#fff;line-height:1}.bridx em{font-style:normal;font-size:12px;opacity:.7}</style>');
+
+/* ===== 7.23 (젠다 12-12): 접속 기록 + 플레이 시간 + 오늘·내일의 추천 게임.
+   플레이 시간: 화면을 누를 때 직전 누른 시각과의 차이(2분 이내만)를 더해요 → 타이머 없이 실제로 하는 시간만 셈. 저장은 앱을 내릴 때.
+   발열: 반복 타이머·애니메이션 없음. 누를 때 숫자 하나 더하기뿐 ===== */
+function ptP(){P.pt=P.pt||{d:{},w:''};return P.pt}
+function ptMark(){const p=ptP(),k=todayKey();if(p.d[k]==null)p.d[k]=0;const ks=Object.keys(p.d).sort();if(ks.length>70)ks.slice(0,ks.length-70).forEach(x=>delete p.d[x])}
+let ptLast=0;
+document.addEventListener('pointerdown',()=>{const n=Date.now(),d=n-ptLast;ptLast=n;if(d>0&&d<120000){const p=ptP(),k=todayKey();p.d[k]=(p.d[k]||0)+d}},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ptLast=0;try{save()}catch(e){}}else{ptMark()}});
+function ptJ(w,a,b){const c=w.replace(/[^가-힣0-9]/g,'').slice(-1),n=c.charCodeAt(0);if(n>=0xAC00&&n<=0xD7A3)return (n-0xAC00)%28?a:b;return /[136780]/.test(c)?a:b}
+function ptFmt(ms){const m=Math.round(ms/60000);if(m<1)return ms>0?'1분 미만':'0분';const h=Math.floor(m/60);return(h?h+'시간 ':'')+(m%60||!h?m%60+'분':'')}
+function ptKey(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function ptStreak(){const d=ptP().d,t=new Date();let n=0;while(d[ptKey(t)]!=null){n++;t.setDate(t.getDate()-1)}return n}
+function ptMonth(){const d=ptP().d,pre=todayKey().slice(0,7);let ms=0,days=0;for(const k in d)if(k.startsWith(pre)){ms+=d[k];days++}return{ms,days}}
+function ptTomorrow(){const t=new Date();t.setDate(t.getDate()+1);const k=ptKey(t);P.bgRc=P.bgRc||{};if(!P.bgRc.n||P.bgRc.n.d!==k){const today=bgRec()[0];let g=null;
+    try{if(brP().log.length>=3){const w=brWeak(),L=brP().log,cnt=x=>L.filter(e=>e.g===x).length;g=w.gs.filter(x=>x!==today&&BG.some(b=>b[0]===x)).sort((a,b)=>cnt(a)-cnt(b))[0]}}catch(e){}
+    if(!g){const c=BG.filter(b=>b[0]!==today);g=c[hashStr('bg'+k)%c.length][0]}P.bgRc.n={d:k,g};save()}return BG.find(x=>x[0]===P.bgRc.n.g)}
+/* 내일이 되면 어제 미리 알려준 게임을 그대로 오늘의 추천으로 */
+const _bgRec723=bgRec;bgRec=function(){const k=todayKey();if(P.bgRc&&P.bgRc.d!==k&&P.bgRc.n&&P.bgRc.n.d===k&&BG.some(x=>x[0]===P.bgRc.n.g)){P.bgRc={d:k,g:P.bgRc.n.g};save()}return _bgRec723()};
+function ptCal(){const d=ptP().d,t=new Date(),y=t.getFullYear(),m=t.getMonth(),first=new Date(y,m,1).getDay(),N=new Date(y,m+1,0).getDate(),tk=todayKey();let h='<div class="ptcal">'+['일','월','화','수','목','금','토'].map(x=>'<small>'+x+'</small>').join('');
+  for(let i=0;i<first;i++)h+='<span></span>';for(let i=1;i<=N;i++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(i).padStart(2,'0'),on=d[k]!=null;h+='<span class="'+(on?'on':'')+(k===tk?' td':'')+'">'+(on?'<svg viewBox="0 0 20 20"><path d="'+stD(10,10.6,8)+'" fill="#ffd43b"/></svg>':'')+'<i>'+i+'</i></span>'}return h+'</div>'}
+function ptOpen(welcome){ptMark();const p=ptP(),k=todayKey(),M=ptMonth(),s=ptStreak(),A=bgRec(),B=ptTomorrow(),mo=new Date().getMonth()+1;
+  const done=P.bgr===k;modal('<div class="ptm"><h2>'+(welcome?'🌙 오늘도 왔군요!':'📅 나의 접속 기록')+'</h2>'+
+    '<div class="ptst"><div><b>'+s+'일</b><small>연속 접속</small></div><div><b>'+ptFmt(p.d[k]||0)+'</b><small>오늘 플레이</small></div><div><b>'+ptFmt(M.ms)+'</b><small>'+mo+'월 총 플레이</small></div></div>'+
+    '<div class="ptsky" style="background:'+SKY_BG+'"><p>'+mo+'월 · '+M.days+'일 접속</p>'+ptCal()+'</div>'+
+    '<div class="ptrec"><button id="ptA"><small>오늘의 추천 게임</small><span>'+A[1]+'</span><b>'+A[2]+'</b><em>'+(done?'✓ 했어요':'★+2')+'</em></button><div class="nx"><small>내일의 추천 게임</small><span>'+B[1]+'</span><b>'+B[2]+'</b><em>내일 만나요</em></div></div>'+
+    '<p class="mut" style="font-size:12px;margin:8px 0 0;text-align:center">오늘은 <b>'+A[2]+'</b>'+ptJ(A[2],'을','를')+' 추천해요. 내일은 <b>'+B[2]+'</b>'+ptJ(B[2],'이','가')+' 기다려요.</p>'+
+    '<div class="row"><button class="btn pri" id="ptGo">'+(welcome?'시작하기':'닫기')+'</button></div></div>');
+  $('ptA').onclick=()=>{closeModal();bgPlay(A[0])};$('ptGo').onclick=closeModal;if(welcome){p.w=k;save()}}
+(function(){ptMark();
+  document.body.insertAdjacentHTML('beforeend','<style>.ptst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.ptst div{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 5px;padding:8px 4px;text-align:center}.ptst b{display:block;font-family:var(--fd);font-weight:400;font-size:18px;color:var(--num);line-height:1.2}.ptst small{font-size:11.5px;color:var(--mute)}'+
+   '.ptsky{border-radius:18px 18px 18px 6px;padding:8px 10px 10px;color:#fff}.ptsky p{margin:0 0 4px;font-size:13px;opacity:.85}.ptcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.ptcal small{font-size:10.5px;opacity:.6}.ptcal span{position:relative;aspect-ratio:1;max-height:34px;display:flex;align-items:center;justify-content:center;font-size:11px}.ptcal span i{font-style:normal;position:relative;opacity:.5}.ptcal span.on i{opacity:1;color:#5a3d00;font-weight:700}.ptcal span svg{position:absolute;inset:0;width:100%;height:100%}.ptcal span.td{box-shadow:inset 0 0 0 1.5px #ffe066;border-radius:8px}'+
+   '.ptrec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.ptrec>*{border:1px solid var(--line);background:var(--panel);border-radius:16px 16px 16px 6px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--fg)}.ptrec #ptA{border:2px solid #ffd43b}.ptrec small{font-size:11px;color:var(--mute)}.ptrec span{font-size:26px}.ptrec b{font-family:var(--fd);font-weight:400;font-size:15px}.ptrec em{font-style:normal;font-size:11.5px;color:#f59f00;font-weight:700}.ptrec .nx{opacity:.75}.ptrec .nx em{color:var(--mute)}</style>');
+  /* 내 별자리 카드 */
+  const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const b=$('brMe');if(b&&!$('ptMe')){const M=ptMonth();b.insertAdjacentHTML('afterend','<button class="brcard" id="ptMe" style="margin-top:-2px"><span class="i">📅</span><span><b>나의 접속 기록</b><small>'+ptStreak()+'일 연속 · 오늘 '+ptFmt(ptP().d[todayKey()]||0)+' · 이번 달 '+ptFmt(M.ms)+'</small></span><span class="go">▶</span></button>');$('ptMe').onclick=()=>{try{sTap()}catch(_){}ptOpen()}}}catch(e){}return r};
+  try{if(curTab==='Me')hMe()}catch(e){}
+  /* 리포트에 플레이 시간 한 줄 */
+  const _bo=brOpen;brOpen=function(){const r=_bo.apply(this,arguments);try{const M=ptMonth(),h=document.querySelector('.brm .brbars');if(h)h.insertAdjacentHTML('beforebegin','<button class="brcard" id="ptBr"><span class="i">📅</span><span><b>'+ptStreak()+'일 연속 접속</b><small>오늘 '+ptFmt(ptP().d[todayKey()]||0)+' · 이번 달 '+ptFmt(M.ms)+' 플레이</small></span><span class="go">▶</span></button>');$('ptBr').onclick=()=>ptOpen()}catch(e){}return r};
+  /* 홈 오늘의 두뇌 게임 줄에 내일 미리보기 */
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const e=$('h21RE');if(e&&!$('h21Tm')){const B=ptTomorrow();e.insertAdjacentHTML('afterend','')}const B=ptTomorrow(),sm=document.querySelector('#h21Rec small');if(sm)sm.textContent='오늘의 두뇌 게임 · 내일은 '+B[2]}catch(e){}return r};try{h17Upd()}catch(e){}
+  /* 하루 첫 접속 때 한 번 */
+})();
+/* 7.23 (젠다): 앱을 켜면 바로 게임 화면 대신 고르는 화면. 별셈이 가장 크게, 두뇌 게임은 작게. 별셈 2판마다 결과에 "쉬어가기" 권유.
+   발열: 화면 한 번 그림, 타이머·애니메이션 없음 */
+function stMain(){const m=P.lm&&P.lm.m;if(m==='ch'){const[c,l]=chNext();return['📚','챕터 '+c+'-'+l,()=>chPlay(c,l)]}return['▦','도전 · '+(flP().best?'최고 '+flFmt(flP().best):'끝없는 판'),()=>{lmSet('run');show('fill');flStart()}]}
+function startOpen(){ptMark();const p=ptP(),k=todayKey(),first=p.w!==k,M=ptMonth(),A=bgRec(),mn=stMain(),done=P.bgr===k;p.w=k;save();
+  modal('<div class="stm"><h2>🌙 '+(first?'오늘도 왔군요!':'다시 왔군요!')+'</h2>'+
+    '<button class="ptst" id="stPt"><div><b>'+ptStreak()+'일</b><small>연속 접속</small></div><div><b>'+ptFmt(p.d[k]||0)+'</b><small>오늘 플레이</small></div><div><b>'+ptFmt(M.ms)+'</b><small>이번 달</small></div></button>'+
+    '<button class="stbig" id="stGo" style="background:'+SKY_BG+'"><span class="i">'+mn[0]+'</span><span><small>별셈 이어하기</small><b>'+mn[1]+'</b></span><em>▶</em></button>'+
+    '<div class="stsm"><button id="stBg">🧠 두뇌 게임</button><button id="stRc">'+A[1]+' 오늘의 추천 · '+A[2]+'<em>'+(done?' ✓':' ★+2')+'</em></button></div>'+
+    '<button class="sthome" id="stH">홈 둘러보기</button></div>');
+  $('stGo').onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()};$('stBg').onclick=()=>{closeModal();bgOpen()};$('stRc').onclick=()=>{closeModal();bgPlay(A[0])};$('stH').onclick=closeModal;$('stPt').onclick=()=>ptOpen()}
+let MAINR=0;
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.stm .ptst{width:100%;border:0;background:none;padding:0;margin:0 0 10px;color:var(--fg)}.stbig{width:100%;border:0;border-radius:24px 24px 24px 8px;color:#fff;display:flex;align-items:center;gap:12px;padding:18px 16px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.15)}.stbig .i{font-size:38px}.stbig small{display:block;font-size:13px;opacity:.8}.stbig b{font-family:var(--fd);font-weight:400;font-size:24px;color:#ffe066}.stbig em{margin-left:auto;font-style:normal;font-size:26px;color:#ffd43b}'+
+  '.stsm{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:10px}.stsm button{border:1px solid var(--line);background:var(--panel);border-radius:14px 14px 14px 5px;padding:10px 10px;font-size:13.5px;color:var(--fg);text-align:left}.stsm em{font-style:normal;color:#f59f00;font-weight:700}.sthome{display:block;margin:12px auto 0;border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline}'+
+  '.nudge{margin-top:12px;border:1px dashed var(--line);border-radius:16px;padding:10px;text-align:center;font-size:14px}.nudge div{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.nudge button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 10px;font-size:13.5px;color:var(--fg)}</style>');
+  /* 별셈 결과 2판마다 쉬어가기 권유 */
+  const _m=modal;modal=function(h){const r=_m.apply(this,arguments);try{if(!BGON&&FL&&FL.over&&(!FL.mode||FL.mode==='ch'||FL.mode==='dy')&&/<h2>/.test(h)&&!/그만할까요/.test(h)&&!FL.ndg){FL.ndg=1;MAINR++;
+      if(MAINR%2===0){const A=bgRec(),row=$('ovc').querySelector('.row');if(row){row.insertAdjacentHTML('afterend','<div class="nudge">☕ 별셈 '+MAINR+'판 했어요. 쉬어가기로 두뇌 게임 한 판 어때요?<div><button id="ndR">'+A[1]+' '+A[2]+'</button><button id="ndB">🧠 두뇌 게임</button></div></div>');
+        $('ndR').onclick=()=>{closeModal();FL=null;bgPlay(A[0])};$('ndB').onclick=()=>{closeModal();FL=null;bgOpen()}}}}}catch(e){}return r};
+  /* 켤 때: 처음 하는 사람은 그대로 방법 안내, 아니면 고르는 화면 */
+  if(P.flTut){try{flGStop()}catch(_){}FL=null;goHome();setTimeout(()=>{try{if($('ov').hidden)startOpen()}catch(e){}},300)}
+})();
 </script>
 
 </body></html>
