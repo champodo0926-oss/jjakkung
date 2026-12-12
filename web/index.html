@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.45"</script>
+<script>window.APP_VERSION="7.46"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5130,6 +5130,87 @@ function lwHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;li
   for(const b of BG)if(b[0]==='tn')b[3]='숫자를 한 줄로 그어 목표 합 찾기';
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TS_LINE&&LW)return 50+Math.min(45,LW.lv*1.5)-(3-LW.hint)*6;return _bs(g)};
   const _gh=goHome;goHome=function(){LW=null;return _gh.apply(this,arguments)}})();
+
+/* ===== 7.46 (젠다 12-12): 💎 별빛 보석 고급화 — 면을 깎은 입체 보석(정적 그라데이션, 그림자·블러 없음, 그림은 한 번 만들어 재사용),
+   특수 보석 새 디자인(별똥별 띠·초신성 금빛 후광·은하 소용돌이) + 터질 때 효과 0.4초 한 번,
+   판 밖 아이템: 🔨 망치 · ☄️ 한 줄 · 🔀 섞기 (처음 무료 3·2·2개, 다 쓰면 ★ 또는 광고), 특수 보석 첫 등장 안내. ===== */
+const JW_C2=['#ffc61a','#ff5c93','#3d9bff','#2fc56b','#9b6bff','#ff8a1f'],JW_L2=['#fff6c4','#ffd9e6','#d6ebff','#d2f8df','#ece2ff','#ffe3c7'],JW_D2=['#b37600','#b5194f','#1452b8','#137a3c','#5a2fc2','#b8480a'];
+function jwPoly(c){const P=[],C=[20,20.5];const reg=(n,R,rot,cx,cy)=>{for(let k=0;k<n;k++){const a=rot+k*2*Math.PI/n;P.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}};
+  if(c===0){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?7.8:17.5;P.push([20+q*Math.cos(a),21.5+q*Math.sin(a)])}}
+  else if(c===1)P.push([16.5,5],[23.5,5],[36.5,29],[33,35],[7,35],[3.5,29]);
+  else if(c===2)reg(12,16.5,-Math.PI/2,20,20);
+  else if(c===3)P.push([12,4.5],[28,4.5],[34.5,11],[34.5,29],[28,35.5],[12,35.5],[5.5,29],[5.5,11]);
+  else if(c===4)P.push([20,3],[36.5,20],[20,37],[3.5,20]);
+  else reg(6,17,-Math.PI/2,20,20);return P}
+const jwHex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),jwMix=(a,b,t)=>{const A=jwHex(a),B=jwHex(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+const jwPath=P=>'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+for(let c=0;c<6;c++){const P=jwPoly(c);JW_SH[c]=()=>jwPath(P)}
+const JW_CACHE={};
+function jwGemCore(c){const P=jwPoly(c),cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length,k=c===0?.42:c===2?.58:.55,I=P.map(p=>[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k]);
+  let h='<path d="'+jwPath(P)+'" fill="'+JW_D2[c]+'"/>';
+  for(let i=0;i<P.length;i++){const j=(i+1)%P.length,mx=(P[i][0]+P[j][0])/2-cx,my=(P[i][1]+P[j][1])/2-cy,ang=Math.atan2(my,mx),b=(Math.cos(ang-Math.atan2(-1,-.7))+1)/2;
+    const col=b>.5?jwMix(JW_C2[c],JW_L2[c],(b-.5)*1.5):jwMix(JW_D2[c],JW_C2[c],b*2);h+='<path d="'+jwPath([P[i],P[j],I[j],I[i]])+'" fill="'+col+'" stroke="'+JW_D2[c]+'" stroke-width=".35" stroke-opacity=".5"/>'}
+  h+='<path d="'+jwPath(I)+'" fill="url(#jwt'+c+')"/>';
+  const s=I.slice(0,Math.max(2,Math.floor(I.length/3)));
+  h+='<path d="M'+(cx-(cx-I[0][0])*.2-4).toFixed(1)+' '+(cy-5).toFixed(1)+'l4 -2.6l2.4 1.4l-4.6 2.8z" fill="#fff" opacity=".85"/><circle cx="'+(cx+4.5).toFixed(1)+'" cy="'+(cy+4).toFixed(1)+'" r="1.1" fill="#fff" opacity=".7"/>';
+  return h+'<path d="'+jwPath(P)+'" fill="none" stroke="'+JW_D2[c]+'" stroke-width="1.1" stroke-linejoin="round"/>'}
+jwGemSvg=function(g){const key=g.c+'|'+(g.s||'');if(JW_CACHE[key])return JW_CACHE[key];let h='<svg viewBox="0 0 40 40">';
+  if(g.s==='x'){h+='<circle cx="20" cy="20" r="18" fill="url(#jwgx)" stroke="#ffd43b" stroke-width="1.6"/><path d="M20 20C27 12 36 19 31 28M20 20C13 28 4 21 9 12" fill="none" stroke="#ff8fd0" stroke-width="2.4" stroke-linecap="round" opacity=".95"/><path d="M20 20C26 24 25 33 17 33M20 20C14 16 15 7 23 7" fill="none" stroke="#8fd3ff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/><path d="'+stD(20,20,5.5,.42)+'" fill="#fff"/>'+[[9,26],[30,11],[33,23],[12,10]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r=".9" fill="#fff"/>').join('')}
+  else if(g.s==='b'){h+='<circle cx="20" cy="20" r="19.5" fill="url(#jwhalo)"/><g transform="translate(20 20) scale(.8) translate(-20 -20)">'+jwGemCore(g.c)+'</g>'+[[4,4],[36,4],[4,36],[36,36]].map(([x,y])=>'<path d="'+stD(x,y,3.6,.38)+'" fill="#fff6c4" stroke="#e8a400" stroke-width=".5"/>').join('')+'<circle cx="20" cy="20" r="18.6" fill="none" stroke="#ffd43b" stroke-width="1.4"/>'}
+  else{h+=jwGemCore(g.c);if(g.s==='h')h+='<rect x="0" y="15" width="40" height="10" rx="5" fill="url(#jwlh)"/><path d="M.5 20l5-4.5v9zM39.5 20l-5-4.5v9z" fill="#fff" stroke="'+JW_D2[g.c]+'" stroke-width=".6"/>';
+    if(g.s==='v')h+='<rect x="15" y="0" width="10" height="40" rx="5" fill="url(#jwlv)"/><path d="M20 .5l-4.5 5h9zM20 39.5l-4.5-5h9z" fill="#fff" stroke="'+JW_D2[g.c]+'" stroke-width=".6"/>'}
+  return JW_CACHE[key]=h+'</svg>'};
+function jwBo(){const p=jwP();p.bo=p.bo||{h:3,l:2,s:2};p.seen=p.seen||{};return p.bo}
+const JW_BO={h:['🔨','망치','보석 하나를 깨요',30],l:['☄️','한 줄','고른 줄을 가로로 몽땅 지워요',40],s:['🔀','섞기','판의 보석을 다시 섞어요',20]};
+jwStart=function(){const p=jwP();p.lv=p.lv||1;jwBo();jwMake(p.lv);const lv=JW.lv;
+  bgsScreen('💎 별빛 보석 · '+lv+'단계',jwHow,()=>jwStart());
+  $('bgpB').innerHTML='<div class="jwhd"><span class="jwmv"><b id="jwMv"></b><small>남은 이동</small></span><span class="jwgo" id="jwGo"></span><span class="jwlv">'+lv+'단계</span></div><div class="jwwrap"><div class="jwb" id="jwB" style="grid-template-columns:repeat('+JW.N+',1fr);background:'+SKY_BG+'"></div><div class="jwfx" id="jwFx"></div></div><p class="c mut" id="jwTip" style="margin:6px 0 0;font-size:13px;min-height:18px"></p>'+
+    '<div class="jwbar"><button id="jwH"></button>'+['h','l','s'].map(k=>'<button id="jwB_'+k+'" data-k="'+k+'"></button>').join('')+'</div>';
+  $('jwH').onclick=jwHint;['h','l','s'].forEach(k=>$('jwB_'+k).onclick=()=>jwBoTap(k));const B=$('jwB');B.onpointerdown=jwDown;B.onpointermove=jwMove;B.onpointerup=B.onpointercancel=()=>{JW&&(JW.ds=null)};
+  jwDraw();if(!P.jwHow2){P.jwHow2=1;P.jwHow=1;save();jwHow()}};
+jwDraw=function(fall,sw){const B=$('jwB');if(!B||!JW)return;const N=JW.N;let h='';
+  for(let i=0;i<N*N;i++){if(!JW.M[i]){h+='<div class="jc x"></div>';continue}const g=JW.G[i],d=fall&&fall[i]||0,s=sw&&sw[i],r=Math.floor(i/N),c=i%N;
+    h+='<div class="jc'+((r+c)%2?' k':'')+(JW.CL[i]?' cl'+JW.CL[i]:'')+(JW.L[i]?' lk':'')+(JW.sel===i?' sel':'')+'" data-i="'+i+'">'+(g?'<i class="jg'+(d?' f':'')+(s?' sw':'')+'" style="'+(d?'--d:'+d+';':'')+(s?'--dx:'+s[0]+';--dy:'+s[1]:'')+'">'+jwGemSvg(g)+'</i>':'')+'</div>'}
+  B.innerHTML=h;jwHud()};
+const _jwHud0=jwHud;jwHud=function(){_jwHud0();const b=jwBo();['h','l','s'].forEach(k=>{const e=$('jwB_'+k);if(!e)return;e.innerHTML='<span class="i">'+JW_BO[k][0]+'</span><small>'+JW_BO[k][1]+'</small><em>'+(b[k]||'+')+'</em>';e.classList.toggle('on',JW&&JW.bm===k);e.disabled=!JW||JW.busy||JW.done});
+  const hb=$('jwH');if(hb){hb.innerHTML='<span class="i">💡</span><small>힌트</small><em>'+(JW?JW.hint:0)+'</em>';hb.disabled=!JW||!JW.hint||JW.busy}
+  const t=$('jwTip');if(t)t.textContent=JW&&JW.bm?(JW.bm==='h'?'🔨 깰 보석을 눌러요':'☄️ 지울 줄의 보석을 눌러요')+' · 버튼을 다시 누르면 취소':''};
+function jwBoTap(k){if(!JW||JW.busy||JW.done)return;const b=jwBo();try{sTap()}catch(_){}
+  if(!b[k]){jwBuy(k);return}if(k==='s'){b.s--;save();jwShuffle();note('🔀 보석을 섞었어요');jwDraw();return}JW.bm=JW.bm===k?null:k;JW.sel=-1;jwDraw()}
+function jwBuy(k){const B=JW_BO[k],free=adsRemoved(),have=P.coins||0;modal('<h2>'+B[0]+' '+B[1]+'</h2><p class="c">'+B[2]+'. 이동 횟수는 쓰지 않아요.</p><div class="lb"><button class="btn wide pri" id="jbS"'+(have<B[3]?' disabled':'')+'>★'+B[3]+'으로 1개 사기 <small>(내 별 ★'+have+')</small></button><button class="btn wide" id="jbA">'+(free?'🎁 무료로 1개 받기':'▶ 광고 보고 1개 받기')+'</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  const give=()=>{jwBo()[k]++;save();closeModal();jwHud();note(B[0]+' '+B[1]+' 1개를 받았어요')};
+  $('jbS').onclick=()=>{if((P.coins||0)<B[3])return;P.coins-=B[3];give()};$('jbA').onclick=()=>{if(free)return give();rewarded('jwbo',ok=>ok?give():(closeModal(),note('광고를 불러오지 못했어요')))};$('byN').onclick=closeModal}
+const _jwDown0=jwDown;jwDown=function(e){if(JW&&JW.bm&&!JW.busy&&!JW.done){const i=jwCellAt(e);if(i<0||!JW.M[i]||!JW.G[i])return;e.preventDefault();const k=JW.bm,N=JW.N;JW.bm=null;jwBo()[k]--;save();
+  const pre=new Set();if(k==='h')pre.add(i);else{const r=Math.floor(i/N);for(let c=0;c<N;c++){const j=r*N+c;if(JW.M[j]&&JW.G[j])pre.add(j)}jwFx({t:'h',r})}
+  try{sStep(9)}catch(_){}buzz(30);JW.busy=1;jwHud();jwRun(pre,null);return}return _jwDown0(e)};
+/* 터지는 효과: 특수 보석이 터질 때만, 0.4초 한 번 */
+function jwFx(f){const L=$('jwFx');if(!L||!JW)return;const N=JW.N,u=100/N;let el=document.createElement('i');
+  if(f.t==='h'){el.className='fxl';el.style.top=(f.r*u)+'%';el.style.height=u+'%'}else if(f.t==='v'){el.className='fxl v';el.style.left=(f.c*u)+'%';el.style.width=u+'%'}
+  else if(f.t==='b'){el.className='fxb';el.style.left=((f.c-1)*u)+'%';el.style.top=((f.r-1)*u)+'%';el.style.width=el.style.height=(3*u)+'%'}else{el.className='fxx'}
+  L.appendChild(el);setTimeout(()=>el.remove(),450)}
+const _jwPlan0=jwPlan;jwPlan=function(pre,moved){const pl=_jwPlan0(pre,moved);if(pl&&JW){const N=JW.N;pl.clear.forEach(i=>{const g=JW.G[i];if(!g||!g.s)return;const r=Math.floor(i/N),c=i%N;setTimeout(()=>jwFx({t:g.s,r,c}),0)})}return pl};
+const _jwApply0=jwApply;jwApply=function(pl){const f=_jwApply0(pl);try{const sn=jwP().seen||(jwP().seen={});pl.make.forEach(m=>{const k=m.s==='v'?'h':m.s;if(k&&!sn[k]&&!JW.tip)JW.tip=k})}catch(_){}return f};
+const _jwRun0=jwRun;jwRun=async function(pre,moved){await _jwRun0(pre,moved);if(!JW)return;JW.bm=null;jwHud();if(JW.tip&&!JW.done&&JW.mv>0){const k=JW.tip;JW.tip=null;jwP().seen[k]=1;save();
+  const T={h:['☄️ 별똥별이 생겼어요!','같은 보석 <b>4개</b>를 한 줄로 맞추면 생겨요. 터뜨리면 그 <b>줄을 몽땅</b> 지워요.',{c:0,s:'h'}],b:['💥 초신성이 생겼어요!','<b>ㄱ자·T자</b>로 맞추면 생겨요. 터뜨리면 <b>주변 3×3</b>을 지워요.',{c:2,s:'b'}],x:['🌌 은하가 생겼어요!','같은 보석 <b>5개</b>를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 <b>그 색을 모두</b> 지워요.',{c:-1,s:'x'}]}[k];
+  modal('<div class="c" style="width:76px;height:76px;margin:0 auto">'+jwGemSvg(T[2])+'</div><h2>'+T[0]+'</h2><p class="c" style="font-size:15px;line-height:1.6">'+T[1]+'</p><div class="row"><button class="btn pri" id="byN">좋아요</button></div>');$('byN').onclick=closeModal}};
+jwHow=function(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요. 위의 <b>목표</b>를 이동 횟수 안에 채우면 다음 단계! 시간제한은 없어요.</p>'+
+  '<div class="jwhow">'+[[{c:0,s:'h'},'별똥별','4개 한 줄 → 줄 지우기'],[{c:2,s:'b'},'초신성','ㄱ·T자 → 3×3 지우기'],[{c:-1,s:'x'},'은하','5개 한 줄 → 한 색 모두']].map(([g,n,d])=>'<div><i>'+jwGemSvg(g)+'</i><b>'+n+'</b><small>'+d+'</small></div>').join('')+'</div>'+
+  '<p style="font-size:14px;line-height:1.55;margin:8px 0 0">아래 아이템: 🔨 망치(보석 하나), ☄️ 한 줄(가로 한 줄), 🔀 섞기. 이동을 쓰지 않아요.<br>☁️ 먹구름은 그 칸이나 옆에서 터뜨리면 걷혀요. 🔒 자물쇠는 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+(function(){document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+JW_C2.map((c,k)=>'<linearGradient id="jwt'+k+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+JW_L2[k]+'"/><stop offset=".6" stop-color="'+c+'"/><stop offset="1" stop-color="'+jwMix(c,JW_D2[k],.4)+'"/></linearGradient>').join('')+
+  '<radialGradient id="jwgx" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#d0b8ff"/><stop offset=".55" stop-color="#4b2fa8"/><stop offset="1" stop-color="#140f3a"/></radialGradient>'+
+  '<radialGradient id="jwhalo"><stop offset=".45" stop-color="#fff3bf" stop-opacity=".95"/><stop offset=".8" stop-color="#ffd43b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="jwlh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".9"/><stop offset=".75" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="jwlv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".9"/><stop offset=".75" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>'+
+  '<style>.jwwrap{position:relative;width:min(100%,400px);margin:0 auto}.jwwrap .jwb{width:100%;border:2px solid rgba(255,212,59,.55);padding:6px;border-radius:22px 22px 22px 8px}.jwfx{position:absolute;inset:8px;pointer-events:none;z-index:5;overflow:hidden;border-radius:16px}'+
+  '.jwwrap .jc{border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.jwwrap .jc.k{background:rgba(255,255,255,.12)}.jwwrap .jc.x{background:none;box-shadow:none}.jwwrap .jg{inset:5%}'+
+  '.jwwrap .jc.cl1{background:rgba(200,206,255,.5);box-shadow:inset 0 -3px 0 rgba(120,128,210,.5)}.jwwrap .jc.cl2{background:rgba(226,229,255,.78);box-shadow:inset 0 0 0 2px #fff,inset 0 -3px 0 rgba(120,128,210,.55)}.jwwrap .jc.sel{box-shadow:inset 0 0 0 3px #ffe066}'+
+  '.fxl{position:absolute;left:0;width:100%;background:linear-gradient(90deg,transparent,#fff 20%,#ffe066 50%,#fff 80%,transparent);border-radius:99px;animation:fxl .4s ease-out 1 forwards}.fxl.v{top:0;height:100%;background:linear-gradient(180deg,transparent,#fff 20%,#ffe066 50%,#fff 80%,transparent);animation-name:fxlv}'+
+  '@keyframes fxl{0%{transform:scaleX(.1);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) scaleY(.2);opacity:0}}@keyframes fxlv{0%{transform:scaleY(.1);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) scaleX(.2);opacity:0}}'+
+  '.fxb{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff3bf 30%,rgba(255,212,59,.7) 55%,transparent 72%);animation:fxb .4s ease-out 1 forwards}@keyframes fxb{from{transform:scale(.25);opacity:1}to{transform:scale(1.15);opacity:0}}'+
+  '.fxx{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(177,151,252,.55) 45%,transparent 75%);animation:fxx .45s ease-out 1 forwards}@keyframes fxx{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.3)}}'+
+  '.jwwrap .jg.p{animation:jwp2 .22s ease-out 1 forwards}@keyframes jwp2{0%{transform:scale(1)}40%{transform:scale(1.25);filter:brightness(1.5)}100%{transform:scale(.3);opacity:0}}'+
+  '.jwbar{display:flex;justify-content:center;gap:8px;margin:8px 0 0}.jwbar button{position:relative;width:68px;height:62px;border-radius:18px 18px 18px 6px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--fg);padding:0}.jwbar .i{font-size:22px;line-height:1}.jwbar small{font-size:11.5px;color:var(--mute)}'+
+  '.jwbar em{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#d6336c;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}.jwbar button.on{background:#2c2a6b;border-color:#ffd43b}.jwbar button.on small{color:#ffe066}.jwbar button:disabled{opacity:.5}'+
+  '.jwhow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}.jwhow div{background:#f5f2ff;border-radius:14px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center}.jwhow i{width:44px;height:44px;display:block}.jwhow b{font-size:14px}.jwhow small{font-size:11px;color:var(--mute)}</style>')})();
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
