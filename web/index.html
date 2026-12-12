@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.25"</script>
+<script>window.APP_VERSION="7.26"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3709,7 +3709,7 @@ document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify
    발열: 타이머·반복 없음. 끌 때 칸이 바뀔 때만 다시 그림, 지울 때 0.45초 효과 한 번. 가만히 있으면 계산 0 ===== */
 let BGK=null;
 function bgRec(){const k=BG[hashStr('bg'+todayKey())%BG.length];return k}
-function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
+function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar','sd'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
 (function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 두뇌 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
 /* ---- 🧩 별 조각 놓기 ---- */
 const BP_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];
@@ -4039,7 +4039,61 @@ let MAINR=0;
     L.innerHTML='';L.appendChild(box);L.classList.add('grp')}catch(e){}return r}})();
 
 /* 7.25 (젠다): 두뇌 게임 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
-document.body.insertAdjacentHTML('beforeend','<style>#bgs,#bgp,#xw,#rv{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}#bgs>*,#bgp>*{flex-shrink:0}.card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}</style>');
+document.body.insertAdjacentHTML('beforeend','<style>#bgs,#bgp,#xw,#rv{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}#bgs>*,#bgp>*{flex-shrink:0}.card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}</style>');
+
+/* ===== 7.26 (젠다 12-12): 두뇌 게임 ⭐ 별 스도쿠 (논리). 9×9, 답이 하나뿐인 판(만들 때 확인), 쉬움·보통·어려움, 메모, 힌트 3번, 실수 표시.
+   발열: 판은 시작할 때 한 번 만듦(수십 ms), 누를 때만 다시 그림, 타이머 없음(시작·끝 시각만) ===== */
+let SD=null;
+function sdP(){P.sd=P.sd||{w:[0,0,0],b:[0,0,0]};return P.sd}
+function sdOk(g,i,v){const r=Math.floor(i/9),c=i%9,br=r-r%3,bc=c-c%3;for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v)return false;const y=br+Math.floor(k/3),x=bc+k%3;if(g[y*9+x]===v)return false}return true}
+function sdCount(g,lim){let n=0;const go=()=>{let bi=-1,bc=null;for(let i=0;i<81;i++)if(!g[i]){const c=[];for(let v=1;v<=9;v++)if(sdOk(g,i,v))c.push(v);if(!c.length)return;if(!bc||c.length<bc.length){bi=i;bc=c;if(c.length===1)break}}
+  if(bi<0){n++;return}for(const v of bc){g[bi]=v;go();g[bi]=0;if(n>=lim)return}};go();return n}
+function sdFull(){const g=Array(81).fill(0);const go=i=>{if(i===81)return true;for(const v of shuf([1,2,3,4,5,6,7,8,9]))if(sdOk(g,i,v)){g[i]=v;if(go(i+1))return true;g[i]=0}return false};go(0);return g}
+function sdMake(lv){const sol=sdFull(),g=sol.slice(),target=[40,32,26][lv];let giv=81;
+  for(const i of shuf([...Array(81).keys()])){if(giv<=target)break;const v=g[i];g[i]=0;if(sdCount(g.slice(),2)!==1)g[i]=v;else giv--}return{g,sol}}
+function sdOpen(){const p=sdP(),L=['쉬움','보통','어려움'];modal('<h2>⭐ 별 스도쿠</h2><p class="c">가로·세로·작은 3×3 칸에 <b>1~9가 한 번씩</b>.</p><div class="lb">'+L.map((n,i)=>'<button class="btn wide'+(i?'':' pri')+'" id="sdL'+i+'">'+['🌱','🌙','🌌'][i]+' '+n+(p.w[i]?' <small>('+p.w[i]+'판'+(p.b[i]?' · 최고 '+flTime(p.b[i]):'')+')</small>':'')+'</button>').join('')+'</div><div class="row"><button class="btn" id="byN">닫기</button></div>');
+  [0,1,2].forEach(i=>$('sdL'+i).onclick=()=>{closeModal();sdStart(i)});$('byN').onclick=closeModal}
+function sdStart(lv){lv=lv|0;const{g,sol}=sdMake(lv);SD={lv,g0:g.slice(),g,sol,m:Array(81).fill(0),sel:-1,memo:0,mis:0,hint:3,t0:Date.now(),done:0};P.sdLv=lv;
+  bgsScreen('⭐ 별 스도쿠 · '+['쉬움','보통','어려움'][lv],sdHow,()=>sdStart(SD.lv));
+  $('bgpB').innerHTML='<div class="sdhd"><span id="sdMis"></span><span id="sdLeft"></span></div><div class="sdg" id="sdG" style="background:'+SKY_BG+'"></div>'+
+    '<div class="sdtool"><button id="sdE">⌫ 지우기</button><button id="sdM">✏️ 메모</button><button id="sdH">💡 힌트</button></div><div class="sdpad" id="sdK">'+[1,2,3,4,5,6,7,8,9].map(v=>'<button data-v="'+v+'">'+v+'</button>').join('')+'</div>';
+  $('sdE').onclick=()=>sdPut(0);$('sdM').onclick=()=>{SD.memo^=1;sdDraw()};$('sdH').onclick=sdHint;$('sdK').querySelectorAll('button').forEach(b=>b.onclick=()=>sdPut(+b.dataset.v));
+  sdDraw();if(!P.sdHow){P.sdHow=1;save();sdHow()}}
+function sdDraw(){const G=$('sdG');if(!G)return;const s=SD.sel,sv=s>=0?SD.g[s]:0,rs=Math.floor(s/9),cs=s%9,bs=s>=0?Math.floor(rs/3)*3+Math.floor(cs/3):-1;
+  const cell=(v,i)=>{const r=Math.floor(i/9),c=i%9,b=Math.floor(r/3)*3+Math.floor(c/3);let cl='';if(SD.g0[i])cl+=' gv';else if(v&&v!==SD.sol[i])cl+=' bad';else if(v)cl+=' us';
+    if(i===s)cl+=' sel';else if(s>=0&&(r===rs||c===cs||b===bs))cl+=' rel';if(sv&&v===sv&&i!==s)cl+=' same';
+    const m=SD.m[i];return'<button data-i="'+i+'" class="'+cl+'">'+(v?v:m?'<span class="mm">'+[1,2,3,4,5,6,7,8,9].map(k=>'<i>'+(m&(1<<k)?k:'')+'</i>').join('')+'</span>':'')+'</button>'};
+  G.innerHTML=[0,1,2,3,4,5,6,7,8].map(B=>'<div class="sdb">'+[0,1,2,3,4,5,6,7,8].map(k=>{const i=(Math.floor(B/3)*3+Math.floor(k/3))*9+(B%3)*3+k%3;return cell(SD.g[i],i)}).join('')+'</div>').join('');
+  G.querySelectorAll('button').forEach(b=>b.onclick=()=>{SD.sel=+b.dataset.i;try{sTap()}catch(_){}sdDraw()});
+  const cnt={};SD.g.forEach((v,i)=>{if(v&&v===SD.sol[i])cnt[v]=(cnt[v]||0)+1});$('sdK').querySelectorAll('button').forEach(b=>b.classList.toggle('dn',cnt[b.dataset.v]===9));
+  $('sdM').classList.toggle('on',!!SD.memo);$('sdM').textContent='✏️ 메모 '+(SD.memo?'켬':'끔');$('sdH').textContent='💡 힌트 '+SD.hint;
+  $('sdMis').textContent='실수 '+SD.mis;$('sdLeft').textContent='남은 칸 '+SD.g.filter((v,i)=>v!==SD.sol[i]).length}
+function sdPut(v){if(SD.done)return;const i=SD.sel;if(i<0||SD.g0[i]){buzz(8);return}if(SD.g[i]&&SD.g[i]===SD.sol[i]&&v)return;
+  if(SD.memo&&v){if(SD.g[i])return;SD.m[i]^=(1<<v);sdDraw();return}
+  SD.g[i]=v;SD.m[i]=0;if(v){if(v!==SD.sol[i]){SD.mis++;buzz(40);try{sStep(1)}catch(_){}}else{try{sStep(2+v%6)}catch(_){}buzz(8);
+    const r=Math.floor(i/9),c=i%9;for(let k=0;k<9;k++){SD.m[r*9+k]&=~(1<<v);SD.m[k*9+c]&=~(1<<v);const y=r-r%3+Math.floor(k/3),x=c-c%3+k%3;SD.m[y*9+x]&=~(1<<v)}}}
+  sdDraw();sdCheck()}
+function sdHint(){if(SD.done||SD.hint<=0){if(!SD.hint)note('힌트를 다 썼어요');return}let i=SD.sel;if(i<0||SD.g[i]===SD.sol[i]){const e=SD.g.map((v,k)=>v!==SD.sol[k]?k:-1).filter(k=>k>=0);i=e[Math.floor(Math.random()*e.length)]}
+  if(i==null)return;SD.hint--;SD.sel=i;SD.g[i]=SD.sol[i];SD.m[i]=0;try{sStep(6)}catch(_){}sdDraw();sdCheck()}
+function sdCheck(){if(!SD.g.every((v,i)=>v===SD.sol[i]))return;SD.done=1;const ms=Date.now()-SD.t0,p=sdP(),L=SD.lv,nb=!p.b[L]||ms<p.b[L];p.w[L]++;if(nb)p.b[L]=ms;P.games=(P.games||0)+1;try{cmDay()}catch(_){}
+  stPend=stLine(stGive([2,3,4][L]));save();try{sBig()}catch(_){}BGON=1;
+  setTimeout(()=>{modal('<h2>⭐ 다 맞췄어요!</h2><p class="c mut" style="margin:0">별 스도쿠 · '+['쉬움','보통','어려움'][L]+'</p><div class="big">'+flTime(ms)+'</div><div class="kv"><span>실수 · 힌트</span><b>'+SD.mis+' · '+(3-SD.hint)+'</b><span>최고 기록</span><b>'+flTime(p.b[L])+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="sdA">새 판</button><button class="btn" id="sdZ">난이도 고르기</button></div>');
+    $('sdA').onclick=()=>{closeModal();sdStart(L)};$('sdZ').onclick=()=>{closeModal();sdOpen()};try{if(!$('bgMore')){$('ovc').querySelector('.row').insertAdjacentHTML('beforeend',bgBtn());bgBind()}}catch(e){}},400)}
+function sdHow(){modal('<h2>⭐ 별 스도쿠</h2><p style="font-size:15.5px;line-height:1.6">빈칸을 누르고 아래 숫자를 눌러요.<br><b>가로줄, 세로줄, 굵은 선 안의 3×3 칸</b>마다 1~9가 한 번씩만 들어가요.<br>✏️ 메모를 켜면 작은 후보 숫자를 적을 수 있어요. 틀린 숫자는 빨갛게 보여요. 💡 힌트는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.sdhd{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 6px 6px}'+
+  '.sdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;border-radius:18px 18px 18px 6px;width:min(100%,396px);box-sizing:border-box;margin:0 auto}'+
+  '.sdg button{aspect-ratio:1;min-width:0;border:0;padding:0;border-radius:6px;background:rgba(255,255,255,.09);color:#ffe066;font-family:var(--fd);font-size:20px;position:relative}.sdb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}'+
+  '.sdg button.gv{background:rgba(255,255,255,.88);color:#2e2245}.sdg button.rel{background:rgba(255,255,255,.18)}.sdg button.gv.rel{background:#e9e1ff}.sdg button.same{box-shadow:inset 0 0 0 2px #ffd43b}.sdg button.sel{background:#ffd43b;color:#5a3d00}.sdg button.bad{color:#ff8787}.sdg button.sel.bad{color:#c92a2a}'+
+  '.sdg .mm{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--fb,inherit);font-size:8.5px;line-height:1;color:#c5b8ff}.sdg .mm i{font-style:normal;display:flex;align-items:center;justify-content:center}'+
+  '.sdtool{display:flex;justify-content:center;gap:8px;margin:10px 0 6px}.sdtool button{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--fg)}.sdtool button.on{background:#2c2a6b;color:#ffe066;border-color:#2c2a6b}'+
+  '.sdpad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;width:min(100%,396px);margin:0 auto}.sdpad button{border:0;border-radius:12px 12px 12px 4px;background:#fff9db;color:#5a3d00;font-family:var(--fd);font-size:22px;padding:10px 0;min-width:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}.sdpad button.dn{opacity:.25}</style>');
+  const lg=BR_A.find(a=>a[0]==='log');if(lg&&!lg[3].includes('sd'))lg[3].push('sd');
+  BG.push(['sd','⭐','별 스도쿠','가로·세로·3×3에 1~9 한 번씩','#f59f00',()=>sdOpen(),()=>{const w=sdP().w,n=w[0]+w[1]+w[2];return n?n+'판':''}]);
+  MODES.push(['sd','⭐','별 스도쿠','#f59f00',()=>bgPlay('sd'),()=>{const w=sdP().w,n=w[0]+w[1]+w[2];return n?n+'판':'쉬움·보통·어려움'}]);
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='sd'&&SD)return 55+SD.lv*15-SD.mis*5-(3-SD.hint)*6;return _bs(g)};
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='sd'){BGON=1;BGK='sd';try{sTap()}catch(_){}return sdOpen()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  ACH.push(['sd1','⭐','첫 스도쿠','별 스도쿠 1판',1,()=>{const w=sdP().w;return w[0]+w[1]+w[2]},10],['sd3','⭐','어려운 스도쿠','별 스도쿠 어려움 1판',1,()=>sdP().w[2],30]);
+})();
 </script>
 
 </body></html>
