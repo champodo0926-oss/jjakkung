@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.44"</script>
+<script>window.APP_VERSION="7.45"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5076,6 +5076,61 @@ function tsStuck(){if(!TS||TS.done||tsAny()||TS.g.every(v=>!v))return;try{sStep(
     $('tsAd').onclick=()=>{if(free){closeModal();tsRevive();return}rewarded('tsrevive',ok=>{closeModal();if(ok)tsRevive();else{note('광고를 불러오지 못했어요');tsFail()}})};$('tsNo').onclick=()=>{closeModal();tsFail()};return}
   tsFail()}
 function tsFail(){if(!TS)return;TS.done=1;bgLose('😢 또 막혔어요',TS.lv+'단계 · 새 판으로 다시 해 봐요',()=>tsStart())}
+/* ===== 7.45 (젠다 12-12): ✨ 열 모아 별 = 한 줄 긋기 방식. 흰 판에 숫자, 가로·세로·대각선으로 그어 목표 합이 되는 줄 K개 찾기.
+   찾은 줄은 색 띠로 남음. 판마다 목표 줄을 미리 심어 두어 항상 다 찾을 수 있음(막힘 없음 → 광고 되살리기 필요 없음).
+   발열: 타이머 없음, 손가락 움직일 때만 띠 1개 다시 그림. ===== */
+const TS_LINE=true;let LW=null;
+const LW_BC=['#ffd43b','#74c0fc','#ff8fab','#8ce99a','#b197fc','#ffa94d','#63e6be','#e599f7'];
+function lwCfg(lv){const N=lv<=3?5:lv<=8?6:lv<=15?7:8,T=lv<=5?10:lv<=12?15:lv<=20?20:[20,25,18,30,22,27][lv%6],minL=lv<=3?2:lv<=15?3:4,K=Math.min(8,3+Math.floor(lv/5));return{N,T,minL,K}}
+const LW_D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+function lwSplit(T,L){for(let t=0;t<60;t++){const a=[];let s=T,ok=true;for(let i=0;i<L-1;i++){const rest=L-1-i,hi=Math.min(9,s-rest),lo=Math.max(1,s-9*rest);if(hi<lo){ok=false;break}const v=lo+Math.floor(Math.random()*(hi-lo+1));a.push(v);s-=v}if(ok&&s>=1&&s<=9){a.push(s);return a}}return null}
+function lwCells(r,c,d,L){const o=[];for(let k=0;k<L;k++)o.push((r+d[0]*k)*LW.N+(c+d[1]*k));return o}
+function lwSum(cs){return cs.reduce((a,i)=>a+LW.g[i],0)}
+function lwKey(cs){const a=cs[0],b=cs[cs.length-1];return Math.min(a,b)+'-'+Math.max(a,b)}
+function lwAll(){const N=LW.N,o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const d of LW_D.slice(0,4)){let s=0;const cs=[];for(let k=0;;k++){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=N||cc<0||cc>=N)break;const i=rr*N+cc;cs.push(i);s+=LW.g[i];if(s>LW.T)break;if(s===LW.T&&cs.length>=LW.minL)o.push(cs.slice())}}return o}
+function lwMake(lv){const c=lwCfg(lv),N=c.N;LW={lv,N,T:c.T,minL:c.minL,K:c.K,g:Array(N*N).fill(0),found:[],hint:3,t0:Date.now(),done:0,plant:[]};
+  const lmin=Math.max(c.minL,Math.ceil(c.T/9)),lmax=Math.min(N,c.T,c.minL+2);const used=new Set();
+  for(let k=0;k<c.K;k++){for(let t=0;t<300;t++){const L=lmin+Math.floor(Math.random()*(lmax-lmin+1)),d=LW_D[Math.floor(Math.random()*8)],r=Math.floor(Math.random()*N),cc=Math.floor(Math.random()*N),er=r+d[0]*(L-1),ec=cc+d[1]*(L-1);
+    if(er<0||er>=N||ec<0||ec>=N)continue;const cs=lwCells(r,cc,d,L);if(cs.some(i=>used.has(i)))continue;const v=lwSplit(c.T,L);if(!v)continue;cs.forEach((i,j)=>{LW.g[i]=v[j];used.add(i)});LW.plant.push(cs);break}}
+  for(let i=0;i<N*N;i++)if(!LW.g[i])LW.g[i]=1+Math.floor(Math.random()*9);
+  LW.K=Math.min(LW.K,lwAll().length);return LW}
+function lwStart(){const p=tnP();p.lv=p.lv||1;lwMake(p.lv);const lv=LW.lv;
+  bgsScreen('✨ 열 모아 별 · '+lv+'단계',lwHow,()=>lwStart());
+  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig" data-t="'+LW.T+'"></span><span class="tsleft" id="lwN"></span></div><p class="c mut" style="margin:0 0 8px;font-size:13px">숫자 <b>'+LW.minL+'개 이상</b> · 가로·세로·대각선으로 그어요</p><div class="lwb" id="lwB"><div class="lwg" id="lwG"></div><svg class="lws" id="lwS"></svg></div><div class="hfbt"><button class="btn" id="lwH">💡 힌트 3</button></div>';
+  const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-20,top=$('lwB').getBoundingClientRect().top,H=window.innerHeight-top-90;LW.cs=Math.max(32,Math.min(58,Math.floor(Math.min(W/LW.N,H/LW.N))));
+  const G=$('lwG');G.style.gridTemplateColumns='repeat('+LW.N+','+LW.cs+'px)';G.style.gridAutoRows=LW.cs+'px';G.style.fontSize=Math.round(LW.cs*.5)+'px';G.innerHTML=LW.g.map(v=>'<span>'+v+'</span>').join('');
+  const S=$('lwS'),wh=LW.cs*LW.N;S.setAttribute('viewBox','0 0 '+wh+' '+wh);S.style.width=S.style.height=wh+'px';
+  G.onpointerdown=lwDown;G.onpointermove=lwMove;G.onpointerup=G.onpointercancel=lwUp;$('lwH').onclick=lwHint;lwDraw();if(!P.lwHow){P.lwHow=1;P.tsHow=1;save();lwHow()}}
+function lwBand(cs,col,cls){const N=LW.N,u=LW.cs,a=cs[0],b=cs[cs.length-1],x1=(a%N+.5)*u,y1=(Math.floor(a/N)+.5)*u,x2=(b%N+.5)*u,y2=(Math.floor(b/N)+.5)*u;
+  return'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+(u*.74).toFixed(1)+'" stroke-linecap="round"'+(cls?' class="'+cls+'"':'')+'/>'}
+function lwDraw(){$('lwS').innerHTML=LW.found.map((cs,k)=>lwBand(cs,LW_BC[k%LW_BC.length])).join('')+'<g id="lwCur"></g>';
+  $('lwN').innerHTML='<span class="lwst">'+Array.from({length:LW.K},(_,k)=>'<i'+(k<LW.found.length?' class="on"':'')+'>★</i>').join('')+'</span><small>'+LW.found.length+'/'+LW.K+'</small>';
+  const h=$('lwH');h.textContent='💡 힌트 '+LW.hint;h.disabled=!LW.hint||LW.done}
+function lwCell(e){const R=$('lwG').getBoundingClientRect(),u=LW.cs;return[Math.floor((e.clientY-R.top)/u),Math.floor((e.clientX-R.left)/u)]}
+function lwDown(e){if(!LW||LW.done)return;const[r,c]=lwCell(e);if(r<0||c<0||r>=LW.N||c>=LW.N)return;e.preventDefault();try{$('lwG').setPointerCapture(e.pointerId)}catch(_){}LW.sel={r,c,cs:[r*LW.N+c]};lwShow();try{sTap()}catch(_){}}
+function lwMove(e){if(!LW||!LW.sel)return;const[r,c]=lwCell(e),s=LW.sel,dr=r-s.r,dc=c-s.c;let cs;
+  if(!dr&&!dc)cs=[s.r*LW.N+s.c];else{const ang=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),d=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]][(ang+8)%8];let L=Math.max(Math.abs(dr),Math.abs(dc))+1;
+    while(L>1){const er=s.r+d[0]*(L-1),ec=s.c+d[1]*(L-1);if(er>=0&&er<LW.N&&ec>=0&&ec<LW.N)break;L--}cs=lwCells(s.r,s.c,d,L)}
+  if(cs.join()===s.cs.join())return;s.cs=cs;lwShow();try{sStep(Math.min(8,cs.length))}catch(_){}}
+function lwShow(){const cs=LW.sel.cs,s=lwSum(cs);$('lwCur').innerHTML=lwBand(cs,s===LW.T?'#69db7c':s>LW.T?'#ff8787':'#ffe066');const t=$('tnSum');t.textContent=s;t.className='tsbig on'+(s===LW.T?' ok':s>LW.T?' over':'')}
+function lwUp(){if(!LW||!LW.sel)return;const cs=LW.sel.cs,s=lwSum(cs);LW.sel=null;const t=$('tnSum');t.textContent='';t.className='tsbig';
+  if(cs.length<2){$('lwCur').innerHTML='';return}
+  if(s!==LW.T||cs.length<LW.minL){$('lwCur').innerHTML=lwBand(cs,'#ff8787','lwbad');buzz(20);if(s===LW.T)note('숫자를 '+LW.minL+'개 이상 이어야 해요');setTimeout(()=>{const g=$('lwCur');if(g)g.innerHTML=''},380);return}
+  const k=lwKey(cs);if(LW.found.some(f=>lwKey(f)===k)){note('이미 찾은 줄이에요');$('lwCur').innerHTML='';return}
+  LW.found.push(cs);try{sStep(8)}catch(_){}buzz(15);lwDraw();
+  if(LW.found.length>=LW.K){LW.done=1;const p=tnP(),lv=LW.lv;p.lv++;p.ln=(p.ln||0)+1;const sec=Math.round((Date.now()-LW.t0)/1000);try{sBig()}catch(_){}lwDraw();setTimeout(()=>bgLvWin('✨ 줄을 다 찾았어요!',lv+'단계 · '+(sec>=60?Math.floor(sec/60)+'분 ':'')+sec%60+'초',lv%5?1:3,lwStart),350)}
+  else toast(['좋아요!','멋져요!','반짝!','잘했어요!'][LW.found.length%4],'#f59f00',LW.found.length+'/'+LW.K,1)}
+function lwHint(){if(!LW||LW.done||!LW.hint)return;const fk=new Set(LW.found.map(lwKey));const c=LW.plant.find(cs=>!fk.has(lwKey(cs)))||lwAll().find(cs=>!fk.has(lwKey(cs)));if(!c)return;LW.hint--;
+  $('lwCur').innerHTML=lwBand(c,'#69db7c','lwhn');try{sTap()}catch(_){}lwDraw();setTimeout(()=>{const g=$('lwCur');if(g&&!LW.sel)g.innerHTML=''},1400)}
+function lwHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">숫자 위를 손가락으로 <b>한 줄로 그어요</b>. 가로·세로·대각선 모두 돼요.<br>그은 숫자를 더해서 <b style="color:var(--num)">목표 합</b>이 되면 그 줄에 색 띠가 남아요.<br><br>위에 보이는 <b>★ 개수</b>만큼 줄을 찾으면 다음 단계! 시간제한은 없어요. 단계가 오르면 판이 커지고, 목표 합과 이어야 하는 숫자 개수가 늘어요.<br>모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.lwb{position:relative;margin:0 auto;width:max-content;padding:8px;background:#fff;border-radius:18px;border:2px solid #e3dcff;box-shadow:0 3px 0 rgba(95,86,176,.18);touch-action:none}'+
+  '.lwg{display:grid;position:relative;z-index:2;font-family:var(--fd);color:#2a2343;user-select:none}.lwg span{display:flex;align-items:center;justify-content:center}.lws{position:absolute;left:8px;top:8px;z-index:1;pointer-events:none}.lws line{opacity:.55}.lws .lwbad{opacity:.5}.lws .lwhn{opacity:.6}'+
+  '.lwst{display:block;letter-spacing:1px;font-size:15px;color:#d8d2f0;line-height:1}.lwst i{font-style:normal}.lwst i.on{color:#f5b300}#lwN{display:flex;flex-direction:column;align-items:flex-end;gap:2px}#lwN small{font-size:12px;color:var(--mute)}</style>');
+  const _ts=tnStart;tnStart=function(){return TS_LINE?lwStart():_ts()};
+  for(const b of BG)if(b[0]==='tn')b[3]='숫자를 한 줄로 그어 목표 합 찾기';
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TS_LINE&&LW)return 50+Math.min(45,LW.lv*1.5)-(3-LW.hint)*6;return _bs(g)};
+  const _gh=goHome;goHome=function(){LW=null;return _gh.apply(this,arguments)}})();
+
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
