@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.42"</script>
+<script>window.APP_VERSION="7.43"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -4849,10 +4849,10 @@ function tsMake(lv){const{C,R,mx}=tsCfg(lv);TST=tsTgt(lv);const kmin=Math.max(2,
       const v=tsSplit(pick.length);if(!v){fails++;continue}pick.forEach((i,j)=>g[i]=v[j]);groups.push({cells:pick,r:[r1,r1+h-1,c1,c1+w-1]});fails=0}
     const fill=g.filter(x=>x).length/(R*C);if(!best||fill>best.fill)best={g,groups:groups.reverse(),fill,C,R};if(fill>.86)break}
   return best}
-function tsHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">목표 합</b>(처음엔 10)이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>단계가 오르면 목표 합이 15, 20…으로 바뀌어요. 화면 가운데에 이번 목표가 보여요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 순서를 잘못 골라 막히면 ↶ 되돌리기, 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function tsHow(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;line-height:1.6">손가락으로 <b>네모를 그려</b> 숫자를 묶어요. 묶은 숫자를 더해서 <b style="color:var(--num)">목표 합</b>(처음엔 10)이 되면 별이 되어 사라져요. (빈칸은 0)<br><br>판의 숫자를 <b>모두 비우면</b> 다음 단계! 시간제한은 없어요.<br>단계가 오르면 목표 합이 15, 20…으로 바뀌어요. 화면 가운데에 이번 목표가 보여요.<br>모든 판은 다 비울 수 있게 만들어져 있어요. 더 묶을 곳이 없으면 <b>광고를 보고 한 번 되살릴 수</b> 있어요. 또 막히면 실패! 모르겠으면 💡 힌트.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 function tsStart(){const p=tnP();p.lv=p.lv||1;const lv=p.lv,m=tsMake(lv);TS=Object.assign(m,{lv,h:[],hint:3,sel:null,t0:Date.now(),done:0,moves:0});
   bgsScreen('✨ 열 모아 별 · '+lv+'단계',tsHow,()=>tsStart());
-  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig" data-t="'+TST+'"></span><span class="tsleft">남은 별 <b id="tsN">0</b></span></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="hfbt"><button class="btn" id="tsU">↶ 되돌리기</button><button class="btn" id="tsH">💡 힌트 3</button></div>';
+  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계</span><span id="tnSum" class="tsbig" data-t="'+TST+'"></span><span class="tsleft">남은 별 <b id="tsN">0</b></span></div><div class="tnbd" id="tnBd" style="background:'+SKY_BG+'"><div class="tng" id="tnG"></div><i class="tnsel" id="tnSel" hidden></i></div><div class="hfbt"><button class="btn" id="tsU" hidden>↶ 되돌리기</button><button class="btn" id="tsH">💡 힌트 3</button></div>';
   const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-16,top=$('tnBd').getBoundingClientRect().top,H=window.innerHeight-top-90;
   TS.cs=Math.max(30,Math.min(56,Math.floor(Math.min(W/TS.C,H/TS.R))));const G=$('tnG');G.style.gridTemplateColumns='repeat('+TS.C+','+TS.cs+'px)';G.style.gridAutoRows=TS.cs+'px';G.style.fontSize=Math.round(TS.cs*.48)+'px';
   G.onpointerdown=tsDown;G.onpointermove=tsMove;G.onpointerup=G.onpointercancel=tsUp;$('tsU').onclick=tsUndo;$('tsH').onclick=tsHint;tsDraw();if(!P.tsHow){P.tsHow=1;save();tsHow()}else if(lv>1&&tsTgt(lv)!==tsTgt(lv-1))setTimeout(()=>note('이번 단계 목표는 합 '+TST+'!'),300)}
@@ -4868,7 +4868,7 @@ function tsAny(){const C=TS.C;for(let a=0;a<TS.R;a++)for(let b=a;b<TS.R;b++)for(
 function tsClear(a,b,c,d){const G=$('tnG');let n=0;TS.h.push(TS.g.slice());if(TS.h.length>60)TS.h.shift();for(let r=a;r<=b;r++)for(let k=c;k<=d;k++){const i=r*TS.C+k;if(!TS.g[i])continue;TS.g[i]=0;n++;const e=G.children[i];e.className='pop';e.textContent=''}
   TS.moves++;$('tsN').textContent=TS.g.filter(v=>v).length;$('tsU').disabled=false;try{sStep(Math.min(8,1+n))}catch(_){}buzz(n>2?18:10);
   if(TS.g.every(v=>!v)){TS.done=1;const p=tnP();p.lv++;p.ln=(p.ln||0)+1;const sec=Math.round((Date.now()-TS.t0)/1000);setTimeout(()=>bgLvWin('✨ 판을 다 비웠어요!',TS.lv+'단계 · '+(sec>=60?Math.floor(sec/60)+'분 ':'')+sec%60+'초',TS.lv%5?1:3,tsStart),300);return}
-  if(!tsAny())setTimeout(()=>{if(TS&&!TS.done)note('막혔어요! ↶ 되돌리기로 다른 순서를 찾아봐요')},420)}
+  if(!tsAny())setTimeout(tsStuck,420)}
 function tsUp(){if(!TS||!TS.sel)return;const[a,b,c,d]=tsRect(),[s,n]=tsSumR(a,b,c,d);TS.sel=null;$('tnSel').hidden=true;$('tnSum').textContent='';$('tnSum').className='tsbig';if(s!==TST||!n||TS.done)return;tsClear(a,b,c,d)}
 function tsUndo(){if(!TS||TS.done||!TS.h.length)return;TS.g=TS.h.pop();try{sTap()}catch(_){}tsDraw()}
 /* 힌트: 지금 판에서 끝까지 비울 수 있는 첫 묶음을 찾아 반짝 (못 찾으면 되돌리기 안내) */
@@ -4880,7 +4880,7 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
   /* 만든 순서 그대로 아직 남아 있으면 그 묶음부터 */
   let q=null;for(const gp of TS.groups){if(gp.cells.every(i=>TS.g[i])){const[a,b,c,d]=gp.r;const[s,n]=tsSumR(a,b,c,d);if(s===TST&&n===gp.cells.length){q=gp.r;break}}if(gp.cells.some(i=>TS.g[i]))break}
   if(!q){const sol=tsSolve(TS.g.slice());q=sol&&sol[0]}
-  if(!q){note('이대로는 다 못 비워요. ↶ 되돌리기를 눌러 봐요');return}
+  if(!q){note('이대로는 다 못 비워요. 묶을 곳이 없어지면 한 번 되살릴 수 있어요');return}
   TS.hint--;const[a,b,c,d]=q,el=$('tnSel'),cs=TS.cs;el.hidden=false;el.className='tnsel ok';el.style.transform='translate('+(c*cs+8)+'px,'+(a*cs+8)+'px)';el.style.width=(d-c+1)*cs+'px';el.style.height=(b-a+1)*cs+'px';
   setTimeout(()=>{if(TS&&!TS.sel)$('tnSel').hidden=true},1300);try{sTap()}catch(_){}tsDraw()}
 (function(){const _ts=tnStart;tnStart=function(){return TN_STAGE?tsStart():_ts()};
@@ -5067,6 +5067,15 @@ function jwHow(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15.5px;li
   ACH.push(['jw1','💎','첫 보석','별빛 보석 1단계',1,()=>jwP().n,5],['jw2','💎','보석 왕관','별빛 보석 20단계',20,()=>jwP().n,30]);
 })();
 
+
+/* 7.43 (젠다): 열 모아 별 막힘 = 더 묶을 곳 없음(tsAny 없음). 1번째: 광고 보고 되살리기(다 비울 수 있는 때로 되돌림, 광고 제거 구매자는 무료) · 2번째: 실패 → 같은 단계 새 판 */
+function tsRevive(){if(!TS)return;let g=null;for(let k=TS.h.length-1;k>=0;k--){tsSolve.m=new Map();tsSolve.cnt=0;if(tsSolve(TS.h[k].slice())){g=TS.h[k];TS.h.length=k;break}}if(!g){g=TS.h[0]||TS.g;TS.h.length=0}
+  TS.g=g.slice();TS.rv=1;tsDraw();note('다시 할 수 있는 때로 되돌렸어요! 이번이 마지막 기회예요')}
+function tsStuck(){if(!TS||TS.done||tsAny()||TS.g.every(v=>!v))return;try{sStep(1)}catch(_){}buzz(40);
+  if(!TS.rv){const free=adsRemoved();modal('<h2>✨ 더 묶을 곳이 없어요</h2><p class="c">'+(free?'한 번 더 기회가 있어요.':'광고를 보면 한 번 더 할 수 있어요.')+'<br>다 비울 수 있었던 때로 되돌려 드려요.</p><div class="row"><button class="btn pri" id="tsAd">'+(free?'↺ 한 번 더':'▶ 광고 보고 한 번 더')+'</button><button class="btn" id="tsNo">그만하기</button></div>');
+    $('tsAd').onclick=()=>{if(free){closeModal();tsRevive();return}rewarded('tsrevive',ok=>{closeModal();if(ok)tsRevive();else{note('광고를 불러오지 못했어요');tsFail()}})};$('tsNo').onclick=()=>{closeModal();tsFail()};return}
+  tsFail()}
+function tsFail(){if(!TS)return;TS.done=1;bgLose('😢 또 막혔어요',TS.lv+'단계 · 새 판으로 다시 해 봐요',()=>tsStart())}
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
