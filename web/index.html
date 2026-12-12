@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.43"</script>
+<script>window.APP_VERSION="7.44"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5079,6 +5079,18 @@ function tsFail(){if(!TS)return;TS.done=1;bgLose('😢 또 막혔어요',TS.lv+'
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
-.tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style>
+.tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style><style>/* 7.44 (젠다): 별 스도쿠 흰 바탕 */
+#bgpB .sdg{background:#5f56b0!important;gap:3px!important;padding:3px!important;border-radius:14px!important;box-shadow:0 2px 0 rgba(60,50,120,.25)}
+#bgpB .sdg .sdb{background:#d8d2f0;gap:1px;padding:0;border-radius:0;box-shadow:none;overflow:hidden}
+#bgpB .sdg .sdb:nth-child(1){border-radius:11px 0 0 0}#bgpB .sdg .sdb:nth-child(3){border-radius:0 11px 0 0}#bgpB .sdg .sdb:nth-child(7){border-radius:0 0 0 11px}#bgpB .sdg .sdb:nth-child(9){border-radius:0 0 11px 0}
+#bgpB .sdg button{border-radius:0;background:#fff;color:#3b5bdb;font-size:21px;box-shadow:none}
+#bgpB .sdg button.gv{background:#fff;color:#2a2343}
+#bgpB .sdg button.us{background:#fff;color:#3b5bdb}
+#bgpB .sdg button.rel{background:#f1eeff}
+#bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
+#bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
+#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
+#bgpB .sdg button.sel.bad{color:#c92a2a}
+#bgpB .sdg .mm{color:#8a80b8}</style>
 
 </body></html>
