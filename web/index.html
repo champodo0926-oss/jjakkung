@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.77"</script>
+<script>window.APP_VERSION="7.78"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6917,6 +6917,44 @@ dsMap=(function(prev){return function(sel){prev(sel);const n=$('bgpB')&&$('bgpB'
   const _n=note;note=function(t){if(typeof t==='string')t=t.replace('되돌리기도 써 보세요','✕ 지우기로 짝꿍을 지워 보세요');return _n.apply(this,arguments.length>1?[t].concat([].slice.call(arguments,1)):[t])};
   const _hw=bjHow;bjHow=function(){_hw.apply(this,arguments);const m=document.querySelector('.ov.on p, .ov p');document.querySelectorAll('.ov p').forEach(p=>{p.innerHTML=p.innerHTML.replace('되돌리기 3번','✕ 지우기 3번 (마지막 짝꿍을 지워요)')})};
   $('bjU')&&($('bjU').textContent='✕ 지우기 3');
+})();
+
+/* ===== 7.78 (젠다 12-13 "지우기 버튼, 별 느낌, 인기 있는 디자인으로 심플하게"): 십자 셈 새 옷.
+   밝은 종이 판 위에 식 칸이 딱 붙은 격자(식 줄이 한눈에), 숫자 칸 흰 타일 · 기호 칸 연보라 · 빈칸은 ☆ 자리.
+   넣은 숫자는 금빛 별 타일, 맞힌 식은 금빛으로 바뀌고 식 끝에 ★. 숫자 조각도 금빛 별 조각. ✕ 지우기 = 고른 칸(없으면 마지막에 넣은 칸)의 숫자 빼기.
+   발열: 움직이는 효과 없음(누를 때만 다시 그림). */
+(function(){
+  const X='html body #xw ';
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+  X+'#xwB{background:#fffdf7!important;border:2px solid #e9dfc4!important;border-radius:20px!important;box-shadow:0 4px 0 #e6dcc2!important;box-sizing:content-box!important;padding:6px!important}'+
+  X+'#xwB .xc{border-radius:8px!important;font-weight:700!important;box-shadow:none!important;line-height:1}'+
+  X+'#xwB .xc.n{background:#ffffff!important;color:#2b2350!important;box-shadow:inset 0 0 0 1.5px #ddd6f3,0 2px 0 #ddd6f3!important}'+
+  X+'#xwB .xc.o,'+X+'#xwB .xc[class~="="]{background:#efeaff!important;color:#6a5acd!important;box-shadow:none!important}'+
+  X+'#xwB .xc.bl{background:#fbf8ff!important;color:#c9bff0!important;box-shadow:inset 0 0 0 2px #cfc5f2!important;border:0!important}'+
+  X+'#xwB .xc.bl:not(.fill)::before{content:"☆";color:#d7cdf7;font-size:.9em}'+
+  X+'#xwB .xc.bl.fill{background:linear-gradient(180deg,#fff3c4,#ffd85c)!important;color:#7a4b00!important;box-shadow:inset 0 0 0 1.5px #f0b90b,0 2px 0 #d89a00!important}'+
+  X+'#xwB .xc.sel{box-shadow:inset 0 0 0 3px #f59f00,0 0 0 2px #ffe8a3!important}'+
+  X+'#xwB .xc.good.n,'+X+'#xwB .xc.good.bl.fill{background:linear-gradient(180deg,#fff8dc,#ffe9a0)!important;color:#7a4b00!important;box-shadow:inset 0 0 0 1.5px #f2c94c!important}'+
+  X+'#xwB .xc.good.o,'+X+'#xwB .xc.good[class~="="]{background:#fff4cc!important;color:#c98a00!important}'+
+  X+'#xwB .xc.bad{background:#ffe3e3!important;color:#e03131!important;box-shadow:inset 0 0 0 2px #ffa8a8!important}'+
+  X+'#xwB .xst{position:absolute;font-size:13px;line-height:1;color:#f5b300;pointer-events:none;text-shadow:0 1px 0 #c98a00}'+
+  X+'#xwPool{background:#fff!important;border:1.5px solid #e9dfc4!important;border-radius:18px!important}'+
+  X+'#xwPool .xt{background:linear-gradient(180deg,#fff6d1,#ffd85c)!important;border:0!important;box-shadow:0 3px 0 #d89a00!important;color:#6b4200!important;border-radius:12px!important;font-weight:800!important}'+
+  X+'#xwPool .xt.used{opacity:.18!important}'+
+  X+'#xwLv{background:#fff8e1!important;border-color:#f2d27a!important;color:#8a5a00!important;font-weight:700}'+
+  X+'#xwE::first-letter{color:#e03131}</style>');
+  const row=$('xwH')&&$('xwH').parentNode;if(row&&!$('xwE')){row.insertAdjacentHTML('afterbegin','<button class="btn" id="xwE">✕ 지우기</button>');row.style.display='flex';row.style.gap='8px';row.style.justifyContent='center'}
+  function xwErase(){if(!XQ||XQ.done)return;let k=XQ.sel;if(k==null||XQ.f[k]==null){let best=-1,bk=null;for(const b of XQ.blank){const i=XQ.f[b];if(i!=null&&(XQ.fo&&XQ.fo[b]||0)>best){best=XQ.fo&&XQ.fo[b]||0;bk=b}}k=bk}
+    if(k==null){note('지울 숫자가 없어요');return}xwTake(k);XQ.sel=k;try{sTap()}catch(_){}xwDraw()}
+  if($('xwE'))$('xwE').onclick=xwErase;
+  const _pu=xwPut;xwPut=function(i){if(XQ){XQ.fo=XQ.fo||{};XQ.fn=(XQ.fn||0)+1;let k=XQ.sel;if(k==null||!XQ.blank.includes(k))k=XQ.blank.find(x=>XQ.f[x]==null);if(k!=null)XQ.fo[k]=XQ.fn}return _pu.apply(this,arguments)};
+  const _dr=xwDraw;xwDraw=function(){_dr.apply(this,arguments);if(!XQ)return;const bd=$('xwB');if(!bd)return;
+    const n=XQ.eqs.length,ok=XQ.eqs.filter(e=>xwEqState(e)>0);
+    ok.forEach(e=>{const last=bd.querySelector('[data-k="'+e.ks[e.ks.length-1]+'"]');if(!last)return;const L=parseFloat(last.style.left),T=parseFloat(last.style.top),W=parseFloat(last.style.width);
+      last.insertAdjacentHTML('afterend','<i class="xst" style="left:'+(L+W-11)+'px;top:'+(T-5)+'px">★</i>')});
+    const lv=$('xwLv');if(lv&&!/★/.test(lv.textContent))lv.textContent+=' · ★ '+ok.length+'/'+n;
+    const e=$('xwE');if(e)e.disabled=XQ.done||!XQ.blank.some(k=>XQ.f[k]!=null)};
+  const _hw=xwHow;xwHow=function(){_hw.apply(this,arguments);document.querySelectorAll('.ov p').forEach(p=>{p.innerHTML=p.innerHTML.replace('넣은 칸을 다시 누르면 조각이 돌아가요.','넣은 칸을 다시 누르거나 <b>✕ 지우기</b>를 누르면 조각이 돌아가요.').replace('식이 틀리면 빨갛게, 맞으면 초록으로 보여요.','식이 틀리면 빨갛게, 맞으면 <b style="color:#e0a000">금빛 ★</b>으로 바뀌어요.')})};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
