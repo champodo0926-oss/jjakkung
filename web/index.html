@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.79"</script>
+<script>window.APP_VERSION="7.80"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6706,7 +6706,7 @@ function dsDraw(first){if(!DS||!$('dsB'))return;const N=DS.N,u=DS.cs,B=$('dsB');
   {const bb=DS.g.indexOf(0),nb=DS.done||DS.tool?[]:dsNb(N,bb).filter(j=>!dsIced(j));B.querySelectorAll('.dst').forEach(e=>{e.classList.remove('mv','wp');e.removeAttribute('data-a')});nb.forEach(j=>{const e=B.querySelector('.dst[data-t="'+DS.g[j]+'"]');if(!e)return;const w=dsWrap(N,j,bb),rj=Math.floor(j/N),cj=j%N,rb=Math.floor(bb/N),cb=bb%N;let d=rj===rb?(cb===(cj+1)%N?'→':'←'):(rb===(rj+1)%N?'↓':'↑');e.classList.add('mv');if(w)e.classList.add('wp');e.dataset.a=(w?'🌀':'')+d})}
   $('dsWh').classList.toggle('sel',DS.tool==='rot'&&!DS.done);
   if(first)B.querySelectorAll('.dst').forEach(e=>{e.style.transition='none';void e.offsetWidth;e.style.transition=''});
-  $('dsT1').innerHTML=N+'×'+N+' 포탈 그리드 · 이동 횟수 <em'+(DS.lim-DS.mv<=3?' class="lo"':'')+'>'+DS.mv+' / '+DS.lim+'</em>';
+  $('dsT1').innerHTML=N+'×'+N+' 포탈 그리드 · 이동 <em'+(DS.mv>DS.lim?' class="lo"':'')+'>'+DS.mv+'</em> <small style="opacity:.8;font-weight:700">'+(DS.mv<=DS.lim?'· '+DS.lim+' 이내 ★★★':DS.mv<=Math.ceil(DS.lim*1.5)?'· '+Math.ceil(DS.lim*1.5)+' 이내 ★★':'· ★')+'</small>';
   $('dsT2').innerHTML='차원 에너지: <em>'+DS.en+'%</em> ⚡'+(DS.ice.size?' · 얼음 ❄️':'')+(DS.mag.size?' · 자석 🧲':'')+(Object.keys(DS.lk).length?' · 속박 🔗':'')+(!DS.ice.size&&!DS.mag.size&&!Object.keys(DS.lk).length&&!DS.boss?' · 포탈 연결됨 🌀':'')+(DS.boss&&!DS.done?' · <b class="dsfz">보스 행동까지 '+DS.bnext+'턴 '+dsBossI(DS.c).ic+'</b>':'');
   const tip={pin:'📌 고정할 타일을 눌러요 · 기어 회전 때 그 타일만 제자리',rot:DS.N%2?'🔄 돌릴 2×2의 왼쪽 위 칸을 눌러요 (웜홀도 돼요)':'🔄 2×2의 왼쪽 위 칸을 눌러요 · 4×4는 웜홀이나 📌이 들어간 곳만',thaw:'🔥 녹일 얼음 타일을 눌러요',swap:'🌀 웜홀과 자리를 바꿀 타일을 눌러요'}[DS.tool];
   $('dsTip').textContent=tip||'포탈을 통과하면 반대편으로 타일이 즉시 워프해요!';$('dsTip').classList.toggle('on',!!tip);
@@ -6739,7 +6739,8 @@ function dsAfter(){const N=DS.N;
     const sh=Math.max(0,Math.round(500*dsMis()/Math.max(1,DS.mis0))-DS.bdmg);if(DS.lsh!=null&&sh<DS.lsh)dsFx('보스 방어막 파괴 중!<small>(−'+(DS.lsh-sh)+' DMG)</small>','#fca5a5');DS.lsh=sh}
   dsDraw();
   if(DS.g.every((v,i)=>v?i===v-1:i===N*N-1))return dsWin();
-  if(DS.mv>=DS.lim)dsOut()}
+  /* 7.80 (젠다 12-13): 이동 횟수 제한 없음 · 넘겨도 계속, 별로만 평가 */
+  if(DS.mv===DS.lim+1)note('목표 이동을 넘겼어요 · 계속 풀 수 있어요 (★2)');else if(DS.mv===Math.ceil(DS.lim*1.5)+1)note('끝까지 풀면 ★1이에요 · 천천히 해 봐요')}
 function dsUseTool(i){const N=DS.N,t=DS.tool,cost=dsCost(t);
   if(t==='thaw'){if(!dsIced(i))return note('얼음·속박 타일을 눌러 주세요');DS.ice.delete(i);delete DS.tmp[i];delete DS.lk[i];dsFx('🔥 해제!','#fdba74')}
   else if(t==='pin'){if(dsIced(i))return note('얼음 타일은 이미 고정돼 있어요');DS.pin=i;dsFx('📌 타일 고정!','#fca5a5')}
@@ -6749,14 +6750,14 @@ function dsUseTool(i){const N=DS.N,t=DS.tool,cost=dsCost(t);
   DS.en-=cost;DS.tool=null;try{sStep(7)}catch(_){}buzz(12);dsAfter()}
 function dsOut(){DS.done=1;dsDraw();stPend='';setTimeout(()=>{modal('<div class="dsmd"><h2>⏳ 이동 횟수를 다 썼어요</h2><p class="c">조금만 더 하면 될 것 같아요!</p><div class="row">'+(DS.cont?'':'<button class="btn pri" id="dsC">📺 +5 이동</button>')+'<button class="btn'+(DS.cont?' pri':'')+'" id="dsR">다시 하기</button><button class="btn" id="dsM">🗺️ 지도</button></div></div>');
   if($('dsC'))$('dsC').onclick=()=>rewarded('dsmove',ok=>{closeModal();if(!ok)return;DS.cont=1;DS.lim+=5;DS.done=0;dsDraw()});$('dsR').onclick=()=>{closeModal();dsStart(DS.st)};$('dsM').onclick=()=>{closeModal();dsMap()}},350)}
-function dsWin(){DS.done=1;const p=dsP(),left=DS.lim-DS.mv,stars=left>=DS.lim*.45?3:left>=DS.lim*.2?2:1,sc=left*100+DS.syncN*200+DS.warpP+stars*500+(DS.boss?2000:0),coin=stars*15+Math.floor(sc/250)+(DS.boss?60:0);
+function dsWin(){DS.done=1;const p=dsP(),left=Math.max(0,DS.lim-DS.mv),stars=DS.mv<=DS.lim?3:DS.mv<=Math.ceil(DS.lim*1.5)?2:1,sc=left*100+DS.syncN*200+DS.warpP+stars*500+(DS.boss?2000:0),coin=stars*15+Math.floor(sc/250)+(DS.boss?60:0);
   const prev=p.s[DS.st]||0;p.s[DS.st]=Math.max(prev,stars);p.coin+=coin;p.n++;p.best=Math.max(p.best||0,sc);if(DS.st>=p.top){p.top=DS.st+1;p.st=DS.st+1}
   const got=stGive(Math.max(0,stars-prev)+(DS.boss&&!prev?2:0)||1);stPend=stLine(got);P.games=(P.games||0)+1;try{cmDay()}catch(_){}save();try{sWin()}catch(_){}buzz([20,40,30]);
   dsFx(DS.boss?dsBossI(DS.c).ic+' '+dsBossI(DS.c).name+' 격파!':'✨ 완벽 정렬!','#fde68a',1);
   const nx=dsCfg(DS.st+1),unl=nx.k===4&&nx.c===0?['❄️','얼음 타일','줄을 맞추면 깨지는 얼음 기믹!']:nx.k===5&&nx.c===0?['▦','4×4 확장 구역','더 큰 포탈 그리드!']:nx.k===7?[dsBossI(nx.c).ic,'보스 스테이지',dsBossI(nx.c).name+'이(가) 기다려요!']:nx.k===1?['🌌','새 챕터: '+dsChName(nx.c),'더 어려운 차원으로!']:null;
   const N=DS.N;setTimeout(()=>{bgsScreen('🌀 디멘션 슬라이더',dsHow,()=>dsStart(DS.st));
     $('bgpB').innerHTML='<div class="dsclr"><h1>STAGE CLEAR!</h1><p class="sub">스테이지 '+dsLab(DS.st)+' 클리어!</p><div class="dsstars">'+[0,1,2].map(k=>'<i class="'+(k<stars?'on':'')+'">★</i>').join('')+'</div>'+
-     '<div class="dsrows">'+[['이동 횟수 (Moves Taken)',DS.mv+' / '+DS.lim+' 턴'],['남은 차원 에너지',DS.en+'%'],['획득 점수 (Score)',sc.toLocaleString()+' PTS'],['연쇄 포탈 콤보',DS.mcb+' COMBO 🌀'],['획득 코인 (Coins)','🪙 +'+coin]].map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div>'+
+     '<div class="dsrows">'+[['이동 횟수 (Moves Taken)',DS.mv+' 턴 · 목표 '+DS.lim],['남은 차원 에너지',DS.en+'%'],['획득 점수 (Score)',sc.toLocaleString()+' PTS'],['연쇄 포탈 콤보',DS.mcb+' COMBO 🌀'],['획득 코인 (Coins)','🪙 +'+coin]].map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div>'+
      '<div class="dsmini" style="grid-template-columns:repeat('+N+',1fr)">'+DS.g.map(v=>v?'<i>'+v+'</i>':'<i class="w"></i>').join('')+'</div>'+
      (unl?'<div class="dsunl"><span>'+unl[0]+'</span><div><small>✦ 새로운 기믹 해금! ✦</small><b>'+unl[1]+'</b><em>'+unl[2]+'</em></div></div>':'')+
      '<div class="dsbtn"><button id="dsA">↻ 다시하기</button><button id="dsN" class="gold">다음 스테이지 →</button><button id="dsMm">🗺️ 지도</button></div><p class="dsst">'+(stPend||'')+'</p></div>';
@@ -6776,7 +6777,7 @@ function dsLabOpen(back){const p=dsP();bgsScreen('⚙️ 기어 연구소',dsHow
   const draw=()=>{$('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>기어 연구소 · 능력 강화</b><small>🪙 '+p.coin+' COINS</small></div>'+DS_LABS.map(L=>{const lv=p.lab[L[0]]||0,max=lv>=5,pr=DS_PRICE[lv];return'<div class="dslc" style="--c:'+L[5]+'"><div class="dsli">'+L[1]+'</div><div class="dslt"><b>'+L[2]+'</b><small>'+L[3]+' Lv.'+lv+'</small><span>'+L[4]+'</span><em>Lv.'+lv+(max?' (MAX)':' → Lv.'+(lv+1))+'</em></div><button data-l="'+L[0]+'"'+(max||p.coin<pr?' disabled':'')+'>'+(max?'MAX':'🪙 '+pr+'<small>[업그레이드]</small>')+'</button></div>'}).join('')+
     '<p class="dssyn">스테이지를 클리어하면 코인을 받아요 · 별이 많을수록 더 많이!</p>'+dsNavHtml('lab')+'</div>';
     $('bgpB').querySelectorAll('.dslc button').forEach(b=>b.onclick=()=>{const k=b.dataset.l,lv=p.lab[k]||0;if(lv>=5||p.coin<DS_PRICE[lv])return;p.coin-=DS_PRICE[lv];p.lab[k]=lv+1;save();try{sStep(8)}catch(_){}buzz(12);draw()});dsNavBind('lab')};draw()}
-function dsHow(){modal('<h2>🌀 디멘션 슬라이더</h2><p style="font-size:15px;line-height:1.6">숫자를 <b>1부터 차례로</b> 맞춰요. 빈칸은 <b>웜홀</b>이에요. 웜홀 옆 타일을 누르면 미끄러져 들어가요.<br>판의 가장자리는 <b>포탈</b>로 이어져 있어요. 맨 끝 타일은 반대편 끝의 웜홀로 <b>워프</b>할 수 있어요! (연속 워프 = 콤보)<br>❄️ <b>얼음 타일</b>은 움직이지 않아요. 그 가로줄이나 세로줄의 다른 칸을 다 맞추면 깨져요.<br><b>이동 횟수</b> 안에 맞추면 클리어! 남은 이동이 많을수록 별이 많아요.<br>도구는 ⚡차원 에너지를 써요: 🔄 기어 회전(2×2 돌리기) · 🔥 얼음 해제 · 🌀 웜홀 교체. 가로줄을 처음 맞출 때마다 에너지 +10%.<br>7단계마다 보스! 챕터마다 ⚙️ 크로노스 기어 → 🧊 얼음 여왕 → 🧲 자석 거인 → 😈 웜홀 마왕이 나오고, 한 바퀴 돌면 더 세져요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function dsHow(){modal('<h2>🌀 디멘션 슬라이더</h2><p style="font-size:15px;line-height:1.6">숫자를 <b>1부터 차례로</b> 맞춰요. 빈칸은 <b>웜홀</b>이에요. 웜홀 옆 타일을 누르면 미끄러져 들어가요.<br>판의 가장자리는 <b>포탈</b>로 이어져 있어요. 맨 끝 타일은 반대편 끝의 웜홀로 <b>워프</b>할 수 있어요! (연속 워프 = 콤보)<br>❄️ <b>얼음 타일</b>은 움직이지 않아요. 그 가로줄이나 세로줄의 다른 칸을 다 맞추면 깨져요.<br><b>이동 횟수 제한은 없어요.</b> 목표 이동 안에 맞추면 ★3, 조금 넘기면 ★2, 많이 넘겨도 끝까지 풀면 ★1이에요.<br>도구는 ⚡차원 에너지를 써요: 🔄 기어 회전(2×2 돌리기) · 🔥 얼음 해제 · 🌀 웜홀 교체. 가로줄을 처음 맞출 때마다 에너지 +10%.<br>7단계마다 보스! 챕터마다 ⚙️ 크로노스 기어 → 🧊 얼음 여왕 → 🧲 자석 거인 → 😈 웜홀 마왕이 나오고, 한 바퀴 돌면 더 세져요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){if(!DS_ON)return;document.body.insertAdjacentHTML('beforeend','<style>'+
  '.dsw,.dsmap,.dslab,.dsclr{background:radial-gradient(120% 60% at 50% 0%,#2a2350 0%,#141030 55%,#0b0a1c 100%);color:#e9e4ff;border-radius:18px;padding:10px 8px 12px;margin:0 -6px;box-sizing:border-box;position:relative;overflow:hidden}'+
  '.dsw::before,.dsmap::before,.dslab::before{content:"⚙";position:absolute;left:-30px;bottom:-40px;font-size:150px;color:rgba(212,170,90,.08);line-height:1;pointer-events:none}.dsw::after,.dsmap::after{content:"⚙";position:absolute;right:-24px;top:60px;font-size:110px;color:rgba(212,170,90,.07);line-height:1;pointer-events:none}'+
@@ -6841,7 +6842,7 @@ function dsDex(){const p=dsP(),sn=p.seen||{};bgsScreen('📖 차원 도감',dsHo
   $('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>차원 도감 · 기믹 기록</b><small>'+DS_DEX.filter(d=>sn[d[0]]).length+' / '+DS_DEX.length+' 발견</small></div>'+DS_DEX.map(d=>{const ok=sn[d[0]];return'<div class="dslc'+(ok?'':' off')+'" style="--c:#a78bfa"><div class="dsli">'+(ok?d[1]:'❔')+'</div><div class="dslt"><b>'+(ok?d[2]:'???')+'</b><small>'+(ok?d[3]:'아직 못 만난 기믹')+'</small><span>'+(ok?d[4]:'스테이지를 진행하면 나타나요')+'</span></div></div>'}).join('')+dsNavHtml('dex')+'</div>';dsNavBind('dex')}
 const DS_SKIN=[['brass','황동 시계탑','기본 보드',0],['neon','네온 차원','보라·하늘빛 네온 타일',150],['ice','얼음 수정','투명한 수정 타일',150]];
 function dsShop(){const p=dsP();p.boost=p.boost||{};p.skins=p.skins||{brass:1};bgsScreen('🛒 차원 상점',dsHow,dsShop);
-  const items=[['mv','🧭','이동 +3 부스터','다음 판 이동 횟수 +3',40],['en','🔋','에너지 +30%','다음 판 시작 에너지 +30%',40]];
+  const items=[['mv','🧭','이동 +3 부스터','다음 판 ★3 목표 이동 +3',40],['en','🔋','에너지 +30%','다음 판 시작 에너지 +30%',40]];
   const draw=()=>{$('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>차원 상점</b><small>🪙 '+p.coin+' COINS</small></div><div class="dssec">부스터 (다음 판에 자동 사용)</div>'+
     items.map(it=>'<div class="dslc" style="--c:#22c55e"><div class="dsli">'+it[1]+'</div><div class="dslt"><b>'+it[2]+'</b><span>'+it[3]+'</span><em>보유 '+(p.boost[it[0]]||0)+'개</em></div><button data-b="'+it[0]+'"'+(p.coin<it[4]?' disabled':'')+'>🪙 '+it[4]+'</button></div>').join('')+
     '<div class="dssec">보드 스킨</div>'+DS_SKIN.map(k=>{const own=p.skins[k[0]],on=(p.skin||'brass')===k[0];return'<div class="dslc" style="--c:#f59e0b"><div class="dsli dsskin sk-'+k[0]+'"><i>7</i></div><div class="dslt"><b>'+k[1]+'</b><span>'+k[2]+'</span><em>'+(on?'사용 중':own?'보유':'')+'</em></div><button data-k="'+k[0]+'"'+(on||(!own&&p.coin<k[3])?' disabled':'')+'>'+(on?'사용 중':own?'쓰기':'🪙 '+k[3])+'</button></div>'}).join('')+dsNavHtml('shop')+'</div>';
