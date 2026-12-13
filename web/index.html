@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.64"</script>
+<script>window.APP_VERSION="7.65"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6030,6 +6030,55 @@ function hxHow(){modal('<h2>🌟 별 모양 스도쿠</h2><p style="font-size:15
   const _gh=goHome;goHome=function(){MG=null;HX=null;return _gh.apply(this,arguments)};
   ACH.push(['mg1','⭐','마법사의 별','마법의 별 10단계',10,()=>mgP().n,10],['hx1','🌟','별 판 달인','별 모양 스도쿠 10단계',10,()=>hxP().n,10]);
   try{h17Upd()}catch(_){}})();
+
+/* ===== 7.65 (젠다 12-13 "7각별 8각별 9각별 10각별 이렇게 늘려가면"): 마법의 별이 단계마다 커져요.
+   1~12단계 육각별(합 26) → 13~ 7각별(14칸, 합 30) → 25~ 8각별(16칸, 34) → 37~ 9각별(18칸, 38) → 51~ 10각별(20칸, 42).
+   정답 하나 찾기 + 빈칸 지우며 답이 하나뿐인지 확인 (시작할 때 한 번, 수 ms). ===== */
+function mgGeo(n){const P=[];for(let k=0;k<n;k++){const a=(-90+360/n*k)*Math.PI/180;P.push([Math.cos(a),Math.sin(a)])}
+  const ix=(a,b,c,d)=>{const den=(a[0]-b[0])*(c[1]-d[1])-(a[1]-b[1])*(c[0]-d[0]),t=((a[0]-c[0])*(c[1]-d[1])-(a[1]-c[1])*(c[0]-d[0]))/den;return[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
+  const I=[];for(let k=0;k<n;k++)I.push(ix(P[k],P[(k+2)%n],P[(k+1)%n],P[(k+3)%n]));const N=P.concat(I),L=[];
+  for(let k=0;k<n;k++){const l=[k,n+(k-1+n)%n,n+k,(k+2)%n];l.sort((i,j)=>Math.hypot(N[i][0]-P[k][0],N[i][1]-P[k][1])-Math.hypot(N[j][0]-P[k][0],N[j][1]-P[k][1]));L.push(l)}
+  return{n,N,L,S:4*n+2,M:2*n}}
+/* order: walk lines so they complete early */
+function mgOrder(G){const O=[],s=new Set();G.L.forEach(l=>l.forEach(k=>{if(!s.has(k)){s.add(k);O.push(k)}}));return O}
+function mgSolve(G,v,c,lim){const O=c.O||(c.O=mgOrder(G)),M=G.M,used=Array(M+1).fill(0);v.forEach(x=>{if(x)used[x]=1});const fixed=v.map(x=>!!x),pos=Array(M);O.forEach((k,i)=>pos[k]=i);const LK=G.N.map((_,k)=>G.L.filter(l=>l.includes(k)));
+  const okL=(d)=>{const k=O[d];for(const l of LK[k]){let s=0,f=0;for(const x of l)if(pos[x]<=d||fixed[x]){s+=v[x];f++}if(f===4?s!==G.S:s>=G.S)return false;if(f===3&&(G.S-s<1||G.S-s>M))return false}return true};
+  const rec=d=>{if(c.n>=lim||c.cut)return;if(c.cap&&--c.cap<=0){c.cut=1;return}if(d===M){c.n++;if(!c.sol)c.sol=v.slice();return}const k=O[d];if(fixed[k]){if(okL(d))rec(d+1);return}
+    const ns=[];for(let x=1;x<=M;x++)if(!used[x])ns.push(x);if(c.rnd)shuf(ns);for(const x of ns){v[k]=x;used[x]=1;if(okL(d))rec(d+1);used[x]=0;v[k]=0;if(c.n>=lim)return}};rec(0)}
+
+const MG_GEO={};const mgG=n=>MG_GEO[n]||(MG_GEO[n]=mgGeo(n));
+function mgCfg(lv){if(lv<=12)return{n:6,bl:lv<=2?2:lv<=5?3:lv<=9?4:5};if(lv<=24)return{n:7,bl:5+Math.floor((lv-13)/3)};if(lv<=36)return{n:8,bl:6+Math.floor((lv-25)/3)};if(lv<=50)return{n:9,bl:Math.min(11,7+Math.floor((lv-37)/3))};return{n:10,bl:Math.min(12,8+Math.floor((lv-51)/4))}}
+mgMake=function(lv){const c=mgCfg(lv),G=mgG(c.n);const s={n:0,rnd:1};mgSolve(G,Array(G.M).fill(0),s,1);const sol=s.sol;
+  for(let bl=c.bl;bl>=2;bl--){for(let t=0;t<25;t++){const B=shuf([...Array(G.M).keys()]).slice(0,bl),v=sol.map((x,i)=>B.includes(i)?0:x),k={n:0,cap:60000};mgSolve(G,v,k,2);if(k.n===1&&!k.cut)return{sol,B,G}}}return{sol,B:[0],G}};
+mgStart=function(){const p=mgP();p.lv=p.lv||1;const{sol,B,G}=mgMake(p.lv);const nw=p.mgN!==G.n;p.mgN=G.n;MG={lv:p.lv,G,sol,B,v:sol.map((x,i)=>B.includes(i)?0:x),sel:B[0],hint:3,mv:0,done:0};
+  bgsScreen('⭐ 마법의 별 · '+MG.lv+'단계',mgHow,()=>mgStart());
+  $('bgpB').innerHTML='<div class="sdhd"><span><b style="color:#5f3dc4">'+G.n+'각별</b> · 빈칸 '+B.length+'개</span><span>모든 줄의 합 = <b style="color:#5f3dc4;font-size:16px">'+G.S+'</b></span></div><div class="stwb"><svg id="mgS" ></svg></div><p class="c mut" id="mgTip" style="margin:6px 0 0;font-size:13.5px;min-height:18px">빈칸을 누르고 숫자를 골라요 · 1~'+G.M+'를 한 번씩</p>'+
+    '<div class="sdtool"><button class="btn" id="mgE">⌫ 지우기</button><button class="btn" id="mgH">💡 힌트 3</button></div><div class="sdpad mgpad" id="mgK" style="grid-template-columns:repeat('+(G.M<=12?6:G.n)+',minmax(0,1fr))!important;'+(G.M>14?'gap:3px':'')+'">'+Array.from({length:G.M},(_,i)=>'<button data-n="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div>';
+  $('mgK').onclick=e=>{const b=e.target.closest('button');if(b)mgIn(+b.dataset.n)};$('mgE').onclick=()=>mgIn(0);$('mgH').onclick=mgHint;$('mgS').onpointerdown=mgDown;mgDraw();if(!P.mgHow){P.mgHow=1;save();mgHow()}else if(nw&&G.n>6){$('mgTip').innerHTML='✨ 별이 커졌어요! <b>'+G.n+'각별</b> · 줄의 합은 <b>'+G.S+'</b>'}}
+mgDraw=function(){const S=$('mgS');if(!S||!MG)return;const R=300,n=MG.G.n,rn=n<=6?40:n<=7?36:n<=8?33:n<=9?30:28,br=n<=6?27:n<=8?25:23,N=MG.G.N,X=i=>(N[i][0]*R).toFixed(1),Y=i=>(N[i][1]*R).toFixed(1);let h='';{const xs=[],ys=[];N.forEach(q=>{xs.push(q[0]*R);ys.push(q[1]*R)});const m=rn+12,x0=Math.min(...xs)-m,y0=Math.min(...ys)-m,w=Math.max(...xs)+m-x0,hh=Math.max(...ys)+m-y0,W=Math.max(w,hh);S.setAttribute('viewBox',(x0-(W-w)/2).toFixed(0)+' '+(y0-(W-hh)/2).toFixed(0)+' '+W.toFixed(0)+' '+W.toFixed(0))}
+  {let o=[];for(let k=0;k<n;k++){o.push(k);o.push(n+k)}h+='<polygon points="'+o.map(i=>X(i)+','+Y(i)).join(' ')+'" fill="#f3f0ff" stroke="none"/>';MG.G.L.forEach(l=>{h+='<line x1="'+X(l[0])+'" y1="'+Y(l[0])+'" x2="'+X(l[3])+'" y2="'+Y(l[3])+'" stroke="#d0bfff" stroke-width="5" stroke-linecap="round"/>'})}
+  MG.G.L.forEach((l,q)=>{const a=l[0],b=l[3],dx=N[b][0]-N[a][0],dy=N[b][1]-N[a][1],d=Math.hypot(dx,dy),sum=l.reduce((s,k)=>s+MG.v[k],0),full=l.every(k=>MG.v[k]),on=MG.sel>=0&&l.includes(MG.sel)&&!MG.done;
+    if(on)h+='<line x1="'+X(a)+'" y1="'+Y(a)+'" x2="'+X(b)+'" y2="'+Y(b)+'" stroke="#ffe066" stroke-width="26" stroke-linecap="round" opacity=".55"/>';
+    const bx=((N[l[1]][0]+N[l[2]][0])/2*R).toFixed(1),by=((N[l[1]][1]+N[l[2]][1])/2*R).toFixed(1),cl=full?(sum===MG.G.S?'ok':'bad'):'';
+    h+='<g class="mgb '+cl+(MG.done?' wn':'')+'" style="--d:'+(q*90)+'ms;font-size:'+(br*.92).toFixed(0)+'px" transform="translate('+bx+' '+by+')"><g class="mgbi"><rect x="'+(-br*1.25)+'" y="'+(-br*.85)+'" width="'+(br*2.5)+'" height="'+(br*1.7)+'" rx="'+(br*.85)+'"/><text y="'+(br*.33).toFixed(0)+'" text-anchor="middle">'+(full?sum:sum||'·')+'</text></g></g>'});
+  N.forEach((_,i)=>{const g=!MG.B.includes(i),v=MG.v[i],sel=i===MG.sel&&!MG.done;h+='<g class="mgn'+(g?' gv':v?' us':' em')+(sel?' sel':'')+'" style="font-size:'+(rn*.95).toFixed(0)+'px" transform="translate('+X(i)+' '+Y(i)+')"><circle r="'+rn+'"/>'+(v?'<text y="'+(rn*.33).toFixed(0)+'" text-anchor="middle">'+v+'</text>':'')+'</g>'});
+  S.innerHTML=h;const used=new Set(MG.v.filter(x=>x));$('mgK').querySelectorAll('button').forEach(b=>b.classList.toggle('dn',used.has(+b.dataset.n)&&MG.v[MG.sel]!==+b.dataset.n));
+  const hb=$('mgH');hb.textContent='💡 힌트 '+MG.hint;hb.disabled=!MG.hint||MG.done}
+mgDown=function(e){if(!MG||MG.done)return;const S=$('mgS'),b=S.getBoundingClientRect(),vb=S.viewBox.baseVal,x=vb.x+(e.clientX-b.left)*vb.width/b.width,y=vb.y+(e.clientY-b.top)*vb.height/b.height;let best=-1,bd=MG.G.n<=6?70:52;
+  MG.G.N.forEach((q,i)=>{const d=Math.hypot(q[0]*300-x,q[1]*300-y);if(d<bd){bd=d;best=i}});if(best<0)return;if(!MG.B.includes(best)){buzz(15);$('mgTip').textContent='처음부터 있던 숫자는 바꿀 수 없어요';return}MG.sel=best;try{sTap()}catch(_){}mgDraw()}
+mgIn=function(n){if(!MG||MG.done||MG.sel<0||!MG.B.includes(MG.sel))return;if(n&&MG.v.includes(n)&&MG.v[MG.sel]!==n){const k=MG.v.indexOf(n);if(!MG.B.includes(k)){buzz(20);$('mgTip').textContent=n+'은(는) 이미 판에 있어요';return}MG.v[k]=0}
+  MG.v[MG.sel]=n;MG.mv++;try{n?sStep(3+(n%7)):sTap()}catch(_){}buzz(6);
+  const full=MG.G.L.filter(l=>l.includes(MG.sel)&&l.every(k=>MG.v[k]));full.forEach(l=>{if(l.reduce((s,k)=>s+MG.v[k],0)===MG.G.S){try{play([{f:FELT[7],p:SOFT,v:.08,w:.35,lp:2200}])}catch(_){}}});
+  if(n){const nx=MG.B.find(k=>!MG.v[k]);if(nx!=null)MG.sel=nx}
+  if(MG.v.every(x=>x)&&MG.G.L.every(l=>l.reduce((s,k)=>s+MG.v[k],0)===MG.G.S))return mgWin();
+  $('mgTip').innerHTML=MG.v.every(x=>x)?'<b style="color:#e03131">빨간 줄</b>의 합이 '+MG.G.S+'이 아니에요. 숫자를 바꿔 보세요':'빈칸을 누르고 숫자를 골라요 · 1~'+MG.G.M+'를 한 번씩';mgDraw()}
+mgHint=function(){if(!MG||MG.done||!MG.hint)return;let k=MG.B.find(i=>MG.v[i]!==MG.sol[i]&&MG.v[i]===0);if(k==null)k=MG.B.find(i=>MG.v[i]!==MG.sol[i]);if(k==null)return;MG.hint--;const n=MG.sol[k],o=MG.v.indexOf(n);if(o>=0&&o!==k&&MG.B.includes(o))MG.v[o]=0;MG.v[k]=n;MG.sel=k;try{sTap()}catch(_){}
+  if(MG.v.every(x=>x)&&MG.G.L.every(l=>l.reduce((s,q)=>s+MG.v[q],0)===MG.G.S))return mgWin();mgDraw()}
+mgWin=function(){if(!MG||MG.done)return;MG.done=1;const p=mgP(),lv=MG.lv;p.lv++;p.n++;mgDraw();try{sBig()}catch(_){}buzz([20,40,30]);$('mgTip').innerHTML='⭐ '+MG.G.n+'줄 모두 <b>'+MG.G.S+'</b>! 마법의 별 완성';
+  const me=MG;setTimeout(()=>MG===me&&bgLvWin('⭐ '+MG.G.n+'각 마법의 별 완성!',lv+'단계 · 빈칸 '+MG.B.length+'개',(lv%5?1:3)+(MG.hint===3?1:0),mgStart),1300)}
+mgHow=function(){modal('<h2>⭐ 마법의 별</h2><p style="font-size:15.5px;line-height:1.6">별의 동그라미에 <b>1부터 끝 숫자까지</b> 한 번씩 넣어요. (육각별은 1~12)<br>별의 <b>직선 줄</b>마다 동그라미가 4개 있어요.<br><b>모든 줄의 합이 같은 수</b>가 되면 완성! (육각별 26, 7각별 30, 8각별 34, 9각별 38, 10각별 42)<br>줄 가운데 작은 칸에 지금 합이 보여요. 맞으면 <b style="color:#2f9e44">초록</b>, 아니면 <b style="color:#e03131">빨강</b>.<br>단계가 오르면 별이 7각, 8각, 9각, 10각으로 커져요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+try{const b=BG.find(x=>x[0]==='mg');if(b)b[3]='별 줄마다 합이 같게 · 6각→10각별'}catch(_){}
+document.body.insertAdjacentHTML('beforeend','<style>.mgb rect{fill:#f1f3f5;stroke:#ced4da;stroke-width:3}.mgb.ok rect{fill:#d3f9d8;stroke:#40c057}.mgb.bad rect{fill:#ffe3e3;stroke:#fa5252}.mgb.wn{animation:none!important}.mgb.wn .mgbi{animation:mgwn .5s ease-out 1 both;animation-delay:var(--d)}.mgn text,.mgb text{font-size:inherit!important}.mgpad button{font-size:19px;padding:9px 0}</style>');
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
