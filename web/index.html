@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.63"</script>
+<script>window.APP_VERSION="7.64"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5931,6 +5931,105 @@ sxStart=uxStart;
 document.body.insertAdjacentHTML('beforeend','<style>.uxe.gn{animation:uxgn .45s ease-out 1 forwards;pointer-events:none}@keyframes uxgn{0%{opacity:1}35%{opacity:1}100%{opacity:0}}.uxe.gn .c{stroke:#fff9db;stroke-width:12}#uxS.won .uxe{opacity:0}#uxS.won .uxe.wn{animation:uxin .3s ease-out 1 both;animation-delay:var(--d)}@keyframes uxin{from{opacity:0}to{opacity:1}}</style>');
 /* 실이 사라지면서 쉬워지니까 엉킴을 조금 더 많이 */
 uxCfg=function(lv){const n=lv<=2?5:lv<=5?6:lv<=9?7:lv<=14?8:lv<=22?9:lv<=32?10:lv<=45?11:12;return{n,ex:lv<=2?.4:lv<=9?.6:lv<=22?.75:.9,minX:lv<=2?3:lv<=5?5:Math.min(6+Math.floor(lv/4),18)}};
+
+/* ===== 7.64 (젠다 12-13 "별 스도쿠니까 모양을 별 모양으로 해서 빈칸 채우기" → "1번 2번 다 넣어줘") =====
+   ⭐ 마법의 별 (mg): 육각별 꼭짓점 6 + 안쪽 교차점 6 = 12칸에 1~12를 한 번씩. 직선 줄 6개(4칸씩) 합이 모두 26. 빈칸 2개부터 9개까지 (유일한 답만).
+   🌟 별 모양 스도쿠 (hx): 육각형 칸 37개로 된 별 판. 1~7을 넣고, 세 방향 어느 줄에도 같은 숫자 없이. 7칸 줄은 1~7이 다 들어가요. 메모·힌트.
+   발열: 타이머 없음, 누를 때만 다시 그림, 완성 효과 한 번 ===== */
+const MGS_G=(()=>{const N=[];for(let k=0;k<6;k++){const a=(-90+60*k)*Math.PI/180;N.push([Math.cos(a),Math.sin(a)])}for(let k=0;k<6;k++){const a=(-60+60*k)*Math.PI/180;N.push([Math.cos(a)/Math.sqrt(3),Math.sin(a)/Math.sqrt(3)])}const L=[];
+  [[0,2],[2,4],[4,0],[1,3],[3,5],[5,1]].forEach(([a,b])=>{const A=N[a],B=N[b],on=[];N.forEach((q,i)=>{if(Math.abs((B[0]-A[0])*(q[1]-A[1])-(B[1]-A[1])*(q[0]-A[0]))<1e-6)on.push(i)});on.sort((i,j)=>Math.hypot(N[i][0]-A[0],N[i][1]-A[1])-Math.hypot(N[j][0]-A[0],N[j][1]-A[1]));L.push(on)});return{N,L}})();
+let MGS_SOL=null;function mgSols(){if(MGS_SOL)return MGS_SOL;const S=[],O=[0,6,7,2,8,9,4,10,11,1,3,5],v=Array(12).fill(0),used=Array(13).fill(0),pos=Array(12);O.forEach((k,i)=>pos[k]=i);
+  const rec=d=>{if(d===12){S.push(v.slice());return}const k=O[d];for(let n=1;n<=12;n++){if(used[n])continue;v[k]=n;let ok=true;for(let q=0;q<6&&ok;q++){const l=MGS_G.L[q];if(!l.includes(k))continue;let s=0,f=0;for(const x of l)if(pos[x]<=d){s+=v[x];f++}if(f===4?s!==26:s>=26)ok=false}if(ok){used[n]=1;rec(d+1);used[n]=0}}v[k]=0};rec(0);return MGS_SOL=S}
+let MG=null;function mgP(){P.mg=P.mg||{lv:1,n:0};return P.mg}
+const mgBl=lv=>lv<=2?2:lv<=5?3:lv<=9?4:lv<=14?5:lv<=20?6:lv<=28?7:lv<=38?8:9;
+function mgMake(lv){const S=mgSols(),bl=mgBl(lv);for(let t=0;t<300;t++){const sol=S[Math.floor(Math.random()*S.length)],B=shuf([...Array(12).keys()]).slice(0,bl);if(S.filter(s=>s.every((x,i)=>B.includes(i)||x===sol[i])).length===1)return{sol,B}}const sol=S[0];return{sol,B:[0,1]}}
+function mgStart(){const p=mgP();p.lv=p.lv||1;const{sol,B}=mgMake(p.lv);MG={lv:p.lv,sol,B,v:sol.map((x,i)=>B.includes(i)?0:x),sel:B[0],hint:3,mv:0,done:0};
+  bgsScreen('⭐ 마법의 별 · '+MG.lv+'단계',mgHow,()=>mgStart());
+  $('bgpB').innerHTML='<div class="sdhd"><span>빈칸 '+B.length+'개</span><span>모든 줄의 합 = <b style="color:#5f3dc4;font-size:16px">26</b></span></div><div class="stwb"><svg id="mgS" viewBox="-430 -410 860 830"></svg></div><p class="c mut" id="mgTip" style="margin:6px 0 0;font-size:13.5px;min-height:18px">빈칸을 누르고 숫자를 골라요 · 1~12를 한 번씩</p>'+
+    '<div class="sdtool"><button class="btn" id="mgE">⌫ 지우기</button><button class="btn" id="mgH">💡 힌트 3</button></div><div class="sdpad mgpad" id="mgK">'+Array.from({length:12},(_,i)=>'<button data-n="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div>';
+  $('mgK').onclick=e=>{const b=e.target.closest('button');if(b)mgIn(+b.dataset.n)};$('mgE').onclick=()=>mgIn(0);$('mgH').onclick=mgHint;$('mgS').onpointerdown=mgDown;mgDraw();if(!P.mgHow){P.mgHow=1;save();mgHow()}}
+function mgDraw(){const S=$('mgS');if(!S||!MG)return;const R=300,N=MGS_G.N,X=i=>(N[i][0]*R).toFixed(1),Y=i=>(N[i][1]*R).toFixed(1);let h='';
+  h+='<polygon points="'+[0,2,4].map(i=>X(i)+','+Y(i)).join(' ')+'" fill="#f3f0ff" stroke="#d0bfff" stroke-width="5" stroke-linejoin="round"/><polygon points="'+[1,3,5].map(i=>X(i)+','+Y(i)).join(' ')+'" fill="#f3f0ff" fill-opacity=".7" stroke="#d0bfff" stroke-width="5" stroke-linejoin="round"/>';
+  MGS_G.L.forEach((l,q)=>{const a=l[0],b=l[3],dx=N[b][0]-N[a][0],dy=N[b][1]-N[a][1],d=Math.hypot(dx,dy),sum=l.reduce((s,k)=>s+MG.v[k],0),full=l.every(k=>MG.v[k]),on=MG.sel>=0&&l.includes(MG.sel)&&!MG.done;
+    if(on)h+='<line x1="'+X(a)+'" y1="'+Y(a)+'" x2="'+X(b)+'" y2="'+Y(b)+'" stroke="#ffe066" stroke-width="26" stroke-linecap="round" opacity=".55"/>';
+    const bx=(N[b][0]*R+dx/d*70).toFixed(1),by=(N[b][1]*R+dy/d*70).toFixed(1),cl=full?(sum===26?'ok':'bad'):'';
+    h+='<g class="mgb '+cl+(MG.done?' wn':'')+'" style="--d:'+(q*90)+'ms" transform="translate('+bx+' '+by+')"><circle r="27"/><text y="9" text-anchor="middle">'+(full?sum:sum||'·')+'</text></g>'});
+  N.forEach((_,i)=>{const g=!MG.B.includes(i),v=MG.v[i],sel=i===MG.sel&&!MG.done;h+='<g class="mgn'+(g?' gv':v?' us':' em')+(sel?' sel':'')+'" transform="translate('+X(i)+' '+Y(i)+')"><circle r="40"/>'+(v?'<text y="13" text-anchor="middle">'+v+'</text>':'')+'</g>'});
+  S.innerHTML=h;const used=new Set(MG.v.filter(x=>x));$('mgK').querySelectorAll('button').forEach(b=>b.classList.toggle('dn',used.has(+b.dataset.n)&&MG.v[MG.sel]!==+b.dataset.n));
+  const hb=$('mgH');hb.textContent='💡 힌트 '+MG.hint;hb.disabled=!MG.hint||MG.done}
+function mgDown(e){if(!MG||MG.done)return;const S=$('mgS'),b=S.getBoundingClientRect(),vb=S.viewBox.baseVal,x=vb.x+(e.clientX-b.left)*vb.width/b.width,y=vb.y+(e.clientY-b.top)*vb.height/b.height;let best=-1,bd=70;
+  MGS_G.N.forEach((q,i)=>{const d=Math.hypot(q[0]*300-x,q[1]*300-y);if(d<bd){bd=d;best=i}});if(best<0)return;if(!MG.B.includes(best)){buzz(15);$('mgTip').textContent='처음부터 있던 숫자는 바꿀 수 없어요';return}MG.sel=best;try{sTap()}catch(_){}mgDraw()}
+function mgIn(n){if(!MG||MG.done||MG.sel<0||!MG.B.includes(MG.sel))return;if(n&&MG.v.includes(n)&&MG.v[MG.sel]!==n){const k=MG.v.indexOf(n);if(!MG.B.includes(k)){buzz(20);$('mgTip').textContent=n+'은(는) 이미 판에 있어요';return}MG.v[k]=0}
+  MG.v[MG.sel]=n;MG.mv++;try{n?sStep(3+(n%7)):sTap()}catch(_){}buzz(6);
+  const full=MGS_G.L.filter(l=>l.includes(MG.sel)&&l.every(k=>MG.v[k]));full.forEach(l=>{if(l.reduce((s,k)=>s+MG.v[k],0)===26){try{play([{f:FELT[7],p:SOFT,v:.08,w:.35,lp:2200}])}catch(_){}}});
+  if(n){const nx=MG.B.find(k=>!MG.v[k]);if(nx!=null)MG.sel=nx}
+  if(MG.v.every(x=>x)&&MGS_G.L.every(l=>l.reduce((s,k)=>s+MG.v[k],0)===26))return mgWin();
+  $('mgTip').innerHTML=MG.v.every(x=>x)?'<b style="color:#e03131">빨간 줄</b>의 합이 26이 아니에요. 숫자를 바꿔 보세요':'빈칸을 누르고 숫자를 골라요 · 1~12를 한 번씩';mgDraw()}
+function mgHint(){if(!MG||MG.done||!MG.hint)return;let k=MG.B.find(i=>MG.v[i]!==MG.sol[i]&&MG.v[i]===0);if(k==null)k=MG.B.find(i=>MG.v[i]!==MG.sol[i]);if(k==null)return;MG.hint--;const n=MG.sol[k],o=MG.v.indexOf(n);if(o>=0&&o!==k&&MG.B.includes(o))MG.v[o]=0;MG.v[k]=n;MG.sel=k;try{sTap()}catch(_){}
+  if(MG.v.every(x=>x)&&MGS_G.L.every(l=>l.reduce((s,q)=>s+MG.v[q],0)===26))return mgWin();mgDraw()}
+function mgWin(){if(!MG||MG.done)return;MG.done=1;const p=mgP(),lv=MG.lv;p.lv++;p.n++;mgDraw();try{sBig()}catch(_){}buzz([20,40,30]);$('mgTip').innerHTML='⭐ 여섯 줄 모두 <b>26</b>! 마법의 별 완성';
+  const me=MG;setTimeout(()=>MG===me&&bgLvWin('⭐ 마법의 별 완성!',lv+'단계 · 빈칸 '+MG.B.length+'개',(lv%5?1:3)+(MG.hint===3?1:0),mgStart),1300)}
+function mgHow(){modal('<h2>⭐ 마법의 별</h2><p style="font-size:15.5px;line-height:1.6">별에 동그라미 <b>12개</b>가 있어요. 여기에 <b>1부터 12까지</b> 숫자를 <b>한 번씩</b> 넣어요.<br>별에는 <b>직선 줄이 6개</b> 있고, 줄마다 동그라미가 4개예요.<br><b>모든 줄의 합이 26</b>이 되면 완성!<br>줄 끝 동그라미에 지금 합이 보여요. 26이면 <b style="color:#2f9e44">초록</b>, 아니면 <b style="color:#e03131">빨강</b>.<br>시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+
+/* ===== 🌟 별 모양 스도쿠 ===== */
+const HXC=[];for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++){const z=-x-y;if(Math.abs(z)>4)continue;if(Math.min(x,y,z)>=-2||Math.max(x,y,z)<=2)HXC.push([x,y,z])}
+const HXL=[];[0,1,2].forEach(d=>{const m={};HXC.forEach((c,i)=>{(m[c[d]]=m[c[d]]||[]).push(i)});Object.values(m).forEach(l=>{if(l.length>1)HXL.push(l)})});
+const HXN=HXC.map((_,i)=>{const s=new Set();HXL.forEach(l=>{if(l.includes(i))l.forEach(j=>{if(j!==i)s.add(j)})});return[...s]});
+function hxSolve(g,c,lim){let best=-1,bm=0,bc=9;for(let i=0;i<g.length;i++){if(g[i])continue;let m=0,k=0;for(let v=1;v<=7;v++){if(HXN[i].every(j=>g[j]!==v)){m|=1<<v;k++}}if(!k)return;if(k<bc){bc=k;best=i;bm=m;if(k===1)break}}
+  if(best<0){c.n++;if(!c.sol)c.sol=g.slice();return}const vs=c.rnd?shuf([1,2,3,4,5,6,7]):[1,2,3,4,5,6,7];for(const v of vs){if(!(bm>>v&1))continue;g[best]=v;hxSolve(g,c,lim);g[best]=0;if(c.n>=lim)return}}
+let HX=null;function hxP(){P.hx=P.hx||{lv:1,n:0};return P.hx}
+const hxBl=lv=>lv<=2?8:lv<=5?11:lv<=9?14:lv<=15?17:lv<=24?20:lv<=36?23:26;
+function hxMake(lv){const c={n:0,rnd:1};hxSolve(HXC.map(()=>0),c,1);const sol=c.sol,g=sol.slice(),want=hxBl(lv);let rem=0;for(const i of shuf([...g.keys()])){if(rem>=want)break;const v=g[i];g[i]=0;const k={n:0};hxSolve(g.slice(),k,2);if(k.n!==1)g[i]=v;else rem++}return{sol,g}}
+function hxStart(){const p=hxP();p.lv=p.lv||1;const{sol,g}=hxMake(p.lv);HX={lv:p.lv,sol,g0:g.slice(),g:g.slice(),m:g.map(()=>0),sel:g.findIndex(v=>!v),memo:0,hint:3,done:0};
+  bgsScreen('🌟 별 모양 스도쿠 · '+HX.lv+'단계',hxHow,()=>hxStart());
+  $('bgpB').innerHTML='<div class="sdhd"><span>세 방향 줄마다 같은 숫자 없이</span><span>남은 칸 <b id="hxL"></b></span></div><div class="stwb"><svg id="hxS"></svg></div><p class="c mut" id="hxTip" style="margin:6px 0 0;font-size:13.5px;min-height:18px">칸을 누르면 그 칸이 들어 있는 세 줄이 보여요</p>'+
+    '<div class="sdtool"><button class="btn" id="hxE">⌫ 지우기</button><button class="btn" id="hxM">✏️ 메모 끔</button><button class="btn" id="hxH">💡 힌트 3</button></div><div class="sdpad hxpad" id="hxK">'+[1,2,3,4,5,6,7].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>';
+  $('hxK').onclick=e=>{const b=e.target.closest('button');if(b)hxIn(+b.dataset.n)};$('hxE').onclick=()=>hxIn(0);$('hxM').onclick=()=>{HX.memo^=1;$('hxM').textContent=HX.memo?'✏️ 메모 켬':'✏️ 메모 끔';$('hxM').classList.toggle('on',!!HX.memo)};$('hxH').onclick=hxHint;$('hxS').onpointerdown=hxDown;hxDraw(1);if(!P.hxHow){P.hxHow=1;save();hxHow()}}
+const HX_S=34,hxXY=c=>[HX_S*Math.sqrt(3)*(c[0]+c[2]/2),HX_S*1.5*c[2]];
+function hxDraw(){const S=$('hxS');if(!S||!HX)return;const pts=HXC.map(hxXY),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),pad=HX_S+6,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-Math.min(...xs)+2*pad,h=Math.max(...ys)-Math.min(...ys)+2*pad,W=Math.max(w,h);
+  S.setAttribute('viewBox',(x0-(W-w)/2).toFixed(1)+' '+(y0-(W-h)/2).toFixed(1)+' '+W.toFixed(1)+' '+W.toFixed(1));
+  const hexP=(()=>{let s='';for(let k=0;k<6;k++){const a=(60*k-30)*Math.PI/180;s+=(k?' ':'')+(HX_S*.97*Math.cos(a)).toFixed(1)+','+(HX_S*.97*Math.sin(a)).toFixed(1)}return s})();
+  const sel=HX.sel,lineOn=new Set();if(sel>=0&&!HX.done)HXN[sel].forEach(j=>lineOn.add(j));const sv=sel>=0?HX.g[sel]:0;
+  const bad=new Set();HXL.forEach(l=>{const seen={};l.forEach(i=>{const v=HX.g[i];if(!v)return;if(seen[v]!=null){bad.add(i);bad.add(seen[v])}else seen[v]=i})});
+  let o='';HXC.forEach((c,i)=>{const[x,y]=pts[i],v=HX.g[i],gv=!!HX.g0[i];let cls='hxc'+(gv?' gv':v?' us':'')+(i===sel&&!HX.done?' sel':'')+(lineOn.has(i)?' ln':'')+(sv&&v===sv&&i!==sel?' same':'')+(bad.has(i)&&!gv?' bad':'')+(HX.done?' wn':'');
+    o+='<g class="'+cls+'" style="--d:'+((c[2]+4)*70)+'ms" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><polygon points="'+hexP+'"/>';
+    if(v)o+='<text y="11" text-anchor="middle">'+v+'</text>';else if(HX.m[i]){for(let n=1;n<=7;n++)if(HX.m[i]>>n&1){const a=(n-1)/7*Math.PI*2-Math.PI/2;o+='<text class="mm" x="'+(Math.cos(a)*19).toFixed(1)+'" y="'+(Math.sin(a)*19+4).toFixed(1)+'" text-anchor="middle">'+n+'</text>'}}
+    o+='</g>'});S.innerHTML=o;$('hxL').textContent=HX.g.filter(v=>!v).length;const hb=$('hxH');hb.textContent='💡 힌트 '+HX.hint;hb.disabled=!HX.hint||HX.done;
+  $('hxK').querySelectorAll('button').forEach(b=>{const n=+b.dataset.n;b.classList.toggle('dn',HX.g.filter(v=>v===n).length>=HXC.filter((_,i)=>HX.sol[i]===n).length)})}
+function hxDown(e){if(!HX||HX.done)return;const S=$('hxS'),b=S.getBoundingClientRect(),vb=S.viewBox.baseVal,x=vb.x+(e.clientX-b.left)*vb.width/b.width,y=vb.y+(e.clientY-b.top)*vb.height/b.height;let best=-1,bd=HX_S;
+  HXC.forEach((c,i)=>{const[px,py]=hxXY(c),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}});if(best<0)return;HX.sel=best;try{sTap()}catch(_){}hxDraw()}
+function hxIn(n){if(!HX||HX.done||HX.sel<0)return;const i=HX.sel;if(HX.g0[i]){buzz(15);$('hxTip').textContent='처음부터 있던 숫자는 바꿀 수 없어요';return}
+  if(HX.memo&&n){if(HX.g[i])return;HX.m[i]^=1<<n;try{sTap()}catch(_){}return hxDraw()}
+  HX.g[i]=n;if(!n)HX.m[i]=0;try{n?sStep(2+n):sTap()}catch(_){}buzz(6);
+  if(n){HXN[i].forEach(j=>{if(!HX.g[j])HX.m[j]&=~(1<<n)});const clash=HXN[i].some(j=>HX.g[j]===n);$('hxTip').innerHTML=clash?'<b style="color:#e03131">빨간 숫자</b>: 같은 줄에 '+n+'이(가) 또 있어요':'칸을 누르면 그 칸이 들어 있는 세 줄이 보여요';
+    if(!clash&&HXL.some(l=>l.includes(i)&&l.length===7&&l.every(k=>HX.g[k])&&new Set(l.map(k=>HX.g[k])).size===7)){try{play([{f:FELT[8],p:SOFT,v:.08,w:.35,lp:2200}])}catch(_){}}}
+  if(HX.g.every(v=>v)&&HXL.every(l=>new Set(l.map(k=>HX.g[k])).size===l.length))return hxWin();hxDraw()}
+function hxHint(){if(!HX||HX.done||!HX.hint)return;let i=(HX.sel>=0&&!HX.g0[HX.sel]&&HX.g[HX.sel]!==HX.sol[HX.sel])?HX.sel:-1;if(i<0){/* 후보가 가장 적은 빈칸 */let bc=9;HXC.forEach((_,k)=>{if(HX.g[k]===HX.sol[k])return;let c=0;for(let v=1;v<=7;v++)if(HXN[k].every(j=>HX.g[j]!==v))c++;if(c<bc){bc=c;i=k}})}if(i<0)return;
+  HX.hint--;HX.g[i]=HX.sol[i];HX.m[i]=0;HX.sel=i;try{sTap()}catch(_){}if(HX.g.every(v=>v)&&HXL.every(l=>new Set(l.map(k=>HX.g[k])).size===l.length))return hxWin();hxDraw()}
+function hxWin(){if(!HX||HX.done)return;HX.done=1;const p=hxP(),lv=HX.lv;p.lv++;p.n++;hxDraw();try{sBig()}catch(_){}buzz([20,40,30]);$('hxTip').innerHTML='🌟 별이 가득 찼어요!';
+  const me=HX;setTimeout(()=>HX===me&&bgLvWin('🌟 별 모양 스도쿠 완성!',lv+'단계',(lv%5?1:3)+(HX.hint===3?1:0),hxStart),1400)}
+function hxHow(){modal('<h2>🌟 별 모양 스도쿠</h2><p style="font-size:15.5px;line-height:1.6">별 모양 판의 빈칸에 <b>1~7</b>을 넣어요.<br>칸들은 <b>세 방향</b>으로 줄을 이뤄요. (가로, 그리고 비스듬한 두 방향)<br><b>어느 줄에도 같은 숫자가 두 번 들어가면 안 돼요</b>. 7칸짜리 긴 줄에는 1~7이 다 들어가요.<br>칸을 누르면 그 칸의 세 줄이 노랗게 보여요. 겹치면 숫자가 <b style="color:#e03131">빨갛게</b> 돼요.<br>✏️ 메모로 후보를 적어 둘 수 있어요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  '.stwb{width:min(100%,410px);aspect-ratio:1;margin:0 auto;background:#fff;border:3px solid #7048e8;border-radius:22px 22px 22px 8px;box-sizing:border-box;touch-action:manipulation}.stwb svg{width:100%;height:100%;display:block}'+
+  '.mgpad{grid-template-columns:repeat(6,minmax(0,1fr))!important}.hxpad{grid-template-columns:repeat(7,minmax(0,1fr))!important}#hxM.on{background:#fff3bf}'+
+  '.mgn circle{fill:#fff;stroke:#b197fc;stroke-width:4}.mgn.gv circle{fill:#ede7ff;stroke:#9775fa}.mgn.em circle{stroke-dasharray:9 6}.mgn.us circle{fill:#fff3bf;stroke:#fab005}.mgn.sel circle{stroke:#f76707;stroke-width:7}'+
+  '.mgn text{font-family:var(--fd);font-size:38px;fill:#3b2f7a}.mgn.us text{fill:#c25e00}'+
+  '.mgb circle{fill:#f1f3f5;stroke:#ced4da;stroke-width:3}.mgb text{font-family:var(--fd);font-size:25px;fill:#868e96}.mgb.ok circle{fill:#d3f9d8;stroke:#40c057}.mgb.ok text{fill:#2b8a3e}.mgb.bad circle{fill:#ffe3e3;stroke:#fa5252}.mgb.bad text{fill:#e03131}'+
+  '.mgb.wn{animation:mgwn .5s ease-out 1 both;animation-delay:var(--d)}@keyframes mgwn{50%{transform:scale(1.4)}}'+
+  '.hxc polygon{fill:#fff;stroke:#b197fc;stroke-width:2.5}.hxc.gv polygon{fill:#f3f0ff}.hxc.ln polygon{fill:#fff9db}.hxc.same polygon{fill:#ffec99}.hxc.sel polygon{fill:#ffe8cc;stroke:#f76707;stroke-width:4}.hxc.us polygon{}'+
+  '.hxc text{font-family:var(--fd);font-size:30px;fill:#3b2f7a}.hxc.us text{fill:#c25e00}.hxc.bad text{fill:#e03131}.hxc text.mm{font-size:11px;fill:#868e96;font-family:inherit}'+
+  '.hxc.wn polygon{animation:hxwn .5s ease-out 1 both;animation-delay:var(--d)}@keyframes hxwn{50%{fill:#ffe066}}'+
+  '</style>');
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='mg'&&MG)return 50+Math.min(45,MG.lv*1.5)-(3-MG.hint)*5;if(g==='hx'&&HX)return 50+Math.min(45,HX.lv*1.5)-(3-HX.hint)*5;return _bs(g)};
+  const add=(k,ic,nm,ds,cl,st,pf,ar)=>{BG.push([k,ic,nm,ds,cl,()=>{st();try{lmSet(k)}catch(_){}},()=>pf().lv+'단계']);MODES.push([k,ic,nm,cl,()=>bgPlay(k),()=>pf().lv+'단계']);try{const f=BR_A.find(a=>a[0]===ar);if(f&&!f[3].includes(k))f[3].push(k)}catch(_){}};
+  add('mg','⭐','마법의 별','줄마다 합이 26이 되게 1~12 넣기','#fab005',mgStart,mgP,'num');
+  add('hx','🌟','별 모양 스도쿠','별 판의 세 방향 줄에 1~7 겹치지 않게','#7048e8',hxStart,hxP,'log');
+  const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='mg'||m==='hx'){BGON=1;BGK=m;try{sTap()}catch(_){}return m==='mg'?mgStart():hxStart()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const _bp=bgPlay;bgPlay=function(k){if(k==='mg'||k==='hx'){try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(k);return k==='mg'?mgStart():hxStart()}return _bp.apply(this,arguments)};
+  const _gh=goHome;goHome=function(){MG=null;HX=null;return _gh.apply(this,arguments)};
+  ACH.push(['mg1','⭐','마법사의 별','마법의 별 10단계',10,()=>mgP().n,10],['hx1','🌟','별 판 달인','별 모양 스도쿠 10단계',10,()=>hxP().n,10]);
+  try{h17Upd()}catch(_){}})();
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
