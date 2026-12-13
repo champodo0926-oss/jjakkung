@@ -5432,13 +5432,13 @@ function rgStart(){const p=rgP();p.lv=p.lv||1;let S=null;for(let t=0;t<5&&!S;t++
   bgsScreen('🪐 별 고리 풀기 · '+RG.lv+'단계',rgHow,()=>rgStart());
   $('bgpB').innerHTML='<div class="rghd"><span><b id="rgT">0</b><small>누른 횟수</small></span><span class="rgm">고리 <b id="rgL"></b>개 남음</span><span><b>'+RG.par+'</b><small>최소</small></span></div><div class="rgw" id="rgW" style="background:'+SKY_BG+'"><svg id="rgS"></svg></div><div class="hfbt"><button class="btn" id="rgU">↶ 되돌리기</button><button class="btn" id="rgH">💡 힌트 3</button></div>';
   $('rgU').onclick=rgUndo;$('rgH').onclick=rgHint;$('rgS').onpointerdown=rgDown;rgDraw(1);if(!P.rgHow){P.rgHow=1;save();rgHow()}}
-function rgDraw(full){const S=$('rgS');if(!S||!RG)return;const U=150,W=RG.W*U+60,H=RG.H*U+60;S.setAttribute('viewBox','0 0 '+W+' '+H);
-  if(full){let h='';RG.R.forEach((x,i)=>{if(!RG.on[i])return;const cx=30+x.c*U+U/2,cy=30+x.r*U+U/2;h+='<g class="rgr" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="rgo"><g class="rgt" style="transform:rotate('+RG.ang[i]+'deg)">'+rgArc(RG.col[i])+'</g>'+(RG.fx[i]?'<path d="'+stD(0,2,20,.45)+'" fill="#ffe066" stroke="#e8a400" stroke-width="2.5"/>':'<circle r="7" fill="'+RG.col[i]+'" opacity=".55"/>')+'</g></g>'});
+function rgDraw(full){const S=$('rgS');if(!S||!RG)return;const U=150,W=RG.W*U+80,H=RG.H*U+80;S.setAttribute('viewBox','0 0 '+W+' '+H);
+  if(full){let h='';RG.R.forEach((x,i)=>{if(!RG.on[i])return;const cx=40+x.c*U+U/2,cy=40+x.r*U+U/2;h+='<g class="rgr" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="rgo"><g class="rgt" style="transform:rotate('+RG.ang[i]+'deg)">'+rgArc(RG.col[i])+'</g>'+(RG.fx[i]?'<path d="'+stD(0,2,20,.45)+'" fill="#ffe066" stroke="#e8a400" stroke-width="2.5"/>':'<circle r="7" fill="'+RG.col[i]+'" opacity=".55"/>')+'</g></g>'});
     S.innerHTML=h;const w=$('rgW');const asp=H/W;w.style.aspectRatio=W+'/'+H}
   else RG.R.forEach((x,i)=>{const g=S.querySelector('.rgr[data-i="'+i+'"] .rgt');if(g)g.style.transform='rotate('+RG.ang[i]+'deg)'});
   $('rgT').textContent=RG.taps;$('rgL').textContent=RG.on.filter(v=>v).length;const hb=$('rgH');hb.textContent='💡 힌트 '+RG.hint;hb.disabled=!RG.hint||RG.done;$('rgU').disabled=!RG.h.length||RG.done}
 function rgDown(e){if(!RG||RG.busy||RG.done)return;const S=$('rgS'),b=S.getBoundingClientRect(),vb=S.viewBox.baseVal,x=(e.clientX-b.left)*vb.width/b.width,y=(e.clientY-b.top)*vb.height/b.height,U=150;
-  let best=-1,bd=1e9;RG.R.forEach((q,i)=>{if(!RG.on[i])return;const d=Math.hypot(30+q.c*U+U/2-x,30+q.r*U+U/2-y);if(d<bd){bd=d;best=i}});if(best<0||bd>U*.62)return;e.preventDefault();rgTap(best)}
+  let best=-1,bd=1e9;RG.R.forEach((q,i)=>{if(!RG.on[i])return;const d=Math.hypot(40+q.c*U+U/2-x,40+q.r*U+U/2-y);if(d<bd){bd=d;best=i}});if(best<0||bd>U*.62)return;e.preventDefault();rgTap(best)}
 function rgTap(i){if(RG.fx[i]){buzz(25);const g=$('rgS').querySelector('.rgr[data-i="'+i+'"] .rgo');if(g){g.classList.remove('no');void g.getBBox();g.classList.add('no')}note('★ 고리는 직접 못 돌려요. 옆 고리를 돌려 보세요');return}
   RG.h.push({o:RG.o.slice(),on:RG.on.slice(),ang:RG.ang.slice(),taps:RG.taps});RG.taps++;RG.o[i]=(RG.o[i]+1)%4;RG.ang[i]+=90;rgNb(RG,i).forEach(([j])=>{RG.o[j]=(RG.o[j]+3)%4;RG.ang[j]-=90});
   try{sStep(3)}catch(_){}buzz(8);RG.busy=1;rgDraw(0);setTimeout(rgOut,240)}
