@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.69"</script>
+<script>window.APP_VERSION="7.70"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6563,6 +6563,49 @@ function bjHow(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:15.5px;line-h
   for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
   if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
   if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}})();
+
+/* ===== 7.70 (젠다 12-13 카드 "챕터마다 새 보스·기믹"): 스도덱 챕터가 끝없이 새롭게.
+   보스 4종이 챕터마다 돌아가며 나와요: 🗿 숫자 골렘(폭탄) → 🧙 안개 마녀(숫자를 안개로) → ⛓️ 사슬 기사(빈칸을 사슬로) → 🐉 혼돈의 용(셋 중 하나).
+   한 바퀴(4챕터)마다 Lv이 올라 행동 간격이 1턴씩 짧아지고(최소 3), 폭탄 시간도 짧아져요(최소 4).
+   새 기믹: 🔗 사슬 칸(몇 턴 동안 입력 못 함, 입력마다 1씩 줄어요) 챕터 2부터, 🌵 가시 칸(틀리면 하트 한 번 더 −1, 맞히면 🪙+3) 챕터 3부터, 챕터 4부터 섞여요.
+   발열: 모두 입력 횟수(턴) 기준이라 타이머 없음, 효과는 한 번씩만 ===== */
+const SK_BOSS=[{k:'golem',ic:'🗿',nm:'숫자 골렘',ev:5,w:'폭탄',d:'턴마다 시한 폭탄'},{k:'witch',ic:'🧙',nm:'안개 마녀',ev:4,w:'안개',d:'턴마다 숫자를 안개로 가려요'},{k:'knight',ic:'⛓️',nm:'사슬 기사',ev:4,w:'사슬',d:'턴마다 빈칸을 사슬로 묶어요'},{k:'dragon',ic:'🐉',nm:'혼돈의 용',ev:4,w:'혼돈',d:'턴마다 폭탄·안개·사슬 중 하나'}];
+Object.assign(SK_GN,{chain:['🔗','사슬 칸','몇 턴 동안 숫자를 넣을 수 없어요'],thorn:['🌵','가시 칸','틀리면 하트가 한 번 더 줄고, 맞히면 코인 +3']});
+function skBI(st){const c=Math.floor((st-1)/5),t=Math.floor(c/4),b=SK_BOSS[c%4];return Object.assign({},b,{c,t,name:b.nm+(t?' Lv.'+(t+1):''),every:Math.max(3,b.ev-t),bombT:Math.max(4,6-t)})}
+function skEmp(){return SK.g.map((v,i)=>v?-1:i).filter(i=>i>=0)}
+skGim=(function(prev){return function(st){const g=prev(st),{c,k}=skCK(st);if(c>=1&&k>=2&&k<=4){const nw=c===1?'chain':c===2?'thorn':shuf(['chain','thorn'])[0];if(!g.includes(nw))g.push(nw)}
+  if(c>=3&&k===1)g.push(shuf(['chain','thorn'])[0]);return g}})(skGim);
+skStName=(function(prev){return function(){if(skBoss())return'BOSS: '+skBI(SK.st).name;return prev()}})(skStName);
+skStage=(function(prev){return function(){prev();if(!SK)return;const{c}=skCK(SK.st);SK.chain={};SK.thorn=new Set();
+  const emp=shuf(skEmp().filter(i=>SK.bombs[i]==null));
+  if(SK.gim.includes('chain'))emp.splice(0,Math.min(4,2+Math.floor(c/2))).forEach(i=>SK.chain[i]=4+Math.floor(Math.random()*4));
+  if(SK.gim.includes('thorn'))emp.splice(0,Math.min(8,4+c)).forEach(i=>SK.thorn.add(i));
+  if(SK.boss){const I=skBI(SK.st);SK.bnext=I.every;const B=$('bgpB').querySelector('.sk2boss');
+    if(B){B.querySelector('.sk2gol').textContent=I.ic;B.querySelector('b').textContent='STAGE '+skLabel(SK.st)+' BOSS: '+I.name;B.querySelector('small').textContent=I.every+I.d}
+    setTimeout(()=>note(I.ic+' 보스 스테이지! '+I.name+' · '+I.every+I.d),60)}
+  skDraw()}})(skStage);
+function skBossAct(I){let k=I.k;if(k==='dragon')k=['golem','witch','knight'][Math.floor(Math.random()*3)];const ic={golem:'🗿',witch:'🧙',knight:'⛓️'}[k];
+  if(k==='golem'){const e=skEmp().filter(i=>SK.bombs[i]==null&&i!==SK.sel&&!(SK.chain||{})[i]);if(e.length>1){const c=e[Math.floor(Math.random()*e.length)];SK.bombs[c]=I.bombT+(SK.rl.glass?2:0);setTimeout(()=>{skFlash([c],'bad');skPop(ic+' 폭탄을 놓았어요!','#fb7185')},30)}}
+  else if(k==='witch'){const f=shuf(SK.g.map((v,i)=>v&&!SK.fog.has(i)&&i!==SK.sel?i:-1).filter(i=>i>=0)).slice(0,2+I.t);f.forEach(i=>SK.fog.add(i));if(f.length)setTimeout(()=>{skFlash(f,'bad');skPop(ic+' 숫자를 안개로 가렸어요!','#c4b5fd')},30)}
+  else{const e=skEmp().filter(i=>!(SK.chain||{})[i]&&i!==SK.sel);if(e.length>=3){const c=e[Math.floor(Math.random()*e.length)];SK.chain[c]=5+I.t;setTimeout(()=>{skFlash([c],'bad');skPop(ic+' 빈칸을 사슬로 묶었어요!','#cbd5e1')},30)}}}
+function skChainSafe(){if(!SK||!SK.chain)return;const e=skEmp();if(e.length&&e.every(i=>SK.chain[i])){SK.chain={};setTimeout(()=>skPop('🔗 사슬이 풀렸어요','#7dd3fc'),40)}}
+skTurn=(function(prev){return function(){const b=SK.boss;SK.boss=0;try{prev()}finally{SK.boss=b}
+  if(SK.chain)for(const k in SK.chain){if(--SK.chain[k]<=0)delete SK.chain[k]}
+  if(SK.boss&&!SK.bdead){SK.bnext--;if(SK.bnext<=0){const I=skBI(SK.st);SK.bnext=I.every;skBossAct(I)}}}})(skTurn);
+skIn=(function(prev){return function(n){if(!SK||SK.done)return prev(n);const i=SK.sel;
+  if(i>=0&&!SK.hlMode&&!SK.memoOn&&SK.chain&&SK.chain[i]&&!SK.g[i]){buzz(20);note('🔗 사슬 칸이에요 · '+SK.chain[i]+'턴 뒤에 풀려요');return}
+  const th=i>=0&&SK.thorn&&SK.thorn.has(i)&&!SK.hlMode&&!SK.memoOn&&!SK.g[i]&&!SK.fog.has(i)&&SK.lock!==n,ok=th&&SK.sol[i]===n;prev(n);
+  if(th&&SK&&!SK.done){if(ok){SK.thorn.delete(i);SK.coin+=3;skPop('🌵 가시 칸 정답! +3','#34d399');skDraw()}else{skHurt('🌵 가시! 한 번 더 −1');skDraw();skCheck()}}}})(skIn);
+skDraw=(function(prev){return function(){if(SK&&SK.chain)skChainSafe();prev();if(!SK||!$('skB'))return;const B=$('skB');
+  for(const k in (SK.chain||{})){const e=B.querySelector('[data-i="'+k+'"]');if(e&&!SK.g[k]){e.classList.add('chn');e.insertAdjacentHTML('beforeend','<span class="sk3ch">🔗'+SK.chain[k]+'</span>')}}
+  if(SK.thorn)SK.thorn.forEach(k=>{const e=B.querySelector('[data-i="'+k+'"]');if(e&&!SK.g[k]){e.classList.add('thn');e.insertAdjacentHTML('beforeend','<span class="sk3th">🌵</span>')}});
+  if(SK.boss){const g=$('skGm');if(g)g.textContent=g.textContent.replace(/BOSS TURN: \d+턴 뒤 폭탄/,SK.bdead?'보스 쓰러짐! 판을 마저 채워요':'BOSS TURN: '+SK.bnext+'턴 뒤 '+skBI(SK.st).w)}}})(skDraw);
+skMap=(function(prev){return function(){prev();const R=skP().run;if(!R)return;const st=R.st,{c,k}=skCK(st),I=skBI(c*5+5),n=$('bgpB').querySelector('.sk2nd.boss');
+  if(n){n.querySelector('.sk2ni').textContent=I.ic;n.querySelector('.sk2nt b').textContent=I.name;n.querySelector('.sk2nt i').textContent='BOSS · '+I.every+I.d}
+  if(c>=1&&k===1&&R.chSeen!==c){R.chSeen=c;save();const nw=c===1?'🔗 사슬 칸 · 몇 턴 동안 숫자를 못 넣어요':c===2?'🌵 가시 칸 · 틀리면 하트가 한 번 더 줄어요 (맞히면 🪙+3)':'🔗 사슬 칸과 🌵 가시 칸이 섞여 나와요';
+    modal('<div class="skdr sk2dr"><div class="sk2rib"><b>챕터 '+(c+1)+' 시작!</b><small>(CHAPTER '+(c+1)+')</small></div><p style="text-align:center;font-size:44px;margin:8px 0 2px">'+I.ic+'</p><p style="text-align:center;color:#fde68a;font-weight:900;font-size:17px;margin:0">새 보스: '+I.name+'</p><p style="text-align:center;color:#cbd5e1;font-size:13.5px;margin:2px 0 10px">'+I.every+I.d+'</p><p style="text-align:center;color:#e2e8f0;font-size:14px;margin:0 0 10px">이번 챕터 기믹: '+nw+'</p><div class="row"><button class="btn pri" id="skCh">출발!</button></div></div>');$('skCh').onclick=closeModal}}})(skMap);
+skHow=(function(prev){return function(){prev();const p=$('ovc').querySelector('p');if(p)p.insertAdjacentHTML('beforeend','<br><br><b>챕터</b>: 5스테이지마다 보스가 나와요. 챕터마다 새 보스(🗿 골렘 → 🧙 안개 마녀 → ⛓️ 사슬 기사 → 🐉 혼돈의 용)와 새 기믹(🔗 사슬 칸, 🌵 가시 칸)이 나오고, 한 바퀴 돌면 보스가 더 강해져서 끝없이 이어져요.')}})(skHow);
+document.head.insertAdjacentHTML('beforeend','<style>.skc.chn{background:#1f2937!important;box-shadow:inset 0 0 0 2px #94a3b8}.sk3ch{position:absolute;left:1px;top:0;font-size:9px;color:#e2e8f0;font-weight:700;line-height:1.1}.skc.thn{box-shadow:inset 0 0 0 2px #65a30d}.sk3th{position:absolute;left:1px;bottom:0;font-size:9px;line-height:1}</style>');
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
