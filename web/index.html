@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.85"</script>
+<script>window.APP_VERSION="7.86"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6479,7 +6479,7 @@ function bjMake(lv){const c=bjCfg(lv);let best=null;
   for(let t=0;t<30;t++){const segs=bjTile(c.N,c.tri);if(!segs)continue;const g=Array(c.N*c.N).fill(0);let ok=true;
     for(const s of segs){const v=bjSplit(c.T,s.length);if(!v){ok=false;break}s.forEach((i,j)=>g[i]=v[j])}if(!ok)continue;
     const ex=bjAll(g,c.N,c.T).length-segs.length,sc=-Math.abs(ex-segs.length*c.dec);if(!best||sc>best.sc)best={g,segs,sc}}
-  const N=c.N;BJ={lv,N,T:c.T,g:best.g,plant:best.segs,used:Array(N*N).fill(0),found:[],hint:3,undo:3,sc:0,t0:Date.now(),done:0,pass:Math.ceil(N*N*.75),hints:0};return BJ}
+  const N=c.N;BJ={lv,N,T:c.T,g:best.g,plant:best.segs,used:Array(N*N).fill(0),found:[],hint:3,undo:3,sc:0,t0:Date.now(),done:0,pass:N*N/* 7.86 젠다: 모든 칸을 ★로 바꿔야 통과 */,hints:0};return BJ}
 function bjKey(cs){const a=cs[0],b=cs[cs.length-1];return Math.min(a,b)+'-'+Math.max(a,b)}
 /* 지금 상태에서 ★로 바꿀 수 있는 최대 칸 수 + 그 첫 짝꿍 (힌트용). 5×5라도 몇 ms */
 function bjBest(){const N=BJ.N,n=N*N,A=bjAll(BJ.g,N,BJ.T,BJ.used),by=Array.from({length:n},()=>[]);
@@ -6541,8 +6541,8 @@ function bjHint(){if(!BJ||BJ.done||!BJ.hint)return;const b=bjBest();if(!b.first)
 function bjFinish(){if(!BJ||BJ.done)return;BJ.done=1;const p=bjP(),lv=BJ.lv,f=bjStars(),n=BJ.N*BJ.N,all=f>=n;p.lv++;p.n++;if(all)p.pf=(p.pf||0)+1;p.best=Math.max(p.best||0,BJ.sc);
   const st=(lv%5?1:3)+(all?1:0),sec=Math.round((Date.now()-BJ.t0)/1000);try{sBig()}catch(_){}bjDraw();
   setTimeout(()=>bgLvWin(all?'🌟 전부 ★로 바꿨어요!':'✨ 통과!',lv+'단계 · ★ '+f+'/'+n+'칸 · 점수 '+BJ.sc+' · '+(sec>=60?Math.floor(sec/60)+'분 ':'')+sec%60+'초'+(all?' · 보너스 ★1':''),st,bjStart),300)}
-function bjFail(){if(!BJ||BJ.done)return;BJ.done=1;bgLose('조금만 더!',BJ.pass+'칸 이상 ★로 바꾸면 통과예요.<br>같은 단계 새 판으로 다시 해요.',bjStart)}
-function bjHow(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:15.5px;line-height:1.6">붙어 있는 숫자 <b>2개나 3개</b>를 한 줄로 그어요. 가로·세로·대각선 모두 돼요.<br>더해서 <b style="color:var(--num)">목표 수</b>가 되면 짝꿍! 그 칸들이 <b style="color:#f59f00">★</b>이 되고, ★ 칸은 다시 못 써요.<br><br>판은 <b>전부 ★로 바꿀 수 있게</b> 만들어져 있어요. 아무 짝꿍이나 먼저 잡으면 남은 칸이 짝을 잃을 수 있으니 잘 골라요!<br>• 2개 짝꿍 +10점, <b>3개 짝꿍 +20점</b><br>• 칸의 75% 이상 ★이면 통과, 전부 ★이면 +50점 · ★ 보너스<br>• 되돌리기 3번 · 힌트 3번 · 시간제한 없음</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function bjFail(){if(!BJ||BJ.done)return;BJ.done=1;bgLose('조금만 더!','모든 칸을 ★로 바꿔야 통과예요.<br>같은 단계 새 판으로 다시 해요.',bjStart)}
+function bjHow(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:15.5px;line-height:1.6">붙어 있는 숫자 <b>2개나 3개</b>를 한 줄로 그어요. 가로·세로·대각선 모두 돼요.<br>더해서 <b style="color:var(--num)">목표 수</b>가 되면 짝꿍! 그 칸들이 <b style="color:#f59f00">★</b>이 되고, ★ 칸은 다시 못 써요.<br><br>판은 <b>전부 ★로 바꿀 수 있게</b> 만들어져 있어요. 아무 짝꿍이나 먼저 잡으면 남은 칸이 짝을 잃을 수 있으니 잘 골라요!<br>• 2개 짝꿍 +10점, <b>3개 짝꿍 +20점</b><br>• <b>모든 칸을 ★로 바꿔야 통과!</b> 남은 칸이 짝을 잃으면 실패예요 (+50점)<br>• 되돌리기 3번 · 힌트 3번 · 시간제한 없음</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){document.body.insertAdjacentHTML('beforeend','<style>.bjb .lws{z-index:1}.bjb .lwg{z-index:2}.bjb .lws line.bjf{opacity:.28}.bjb .lws line.bjc{opacity:.55}'+
   '.bjg span.st{position:relative}.bjg span.st i{font-style:normal;color:#f5b300;font-size:1.05em;line-height:1}.bjg span.st em{position:absolute;right:16%;bottom:10%;font-style:normal;font-size:.32em;color:#b8acd9}'+
   '.bjg span.st.pop i{animation:bjpop .32s ease-out 1}@keyframes bjpop{0%{transform:scale(.3);opacity:.2}60%{transform:scale(1.25)}100%{transform:scale(1)}}'+
