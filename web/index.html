@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.82"</script>
+<script>window.APP_VERSION="7.83"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6095,12 +6095,12 @@ hxHow=function(){modal('<h2>🐝 벌집 스도쿠</h2><p style="font-size:15.5px
 hxWin=(function(prev){return function(){if(HX)HX.sel=-1;prev();try{$('hxTip').innerHTML='🐝 벌집이 가득 찼어요!'}catch(_){}}})(hxWin);
 
 /* ===== 7.67 (젠다 12-13 기획서 "스도덱 SUDO-DECK" 로그라이크 덱빌딩 스도쿠, 보낸 이미지 그대로 어두운 스타일):
-   🃏 스도덱 (sk): 스테이지 1 = 4×4, 2 = 6×6, 3부터 9×9. 하트 3, 정답마다 점수·코인 + 콤보 배율, 오답 = 하트 −1 + 콤보 0 (방어막이면 막음).
+   🃏 스도덱 (sk): 스테이지 1 = 4×4, 2 = 6×6, 3부터 9×9. 하트 3, 정답마다 점수·별 + 콤보 배율, 오답 = 하트 −1 + 콤보 0 (방어막이면 막음).
    가로줄·세로줄·박스 완성마다 카드 3장 중 1장 (보유 4칸). 스테이지 클리어 → 상점(하트, 유물, 카드). 기믹: 3 안개, 4 잠긴 숫자, 5 폭탄 칸(보스, 턴 기준), 6+ 섞어서.
    발열: 타이머 없음 (폭탄·잠김은 입력 횟수 기준), 효과는 한 번씩만 ===== */
 let SK=null;function skP(){P.sk=P.sk||{best:0,bestSt:0,runs:0,n:0};return P.sk}
 const SK_CARDS={eye:['👁️','투시경','고른 빈칸 1개의 정답을 채워요','n'],shield:['🛡️','방어막','다음 오답 1번을 막아요','n'],scan:['🔦','줄 스캔','고른 칸의 가로줄 빈칸 3개를 채워요','r'],gold:['✨','황금 손길','다음 정답 3번 코인 2배','n'],boom:['💥','박스 폭발','고른 칸의 박스를 다 채워요 (코인 절반)','e'],num:['🔢','숫자 변환','가장 많이 남은 숫자를 모두 채워요','r'],heal:['💖','회복','하트 1개를 채워요','r']};
-const SK_RL={pencil:['✏️','황금 연필','정답마다 코인 +1',12],master:['🔥','콤보의 달인','5연속 정답마다 하트 +1 (스테이지당 1번)',15],bag:['🎒','두꺼운 가방','카드 칸 +1',10],sight:['🔭','확장 시야','스테이지 시작 때 가장 작은 수와 가장 큰 수가 채워져 있어요',14]};
+const SK_RL={pencil:['✏️','황금 연필','정답마다 별 +1',12],master:['🔥','콤보의 달인','5연속 정답마다 하트 +1 (스테이지당 1번)',15],bag:['🎒','두꺼운 가방','카드 칸 +1',10],sight:['🔭','확장 시야','스테이지 시작 때 가장 작은 수와 가장 큰 수가 채워져 있어요',14]};
 function skDims(st){return st===1?{N:4,br:2,bc:2,bl:8}:st===2?{N:6,br:2,bc:3,bl:18}:{N:9,br:3,bc:3,bl:Math.min(54,st===3?38:st===4?42:st===5?46:46+(st-5)*2)}}
 function skGim(st){if(st<3)return[];if(st===3)return['fog'];if(st===4)return['lock'];if(st===5)return['bomb'];if(st%5===0)return['bomb','fog'];return shuf(['fog','lock','bomb']).slice(0,2)}
 const SK_GN={fog:['☁️','안개','숫자가 구름에 가려져요. 옆 칸을 맞히면 걷혀요'],lock:['🔒','잠긴 숫자','숫자 하나가 잠겨요. 입력할 때마다 바뀌어요'],bomb:['💣','폭탄 칸','숫자가 0이 되기 전에 채워야 해요. 입력할 때마다 1씩 줄어요']};
@@ -6137,7 +6137,7 @@ function skDraw(){if(!SK||!$('skB'))return;const N=SK.N,sel=SK.sel,sr=sel>=0?Mat
     let inner='';if(fog)inner='☁️';else if(v)inner=v;else if(SK.memo[i]){inner='<div class="skmm" style="grid-template-columns:repeat('+(N===4?2:3)+',1fr)">';for(let n=1;n<=N;n++)inner+='<i>'+(SK.memo[i]>>n&1?n:'')+'</i>';inner+='</div>'}
     if(bm!=null)inner+='<span class="skbm">💣'+bm+'</span>';h+='<div class="'+cl+'" data-i="'+i+'" style="'+st+'">'+inner+'</div>'}
   $('skB').innerHTML=h;$('skB').style.fontSize=N===9?'21px':N===6?'27px':'32px';
-  $('skHp').innerHTML=Array.from({length:SK.mx},(_,k)=>k<SK.hp?'💗':'<span style="opacity:.25">🖤</span>').join('')+(SK.shield?' 🛡️':'');$('skCo').textContent='🪙 '+SK.coin;$('skSc').textContent=SK.score;$('skCb').textContent='x'+skMult().toFixed(2).replace(/0$/,'');
+  $('skHp').innerHTML=Array.from({length:SK.mx},(_,k)=>k<SK.hp?'💗':'<span style="opacity:.25">🖤</span>').join('')+(SK.shield?' 🛡️':'');$('skCo').textContent='★ '+SK.coin;$('skSc').textContent=SK.score;$('skCb').textContent='x'+skMult().toFixed(2).replace(/0$/,'');
   $('skGm').innerHTML=SK.gim.length?'제약: '+SK.gim.map(k=>'<span title="'+SK_GN[k][2]+'">'+SK_GN[k][0]+' '+SK_GN[k][1]+'</span>').join(' · '):'<span style="color:#34d399">제약: 없음'+(SK.st<3?' (튜토리얼)':'')+'</span>';
   $('skHn').textContent=SK.hand.length+'/'+SK.slots;$('skH').innerHTML=SK.hand.length?SK.hand.map((k,j)=>{const c=SK_CARDS[k];return'<button class="skcd '+c[3]+'" data-h="'+j+'"><em>'+c[0]+'</em><b>'+c[1]+'</b></button>'}).join(''):'<div class="skemp">줄이나 박스를 완성해 카드를 얻어요!</div>';
   $('skK').querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,left=SK.sol.some((s,i)=>s===n&&!SK.g[i]);b.classList.toggle('dn',!left);b.classList.toggle('lk',SK.lock===n);b.innerHTML=SK.lock===n?'🔒':n})}
@@ -6165,7 +6165,7 @@ function skIn(n){if(!SK||SK.done||SK.sel<0)return;const i=SK.sel;if(SK.g[i]||SK.
 function skCheck(){if(SK.hp<=0)return skOver();if(SK.g.every(v=>v))return skClear();if(SK.q>0)skDraft()}
 function skPick(){const pool=Object.keys(SK_CARDS),w=k=>SK_CARDS[k][3]==='n'?5:SK_CARDS[k][3]==='r'?3:1,o=[];while(o.length<3){let t=pool.reduce((s,k)=>s+(o.includes(k)?0:w(k)),0),x=Math.random()*t;for(const k of pool){if(o.includes(k))continue;x-=w(k);if(x<=0){o.push(k);break}}}return o}
 function skDraft(){if(!SK||SK.done||!SK.q||$('skDr'))return;SK.q--;const o=skPick(),full=SK.hand.length>=SK.slots;
-  modal('<div id="skDr" class="skdr"><h2 style="color:#fbbf24">🃏 카드를 1장 골라요</h2>'+(full?'<p class="c" style="color:#fb7185;font-size:13px">카드 칸이 가득 찼어요. 건너뛰면 코인 +2</p>':'')+'<div class="skdrr">'+o.map(k=>{const c=SK_CARDS[k];return'<button class="skbig '+c[3]+'" data-k="'+k+'"'+(full?' disabled':'')+'><em>'+c[0]+'</em><b>'+c[1]+'</b><small>'+c[2]+'</small><i>'+(c[3]==='n'?'일반':c[3]==='r'?'희귀':'영웅')+'</i></button>'}).join('')+'</div><div class="row"><button class="btn" id="skSk">건너뛰기 (코인 +2)</button></div></div>');
+  modal('<div id="skDr" class="skdr"><h2 style="color:#fbbf24">🃏 카드를 1장 골라요</h2>'+(full?'<p class="c" style="color:#fb7185;font-size:13px">카드 칸이 가득 찼어요. 건너뛰면 별 +2</p>':'')+'<div class="skdrr">'+o.map(k=>{const c=SK_CARDS[k];return'<button class="skbig '+c[3]+'" data-k="'+k+'"'+(full?' disabled':'')+'><em>'+c[0]+'</em><b>'+c[1]+'</b><small>'+c[2]+'</small><i>'+(c[3]==='n'?'일반':c[3]==='r'?'희귀':'영웅')+'</i></button>'}).join('')+'</div><div class="row"><button class="btn" id="skSk">건너뛰기 (별 +2)</button></div></div>');
   $('skDr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;SK.hand.push(b.dataset.k);try{sTap()}catch(_){}closeModal();skDraw();setTimeout(skCheck,50)};
   $('skSk').onclick=()=>{SK.coin+=2;closeModal();skDraw();setTimeout(skCheck,50)}}
 function skUse(j){if(!SK||SK.done)return;const k=SK.hand[j],N=SK.N,emp=()=>SK.g.map((v,i)=>v?-1:i).filter(i=>i>=0);let tgt=SK.sel>=0&&!SK.g[SK.sel]?SK.sel:-1,groups=[];const add=gs=>gs.forEach(g=>{if(!groups.some(x=>x.join()===g.join()))groups.push(g)});
@@ -6182,13 +6182,13 @@ function skClear(){if(SK.done)return;SK.done=1;const bonus=5+SK.st;SK.coin+=bonu
   const p=skP();p.n++;p.bestSt=Math.max(p.bestSt||0,SK.st);p.best=Math.max(p.best||0,SK.score);SK.st++;skSave();stGive(1);setTimeout(()=>SK&&skShop(bonus),1100)}
 function skShop(bonus){const it=[['hp1','💗','하트 회복','하트 1개 채우기',5,()=>SK.hp<SK.mx,()=>{SK.hp++}],['hpm','❤️','최대 하트 +1','하트 칸 하나 더 (채워서)',12,()=>SK.mx<6,()=>{SK.mx++;SK.hp++}],['card','🃏','카드 뽑기','무작위 카드 1장',6,()=>SK.hand.length<SK.slots,()=>{SK.hand.push(skPick()[0])}]]
     .concat(Object.keys(SK_RL).filter(k=>!SK.rl[k]).map(k=>{const r=SK_RL[k];return['rl_'+k,r[0],r[1]+' (유물)',r[2],r[3],()=>true,()=>{SK.rl[k]=1;if(k==='bag')SK.slots++}]}));
-  const draw=()=>{modal('<div class="skdr"><h2 style="color:#fbbf24">🛒 상점</h2><p class="c" style="font-size:14px;color:#cbd5e1">스테이지 클리어! 코인 +'+bonus+' · 가진 코인 <b style="color:#fbbf24">🪙 '+SK.coin+'</b> · 하트 '+SK.hp+'/'+SK.mx+'</p><div class="skshop">'+
-      it.map((x,j)=>{const ok=x[5]()&&SK.coin>=x[4];return'<button class="skit" data-j="'+j+'"'+(ok?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small></span><i>🪙 '+x[4]+'</i></button>'}).join('')+'</div><div class="row"><button class="btn pri" id="skNx">스테이지 '+SK.st+' 시작 ▶</button></div></div>');
+  const draw=()=>{modal('<div class="skdr"><h2 style="color:#fbbf24">🛒 상점</h2><p class="c" style="font-size:14px;color:#cbd5e1">스테이지 클리어! 별 +'+bonus+' · 가진 별 <b style="color:#fbbf24">★ '+SK.coin+'</b> · 하트 '+SK.hp+'/'+SK.mx+'</p><div class="skshop">'+
+      it.map((x,j)=>{const ok=x[5]()&&SK.coin>=x[4];return'<button class="skit" data-j="'+j+'"'+(ok?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small></span><i>★ '+x[4]+'</i></button>'}).join('')+'</div><div class="row"><button class="btn pri" id="skNx">스테이지 '+SK.st+' 시작 ▶</button></div></div>');
     document.querySelectorAll('.skit').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.j];if(!x[5]()||SK.coin<x[4])return;SK.coin-=x[4];x[6]();if(x[0].startsWith('rl_'))it.splice(+b.dataset.j,1);try{sStep(7)}catch(_){}skSave();draw()});
     $('skNx').onclick=()=>{closeModal();skSave();skStage()}};draw()}
 function skOver(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=SK.score;p.best=Math.max(p.best||0,sc);p.run=null;save();const got=stGive(Math.max(1,cleared));skDraw();
   setTimeout(()=>{modal('<div class="skdr"><h2 style="color:#fb7185">💔 게임 오버</h2><p class="c" style="font-size:15px;color:#e5e7eb">스테이지 <b>'+SK.st+'</b>까지 왔어요 · 점수 <b style="color:#7dd3fc">'+sc+'</b><br>최고 점수 '+p.best+' · 최고 스테이지 '+(p.bestSt||0)+'<br><b style="color:#fbbf24">★ +'+got+'</b> 받았어요</p><div class="row"><button class="btn pri" id="skA">다시 도전</button><button class="btn" id="skB2">🧠 다른 두뇌 게임</button></div></div>');$('skA').onclick=()=>{closeModal();skNewRun()};$('skB2').onclick=()=>{closeModal();bgOpen()}},600)}
-function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-height:1.6">스도쿠 + 카드 도전이에요. 줄·세로줄·박스마다 숫자가 한 번씩 들어가요.<br>💗 하트 3개로 시작해요. <b>틀리면 하트 −1</b>, 0이 되면 끝이에요.<br>맞히면 점수와 🪙 코인! <b>연속으로 맞히면 콤보 배율</b>이 올라가요.<br><b>줄이나 박스를 완성하면 카드 3장 중 1장</b>을 가져요. 카드는 눌러서 바로 써요. (투시경, 방어막, 줄 스캔…)<br>판을 다 채우면 <b>상점</b>에서 하트·유물·카드를 사요.<br>스테이지 1은 4×4, 2는 6×6, 3부터 9×9. 안개 ☁️, 잠긴 숫자 🔒, 폭탄 칸 💣이 나와요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-height:1.6">스도쿠 + 카드 도전이에요. 줄·세로줄·박스마다 숫자가 한 번씩 들어가요.<br>💗 하트 3개로 시작해요. <b>틀리면 하트 −1</b>, 0이 되면 끝이에요.<br>맞히면 점수와 ★ 코인! <b>연속으로 맞히면 콤보 배율</b>이 올라가요.<br><b>줄이나 박스를 완성하면 카드 3장 중 1장</b>을 가져요. 카드는 눌러서 바로 써요. (투시경, 방어막, 줄 스캔…)<br>판을 다 채우면 <b>상점</b>에서 하트·유물·카드를 사요.<br>스테이지 1은 4×4, 2는 6×6, 3부터 9×9. 안개 ☁️, 잠긴 숫자 🔒, 폭탄 칸 💣이 나와요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){document.body.insertAdjacentHTML('beforeend','<style>'+
   '.skw{background:#0b0f19;color:#e5e7eb;margin:0 -6px;padding:7px 7px 10px;box-sizing:border-box;border-radius:18px}.skw>*{box-sizing:border-box;max-width:430px;margin-left:auto;margin-right:auto}'+
   '.skp{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:8px 10px}.skhd{margin-bottom:6px;padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.skt{color:#fbbf24;font-size:20px;font-family:var(--fd)}.skst{font-size:12px;background:#1e1b4b;border:1px solid #4338ca;color:#a5b4fc;border-radius:99px;padding:2px 8px;margin-left:4px}.skgm{font-size:12.5px;color:#fbbf24}'+
@@ -6217,7 +6217,7 @@ function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-hei
   ACH.push(['sk1','🃏','첫 덱','스도덱 스테이지 5 도달',5,()=>skP().bestSt||0,15]);try{h17Upd()}catch(_){}})();
 
 /* ===== 7.68 (젠다 12-13 스도덱 시안 이미지 3장 "똑같이 해도 상관없어"): 네온 박스 판, 일러스트 카드, 라인 완성 배너,
-   카드 드래프트(새로고침 🪙5, 현재 보유 카드), 보스 스테이지(숫자 골렘 HP, 5턴마다 시한 폭탄), 유물 아이콘, 큰 점수·콤보.
+   카드 드래프트(새로고침 ★5, 현재 보유 카드), 보스 스테이지(숫자 골렘 HP, 5턴마다 시한 폭탄), 유물 아이콘, 큰 점수·콤보.
    발열: 빛은 정적 그라디언트·테두리 + 가벼운 그림자 한 겹, 반짝임/배너는 한 번만, 타이머·반복 애니메이션 없음 ===== */
 Object.assign(SK_CARDS,{defuse:['✂️','폭탄 해체기','판 위 모든 폭탄 +3턴','r'],hl:['🔆','전체 하이라이트','다음에 누른 숫자가 들어갈 수 있는 칸을 빛내요','n'],freeze:['⏳','시간 정지','5턴 동안 폭탄이 멈춰요','r']});
 const SK_EN={eye:'X-RAY',shield:'SHIELD',scan:'ROW SCAN',gold:'GOLD TOUCH',boom:'CHAIN BURST',num:'NUMBER SHIFT',heal:'HEAL',defuse:'BOMB DEFUSER',hl:'HIGHLIGHT',freeze:'TIME STOP'};
@@ -6253,7 +6253,7 @@ skDraw=function(){if(!SK||!$('skB')||!$('skRl'))return;const N=SK.N,sel=SK.sel,s
     h+='</div>'}
   const B=$('skB');B.style.gridTemplateColumns='repeat('+bx+',minmax(0,1fr))';B.innerHTML=h;B.style.fontSize=N===9?'19px':N===6?'25px':'32px';
   $('skHp').innerHTML=Array.from({length:SK.mx},(_,k)=>k<SK.hp?'❤️':'<span style="opacity:.3">🖤</span>').join('')+(SK.shield?'🛡️':'');
-  $('skCo').innerHTML='🪙 '+SK.coin;$('skSc').innerHTML=SK.score.toLocaleString()+' <small>PTS</small>';$('skCb').innerHTML=SK.streak>=2?'COMBO x'+skMult().toFixed(2).replace(/\.?0+$/,'')+'🔥':'';
+  $('skCo').innerHTML='★ '+SK.coin;$('skSc').innerHTML=SK.score.toLocaleString()+' <small>PTS</small>';$('skCb').innerHTML=SK.streak>=2?'COMBO x'+skMult().toFixed(2).replace(/\.?0+$/,'')+'🔥':'';
   const rl=Object.keys(SK.rl||{}).filter(k=>SK.rl[k]&&SK_RLI[k]);$('skRl').innerHTML=rl.length?rl.map(k=>'<i title="'+SK_RLI[k][1]+'">'+SK_RLI[k][0]+'</i>').join(''):'<em>—</em>';
   let w=SK.gim.map(k=>SK_GN[k][0]+' '+SK_GN[k][1]).join(' · ');
   if(SK.boss){const p=Math.max(0,SK.bhp)/SK.bmx;$('skBh').style.width=(p*100)+'%';$('skBt').textContent='HP: '+Math.max(0,SK.bhp)+' / '+SK.bmx;w='BOSS TURN: '+SK.bnext+'턴 뒤 폭탄'+(w?' · '+w:'')}
@@ -6277,11 +6277,11 @@ skUse=(function(prev){return function(j){if(!SK||SK.done)return;const k=SK.hand[
   SK.hand.splice(j,1);try{sStep(8)}catch(_){}buzz(10);skDraw();skCheck()}})(skUse);
 /* 라인 완성 배너 (한 번) */
 skAfter=(function(prev){return function(groups){prev(groups);if(!groups.length)return;const w=$('bgpB').querySelector('.sk2bw');if(!w)return;const d=document.createElement('div');d.className='sk2ban';d.innerHTML='+'+(50*groups.length)+' PTS!<br>'+(groups.length>1?'COMBO LINE x'+groups.length:'LINE COMPLETE!')+' ⚡';w.appendChild(d);setTimeout(()=>d.remove(),1300)}})(skAfter);
-/* 카드 드래프트: 리본 배너 + 새로고침 🪙5 + 현재 보유 카드 */
+/* 카드 드래프트: 리본 배너 + 새로고침 ★5 + 현재 보유 카드 */
 skDraft=function(){if(!SK||SK.done||!SK.q||$('skDr'))return;SK.q--;let o=skPick();const full=SK.hand.length>=SK.slots;
-  const body=()=>'<div class="sk2rib"><b>라인 완성! 카드 획득</b><small>(LINE COMPLETE! CARD DRAFT)</small></div><p class="sk2ch">3장의 카드 중 1장을 선택하세요<small>(CHOOSE 1 CARD)</small></p>'+(full?'<p class="sk2full">카드 칸이 가득 찼어요. 건너뛰면 🪙 +2</p>':'')+
+  const body=()=>'<div class="sk2rib"><b>라인 완성! 카드 획득</b><small>(LINE COMPLETE! CARD DRAFT)</small></div><p class="sk2ch">3장의 카드 중 1장을 선택하세요<small>(CHOOSE 1 CARD)</small></p>'+(full?'<p class="sk2full">카드 칸이 가득 찼어요. 건너뛰면 ★ +2</p>':'')+
    '<div class="sk2drr">'+o.map(k=>{const c=SK_CARDS[k],cc=SK_CC[k];return'<button class="sk2big '+c[3]+'" data-k="'+k+'"'+(full?' disabled':'')+' style="--c1:'+cc[0]+';--c2:'+cc[1]+';--c3:'+cc[2]+'"><span class="sk2art">'+c[0]+'</span><b>'+c[1]+'</b><i>('+SK_EN[k]+')</i><small>'+c[2]+'</small><u>'+(c[3]==='n'?'◆':c[3]==='r'?'◆◆':'◆◆◆')+'</u></button>'}).join('')+'</div>'+
-   '<div class="sk2drb"><button id="skRr"'+(SK.coin<5?' disabled':'')+'>새로고침 <span>🪙 5</span><small>(REROLL)</small></button><button id="skSk">건너뛰기'+(full?' 🪙+2':'')+'</button></div>'+
+   '<div class="sk2drb"><button id="skRr"'+(SK.coin<5?' disabled':'')+'>새로고침 <span>★ 5</span><small>(REROLL)</small></button><button id="skSk">건너뛰기'+(full?' ★+2':'')+'</button></div>'+
    '<div class="sk2deck"><small>현재 보유 카드 (YOUR DECK: '+SK.hand.length+'/'+SK.slots+')</small><div>'+SK.hand.map(k=>skCardHtml(k,'mini','disabled')).join('')+Array.from({length:Math.max(0,SK.slots-SK.hand.length)},()=>'<div class="sk2emp mini"></div>').join('')+'</div></div>';
   modal('<div id="skDr" class="skdr sk2dr">'+body()+'</div>');
   const bind=()=>{$('skRr').onclick=()=>{if(SK.coin<5)return;SK.coin-=5;o=skPick();try{sTap()}catch(_){}$('skDr').innerHTML=body();bind();skDraw()};
@@ -6351,7 +6351,7 @@ function skLabel(st){const{c,k}=skCK(st);return(c+1)+'-'+k}
 function skStat(){if(!SK.stat)SK.stat={cells:0,wrong:0,lines:0,boxes:0,mc:0,earn:0};return SK.stat}
 skSave=(function(prev){return function(){prev();const r=skP().run;if(r){r.stat=skStat();r.path=skRun().path||SK.path||{};r.ev=SK.ev||{};}save()}})(skSave);
 skStage=(function(prev){return function(){const R=skRun();prev();SK.stat=R.stat||{cells:0,wrong:0,lines:0,boxes:0,mc:0,earn:0};SK.path=R.path||{};SK.ev=R.ev||{};
-  const ev=SK.ev[SK.st];if(ev==='gift'){if(SK.hand.length<SK.slots){SK.hand.push(skPick()[0]);note('🎁 선물 상자! 카드 1장을 받았어요')}else{SK.coin+=4;note('🎁 선물 상자! 🪙 +4')}}
+  const ev=SK.ev[SK.st];if(ev==='gift'){if(SK.hand.length<SK.slots){SK.hand.push(skPick()[0]);note('🎁 선물 상자! 카드 1장을 받았어요')}else{SK.coin+=4;note('🎁 선물 상자! ★ +4')}}
   else if(ev==='gold'){SK.gold=10;note('🌟 황금비! 다음 정답 10번 코인 2배')}
   if(SK.rl.glass)Object.keys(SK.bombs).forEach(b=>SK.bombs[b]+=2);skDraw()}})(skStage);
 skPlace=(function(prev){return function(i,byCard,cm){const c0=SK.coin,r=prev(i,byCard,cm),s=skStat();s.earn+=Math.max(0,SK.coin-c0);if(!byCard){s.cells++;s.mc=Math.max(s.mc,SK.streak)}else s.cells++;return r}})(skPlace);
@@ -6371,11 +6371,11 @@ function skMap(){try{if($('skDr'))closeModal()}catch(_){}const p=skP(),R=p.run;i
   bgsScreen('🃏 스도덱',skHow,skRedo);
   const node=(kk,ic,t,en,cls,extra)=>{const s=base+kk,done=s<st,cur=s===st;return'<div class="sk2nd '+(done?'dn ':'')+(cur?'cur ':'')+(cls||'')+'"'+(extra||'')+'><div class="sk2ni">'+(done?'✔':ic)+'</div><div class="sk2nt"><small>STAGE '+(c+1)+'-'+kk+'</small><b>'+t+'</b><i>'+en+'</i></div></div>'};
   const pa=R.path[base+3];
-  const fork=k<=3?'<div class="sk2fork">'+node(3,'☁️','안개 구역','Fog Grid · 시야 제한 / 코인 +5',(pa==='fog'?'pick ':'')+(k===3?'can':''),' data-p="fog"')+'<div class="sk2vs">VS</div>'+node(3,'⚔️','엘리트 수호자','Elite · 난이도↑ / 유물 보상',(pa==='elite'?'pick ':'')+(k===3?'can':''),' data-p="elite"')+'</div>'
+  const fork=k<=3?'<div class="sk2fork">'+node(3,'☁️','안개 구역','Fog Grid · 시야 제한 / 별 +5',(pa==='fog'?'pick ':'')+(k===3?'can':''),' data-p="fog"')+'<div class="sk2vs">VS</div>'+node(3,'⚔️','엘리트 수호자','Elite · 난이도↑ / 유물 보상',(pa==='elite'?'pick ':'')+(k===3?'can':''),' data-p="elite"')+'</div>'
     :node(3,pa==='elite'?'⚔️':'☁️',pa==='elite'?'엘리트 수호자':'안개 구역',pa==='elite'?'Elite Guardian':'Fog Grid');
   const evn=R.ev[base+4],evT={trap:'폭탄 함정',lock:'잠긴 금고',gift:'선물 상자',gold:'황금비'};
   $('bgpB').innerHTML='<div class="skw sk2 sk2map"><div class="sk2mh"><b>스테이지 지도: 챕터 '+(c+1)+'</b><small>(STAGE MAP)</small></div>'+
-   '<div class="sk2mb"><span>🪙 '+R.coin+' GOLD</span><span>❤️ '+R.hp+'/'+R.mx+' HP</span><span>🃏 '+R.hand.length+' CARDS</span><span>🔗 '+Object.keys(R.rl||{}).filter(x=>R.rl[x]).length+' RELICS</span></div>'+
+   '<div class="sk2mb"><span>★ '+(P.coins||0)+' STARS</span><span>❤️ '+R.hp+'/'+R.mx+' HP</span><span>🃏 '+R.hand.length+' CARDS</span><span>🔗 '+Object.keys(R.rl||{}).filter(x=>R.rl[x]).length+' RELICS</span></div>'+
    '<div class="sk2path">'+node(5,'🗿','숫자 골렘'+(c?' Lv.'+(c+1):''),'BOSS · 5턴마다 시한 폭탄','boss')+'<div class="sk2ln"></div>'+node(4,evn&&st>=base+4?({trap:'💣',lock:'🔒',gift:'🎁',gold:'🌟'})[evn]:'❓','돌발 기믹'+(evn&&st>=base+4?' · '+evT[evn]:''),'Event / Mystery')+'<div class="sk2ln"></div>'+fork+'<div class="sk2ln"></div>'+
    node(2,'▦',c?'기본 그리드':'기본 그리드','9x9'.replace('9x9',c?'9x9':'6x6'))+'<div class="sk2ln"></div>'+node(1,'▦',c?'기본 그리드':'튜토리얼',c?'9x9':'4x4')+'</div>'+
    '<div class="sk2mf"><button id="skDk">🃏 내 덱 확인<small>(VIEW DECK)</small></button><div class="sk2left"><small>보스까지 남은 단계</small><b>'+(5-k)+'</b></div><button id="skGo" class="gold">▶ 다음 구역 진입<small>STAGE '+skLabel(st)+'</small></button></div></div>';
@@ -6389,11 +6389,11 @@ skShop=function(bonus){const R=skP().run;skSave();const cardP=k=>SK_CARDS[k][3]=
   const cards=skPick().map(k=>({k,p:cardP(k),sold:0})),rel=shuf(Object.keys(SK_RL).filter(k=>!SK.rl[k])).slice(0,3).map(k=>({k,sold:0}));let refine=0;
   const sv=[['hp1','❤️','하트 회복','(+1 HP)',5,()=>SK.hp<SK.mx,()=>{SK.hp++}],['hpm','💗','최대 하트','(+1 MAX)',12,()=>SK.mx<6,()=>{SK.mx++;SK.hp++}],['slot','➕','카드 슬롯 확장','(+1 SLOT)',12,()=>SK.slots<6,()=>{SK.slots++}],['ref','🗂️','덱 정제','(카드 1장 제거)',3,()=>SK.hand.length>0,()=>{refine=1}]];
   bgsScreen('🃏 스도덱',skHow,skRedo);
-  const draw=()=>{$('bgpB').innerHTML='<div class="skw sk2 sk2shop"><div class="sk2sh"><div class="sk2mer">🧌</div><div style="flex:1;min-width:0"><div class="sk2mh" style="margin:0"><b>상점 & 유물</b><small>(SHOP & RELIC LAB)</small></div><div class="sk2mb sm"><span>🪙 '+SK.coin+'<small>GOLD</small></span><span>❤️ '+SK.hp+'/'+SK.mx+'<small>HP</small></span><span>'+(SK.fromMap?'NEXT '+skLabel(SK.st)+'<small>STAGE':'STAGE '+skLabel(SK.st-1)+'<small>CLEAR'+(bonus?' +'+bonus:''))+'</small></span></div></div></div>'+
+  const draw=()=>{$('bgpB').innerHTML='<div class="skw sk2 sk2shop"><div class="sk2sh"><div class="sk2mer">🧌</div><div style="flex:1;min-width:0"><div class="sk2mh" style="margin:0"><b>상점 & 유물</b><small>(SHOP & RELIC LAB)</small></div><div class="sk2mb sm"><span>★ '+SK.coin+'<small>STARS</small></span><span>❤️ '+SK.hp+'/'+SK.mx+'<small>HP</small></span><span>'+(SK.fromMap?'NEXT '+skLabel(SK.st)+'<small>STAGE':'STAGE '+skLabel(SK.st-1)+'<small>CLEAR'+(bonus?' +'+bonus:''))+'</small></span></div></div></div>'+
     (refine?'<div class="sk2warn" style="display:block">🗂️ 버릴 카드를 눌러 주세요</div><div class="sk2hand">'+SK.hand.map((k,j)=>skCardHtml(k,'','data-rf="'+j+'"')).join('')+'</div>':'')+
-    '<div class="sk2sec">특수 카드 구매<small>(PURCHASE CARDS)</small></div><div class="sk2shelf">'+cards.map((c,j)=>'<div class="sk2buy">'+skCardHtml(c.k,c.sold?'sold':'','data-c="'+j+'"'+(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots?' disabled':''))+'<span class="sk2pr">'+(c.sold?'판매 완료':'🪙 '+c.p)+'</span></div>').join('')+'</div>'+
-    '<div class="sk2sec">패시브 유물<small>(PASSIVE RELICS)</small></div><div class="sk2rel">'+(rel.length?rel.map((r,j)=>{const d=SK_RL[r.k];return'<button class="sk2rl" data-r="'+j+'"'+(r.sold||SK.coin<d[3]?' disabled':'')+'><span class="ped">'+d[0]+'<i>'+(r.sold?'✔':'🪙 '+d[3])+'</i></span><b>'+d[1]+'</b><small>'+d[2]+'</small></button>'}).join(''):'<p style="color:#94a3b8;grid-column:1/-1;text-align:center">유물을 모두 모았어요!</p>')+'</div>'+
-    '<div class="sk2sec">서비스 & 업그레이드<small>(SERVICES)</small></div><div class="sk2svc">'+sv.map((x,j)=>'<button data-s="'+j+'"'+(x[5]()&&SK.coin>=x[4]?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small><i>🪙 '+x[4]+'</i></span></button>').join('')+'</div>'+
+    '<div class="sk2sec">특수 카드 구매<small>(PURCHASE CARDS)</small></div><div class="sk2shelf">'+cards.map((c,j)=>'<div class="sk2buy">'+skCardHtml(c.k,c.sold?'sold':'','data-c="'+j+'"'+(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots?' disabled':''))+'<span class="sk2pr">'+(c.sold?'판매 완료':'★ '+c.p)+'</span></div>').join('')+'</div>'+
+    '<div class="sk2sec">패시브 유물<small>(PASSIVE RELICS)</small></div><div class="sk2rel">'+(rel.length?rel.map((r,j)=>{const d=SK_RL[r.k];return'<button class="sk2rl" data-r="'+j+'"'+(r.sold||SK.coin<d[3]?' disabled':'')+'><span class="ped">'+d[0]+'<i>'+(r.sold?'✔':'★ '+d[3])+'</i></span><b>'+d[1]+'</b><small>'+d[2]+'</small></button>'}).join(''):'<p style="color:#94a3b8;grid-column:1/-1;text-align:center">유물을 모두 모았어요!</p>')+'</div>'+
+    '<div class="sk2sec">서비스 & 업그레이드<small>(SERVICES)</small></div><div class="sk2svc">'+sv.map((x,j)=>'<button data-s="'+j+'"'+(x[5]()&&SK.coin>=x[4]?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small><i>★ '+x[4]+'</i></span></button>').join('')+'</div>'+
     '<div class="sk2mf"><div class="sk2own"><small>보유 유물</small><b>'+(Object.keys(SK.rl).filter(x=>SK.rl[x]).map(x=>SK_RL[x][0]+' '+SK_RL[x][1]).join(', ')||'없음')+'</b></div><button id="skNx" class="gold">'+(SK.fromMap?'🗺️ 지도로 돌아가기<small>(BACK TO MAP)</small>':'다음 스테이지로<small>(NEXT STAGE →)</small>')+'</button></div></div>';
     const B=$('bgpB');const buy=()=>{try{sStep(7)}catch(_){}buzz(10);skSave();draw()};
     B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.c];if(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots)return;SK.coin-=c.p;c.sold=1;SK.hand.push(c.k);buy()});
@@ -6407,7 +6407,7 @@ skOver=function(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=S
   const unl=Object.keys(SK_UNL).filter(k=>SK_UNL[k]>lv0&&SK_UNL[k]<=lv1),acc=s.cells+s.wrong?Math.round(100*s.cells/(s.cells+s.wrong)):100,xp=p.xp%200;
   setTimeout(()=>{bgsScreen('🃏 스도덱',skHow,skRedo);$('bgpB').innerHTML='<div class="skw sk2 sk2over"><div class="sk2fail">💔<b>도전 실패</b><small>(CHALLENGE FAILED)</small></div><p class="sk2where">STAGE '+lab+': '+stN+'에서 쓰러짐</p>'+
    '<div class="sk2sum"><div class="sk2sumh">원정 요약<small>(RUN SUMMARY)</small></div>'+(newBest?'<span class="sk2nb">최고 기록 갱신!</span>':'')+
-   [['최종 점수','FINAL SCORE','<b class="big">'+sc.toLocaleString()+' <small>PTS</small></b>'],['도달 스테이지','STAGE REACHED','STAGE '+lab+' ('+stN+')'],['총 해결한 빈칸','CELLS SOLVED',s.cells+'칸 (정확도 '+acc+'%)'],['완성한 라인/박스','LINES COMPLETED',s.lines+'줄 / '+s.boxes+'박스'],['최대 콤보','MAX COMBO','<b style="color:#fb923c">'+s.mc+'x COMBO 🔥</b>'],['획득 코인','COINS EARNED','🪙 '+s.earn]].map(r=>'<div class="sk2row"><span>'+r[0]+'<small>('+r[1]+')</small></span><em>'+r[2]+'</em></div>').join('')+'</div>'+
+   [['최종 점수','FINAL SCORE','<b class="big">'+sc.toLocaleString()+' <small>PTS</small></b>'],['도달 스테이지','STAGE REACHED','STAGE '+lab+' ('+stN+')'],['총 해결한 빈칸','CELLS SOLVED',s.cells+'칸 (정확도 '+acc+'%)'],['완성한 라인/박스','LINES COMPLETED',s.lines+'줄 / '+s.boxes+'박스'],['최대 콤보','MAX COMBO','<b style="color:#fb923c">'+s.mc+'x COMBO 🔥</b>'],['획득 별','STARS EARNED','★ '+s.earn]].map(r=>'<div class="sk2row"><span>'+r[0]+'<small>('+r[1]+')</small></span><em>'+r[2]+'</em></div>').join('')+'</div>'+
    '<div class="sk2sec">사용된 덱 & 유물<small>(FINAL DECK & RELICS)</small></div><div class="sk2fd">'+(deck.map(k=>skCardHtml(k,'mini','disabled')).join('')||'<span style="color:#64748b;font-size:12px">카드 없음</span>')+'<i></i>'+rl.map(k=>'<span class="sk2ri">'+SK_RL[k][0]+'</span>').join('')+'</div>'+
    '<div class="sk2sec">플레이어 랭크 경험치<small>(RANK EXP)</small></div><div class="sk2xp"><span>Lv.'+lv1+'</span><div><i style="width:'+(xp/2)+'%"></i></div><span>Lv.'+(lv1+1)+'</span></div><p class="sk2gain">+'+gain+' EXP · <b>★ '+got+'</b> 받았어요</p>'+
    (unl.length?'<div class="sk2unl"><span>'+SK_CARDS[unl[0]][0]+'</span><div><b>새로운 카드 해금! ['+unl.map(k=>SK_CARDS[k][1]).join(', ')+']</b><small>(Unlocked New Card)</small></div></div>':(SK_UNL&&Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)?'<p class="sk2gain" style="color:#94a3b8">Lv.'+(lv1+1)+'이 되면 새 카드 ['+SK_CARDS[Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)][1]+'] 해금</p>':''))+
@@ -6567,10 +6567,10 @@ function bjHow(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:15.5px;line-h
 /* ===== 7.70 (젠다 12-13 카드 "챕터마다 새 보스·기믹"): 스도덱 챕터가 끝없이 새롭게.
    보스 4종이 챕터마다 돌아가며 나와요: 🗿 숫자 골렘(폭탄) → 🧙 안개 마녀(숫자를 안개로) → ⛓️ 사슬 기사(빈칸을 사슬로) → 🐉 혼돈의 용(셋 중 하나).
    한 바퀴(4챕터)마다 Lv이 올라 행동 간격이 1턴씩 짧아지고(최소 3), 폭탄 시간도 짧아져요(최소 4).
-   새 기믹: 🔗 사슬 칸(몇 턴 동안 입력 못 함, 입력마다 1씩 줄어요) 챕터 2부터, 🌵 가시 칸(틀리면 하트 한 번 더 −1, 맞히면 🪙+3) 챕터 3부터, 챕터 4부터 섞여요.
+   새 기믹: 🔗 사슬 칸(몇 턴 동안 입력 못 함, 입력마다 1씩 줄어요) 챕터 2부터, 🌵 가시 칸(틀리면 하트 한 번 더 −1, 맞히면 ★+3) 챕터 3부터, 챕터 4부터 섞여요.
    발열: 모두 입력 횟수(턴) 기준이라 타이머 없음, 효과는 한 번씩만 ===== */
 const SK_BOSS=[{k:'golem',ic:'🗿',nm:'숫자 골렘',ev:5,w:'폭탄',d:'턴마다 시한 폭탄'},{k:'witch',ic:'🧙',nm:'안개 마녀',ev:4,w:'안개',d:'턴마다 숫자를 안개로 가려요'},{k:'knight',ic:'⛓️',nm:'사슬 기사',ev:4,w:'사슬',d:'턴마다 빈칸을 사슬로 묶어요'},{k:'dragon',ic:'🐉',nm:'혼돈의 용',ev:4,w:'혼돈',d:'턴마다 폭탄·안개·사슬 중 하나'}];
-Object.assign(SK_GN,{chain:['🔗','사슬 칸','몇 턴 동안 숫자를 넣을 수 없어요'],thorn:['🌵','가시 칸','틀리면 하트가 한 번 더 줄고, 맞히면 코인 +3']});
+Object.assign(SK_GN,{chain:['🔗','사슬 칸','몇 턴 동안 숫자를 넣을 수 없어요'],thorn:['🌵','가시 칸','틀리면 하트가 한 번 더 줄고, 맞히면 별 +3']});
 function skBI(st){const c=Math.floor((st-1)/5),t=Math.floor(c/4),b=SK_BOSS[c%4];return Object.assign({},b,{c,t,name:b.nm+(t?' Lv.'+(t+1):''),every:Math.max(3,b.ev-t),bombT:Math.max(4,6-t)})}
 function skEmp(){return SK.g.map((v,i)=>v?-1:i).filter(i=>i>=0)}
 skGim=(function(prev){return function(st){const g=prev(st),{c,k}=skCK(st);if(c>=1&&k>=2&&k<=4){const nw=c===1?'chain':c===2?'thorn':shuf(['chain','thorn'])[0];if(!g.includes(nw))g.push(nw)}
@@ -6602,7 +6602,7 @@ skDraw=(function(prev){return function(){if(SK&&SK.chain)skChainSafe();prev();if
   if(SK.boss){const g=$('skGm');if(g)g.textContent=g.textContent.replace(/BOSS TURN: \d+턴 뒤 폭탄/,SK.bdead?'보스 쓰러짐! 판을 마저 채워요':'BOSS TURN: '+SK.bnext+'턴 뒤 '+skBI(SK.st).w)}}})(skDraw);
 skMap=(function(prev){return function(){prev();const R=skP().run;if(!R)return;const st=R.st,{c,k}=skCK(st),I=skBI(c*5+5),n=$('bgpB').querySelector('.sk2nd.boss');
   if(n){n.querySelector('.sk2ni').textContent=I.ic;n.querySelector('.sk2nt b').textContent=I.name;n.querySelector('.sk2nt i').textContent='BOSS · '+I.every+I.d}
-  if(c>=1&&k===1&&R.chSeen!==c){R.chSeen=c;save();const nw=c===1?'🔗 사슬 칸 · 몇 턴 동안 숫자를 못 넣어요':c===2?'🌵 가시 칸 · 틀리면 하트가 한 번 더 줄어요 (맞히면 🪙+3)':'🔗 사슬 칸과 🌵 가시 칸이 섞여 나와요';
+  if(c>=1&&k===1&&R.chSeen!==c){R.chSeen=c;save();const nw=c===1?'🔗 사슬 칸 · 몇 턴 동안 숫자를 못 넣어요':c===2?'🌵 가시 칸 · 틀리면 하트가 한 번 더 줄어요 (맞히면 ★+3)':'🔗 사슬 칸과 🌵 가시 칸이 섞여 나와요';
     modal('<div class="skdr sk2dr"><div class="sk2rib"><b>챕터 '+(c+1)+' 시작!</b><small>(CHAPTER '+(c+1)+')</small></div><p style="text-align:center;font-size:44px;margin:8px 0 2px">'+I.ic+'</p><p style="text-align:center;color:#fde68a;font-weight:900;font-size:17px;margin:0">새 보스: '+I.name+'</p><p style="text-align:center;color:#cbd5e1;font-size:13.5px;margin:2px 0 10px">'+I.every+I.d+'</p><p style="text-align:center;color:#e2e8f0;font-size:14px;margin:0 0 10px">이번 챕터 기믹: '+nw+'</p><div class="row"><button class="btn pri" id="skCh">출발!</button></div></div>');$('skCh').onclick=closeModal}}})(skMap);
 skHow=(function(prev){return function(){prev();const p=$('ovc').querySelector('p');if(p)p.insertAdjacentHTML('beforeend','<br><br><b>챕터</b>: 5스테이지마다 보스가 나와요. 챕터마다 새 보스(🗿 골렘 → 🧙 안개 마녀 → ⛓️ 사슬 기사 → 🐉 혼돈의 용)와 새 기믹(🔗 사슬 칸, 🌵 가시 칸)이 나오고, 한 바퀴 돌면 보스가 더 강해져서 끝없이 이어져요.')}})(skHow);
 document.head.insertAdjacentHTML('beforeend','<style>.skc.chn{background:#1f2937!important;box-shadow:inset 0 0 0 2px #94a3b8}.sk3ch{position:absolute;left:1px;top:0;font-size:9px;color:#e2e8f0;font-weight:700;line-height:1.1}.skc.thn{box-shadow:inset 0 0 0 2px #65a30d}.sk3th{position:absolute;left:1px;bottom:0;font-size:9px;line-height:1}</style>');
@@ -7036,8 +7036,22 @@ Z+'.sk2mf button.gold{background:linear-gradient(180deg,#fff3c4,#fbbf24 45%,#b45
 (function(){
   document.body.insertAdjacentHTML('beforeend','<style>html body .sk2shopgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 6px;padding:10px 8px;border:0;border-radius:14px;background:linear-gradient(180deg,#c4b5fd,#7c3aed 50%,#4c1d95);color:#fff;font-weight:900;font-size:15px;font-family:var(--fd);box-shadow:inset 0 1px 0 #ede9fe,0 3px 0 #2e1065,0 4px 0 #000;text-shadow:0 1px 0 #000}html body .sk2shopgo small{font-size:11px;opacity:.85;font-weight:700}html body .sk2shopgo em{font-style:normal;font-size:22px}</style>');
   const _m=skMap;skMap=function(){const r=_m.apply(this,arguments);try{const R=skP().run,mf=$('bgpB').querySelector('.sk2mf');if(R&&mf&&!$('skShopGo')){
-    mf.insertAdjacentHTML('beforebegin','<button class="sk2shopgo" id="skShopGo"><em>🧌</em><span>상점 들어가기<br><small>하트 · 유물 · 카드 · 🪙 '+(R.coin||0)+'</small></span></button>');
+    mf.insertAdjacentHTML('beforebegin','<button class="sk2shopgo" id="skShopGo"><em>🧌</em><span>상점 들어가기<br><small>하트 · 유물 · 카드 · ★ '+(P.coins||0)+'</small></span></button>');
     $('skShopGo').onclick=()=>{try{sTap()}catch(_){}const R2=skP().run;SK=Object.assign({},R2,{hand:(R2.hand||[]).slice(),rl:Object.assign({},R2.rl||{}),slots:R2.slots||4,shield:R2.shield||0,fromMap:1});skShop(0)}}}catch(e){}return r};
+})();
+
+/* ===== 7.83 (젠다 12-13 "골드로 하지 말고 별로 하자, 별을 모아서 구매"): 스도덱 화폐 = 앱 전체 ★ (P.coins).
+   SK.coin 을 P.coins 로 이어 주는 연결(읽기 = 내 ★, 쓰기 = ★ 더하기/빼기). 스도덱에서 버는 ★은 쓸 수 있는 ★로만 쌓이고, 이번 달 랭킹 점수에는 안 들어가요(한 판에 많이 벌어서).
+   진행 중이던 판의 남은 골드는 처음 한 번 ★로 바꿔 줘요. */
+function skStarize(o){if(!o)return o;const d=Object.getOwnPropertyDescriptor(o,'coin');if(d&&d.get)return o;const v=+(d&&d.value)||0;delete o.coin;
+  Object.defineProperty(o,'coin',{configurable:true,enumerable:true,get(){return P.coins||0},set(x){P.coins=Math.max(0,Math.round(x));save();try{fhUpd()}catch(_){}}});
+  if(v>0){P.coins=(P.coins||0)+v;save()}return o}
+(function(){
+  const _st=skStage;skStage=function(){const p=skP();if(p.run&&p.run.coin>0){P.coins=(P.coins||0)+p.run.coin;p.run.coin=0;save()}const r=_st.apply(this,arguments);try{if(SK){skStarize(SK);skDraw()}}catch(e){}return r};
+  const _sv=skSave;skSave=function(){const r=_sv.apply(this,arguments);try{const p=skP();if(p.run){p.run.coin=0;save()}}catch(e){}return r};
+  const _sh=skShop;skShop=function(){if(SK)skStarize(SK);return _sh.apply(this,arguments)};
+  const _dr=skDraft;skDraft=function(){if(SK)skStarize(SK);return _dr.apply(this,arguments)};
+  const _m=skMap;skMap=function(){const p=skP();if(p.run&&p.run.coin>0){P.coins=(P.coins||0)+p.run.coin;p.run.coin=0;save()}return _m.apply(this,arguments)};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
