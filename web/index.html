@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.74"</script>
+<script>window.APP_VERSION="7.75"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6875,6 +6875,15 @@ dsCfg=(function(prev){return function(st){const C=prev(st);if(C.boss){const k=C.
 dsMap=(function(prev){return function(sel){prev(sel);const n=$('bgpB')&&$('bgpB').querySelector('.dsnd.boss');if(!n)return;const st=+n.dataset.s,B=dsBossI(dsCK(st).c);
   const ic=n.querySelector('.dsni');if(ic&&!n.classList.contains('lock')&&!n.classList.contains('done'))ic.textContent=B.ic;const b=n.querySelector('.dsnt b');if(b)b.textContent='7단계: 보스 '+B.name;
   const inf=$('bgpB').querySelector('.dsinfo b');if(inf&&dsCfg(sel||st).boss&&inf.textContent.includes('보스'))inf.textContent=dsLab(sel||st)+': 보스 '+B.name+' (4×4)'}})(dsMap);
+
+/* 7.75 (젠다 12-13 "별자리 실 풀기하고 별가루 병 빼줘"): 숨김만, 코드는 그대로 */
+(function(){['sx','wb'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
+  for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
+  for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
+  BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
+  for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
+  if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
+  if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
