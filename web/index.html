@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.62"</script>
+<script>window.APP_VERSION="7.63"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5864,6 +5864,73 @@ function esHow(){modal('<h2>🚀 별콩이 우주선 탈출</h2><p style="font-s
   const _gh=goHome;goHome=function(){ORB=null;ES=null;return _gh.apply(this,arguments)};
   ACH.push(['og1','🪐','궤도 정비사','행성 궤도 풀기 10단계',10,()=>ogP().n,10],['es1','🚀','탈출 조종사','우주선 탈출 10단계',10,()=>esP().n,10]);
   try{h17Upd()}catch(_){}})();
+
+/* ===== 7.63 (젠다 12-13 "손맛, 풀었을 때 쾌감, 완성도"): 별자리 실 풀기 손맛
+   잡기: 별이 톡 커지고 빛 고리 + 진동 + 톡 소리, 붙은 실이 굵고 밝게(팽팽하게)
+   엉킴 하나 풀림: 빨강→금빛 "팅"(펠트 피아노 + 맑은 윗음, 풀린 실이 많을수록 음이 올라감) + 실 반짝 + 가운데 작은 별가루 + 짧은 진동 + 숫자 톡
+   놓기: 별이 통 하고 내려앉음. 다 풀기: 별자리 선이 차례로 빛나고 별이 하나씩 반짝, 이름이 떠오름 → 결과
+   발열: 모두 한 번만 도는 짧은 CSS 효과, 손가락 움직일 때만 계산 ===== */
+function uxTing(ok){try{const k=Math.max(0,Math.min(FELT.length-1,ok%FELT.length)),f=FELT[k];play([{f,p:SOFT,v:.11,w:.4,lp:1700},{f:f*2,at:.05,p:SOFT,v:.045,w:.35,lp:2800}])}catch(_){}}
+function uxSpark(a,b){const S=$('uxS');if(!S)return;const x=((SX.p[a].x+SX.p[b].x)/2*1000).toFixed(1),y=((SX.p[a].y+SX.p[b].y)/2*1000).toFixed(1);
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate('+x+' '+y+')');g.setAttribute('class','uxsp');
+  let h='<circle class="r" r="16"/>';for(let i=0;i<6;i++){const an=i*60+15;h+='<g transform="rotate('+an+')"><circle class="d" cx="0" cy="-10" r="5"/></g>'}g.innerHTML=h;S.appendChild(g);setTimeout(()=>g.remove(),650)}
+function uxPop(){const e=$('uxX');if(!e)return;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+/* 실 상태가 바뀌는 순간을 잡아요 */
+uxDraw=(function(prev){return function(full){const was=(SX&&SX.ux&&SX.bad0)?SX.bad0.slice():null,t0=SX&&SX.ux?SX.t:null;prev(full);if(!SX||!SX.ux)return;
+  const{bad}=uxCount(SX.p,SX.E);SX.bad0=bad.map(v=>v>0);
+  if(SX.drag>=0){$('uxS').querySelectorAll('.uxe.act').forEach(g=>g.classList.remove('act'));SX.E.forEach(([a,b],k)=>{if(a===SX.drag||b===SX.drag)$('uxe'+k).classList.add('act')})}
+  if(was&&!full&&!SX.done){let freed=0,tangled=0;SX.E.forEach(([a,b],k)=>{if(was[k]&&!SX.bad0[k]&&!SX.E[k].g){freed++;const g=$('uxe'+k);g.classList.remove('fl');void g.getBBox();g.classList.add('fl');uxSpark(a,b)}else if(!was[k]&&SX.bad0[k])tangled++});
+    if(freed){const ok=SX.bad0.filter(v=>!v).length;uxTing(ok+2);buzz(14)}else if(tangled){try{play([{f:196,p:SOFT,v:.05,w:.18,lp:900}])}catch(_){}}
+    if(t0!=null&&SX.t<t0)uxPop()}}})(uxDraw);
+/* 잡기 / 놓기 */
+uxDown=(function(prev){return function(e){prev(e);if(!SX||!SX.ux||SX.drag<0)return;buzz(10);const g=$('uxs'+SX.drag);if(g){g.classList.remove('land');g.parentNode.appendChild(g)}uxDraw(0)}})(uxDown);
+uxMove=(function(prev){return function(e){if(!SX||!SX.ux||SX.drag<0)return;const t0=SX.t;prev(e)}})(uxMove);
+uxUp=(function(prev){return function(e){const i=SX&&SX.ux?SX.drag:-1;prev(e);if(i<0||!SX)return;$('uxS').querySelectorAll('.uxe.act').forEach(g=>g.classList.remove('act'));const g=$('uxs'+i);if(g){const o=g.querySelector('.uxo');o.classList.remove('land');void o.getBBox();o.classList.add('land')}try{sTap()}catch(_){}}})(uxUp);
+/* 다 풀었을 때: 선이 차례로 빛나고, 별이 하나씩 반짝, 이름이 떠올라요 */
+uxWin=function(){if(!SX||SX.done)return;SX.done=1;const p=sxP(),lv=SX.lv;p.lv++;p.n++;p.cs[SX.nm]=(p.cs[SX.nm]||0)+1;const S=$('uxS');S.classList.add('won');
+  /* 별 0번부터 실을 따라가는 순서 */
+  const ord=[],seen=new Set([0]),q=[0],eo=[];while(q.length){const a=q.shift();ord.push(a);SX.E.forEach(([x,y],k)=>{const b=x===a?y:y===a?x:-1;if(b<0)return;if(!eo.includes(k))eo.push(k);if(!seen.has(b)){seen.add(b);q.push(b)}})}
+  const st=110;eo.forEach((k,m)=>{const g=$('uxe'+k);if(g){g.style.setProperty('--d',(m*st)+'ms');g.classList.add('wn')}});
+  ord.forEach((i,m)=>{const g=$('uxs'+i);if(!g)return;const o=g.querySelector('.uxo');o.style.animationDelay=(m*st)+'ms';o.classList.remove('land','hn');o.classList.add('tw');setTimeout(()=>{if(SX&&SX.done)uxTing(m+3)},m*st)});
+  const T=ord.length*st+250;setTimeout(()=>{if(!SX||!SX.done)return;try{sBig()}catch(_){}buzz([20,40,30]);const xs=SX.p.map(q=>q.y),y=Math.min(940,Math.max(...xs)*1000+90);
+    S.insertAdjacentHTML('beforeend','<g class="uxnm"><text x="500" y="'+(y>930?Math.min(...xs)*1000-60:y).toFixed(0)+'" text-anchor="middle" font-family="var(--fd)" font-size="64" fill="#fff9db" stroke="#3b2f7a" stroke-width="10" paint-order="stroke">✨ '+SX.nm+'자리 ✨</text></g>')},T);
+  $('uxTip').innerHTML='✨ <b>'+SX.nm+'자리</b> 완성!';
+  setTimeout(()=>{if(SX&&SX.done)bgLvWin('✨ '+SX.nm+'자리 완성!',lv+'단계 · '+SX.mv+'번 옮겼어요 · 모은 별자리 '+Object.keys(p.cs).length+'개',(lv%5?1:3)+(SX.hint===3?1:0),uxStart)},T+1300)};
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  '.uxs .uxo{transition:transform .22s cubic-bezier(.34,1.8,.64,1)}.uxs.dr .uxo{transform:scale(1.45)}.uxs.dr .uxo>circle:first-child{opacity:.55;fill:#ffe066}'+
+  '.uxo.land{animation:uxland .32s ease-out 1}@keyframes uxland{0%{transform:scale(1.45)}55%{transform:scale(.88)}100%{transform:scale(1)}}'+
+  '.uxe .g,.uxe .c{transition:stroke .18s,stroke-width .18s}.uxe.act .c{stroke-width:10}.uxe.act .g{stroke-width:28}.uxe.act:not(.bad) .c{stroke:#fff3bf}'+
+  '.uxe.fl .c{animation:uxfl .45s ease-out 1}@keyframes uxfl{0%{stroke:#fff;stroke-width:16}100%{stroke-width:7}}'+
+  '.uxsp .r{fill:none;stroke:#fff3bf;stroke-width:5;animation:uxr .55s ease-out 1 forwards}@keyframes uxr{from{r:10px;opacity:1}to{r:48px;opacity:0}}'+
+  '.uxsp .d{fill:#ffe066;animation:uxd .55s ease-out 1 forwards}@keyframes uxd{from{transform:translateY(0);opacity:1}to{transform:translateY(-38px);opacity:0}}'+
+  '.uxx{display:inline-block}.uxx.pop{animation:uxpop .35s ease-out 1}@keyframes uxpop{40%{transform:scale(1.6)}}'+
+  '#uxS.won .uxe .c{stroke:#ffd43b}#uxS.won .uxe.wn .c{animation:uxwn .5s ease-out 1 forwards;animation-delay:var(--d)}@keyframes uxwn{0%{stroke:#ffd43b;stroke-width:7}40%{stroke:#fff;stroke-width:15}100%{stroke:#fff9db;stroke-width:8}}'+
+  '#uxS.won .uxe.wn .g{animation:uxwg .5s ease-out 1 forwards;animation-delay:var(--d)}@keyframes uxwg{to{stroke:rgba(255,249,219,.45);stroke-width:26}}'+
+  '.uxo.tw{animation:uxtw .45s ease-out 1 both}@keyframes uxtw{0%{transform:scale(1)}45%{transform:scale(1.6) rotate(20deg)}100%{transform:scale(1.15)}}'+
+  '.uxnm{animation:uxnm .6s cubic-bezier(.34,1.6,.64,1) 1 both}@keyframes uxnm{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}'+
+  '</style>')})();
+/* 젠다 12-13 "실타래를 하나씩 풀었을 때 없어지게": 안 엉킨 실은 손을 떼는 순간 반짝 하고 사라져요 (판이 점점 비워져요).
+   끄는 동안 금빛으로 바뀐 실은 '팅' 미리 알려 주고, 놓으면 사라짐. 다 사라지면 별자리 전체가 다시 이어지며 빛나요. */
+uxCount=function(p,E){const bad=E.map(()=>0);let t=0;for(let a=0;a<E.length;a++){if(E[a].g)continue;for(let b=a+1;b<E.length;b++){if(E[b].g)continue;const[i,j]=E[a],[k,l]=E[b];if(i===k||i===l||j===k||j===l)continue;if(uxCr(p[i],p[j],p[k],p[l])){bad[a]++;bad[b]++;t++}}}
+  E.forEach(([i,j],a)=>{if(E[a].g)return;p.forEach((q,k)=>{if(k!==i&&k!==j&&uxSD(q,p[i],p[j])<.03){bad[a]++;t++}})});return{bad,t}};
+const uxLeft=()=>SX.E.filter(e=>!e.g).length;
+function uxClear(cb){if(!SX||!SX.ux)return;const{bad}=uxCount(SX.p,SX.E),ks=[];SX.E.forEach((e,k)=>{if(!e.g&&!bad[k])ks.push(k)});if(!ks.length){cb&&cb();return}
+  SX.busy=1;const base=SX.E.filter(e=>e.g).length;ks.forEach((k,m)=>setTimeout(()=>{if(!SX||!SX.ux)return;const e=SX.E[k];e.g=1;const g=$('uxe'+k);if(g){g.classList.remove('fl','act');void g.getBBox();g.classList.add('gn')}uxSpark(e[0],e[1]);uxTing(base+m+3);buzz(12);uxDraw(0);uxPop()},m*90));
+  setTimeout(()=>{if(!SX||!SX.ux)return;SX.busy=0;uxDraw(0);cb&&cb()},ks.length*90+260)}
+uxDraw=(function(prev){return function(full){prev(full);if(!SX||!SX.ux)return;SX.E.forEach((e,k)=>{const g=$('uxe'+k);if(g&&e.g&&!SX.done)g.classList.add('gn')});const L=uxLeft();$('uxX').textContent=L;$('uxX').classList.toggle('ok',L===0);const K=$('uxK');if(K)K.textContent=SX.t}})(uxDraw);
+uxDown=(function(prev){return function(e){if(SX&&SX.busy)return;prev(e)}})(uxDown);
+uxMove=(function(prev){return function(e){prev(e);if(!SX||!SX.ux||SX.drag<0)return;const{bad}=uxCount(SX.p,SX.E),gold=SX.E.some((x,k)=>!x.g&&!bad[k]);$('uxTip').innerHTML=gold?'✨ 금빛 실은 <b>손을 떼면</b> 풀려서 사라져요':'<b style="color:#e03131">빨간 실</b>이 아직 엉켜 있어요'}})(uxMove);
+/* 놓으면: 금빛 실 사라짐 → 다 사라지면 완성 */
+uxUp=(function(prev){return function(e){if(!SX||!SX.ux||SX.drag<0)return;const w=uxWin;uxWin=function(){};prev(e);uxWin=w;uxClear(()=>{if(SX&&!uxLeft())uxWin();else if(SX)$('uxTip').innerHTML='남은 <b style="color:#e03131">빨간 실</b>을 풀어 보세요'})}})(uxUp);
+uxHint=(function(prev){return function(){if(!SX||SX.busy)return;const w=uxWin;uxWin=function(){};prev();uxWin=w;uxClear(()=>{if(SX&&!uxLeft())uxWin()})}})(uxHint);
+uxUndo=(function(prev){return function(){if(!SX||SX.busy)return;prev();uxClear(()=>{if(SX&&!uxLeft())uxWin()})}})(uxUndo);
+uxWin=(function(prev){return function(){if(!SX||SX.done)return;SX.E.forEach((e,k)=>{const g=$('uxe'+k);if(g)g.classList.remove('gn','bad','act')});prev()}})(uxWin);
+uxStart=(function(prev){return function(){prev();if(!SX||!SX.ux)return;const h=document.querySelector('#bgpB .rghd');if(h)h.innerHTML='<span><b id="uxM">0</b><small>옮긴 횟수</small></span><span class="rgm">남은 실 <b id="uxX" class="uxx"></b>가닥</span><span><b id="uxK">0</b><small>엉킨 곳</small></span>';
+  $('uxTip').innerHTML='<b style="color:#e03131">빨간 실</b>을 풀면 반짝 하고 사라져요';uxDraw(0);setTimeout(()=>{if(SX&&SX.ux&&!SX.done&&!SX.mv)uxClear()},650)}})(uxStart);
+sxStart=uxStart;
+document.body.insertAdjacentHTML('beforeend','<style>.uxe.gn{animation:uxgn .45s ease-out 1 forwards;pointer-events:none}@keyframes uxgn{0%{opacity:1}35%{opacity:1}100%{opacity:0}}.uxe.gn .c{stroke:#fff9db;stroke-width:12}#uxS.won .uxe{opacity:0}#uxS.won .uxe.wn{animation:uxin .3s ease-out 1 both;animation-delay:var(--d)}@keyframes uxin{from{opacity:0}to{opacity:1}}</style>');
+/* 실이 사라지면서 쉬워지니까 엉킴을 조금 더 많이 */
+uxCfg=function(lv){const n=lv<=2?5:lv<=5?6:lv<=9?7:lv<=14?8:lv<=22?9:lv<=32?10:lv<=45?11:12;return{n,ex:lv<=2?.4:lv<=9?.6:lv<=22?.75:.9,minX:lv<=2?3:lv<=5?5:Math.min(6+Math.floor(lv/4),18)}};
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
