@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.84"</script>
+<script>window.APP_VERSION="7.85"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7073,6 +7073,25 @@ function skStarize(o){if(!o)return o;const d=Object.getOwnPropertyDescriptor(o,'
       if(e.target.closest&&e.target.closest('.dswh')&&DS.tool==='rot')dsUseTool(DS.g.indexOf(0))};
     B.addEventListener('pointerup',up);B.addEventListener('pointercancel',()=>{st=null})}
   const _d=dsDraw;dsDraw=function(){const r=_d.apply(this,arguments);try{bind()}catch(_){}return r};
+})();
+
+/* ===== 7.85 (젠다 12-13 폰 "화살이 눈에 잘 안 띄고 색이 너무 어둡고 구분이 잘 안 돼"): 화살 별 빼내기 밝은 판 + 큰 화살.
+   칸마다 굵은 큰 화살이 주인공(칸 높이의 85%), 그 가운데 흰 별. 방향마다 색이 확실히 다름: ↑ 보라 · → 주황 · ↓ 청록 · ← 분홍, 칸 바탕도 같은 색의 밝은 파스텔.
+   판은 밝은 바탕. 날아가는 꼬리·반짝이는 그대로(한 번만). 정적 그림. */
+const AR_B=[['#efe9ff','#6741d9','#3b1f99'],['#fff1cc','#e8590c','#a63c00'],['#d6f6fa','#0b8a9c','#065766'],['#ffe1ec','#d6336c','#8f1d47']];
+arStarSvg=function(d){const c=AR_B[d];let p='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?6.8:15.5;p+=(k?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(62+r*Math.sin(a)).toFixed(1)}
+  return'<svg viewBox="0 0 100 100" style="transform:rotate('+(d*90)+'deg)"><defs><linearGradient id="arT'+d+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".8"/><stop offset="1" stop-color="'+c[1]+'" stop-opacity="0"/></linearGradient></defs>'+
+    '<rect class="artl" x="36" y="60" width="28" height="230" rx="14" fill="url(#arT'+d+')"/>'+
+    '<g class="arst"><path d="M50 5 L86 42 L64 42 L64 93 L36 93 L36 42 L14 42 Z" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M50 11 L74 36" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>'+
+    '<path d="'+p+'Z" fill="#fff" stroke="'+c[2]+'" stroke-width="2" stroke-linejoin="round"/></g></svg>'};
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  'html body #arG{background:#fffaf2!important;border:2px solid #eadfca!important;box-shadow:0 4px 0 #e2d6bd!important}'+
+  AR_B.map((c,d)=>'html body #arG button[data-d="'+d+'"]{background:'+c[0]+'!important;box-shadow:inset 0 0 0 2px '+c[1]+'55,0 3px 0 '+c[1]+'66!important}').join('')+
+  'html body #arG button{border-radius:14px!important}html body #arG span{background:#f3ecdf!important;border-radius:14px}'+
+  'html body #arG svg{width:92%!important;height:92%!important}html body #arG button.fly{background:transparent!important;box-shadow:none!important}'+
+  '</style>');
+  const _d=arDraw;arDraw=function(){const r=_d.apply(this,arguments);try{document.querySelectorAll('#arG button').forEach(b=>{const i=+b.dataset.i;b.dataset.d=AR.g[i]})}catch(_){}return r};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
