@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.68"</script>
+<script>window.APP_VERSION="7.69"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6450,6 +6450,119 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.sk2big2{display:block;width:80%;margin:8px auto 0;border:1.5px solid #78716c;border-radius:11px;background:linear-gradient(180deg,#44403c,#292524);color:#fafaf9;font-weight:900;font-family:var(--fd);font-size:16px;padding:8px}.sk2big2 small{display:block;font-size:9.5px;color:#e7e5e4}'+
 '</style>');
 
+
+/* ===== 7.69 (젠다 12-13): ✨ 별 짝꿍 (열 모아 별을 바꿈, 키는 그대로 tn, 진행은 P.bj 새로 시작).
+   이웃한 숫자 2~3개를 가로·세로·대각선 한 줄로 그어 합이 목표 수가 되면 그 칸들이 ★이 돼요. ★ 칸은 다시 못 써요.
+   판은 처음부터 "전부 ★로 바꿀 수 있게" 짝꿍 줄로 빈틈없이 채워 만들어요. 4×4로 충분히(1~15단계 + 16~21 섞임) → 22단계부터 5×5로 끝없이.
+   난이도: 목표 수 10 → 12 → 15·18·20…, 처음엔 2개짜리만 → 3개짜리 섞임 → 함정 짝꿍(정답 판 밖의 같은 합 줄) 늘어남. 판은 5×5보다 안 커져요.
+   점수: 2개 짝꿍 10 · 3개 짝꿍 20(2배) · 판 전부 ★ +50. 통과 = 75% 칸 이상 ★.
+   발열: 타이머 없음, 손가락 움직일 때만 띠 1개 그림, ★ 팝 애니메이션 1번만, 판 만들기는 판마다 한 번(후보 30개, 몇 ms). ===== */
+let BJ=null;
+function bjP(){P.bj=P.bj||{lv:1,n:0,best:0,pf:0};return P.bj}
+function bjCfg(lv){const N=lv<=15?4:lv<=21?(lv%2?4:5):5;let T,tri;
+  if(lv<=5){T=10;tri=0}else if(lv<=10){T=10;tri=.3}else if(lv<=15){T=12;tri=.4}
+  else if(lv<=25){T=[12,15][lv%2];tri=.45}else{T=[15,12,20,14,18,10,16,13][lv%8];tri=.5}
+  if(T>18)tri=1;const dec=lv<=5?0:lv<=12?.6:lv<=25?1:1.3;return{N,T,tri,dec}}
+const BJ_D=[[0,1],[1,0],[1,1],[1,-1]];
+function bjSplit(T,L){for(let t=0;t<80;t++){const a=[];let s=T,ok=true;for(let i=0;i<L-1;i++){const rest=L-1-i,hi=Math.min(9,s-rest),lo=Math.max(1,s-9*rest);if(hi<lo){ok=false;break}a.push(lo+Math.floor(Math.random()*(hi-lo+1)));s-=a[a.length-1]}if(ok&&s>=1&&s<=9){a.push(s);return a}}return null}
+function bjTile(N,tri){const u=Array(N*N).fill(-1),segs=[];let tries=0;
+  function rec(){if(++tries>4000)return false;const i=u.indexOf(-1);if(i<0)return true;const r=(i/N)|0,c=i%N,opts=[];
+    for(const d of BJ_D)for(const L of[2,3]){if(tri<.01&&L===3||tri>=1&&L===2)continue;const cs=[];let ok=true;
+      for(let k=0;k<L;k++){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=N||cc<0||cc>=N||u[rr*N+cc]>=0){ok=false;break}cs.push(rr*N+cc)}if(ok)opts.push({cs,w:Math.random()})}
+    const p3=Math.random()<tri;opts.sort((a,b)=>((b.cs.length===3)===p3)-((a.cs.length===3)===p3)||b.w-a.w);
+    for(const o of opts){o.cs.forEach(j=>u[j]=segs.length);segs.push(o.cs);if(rec())return true;segs.pop();o.cs.forEach(j=>u[j]=-1)}return false}
+  return rec()?segs:null}
+/* 판 위의 모든 짝꿍 줄 (2~3칸, 한 방향만 세서 중복 없음). used 칸은 못 지나감 */
+function bjAll(g,N,T,used){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const d of BJ_D){let s=0;const cs=[];
+  for(let k=0;k<3;k++){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=N||cc<0||cc>=N)break;const i=rr*N+cc;if(used&&used[i])break;cs.push(i);s+=g[i];if(s>T)break;if(s===T&&cs.length>=2){o.push(cs.slice());break}}}return o}
+function bjMake(lv){const c=bjCfg(lv);let best=null;
+  for(let t=0;t<30;t++){const segs=bjTile(c.N,c.tri);if(!segs)continue;const g=Array(c.N*c.N).fill(0);let ok=true;
+    for(const s of segs){const v=bjSplit(c.T,s.length);if(!v){ok=false;break}s.forEach((i,j)=>g[i]=v[j])}if(!ok)continue;
+    const ex=bjAll(g,c.N,c.T).length-segs.length,sc=-Math.abs(ex-segs.length*c.dec);if(!best||sc>best.sc)best={g,segs,sc}}
+  const N=c.N;BJ={lv,N,T:c.T,g:best.g,plant:best.segs,used:Array(N*N).fill(0),found:[],hint:3,undo:3,sc:0,t0:Date.now(),done:0,pass:Math.ceil(N*N*.75),hints:0};return BJ}
+function bjKey(cs){const a=cs[0],b=cs[cs.length-1];return Math.min(a,b)+'-'+Math.max(a,b)}
+/* 지금 상태에서 ★로 바꿀 수 있는 최대 칸 수 + 그 첫 짝꿍 (힌트용). 5×5라도 몇 ms */
+function bjBest(){const N=BJ.N,n=N*N,A=bjAll(BJ.g,N,BJ.T,BJ.used),by=Array.from({length:n},()=>[]);
+  A.forEach(cs=>{const m=Math.min(...cs);by[m].push(cs)});const memo=new Map();
+  function rec(mask){let i=0;while(i<n&&(mask>>>i&1))i++;if(i>=n)return 0;if(memo.has(mask))return memo.get(mask);
+    let b=rec((mask|(1<<i))>>>0);for(const cs of by[i]){let m=mask,ok=true;for(const j of cs){if(m>>>j&1){ok=false;break}m|=1<<j}if(!ok)continue;const v=cs.length+rec(m>>>0);if(v>b)b=v}
+    memo.set(mask,b);return b}
+  let m0=0;BJ.used.forEach((u,i)=>{if(u)m0|=1<<i});m0>>>=0;const tot=rec(m0);let first=null;
+  for(const cs of A){let m=m0,ok=true;for(const j of cs){if(m>>>j&1){ok=false;break}m|=1<<j}if(ok&&cs.length+rec(m>>>0)===tot){first=cs;break}}return{tot,first}}
+function bjStars(){return BJ.used.reduce((a,b)=>a+b,0)}
+function bjStart(){const p=bjP();bjMake(p.lv);const lv=BJ.lv;
+  bgsScreen('✨ 별 짝꿍 · '+lv+'단계',bjHow,()=>bjStart());
+  $('bgpB').innerHTML='<div class="qchd tshd"><span>'+lv+'단계<br><small class="mut">'+BJ.N+'×'+BJ.N+'</small></span><span id="tnSum" class="tsbig" data-t="'+BJ.T+'"></span><span class="tsleft">점수<br><b id="bjSc">0</b></span></div>'+
+    '<div class="lwpg"><div class="lwbar"><i id="bjBarI"></i><b id="bjBarK"></b></div><div class="lwpt"><span>★ <b id="bjF">0</b> / '+BJ.N*BJ.N+'칸</span><small id="bjPass"></small></div></div>'+
+    '<p class="c mut" style="margin:0 0 8px;font-size:13px">이웃한 숫자 <b>2~3개</b> · 가로·세로·대각선 한 줄</p>'+
+    '<div class="lwb bjb" id="bjB"><svg class="lws" id="bjS"></svg><div class="lwg bjg" id="bjG"></div></div>'+
+    '<div class="bjend" id="bjEnd" hidden></div><div class="hfbt"><button class="btn" id="bjU">↶ 되돌리기 3</button><button class="btn" id="bjH">💡 힌트 3</button></div>';
+  const W=Math.min($('bgpB').clientWidth||window.innerWidth-24,420)-20,top=$('bjB').getBoundingClientRect().top,H=window.innerHeight-top-96;
+  BJ.cs=Math.max(44,Math.min(BJ.N<=4?86:72,Math.floor(Math.min(W/BJ.N,H/BJ.N))));
+  const G=$('bjG');G.style.gridTemplateColumns='repeat('+BJ.N+','+BJ.cs+'px)';G.style.gridAutoRows=BJ.cs+'px';G.style.fontSize=Math.round(BJ.cs*.5)+'px';
+  G.innerHTML=BJ.g.map(v=>'<span>'+v+'</span>').join('');
+  const S=$('bjS'),wh=BJ.cs*BJ.N;S.setAttribute('viewBox','0 0 '+wh+' '+wh);S.style.width=S.style.height=wh+'px';
+  G.onpointerdown=bjDown;G.onpointermove=bjMove;G.onpointerup=G.onpointercancel=bjUp;$('bjH').onclick=bjHint;$('bjU').onclick=bjUndo;bjDraw();
+  if(!P.bjHow){P.bjHow=1;save();bjHow()}}
+function bjBand(cs,col,cls){const N=BJ.N,u=BJ.cs,a=cs[0],b=cs[cs.length-1],x1=(a%N+.5)*u,y1=(Math.floor(a/N)+.5)*u,x2=(b%N+.5)*u,y2=(Math.floor(b/N)+.5)*u;
+  return'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+(u*.72).toFixed(1)+'" stroke-linecap="round"'+(cls?' class="'+cls+'"':'')+'/>'}
+function bjDraw(pop){if(!BJ||!$('bjS'))return;$('bjS').innerHTML=BJ.found.map((cs,k)=>bjBand(cs,LW_BC[k%LW_BC.length],'bjf')).join('')+'<g id="bjCur"></g>';
+  const sp=$('bjG').children;BJ.g.forEach((v,i)=>{const el=sp[i],u=BJ.used[i];if(u&&!el.classList.contains('st')){el.className='st'+(pop&&pop.includes(i)?' pop':'');el.innerHTML='<i>★</i><em>'+v+'</em>'}else if(!u&&el.classList.contains('st')){el.className='';el.textContent=v}});
+  const f=bjStars(),n=BJ.N*BJ.N,K=BJ.pass;$('bjF').textContent=f;$('bjSc').textContent=BJ.sc;$('bjBarI').style.width=(100*f/n)+'%';$('bjBarK').style.left=(100*K/n)+'%';
+  $('bjPass').innerHTML=f>=n?'🌟 전부 ★!':f>=K?'✓ 통과! 다 채우면 ★ 보너스':'통과까지 <b>'+(K-f)+'칸</b>';$('bjPass').className=f>=K?'ok':'';
+  const h=$('bjH');h.textContent='💡 힌트 '+BJ.hint;h.disabled=!BJ.hint||BJ.done;const u=$('bjU');u.textContent='↶ 되돌리기 '+BJ.undo;u.disabled=!BJ.undo||!BJ.found.length||BJ.done}
+function bjCell(e){const R=$('bjG').getBoundingClientRect(),u=BJ.cs;return[Math.floor((e.clientY-R.top)/u),Math.floor((e.clientX-R.left)/u)]}
+function bjDown(e){if(!BJ||BJ.done)return;const[r,c]=bjCell(e);if(r<0||c<0||r>=BJ.N||c>=BJ.N)return;e.preventDefault();try{$('bjG').setPointerCapture(e.pointerId)}catch(_){}
+  BJ.sel={r,c,cs:[r*BJ.N+c]};bjShow();try{sTap()}catch(_){}}
+function bjMove(e){if(!BJ||!BJ.sel)return;const[r,c]=bjCell(e),s=BJ.sel,dr=r-s.r,dc=c-s.c;let cs;
+  if(!dr&&!dc)cs=[s.r*BJ.N+s.c];else{const ang=Math.round(Math.atan2(dr,dc)/(Math.PI/4)),d=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]][(ang+8)%8];
+    let L=Math.min(3,Math.max(Math.abs(dr),Math.abs(dc))+1);while(L>1){const er=s.r+d[0]*(L-1),ec=s.c+d[1]*(L-1);if(er>=0&&er<BJ.N&&ec>=0&&ec<BJ.N)break;L--}
+    cs=[];for(let k=0;k<L;k++)cs.push((s.r+d[0]*k)*BJ.N+(s.c+d[1]*k))}
+  if(cs.join()===s.cs.join())return;s.cs=cs;bjShow();try{sStep(Math.min(8,cs.length))}catch(_){}}
+function bjSum(cs){return cs.reduce((a,i)=>a+BJ.g[i],0)}
+function bjShow(){const cs=BJ.sel.cs,s=bjSum(cs),bad=cs.some(i=>BJ.used[i]);$('bjCur').innerHTML=bjBand(cs,bad||s>BJ.T?'#ff8787':s===BJ.T&&cs.length>1?'#69db7c':'#ffe066','bjc');
+  const t=$('tnSum');t.textContent=s;t.className='tsbig on'+(bad?' over':s===BJ.T?' ok':s>BJ.T?' over':'')}
+function bjUp(){if(!BJ||!BJ.sel)return;const cs=BJ.sel.cs,s=bjSum(cs);BJ.sel=null;const t=$('tnSum');t.textContent='';t.className='tsbig';
+  if(cs.length<2){$('bjCur').innerHTML='';return}
+  const bad=cs.some(i=>BJ.used[i]);
+  if(bad||s!==BJ.T){$('bjCur').innerHTML=bjBand(cs,'#ff8787','lwbad');buzz(20);if(bad)note('★ 칸은 다시 쓸 수 없어요');setTimeout(()=>{const g=$('bjCur');if(g)g.innerHTML=''},380);return}
+  cs.forEach(i=>BJ.used[i]=1);BJ.found.push(cs);const pts=cs.length===3?20:10;BJ.sc+=pts;try{sStep(8)}catch(_){}buzz(15);bjDraw(cs);bjCheck(pts)}
+function bjCheck(pts){const f=bjStars(),n=BJ.N*BJ.N;$('bjEnd').hidden=true;$('bjU').parentNode.hidden=false;
+  if(f>=n){BJ.sc+=50;bjDraw();bjFinish();return}
+  if(!bjAll(BJ.g,BJ.N,BJ.T,BJ.used).length){bjStuck();return}
+  if(pts){const prev=f-BJ.found[BJ.found.length-1].length;if(prev<BJ.pass&&f>=BJ.pass)toast('통과! 🎉','#2b8a3e','다 ★로 바꾸면 보너스',1);else toast(pts===20?'세 개 짝꿍! +20':['좋아요! +10','멋져요! +10','반짝! +10','짝꿍! +10'][BJ.found.length%4],'#f59f00','',1)}}
+function bjStuck(){const f=bjStars(),n=BJ.N*BJ.N,ok=f>=BJ.pass,e=$('bjEnd');e.hidden=false;$('bjU').parentNode.hidden=true;
+  e.innerHTML='<b>더 이을 짝꿍이 없어요</b><span>★ '+f+' / '+n+'칸 · '+(ok?'통과 ✓':'통과까지 '+(BJ.pass-f)+'칸')+'</span><div class="row">'+(BJ.undo?'<button class="btn" id="bjEU">↶ 되돌려 보기 ('+BJ.undo+')</button>':'')+'<button class="btn pri" id="bjEF">'+(ok?'다음 단계 ▶':'끝내기')+'</button></div>';
+  if($('bjEU'))$('bjEU').onclick=bjUndo;$('bjEF').onclick=()=>ok?bjFinish():bjFail()}
+function bjUndo(){if(!BJ||BJ.done||!BJ.undo||!BJ.found.length)return;const cs=BJ.found.pop();cs.forEach(i=>BJ.used[i]=0);BJ.sc-=cs.length===3?20:10;BJ.undo--;$('bjEnd').hidden=true;$('bjU').parentNode.hidden=false;try{sTap()}catch(_){}bjDraw()}
+function bjHint(){if(!BJ||BJ.done||!BJ.hint)return;const b=bjBest();if(!b.first)return;BJ.hint--;BJ.hints++;
+  if(b.tot+bjStars()<BJ.N*BJ.N&&BJ.undo&&BJ.found.length)note('지금 판은 다 채우기 어려워요 · 되돌리기도 써 보세요');
+  $('bjCur').innerHTML=bjBand(b.first,'#69db7c','lwhn');try{sTap()}catch(_){}bjDraw();setTimeout(()=>{const g=$('bjCur');if(g&&!BJ.sel)g.innerHTML=''},1400)}
+function bjFinish(){if(!BJ||BJ.done)return;BJ.done=1;const p=bjP(),lv=BJ.lv,f=bjStars(),n=BJ.N*BJ.N,all=f>=n;p.lv++;p.n++;if(all)p.pf=(p.pf||0)+1;p.best=Math.max(p.best||0,BJ.sc);
+  const st=(lv%5?1:3)+(all?1:0),sec=Math.round((Date.now()-BJ.t0)/1000);try{sBig()}catch(_){}bjDraw();
+  setTimeout(()=>bgLvWin(all?'🌟 전부 ★로 바꿨어요!':'✨ 통과!',lv+'단계 · ★ '+f+'/'+n+'칸 · 점수 '+BJ.sc+' · '+(sec>=60?Math.floor(sec/60)+'분 ':'')+sec%60+'초'+(all?' · 보너스 ★1':''),st,bjStart),300)}
+function bjFail(){if(!BJ||BJ.done)return;BJ.done=1;bgLose('조금만 더!',BJ.pass+'칸 이상 ★로 바꾸면 통과예요.<br>같은 단계 새 판으로 다시 해요.',bjStart)}
+function bjHow(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:15.5px;line-height:1.6">붙어 있는 숫자 <b>2개나 3개</b>를 한 줄로 그어요. 가로·세로·대각선 모두 돼요.<br>더해서 <b style="color:var(--num)">목표 수</b>가 되면 짝꿍! 그 칸들이 <b style="color:#f59f00">★</b>이 되고, ★ 칸은 다시 못 써요.<br><br>판은 <b>전부 ★로 바꿀 수 있게</b> 만들어져 있어요. 아무 짝꿍이나 먼저 잡으면 남은 칸이 짝을 잃을 수 있으니 잘 골라요!<br>• 2개 짝꿍 +10점, <b>3개 짝꿍 +20점</b><br>• 칸의 75% 이상 ★이면 통과, 전부 ★이면 +50점 · ★ 보너스<br>• 되돌리기 3번 · 힌트 3번 · 시간제한 없음</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.bjb .lws{z-index:1}.bjb .lwg{z-index:2}.bjb .lws line.bjf{opacity:.28}.bjb .lws line.bjc{opacity:.55}'+
+  '.bjg span.st{position:relative}.bjg span.st i{font-style:normal;color:#f5b300;font-size:1.05em;line-height:1}.bjg span.st em{position:absolute;right:16%;bottom:10%;font-style:normal;font-size:.32em;color:#b8acd9}'+
+  '.bjg span.st.pop i{animation:bjpop .32s ease-out 1}@keyframes bjpop{0%{transform:scale(.3);opacity:.2}60%{transform:scale(1.25)}100%{transform:scale(1)}}'+
+  '.bjend{box-sizing:border-box;width:min(100%,400px);margin:10px auto 0;padding:12px;border-radius:16px;background:#fff8e1;border:1px solid #ffe08a;text-align:center;display:flex;flex-direction:column;gap:4px}.bjend b{font-size:16px}.bjend span{font-size:14px;color:var(--mute)}.bjend .row{margin-top:6px;justify-content:center}</style>');
+  tnStart=function(){return bjStart()};
+  for(const b of BG)if(b[0]==='tn'){b[2]='별 짝꿍';b[3]='숫자 2~3개를 그어 짝꿍 합 만들기';b[6]=()=>bjP().lv+'단계'}
+  for(const m of MODES)if(m[0]==='tn'){m[2]='별 짝꿍';m[5]=()=>bjP().lv+'단계'}
+  for(const a of ACH)if(a[0]==='tn1'){a[2]='짝꿍 박사';a[3]='별 짝꿍 10단계';a[4]=10;a[5]=()=>bjP().n}
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&BJ)return Math.max(20,Math.min(98,50+Math.min(40,BJ.lv*1.5)-BJ.hints*6+(bjStars()>=BJ.N*BJ.N?6:0)));return _bs(g)};
+  const _gh=goHome;goHome=function(){BJ=null;return _gh.apply(this,arguments)}})();
+
+
+/* 7.69 (젠다 12-13 "과감히 빼줘"): 🪐 행성 궤도 풀기 · 🚀 우주선 탈출 · 🐝 벌집 스도쿠 · ⭐ 별 스도쿠 · 🔎 틀린 그림 찾기 숨김 (코드는 그대로, BG_OFF에서 빼면 다시 나와요) */
+(function(){['og','es','hx','sd','hf'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
+  for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
+  for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
+  BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
+  for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
+  if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
+  if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
