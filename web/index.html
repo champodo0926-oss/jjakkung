@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.65"</script>
+<script>window.APP_VERSION="7.66"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6007,7 +6007,7 @@ function hxIn(n){if(!HX||HX.done||HX.sel<0)return;const i=HX.sel;if(HX.g0[i]){bu
 function hxHint(){if(!HX||HX.done||!HX.hint)return;let i=(HX.sel>=0&&!HX.g0[HX.sel]&&HX.g[HX.sel]!==HX.sol[HX.sel])?HX.sel:-1;if(i<0){/* 후보가 가장 적은 빈칸 */let bc=9;HXC.forEach((_,k)=>{if(HX.g[k]===HX.sol[k])return;let c=0;for(let v=1;v<=7;v++)if(HXN[k].every(j=>HX.g[j]!==v))c++;if(c<bc){bc=c;i=k}})}if(i<0)return;
   HX.hint--;HX.g[i]=HX.sol[i];HX.m[i]=0;HX.sel=i;try{sTap()}catch(_){}if(HX.g.every(v=>v)&&HXL.every(l=>new Set(l.map(k=>HX.g[k])).size===l.length))return hxWin();hxDraw()}
 function hxWin(){if(!HX||HX.done)return;HX.done=1;const p=hxP(),lv=HX.lv;p.lv++;p.n++;hxDraw();try{sBig()}catch(_){}buzz([20,40,30]);$('hxTip').innerHTML='🌟 별이 가득 찼어요!';
-  const me=HX;setTimeout(()=>HX===me&&bgLvWin('🌟 별 모양 스도쿠 완성!',lv+'단계',(lv%5?1:3)+(HX.hint===3?1:0),hxStart),1400)}
+  const me=HX;setTimeout(()=>HX===me&&bgLvWin('🐝 벌집 스도쿠 완성!',lv+'단계',(lv%5?1:3)+(HX.hint===3?1:0),hxStart),1400)}
 function hxHow(){modal('<h2>🌟 별 모양 스도쿠</h2><p style="font-size:15.5px;line-height:1.6">별 모양 판의 빈칸에 <b>1~7</b>을 넣어요.<br>칸들은 <b>세 방향</b>으로 줄을 이뤄요. (가로, 그리고 비스듬한 두 방향)<br><b>어느 줄에도 같은 숫자가 두 번 들어가면 안 돼요</b>. 7칸짜리 긴 줄에는 1~7이 다 들어가요.<br>칸을 누르면 그 칸의 세 줄이 노랗게 보여요. 겹치면 숫자가 <b style="color:#e03131">빨갛게</b> 돼요.<br>✏️ 메모로 후보를 적어 둘 수 있어요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 
 (function(){document.body.insertAdjacentHTML('beforeend','<style>'+
@@ -6079,6 +6079,20 @@ mgWin=function(){if(!MG||MG.done)return;MG.done=1;const p=mgP(),lv=MG.lv;p.lv++;
 mgHow=function(){modal('<h2>⭐ 마법의 별</h2><p style="font-size:15.5px;line-height:1.6">별의 동그라미에 <b>1부터 끝 숫자까지</b> 한 번씩 넣어요. (육각별은 1~12)<br>별의 <b>직선 줄</b>마다 동그라미가 4개 있어요.<br><b>모든 줄의 합이 같은 수</b>가 되면 완성! (육각별 26, 7각별 30, 8각별 34, 9각별 38, 10각별 42)<br>줄 가운데 작은 칸에 지금 합이 보여요. 맞으면 <b style="color:#2f9e44">초록</b>, 아니면 <b style="color:#e03131">빨강</b>.<br>단계가 오르면 별이 7각, 8각, 9각, 10각으로 커져요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
 try{const b=BG.find(x=>x[0]==='mg');if(b)b[3]='별 줄마다 합이 같게 · 6각→10각별'}catch(_){}
 document.body.insertAdjacentHTML('beforeend','<style>.mgb rect{fill:#f1f3f5;stroke:#ced4da;stroke-width:3}.mgb.ok rect{fill:#d3f9d8;stroke:#40c057}.mgb.bad rect{fill:#ffe3e3;stroke:#fa5252}.mgb.wn{animation:none!important}.mgb.wn .mgbi{animation:mgwn .5s ease-out 1 both;animation-delay:var(--d)}.mgn text,.mgb text{font-size:inherit!important}.mgpad button{font-size:19px;padding:9px 0}</style>');
+
+/* ===== 7.66 (젠다 12-13 "별 모양 말고 새로운 다른 모양, 기존 스도쿠처럼 깔끔하게" → 카드에서 벌집 육각 판 선택):
+   🐝 벌집 스도쿠 (hx 자리): 반듯한 육각형 판(벌집 칸 37개, 줄 길이 4~7). 1~7, 세 방향 줄마다 같은 숫자 없이. 색은 흰 칸 하나로 깔끔하게. ===== */
+(function(){HXC.length=0;for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++){const z=-x-y;if(Math.abs(z)<=3)HXC.push([x,y,z])}
+  HXL.length=0;[0,1,2].forEach(d=>{const m={};HXC.forEach((c,i)=>{(m[c[d]]=m[c[d]]||[]).push(i)});Object.values(m).forEach(l=>{if(l.length>1)HXL.push(l)})});
+  HXN.length=0;HXC.forEach((_,i)=>{const s=new Set();HXL.forEach(l=>{if(l.includes(i))l.forEach(j=>{if(j!==i)s.add(j)})});HXN.push([...s])});
+  try{const b=BG.find(x=>x[0]==='hx');if(b){b[1]='🐝';b[2]='벌집 스도쿠';b[3]='벌집 판 세 방향 줄에 1~7 겹치지 않게';b[4]='#f59f00'}const m=MODES.find(x=>x[0]==='hx');if(m){m[1]='🐝';m[2]='벌집 스도쿠';m[3]='#f59f00'}const a=ACH.find(x=>x[0]==='hx1');if(a){a[1]='🐝';a[2]='벌집 달인';a[3]='벌집 스도쿠 10단계'}}catch(_){}
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+   '.hxc polygon{fill:#fff!important;stroke:#c5b6f5!important;stroke-width:2!important}.hxc.ln polygon{fill:#f6f3ff!important}.hxc.same polygon{fill:#fff3bf!important}.hxc.sel polygon{fill:#ffe8cc!important;stroke:#f76707!important;stroke-width:4!important}'+
+   '.hxc text{fill:#2b2560!important;font-size:30px}.hxc.us text{fill:#1c7ed6!important}.hxc.bad text{fill:#e03131!important}.hxc.wn polygon{animation:hxwn2 .5s ease-out 1 both!important;animation-delay:var(--d)!important}@keyframes hxwn2{50%{fill:#ffe066}}'+
+   '#hxS .hxo{fill:none;stroke:#7048e8;stroke-width:5;stroke-linejoin:round}</style>')})();
+hxStart=(function(prev){return function(){if(!P.hxHow2){P.hxHow2=1;P.hxHow=0}prev();if(!HX)return;$('bgpT').textContent='🐝 벌집 스도쿠 · '+HX.lv+'단계'}})(hxStart);
+hxHow=function(){modal('<h2>🐝 벌집 스도쿠</h2><p style="font-size:15.5px;line-height:1.6">벌집 칸에 <b>1~7</b>을 넣어요.<br>칸들은 <b>세 방향</b>으로 줄을 이뤄요. (가로, 그리고 비스듬한 두 방향)<br><b>어느 줄에도 같은 숫자가 두 번 들어가면 안 돼요</b>. 가운데 7칸 줄에는 1~7이 다 들어가요.<br>칸을 누르면 그 칸의 세 줄이 연하게 보이고, 겹친 숫자는 <b style="color:#e03131">빨갛게</b> 돼요.<br>✏️ 메모, 💡 힌트가 있어요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+hxWin=(function(prev){return function(){if(HX)HX.sel=-1;prev();try{$('hxTip').innerHTML='🐝 벌집이 가득 찼어요!'}catch(_){}}})(hxWin);
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
