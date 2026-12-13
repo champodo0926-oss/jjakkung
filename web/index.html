@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.81"</script>
+<script>window.APP_VERSION="7.82"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6389,12 +6389,12 @@ skShop=function(bonus){const R=skP().run;skSave();const cardP=k=>SK_CARDS[k][3]=
   const cards=skPick().map(k=>({k,p:cardP(k),sold:0})),rel=shuf(Object.keys(SK_RL).filter(k=>!SK.rl[k])).slice(0,3).map(k=>({k,sold:0}));let refine=0;
   const sv=[['hp1','❤️','하트 회복','(+1 HP)',5,()=>SK.hp<SK.mx,()=>{SK.hp++}],['hpm','💗','최대 하트','(+1 MAX)',12,()=>SK.mx<6,()=>{SK.mx++;SK.hp++}],['slot','➕','카드 슬롯 확장','(+1 SLOT)',12,()=>SK.slots<6,()=>{SK.slots++}],['ref','🗂️','덱 정제','(카드 1장 제거)',3,()=>SK.hand.length>0,()=>{refine=1}]];
   bgsScreen('🃏 스도덱',skHow,skRedo);
-  const draw=()=>{$('bgpB').innerHTML='<div class="skw sk2 sk2shop"><div class="sk2sh"><div class="sk2mer">🧌</div><div style="flex:1;min-width:0"><div class="sk2mh" style="margin:0"><b>상점 & 유물</b><small>(SHOP & RELIC LAB)</small></div><div class="sk2mb sm"><span>🪙 '+SK.coin+'<small>GOLD</small></span><span>❤️ '+SK.hp+'/'+SK.mx+'<small>HP</small></span><span>STAGE '+skLabel(SK.st-1)+'<small>CLEAR'+(bonus?' +'+bonus:'')+'</small></span></div></div></div>'+
+  const draw=()=>{$('bgpB').innerHTML='<div class="skw sk2 sk2shop"><div class="sk2sh"><div class="sk2mer">🧌</div><div style="flex:1;min-width:0"><div class="sk2mh" style="margin:0"><b>상점 & 유물</b><small>(SHOP & RELIC LAB)</small></div><div class="sk2mb sm"><span>🪙 '+SK.coin+'<small>GOLD</small></span><span>❤️ '+SK.hp+'/'+SK.mx+'<small>HP</small></span><span>'+(SK.fromMap?'NEXT '+skLabel(SK.st)+'<small>STAGE':'STAGE '+skLabel(SK.st-1)+'<small>CLEAR'+(bonus?' +'+bonus:''))+'</small></span></div></div></div>'+
     (refine?'<div class="sk2warn" style="display:block">🗂️ 버릴 카드를 눌러 주세요</div><div class="sk2hand">'+SK.hand.map((k,j)=>skCardHtml(k,'','data-rf="'+j+'"')).join('')+'</div>':'')+
     '<div class="sk2sec">특수 카드 구매<small>(PURCHASE CARDS)</small></div><div class="sk2shelf">'+cards.map((c,j)=>'<div class="sk2buy">'+skCardHtml(c.k,c.sold?'sold':'','data-c="'+j+'"'+(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots?' disabled':''))+'<span class="sk2pr">'+(c.sold?'판매 완료':'🪙 '+c.p)+'</span></div>').join('')+'</div>'+
     '<div class="sk2sec">패시브 유물<small>(PASSIVE RELICS)</small></div><div class="sk2rel">'+(rel.length?rel.map((r,j)=>{const d=SK_RL[r.k];return'<button class="sk2rl" data-r="'+j+'"'+(r.sold||SK.coin<d[3]?' disabled':'')+'><span class="ped">'+d[0]+'<i>'+(r.sold?'✔':'🪙 '+d[3])+'</i></span><b>'+d[1]+'</b><small>'+d[2]+'</small></button>'}).join(''):'<p style="color:#94a3b8;grid-column:1/-1;text-align:center">유물을 모두 모았어요!</p>')+'</div>'+
     '<div class="sk2sec">서비스 & 업그레이드<small>(SERVICES)</small></div><div class="sk2svc">'+sv.map((x,j)=>'<button data-s="'+j+'"'+(x[5]()&&SK.coin>=x[4]?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small><i>🪙 '+x[4]+'</i></span></button>').join('')+'</div>'+
-    '<div class="sk2mf"><div class="sk2own"><small>보유 유물</small><b>'+(Object.keys(SK.rl).filter(x=>SK.rl[x]).map(x=>SK_RL[x][0]+' '+SK_RL[x][1]).join(', ')||'없음')+'</b></div><button id="skNx" class="gold">다음 스테이지로<small>(NEXT STAGE →)</small></button></div></div>';
+    '<div class="sk2mf"><div class="sk2own"><small>보유 유물</small><b>'+(Object.keys(SK.rl).filter(x=>SK.rl[x]).map(x=>SK_RL[x][0]+' '+SK_RL[x][1]).join(', ')||'없음')+'</b></div><button id="skNx" class="gold">'+(SK.fromMap?'🗺️ 지도로 돌아가기<small>(BACK TO MAP)</small>':'다음 스테이지로<small>(NEXT STAGE →)</small>')+'</button></div></div>';
     const B=$('bgpB');const buy=()=>{try{sStep(7)}catch(_){}buzz(10);skSave();draw()};
     B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.c];if(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots)return;SK.coin-=c.p;c.sold=1;SK.hand.push(c.k);buy()});
     B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=rel[+b.dataset.r],d=SK_RL[r.k];if(r.sold||SK.coin<d[3])return;SK.coin-=d[3];r.sold=1;SK.rl[r.k]=1;if(r.k==='bag')SK.slots++;buy()});
@@ -7031,6 +7031,14 @@ Z+'.sk2vs{color:#fde68a!important;font-size:17px!important;text-shadow:0 2px 0 #
 Z+'.sk2mf button{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #000!important}'+
 Z+'.sk2mf button.gold{background:linear-gradient(180deg,#fff3c4,#fbbf24 45%,#b45309)!important;color:#3b2304!important;border:0!important}'+
 '</style>')})();
+
+/* ===== 7.82 (젠다 12-13 "상점이 어딨어?" → "그래"): 스도덱 지도 아래에 🧌 상점 버튼. 언제든 들어가서 하트·유물·카드를 살 수 있어요(나오면 지도로). */
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>html body .sk2shopgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 6px;padding:10px 8px;border:0;border-radius:14px;background:linear-gradient(180deg,#c4b5fd,#7c3aed 50%,#4c1d95);color:#fff;font-weight:900;font-size:15px;font-family:var(--fd);box-shadow:inset 0 1px 0 #ede9fe,0 3px 0 #2e1065,0 4px 0 #000;text-shadow:0 1px 0 #000}html body .sk2shopgo small{font-size:11px;opacity:.85;font-weight:700}html body .sk2shopgo em{font-style:normal;font-size:22px}</style>');
+  const _m=skMap;skMap=function(){const r=_m.apply(this,arguments);try{const R=skP().run,mf=$('bgpB').querySelector('.sk2mf');if(R&&mf&&!$('skShopGo')){
+    mf.insertAdjacentHTML('beforebegin','<button class="sk2shopgo" id="skShopGo"><em>🧌</em><span>상점 들어가기<br><small>하트 · 유물 · 카드 · 🪙 '+(R.coin||0)+'</small></span></button>');
+    $('skShopGo').onclick=()=>{try{sTap()}catch(_){}const R2=skP().run;SK=Object.assign({},R2,{hand:(R2.hand||[]).slice(),rl:Object.assign({},R2.rl||{}),slots:R2.slots||4,shield:R2.shield||0,fromMap:1});skShop(0)}}}catch(e){}return r};
+})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
