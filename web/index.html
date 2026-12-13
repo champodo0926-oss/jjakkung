@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.50"</script>
+<script>window.APP_VERSION="7.51"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5325,6 +5325,35 @@ function jnStart(){JW_NUM=1;jwStart();try{lmSet('jn')}catch(_){}}
   const _bp=bgPlay;bgPlay=function(k){if(k==='jn'){try{sTap()}catch(_){}BGON=1;BGK=k;return jnStart()}return _bp.apply(this,arguments)};
   ACH.push(['jn1','💫','첫 더하기','별빛 더하기 1단계',1,()=>(P.jn&&P.jn.n)||0,5],['jn2','💫','더하기 별','별빛 더하기 20단계',20,()=>(P.jn&&P.jn.n)||0,30]);
   try{h17Upd()}catch(_){}})();
+
+/* ===== 7.51 (젠다 12-13): 틀린 그림 찾기 밝게. 어두운 밤 장면 → 밝은 낮 그림책 느낌. 하늘·벽·땅을 밝게, 물건마다 진한 테두리,
+   달 → 해(우주 장면만 달), 먹구름 → 흰 구름, 비·눈 무늬도 밝은 바탕에서 보이게. 발열: 판 시작 때 한 번 그리고 멈춤(그대로) ===== */
+HF3_SC[0]='별콩이 마을 거리';
+HF3_VN[0]=['맑은 낮','아침','노을','눈 내리는','비 내리는'];HF3_VN[1]=['낮','아침 햇살','노을','따뜻한 불빛','포근한 오후'];
+const HFB_SKY=[['#7cc8ff','#dff3ff'],['#ffc6dc','#fff2d4'],['#ffa36b','#ffe1b8'],['#bcd6ee','#f1f7ff'],['#93acc4','#dce6ef']];
+const HFB_IN=[['#fff4dc','#ffe6bd'],['#fff0f3','#ffe4cc'],['#ffe0c7','#ffc9a3'],['#ffefc2','#ffd88a'],['#eef3ff','#dfe7fb']];
+G3.sun=c=>'<circle r="17" fill="#ffe066" opacity=".35"/>'+[0,1,2,3,4,5,6,7].map(k=>{const a=k*.785;return'<path d="M'+(15*Math.cos(a)).toFixed(1)+' '+(15*Math.sin(a)).toFixed(1)+'L'+(21*Math.cos(a)).toFixed(1)+' '+(21*Math.sin(a)).toFixed(1)+'" stroke="#fab005" stroke-width="3" stroke-linecap="round"/>'}).join('')+'<circle r="12" fill="'+c+'"/><circle cx="-4" cy="-4" r="3.5" fill="#fff" opacity=".55"/>';
+function hfbLt(h,t){return/^#[0-9a-f]{6}$/i.test(h)?hfMix(h,'#ffffff',t):h}
+(function(){const _sc=hf3Scene;hf3Scene=function(k,R){const o=_sc(k,R),v=HF3_V||0,ind=HF3_IN.includes(k),sp=k===7;
+  let bg=o.bg,first=true;
+  /* 하늘(첫 그라데이션)을 밝게: 바깥 = 낮 하늘, 실내 = 밝은 벽, 바닷속 = 밝은 바다, 우주 = 밝은 보랏빛 */
+  const S=k===4?['#a5e4ff','#4dabf7']:sp?['#6a5acd','#a99bf0']:ind?HFB_IN[v]:HFB_SKY[v];
+  bg=bg.replace(/<stop offset="0" stop-color="[^"]+"\/><stop offset="1" stop-color="[^"]+"\/>/,()=>'<stop offset="0" stop-color="'+S[0]+'"/><stop offset="1" stop-color="'+S[1]+'"/>');
+  /* 나머지 배경 색(땅·벽·길)을 밝게 */
+  bg=bg.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{c=c.toLowerCase();if(c==='#ffffff')return m;if(ind&&c==='#0d1236')return'fill="#bfe6ff"';return'fill="'+(ind&&!sp?hfMix(c,HFB_IN[v][0],.72):hfbLt(c,sp?.3:.55))+'"'}).replace(/stroke="(#[0-9a-fA-F]{6})"/g,(m,c)=>'stroke="'+hfbLt(c,.3)+'"');
+  /* 하늘의 작은 흰 점(밤 별)은 낮에는 지움, 비·눈은 보이게 */
+  if(!sp)bg=bg.replace(/<circle cx="\d+" cy="\d+" r="[\d.]+" fill="#fff" opacity="[\d.]+"\/>/g,'');
+  bg=bg.replace(/stroke="#a5d8ff" stroke-width="1.2" opacity=".45"/g,'stroke="#4f7fb3" stroke-width="1.4" opacity=".55"');
+  if(v===3&&!ind){let a=k*977+13;const r=()=>{a=(a*1103515245+12345)>>>0;return a/4294967296};for(let i=0;i<60;i++)bg+='<circle cx="'+(r()*360).toFixed(0)+'" cy="'+(r()*300).toFixed(0)+'" r="'+(1.4+r()*1.6).toFixed(1)+'" fill="#fff" stroke="#9fb9d6" stroke-width=".7"/>'}
+  o.bg=bg;
+  o.P.forEach(p=>{if(p.g==='moon'&&!sp){p.g='sun';p.c='#ffd43b'}
+    if(p.g==='cloud'&&/^#[0-9a-f]{6}$/i.test(p.c)&&p.c!=='#0000')p.c='#ffffff';
+    if(p.g==='win'&&p.c==='#2c2a5a')p.c='#8fa3c8';
+    if(p.g==='flake')p.c='#ffffff';if(p.g==='bubble')p.c='#e7f5ff'});
+  return o};
+  /* 물건마다 진한 테두리 → 밝은 바탕 위에서 또렷하게 */
+  const _dr=hf3Draw;hf3Draw=function(bg,P){const s=_dr('',P).replace(/<g transform=/g,'<g stroke="#3b3355" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" transform=').replace(/<text /g,'<text stroke="none" ');return bg+s};
+  document.body.insertAdjacentHTML('beforeend','<style>#bgpB .hf2w{box-shadow:0 4px 0 rgba(30,20,70,.12)!important;border:2px solid #fff}#bgpB .hf2w em{background:rgba(59,51,85,.55)}#bgpB .hf2w .hfok{stroke:#f76707}#bgpB .hf2w .hfhint{stroke:#f76707;fill:rgba(247,103,7,.12)}</style>')})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
