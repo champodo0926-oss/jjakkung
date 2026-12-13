@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.49"</script>
+<script>window.APP_VERSION="7.50"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5042,10 +5042,10 @@ async function jwRun(pre,moved){let combo=0,first=true;while(JW){const pl=jwPlan
     if(combo>=3&&combo%2)toast(['멋져요!','반짝반짝!','눈부셔요!','은하 폭발!'][Math.min(3,(combo-3)>>1)],'#b197fc','',1);
     await jwWait(200);if(!JW)return;const fall=jwApply(pl);jwDraw(fall);await jwWait(230)}
   if(!JW)return;JW.busy=0;
-  if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin('💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번',lv%5?1:3,jwStart);return}
+  if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin(JW.num?'💫 합을 다 만들었어요!':'💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번',lv%5?1:3,jwStart);return}
   if(JW.mv<=0){JW.busy=1;jwHud();setTimeout(jwLose,350);return}
-  if(!jwHasMove()){jwShuffle();note('바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
-function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>💎 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 두뇌 게임</button></div>');
+  if(!jwHasMove()){jwShuffle();note(JW.num?'합을 만들 곳이 없어서 숫자를 섞었어요':'바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
+function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 두뇌 게임</button></div>');
   if(!JW.extra)$('jwX').onclick=()=>{closeModal();JW.extra=1;JW.mv+=5;JW.busy=0;jwHud()};$('jwR').onclick=()=>{closeModal();jwStart()};$('jwO').onclick=()=>{closeModal();bgOpen()}}
 function jwHint(){if(!JW||JW.busy||JW.done||!JW.hint)return;const m=jwHasMove();if(!m)return;JW.hint--;const B=$('jwB');m.forEach(i=>B.children[i].classList.add('hn'));try{sTap()}catch(_){}jwHud();setTimeout(()=>{document.querySelectorAll('#jwB .hn').forEach(x=>x.classList.remove('hn'))},1500)}
 function jwHow(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15.5px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요.<br>위에 있는 <b>목표</b>를 이동 횟수 안에 다 채우면 다음 단계! 시간제한은 없어요.<br><br>4개 맞추면 <b>별똥별</b>(한 줄 지우기), ㄱ·T자는 <b>초신성</b>(주변 3×3), 5개는 <b>은하</b>(바꾼 색 모두 지우기).<br>☁️ 먹구름은 그 칸이나 바로 옆에서 보석을 터뜨리면 한 겹씩 걷혀요. 🔒 자물쇠 보석은 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
@@ -5176,7 +5176,7 @@ const _jwHud0=jwHud;jwHud=function(){_jwHud0();const b=jwBo();['h','l','s'].forE
   const hb=$('jwH');if(hb){hb.innerHTML='<span class="i">💡</span><small>힌트</small><em>'+(JW?JW.hint:0)+'</em>';hb.disabled=!JW||!JW.hint||JW.busy}
   const t=$('jwTip');if(t)t.textContent=JW&&JW.bm?(JW.bm==='h'?'🔨 깰 보석을 눌러요':'☄️ 지울 줄의 보석을 눌러요')+' · 버튼을 다시 누르면 취소':''};
 function jwBoTap(k){if(!JW||JW.busy||JW.done)return;const b=jwBo();try{sTap()}catch(_){}
-  if(!b[k]){jwBuy(k);return}if(k==='s'){b.s--;save();jwShuffle();note('🔀 보석을 섞었어요');jwDraw();return}JW.bm=JW.bm===k?null:k;JW.sel=-1;jwDraw()}
+  if(!b[k]){jwBuy(k);return}if(k==='s'){b.s--;save();jwShuffle();note(JW.num?'🔀 숫자를 섞었어요':'🔀 보석을 섞었어요');jwDraw();return}JW.bm=JW.bm===k?null:k;JW.sel=-1;jwDraw()}
 function jwBuy(k){const B=JW_BO[k],free=adsRemoved(),have=P.coins||0;modal('<h2>'+B[0]+' '+B[1]+'</h2><p class="c">'+B[2]+'. 이동 횟수는 쓰지 않아요.</p><div class="lb"><button class="btn wide pri" id="jbS"'+(have<B[3]?' disabled':'')+'>★'+B[3]+'으로 1개 사기 <small>(내 별 ★'+have+')</small></button><button class="btn wide" id="jbA">'+(free?'🎁 무료로 1개 받기':'▶ 광고 보고 1개 받기')+'</button></div><div class="row"><button class="btn" id="byN">닫기</button></div>');
   const give=()=>{jwBo()[k]++;save();closeModal();jwHud();note(B[0]+' '+B[1]+' 1개를 받았어요')};
   $('jbS').onclick=()=>{if((P.coins||0)<B[3])return;P.coins-=B[3];give()};$('jbA').onclick=()=>{if(free)return give();rewarded('jwbo',ok=>ok?give():(closeModal(),note('광고를 불러오지 못했어요')))};$('byN').onclick=closeModal}
@@ -5191,7 +5191,7 @@ function jwFx(f){const L=$('jwFx');if(!L||!JW)return;const N=JW.N,u=100/N;let el
 const _jwPlan0=jwPlan;jwPlan=function(pre,moved){const pl=_jwPlan0(pre,moved);if(pl&&JW){const N=JW.N;pl.clear.forEach(i=>{const g=JW.G[i];if(!g||!g.s)return;const r=Math.floor(i/N),c=i%N;setTimeout(()=>jwFx({t:g.s,r,c}),0)})}return pl};
 const _jwApply0=jwApply;jwApply=function(pl){const f=_jwApply0(pl);try{const sn=jwP().seen||(jwP().seen={});pl.make.forEach(m=>{const k=m.s==='v'?'h':m.s;if(k&&!sn[k]&&!JW.tip)JW.tip=k})}catch(_){}return f};
 const _jwRun0=jwRun;jwRun=async function(pre,moved){await _jwRun0(pre,moved);if(!JW)return;JW.bm=null;jwHud();if(JW.tip&&!JW.done&&JW.mv>0){const k=JW.tip;JW.tip=null;jwP().seen[k]=1;save();
-  const T={h:['☄️ 별똥별이 생겼어요!','같은 보석 <b>4개</b>를 한 줄로 맞추면 생겨요. 터뜨리면 그 <b>줄을 몽땅</b> 지워요.',{c:0,s:'h'}],b:['💥 초신성이 생겼어요!','<b>ㄱ자·T자</b>로 맞추면 생겨요. 터뜨리면 <b>주변 3×3</b>을 지워요.',{c:2,s:'b'}],x:['🌌 은하가 생겼어요!','같은 보석 <b>5개</b>를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 <b>그 색을 모두</b> 지워요.',{c:-1,s:'x'}]}[k];
+  const T={h:['☄️ 별똥별이 생겼어요!',(JW.num?'숫자 <b>4개</b>로 합을 맞추면 생겨요.':'같은 보석 <b>4개</b>를 한 줄로 맞추면 생겨요.')+' 터뜨리면 그 <b>줄을 몽땅</b> 지워요.',{c:0,s:'h'}],b:['💥 초신성이 생겼어요!',(JW.num?'<b>가로 합과 세로 합</b>이 한 칸에서 겹치면 생겨요.':'<b>ㄱ자·T자</b>로 맞추면 생겨요.')+' 터뜨리면 <b>주변 3×3</b>을 지워요.',{c:2,s:'b'}],x:['🌌 은하가 생겼어요!',(JW.num?'숫자 <b>5개 이상</b>으로 합을 맞추면 생겨요. 옆 숫자와 바꾸면 <b>그 숫자를 모두</b> 지워요.':'같은 보석 <b>5개</b>를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 <b>그 색을 모두</b> 지워요.'),{c:-1,s:'x'}]}[k];
   modal('<div class="c" style="width:76px;height:76px;margin:0 auto">'+jwGemSvg(T[2])+'</div><h2>'+T[0]+'</h2><p class="c" style="font-size:15px;line-height:1.6">'+T[1]+'</p><div class="row"><button class="btn pri" id="byN">좋아요</button></div>');$('byN').onclick=closeModal}};
 jwHow=function(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요. 위의 <b>목표</b>를 이동 횟수 안에 채우면 다음 단계! 시간제한은 없어요.</p>'+
   '<div class="jwhow">'+[[{c:0,s:'h'},'별똥별','4개 한 줄 → 줄 지우기'],[{c:2,s:'b'},'초신성','ㄱ·T자 → 3×3 지우기'],[{c:-1,s:'x'},'은하','5개 한 줄 → 한 색 모두']].map(([g,n,d])=>'<div><i>'+jwGemSvg(g)+'</i><b>'+n+'</b><small>'+d+'</small></div>').join('')+'</div>'+
@@ -5252,6 +5252,79 @@ lwHow=function(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;li
   if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}
   /* 집중력 게임이 비어서: 숨은 줄을 찾는 열 모아 별을 집중력으로 옮김 */
   const nu=BR_A.find(a=>a[0]==='num'),fo=BR_A.find(a=>a[0]==='foc');if(nu&&fo&&!fo[3].length){nu[3]=nu[3].filter(g=>g!=='tn');fo[3].push('tn')}})();
+
+/* ===== 7.50 (젠다 12-13): 💫 별빛 더하기 = 별빛 보석의 숫자판. 이웃한 숫자를 바꿔서 가로·세로로 붙은 숫자 3개 이상의 합이
+   목표(처음 10)가 되면 터져요. 같은 숫자 맞추기가 아니에요. 4개 = 별똥별, 가로+세로 겹침 = 초신성, 5개 이상 = 은하(그 숫자 모두).
+   이동 횟수·아이템·끝없는 단계·시간제한 없음은 그대로. 보석판(jw)은 계속 숨김. 발열: 타이머 없음, 움직일 때만 그림. ===== */
+let JW_NUM=0;
+const _jwP0=jwP;jwP=function(){if(JW_NUM){P.jn=P.jn||{lv:1,n:0};return P.jn}return _jwP0()};
+function jnCfg(lv){const r=(a,b)=>{const v=[];for(let k=a;k<=b;k++)v.push(k);return v};
+  if(lv<=4)return{V:r(1,5),T:10,N:6};if(lv<=9)return{V:r(1,6),T:12,N:7};if(lv<=15)return{V:r(1,6),T:lv%2?15:12,N:7};
+  if(lv<=22)return{V:r(2,7),T:[15,18,16][lv%3],N:8};const S=[[r(1,6),15],[r(2,7),18],[r(2,7),20],[r(3,8),21],[r(1,6),16],[r(3,8),24]][lv%6];return{V:S[0],T:S[1],N:8}}
+function jnVal(g){return g&&g.c>=0?JW.V[g.c]:0}
+const _jwCfg0=jwCfg;jwCfg=function(lv){const c=_jwCfg0(lv);if(!JW_NUM)return c;const n=jnCfg(lv);c.N=n.N;c.K=n.V.length;c.cols=0;c.sh=lv<8?0:c.sh;
+  c.cloud=lv>=6&&c.cloud;if(!c.cloud)c.dbl=0;c.locks=lv>=15?c.locks:0;return c};
+/* 합이 목표인 칸 묶음 찾기: 한 줄 안에서 겹치는 묶음은 하나로 합쳐요 */
+const _jwRuns0=jwRuns;jwRuns=function(){if(!JW||!JW.num)return _jwRuns0();const N=JW.N,T=JW.T,R=[];
+  for(let d=0;d<2;d++)for(let a=0;a<N;a++){const at=b=>d?b*N+a:a*N+b;let cur=null,curE=-1,cw=0;
+    for(let s=0;s<N;s++){let sum=0;for(let e=s;e<N;e++){const i=at(e);if(!jwElig(i))break;sum+=jnVal(JW.G[i]);if(sum>T)break;
+        if(sum===T&&e-s>=2){if(cur&&s<=curE){for(let k=curE+1;k<=e;k++)cur.push(at(k));curE=Math.max(curE,e)}else{if(cur)R.push({d:d?'v':'h',cells:cur,w:cw});cur=[];cw=0;for(let k=s;k<=e;k++)cur.push(at(k));curE=e}cw=Math.max(cw,e-s+1)}}}
+    if(cur)R.push({d:d?'v':'h',cells:cur,w:cw})}
+  return JW.lr=R};
+function jnFill(){const N=JW.N,G=JW.G,T=JW.T;
+  for(let i=0;i<N*N;i++){if(!JW.M[i]){G[i]=null;continue}const r=Math.floor(i/N),k=i%N;let c,t=0;
+    const bad=c=>{const v=JW.V[c];for(const[st,lim]of[[1,k],[N,r]]){let s=v,n=1,j=i;for(let q=0;q<lim;q++){j-=st;if(!jwElig(j))break;s+=jnVal(G[j]);n++;if(s>T)break;if(s===T&&n>=3)return true}}return false};
+    do{c=jwRand();t++}while(t<40&&bad(c));G[i]={c,s:0}}}
+const _jwMake0=jwMake;jwMake=function(lv){if(!JW_NUM)return _jwMake0(lv);const n=jnCfg(lv);_jwMake0(lv);JW.num=1;JW.V=n.V;JW.T=n.T;
+  const L=JW.L.slice();JW.L.fill(0);for(let t=0;t<60;t++){jnFill();if(!jwRuns().length&&jwHasMove())break}JW.L=L;if(!jwHasMove())JW.L.fill(0);
+  const c=jwCfg(lv),layers=JW.CL.reduce((a,b)=>a+b,0);JW.need=Array(6).fill(0);JW.need0=JW.need.slice();
+  JW.nt=Math.min(30,6+Math.floor(lv*.7));JW.nt0=JW.nt;JW.mv=Math.ceil(JW.nt*(lv<=5?.85:.65)+layers*.15+c.locks*.3)+4;JW.mv0=JW.mv;return JW};
+const _jwWonN=jwWon;jwWon=function(){if(JW&&JW.num)return JW.nt<=0&&(!JW.cloud||JW.CL.every(n=>!n));return _jwWonN()};
+/* 숫자 타일 그림 (캐시) */
+const JN_C=['#ff6b6b','#ff922b','#f2b705','#40c057','#22b8cf','#5c7cfa','#9775fa','#f06595'],JN_L=['#ffc9c9','#ffd8a8','#fff3bf','#d3f9d8','#c5f6fa','#dbe4ff','#e5dbff','#ffdeeb'],JN_D=['#c92a2a','#d9480f','#b07d00','#2b8a3e','#0b7285','#364fc7','#5f3dc4','#a61e4d'];
+const _jwGemN=jwGemSvg;jwGemSvg=function(g){if(!JW||!JW.num||g.c<0)return _jwGemN(g);const v=JW.V[g.c],q=(v-1)%8,key='n'+v+'|'+(g.s||'');if(JW_CACHE[key])return JW_CACHE[key];
+  let h='<svg viewBox="0 0 40 40">';if(g.s==='b')h+='<circle cx="20" cy="20" r="19.5" fill="url(#jwhalo)"/>';
+  h+='<rect x="3" y="3.5" width="34" height="34" rx="10" fill="'+JN_D[q]+'"/><rect x="3" y="2" width="34" height="33" rx="10" fill="url(#jnt'+q+')"/><path d="M9 7.5h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>';
+  if(g.s==='h')h+='<rect x="0" y="15" width="40" height="10" rx="5" fill="url(#jwlh)" opacity=".85"/>';if(g.s==='v')h+='<rect x="15" y="0" width="10" height="40" rx="5" fill="url(#jwlv)" opacity=".85"/>';
+  h+='<text x="20" y="27.5" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#fff" stroke="'+JN_D[q]+'" stroke-width="2.6" paint-order="stroke">'+v+'</text>';
+  if(g.s==='h')h+='<path d="M.8 18.5l4-3.5v7zM39.2 18.5l-4-3.5v7z" fill="#fff" stroke="'+JN_D[q]+'" stroke-width=".6"/>';if(g.s==='v')h+='<path d="M20 .8l-3.5 4h7zM20 39.2l-3.5-4h7z" fill="#fff" stroke="'+JN_D[q]+'" stroke-width=".6"/>';
+  if(g.s==='b')h+=[[4,4],[36,4],[4,36],[36,36]].map(([x,y])=>'<path d="'+stD(x,y,3.6,.38)+'" fill="#fff6c4" stroke="#e8a400" stroke-width=".5"/>').join('');
+  return JW_CACHE[key]=h+'</svg>'};
+const _jwHudN=jwHud;jwHud=function(){_jwHudN();if(!JW||!JW.num)return;const cl=JW.CL.filter(n=>n).length,g=$('jwGo');
+  if(g)g.innerHTML='<span class="jnT">합 <b>'+JW.T+'</b></span><span class="'+(JW.nt?'':'ok')+'"><small class="jnI">남은</small><b>'+(JW.nt?JW.nt+'번':'✓')+'</b></span>'+(JW.cloud?'<span class="'+(cl?'':'ok')+'"><i class="jwcl"></i><b>'+(cl||'✓')+'</b></span>':'');
+  const t=$('jwTip');if(t&&JW.bm)t.textContent=(JW.bm==='h'?'🔨 깰 숫자를 눌러요':'☄️ 지울 줄의 숫자를 눌러요')+' · 버튼을 다시 누르면 취소'};
+/* 연쇄가 너무 길게 이어지지 않게 (판이 저절로 계속 터지는 것 방지) */
+const _jwPlanN=jwPlan;jwPlan=function(pre,moved){if(!JW||!JW.num)return _jwPlanN(pre,moved);if(pre||moved)JW.cc=0;else if(++JW.cc>12)return null;JW.lr=null;const pl=_jwPlanN(pre,moved);
+  /* 특수 숫자는 '한 묶음' 길이로: 겹친 묶음을 합친 길이로는 안 만들어요 */
+  if(pl&&!pre&&JW.lr)pl.make=pl.make.filter(m=>{if(m.s==='b')return true;const r=JW.lr.find(r=>r.cells.includes(m.i)&&(m.s==='x'||r.d===m.s));if(!r)return true;if(r.w<4)return false;if(r.w===4&&m.s==='x'){m.s=r.d;m.c=JW.G[m.i].c}return true});if(pl)pl.sums=!pre&&JW.lr?JW.lr.length:0;return pl};
+const _jwStartN=jwStart;jwStart=function(){if(JW_NUM)P.jwHow2=1;_jwStartN();if(!JW_NUM||!JW)return;$('bgpT').textContent='💫 별빛 더하기 · '+JW.lv+'단계';
+  if(!P.jnHow){P.jnHow=1;save();jwHow()}};
+const _jwHowN=jwHow;jwHow=function(){if(!JW_NUM)return _jwHowN();const T=JW&&JW.T||10,ex=T===10?[2,3,5]:null;
+  modal('<h2>💫 별빛 더하기</h2><p style="font-size:15px;line-height:1.6">이웃한 숫자 두 개를 <b>밀어서 자리를 바꿔요</b>. 가로나 세로로 붙은 숫자 <b>3개 이상</b>을 더해서 <b style="color:var(--num)">합 '+T+'</b>이 되면 반짝 사라져요.'+(ex?'<br>예: <b>2 · 3 · 5</b> → 2+3+5 = 10':'')+'<br>위에 적힌 <b>남은 횟수</b>만큼 합을 만들면 다음 단계! 시간제한은 없어요.</p>'+
+  '<div class="jwhow">'+[[{c:0,s:'h'},'별똥별','4개로 합 → 줄 지우기'],[{c:2,s:'b'},'초신성','가로+세로 겹침 → 3×3'],[{c:-1,s:'x'},'은하','5개 이상 → 한 숫자 모두']].map(([g,n,d])=>'<div><i>'+jwGemSvg(g)+'</i><b>'+n+'</b><small>'+d+'</small></div>').join('')+'</div>'+
+  '<p style="font-size:14px;line-height:1.55;margin:8px 0 0">아래 아이템: 🔨 망치(숫자 하나), ☄️ 한 줄(가로 한 줄), 🔀 섞기. 이동을 쓰지 않아요.<br>☁️ 먹구름은 그 칸이나 옆에서 터뜨리면 걷혀요. 🔒 자물쇠는 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+/* 7.50: 숫자판은 아래로 쏟아지지 않고, 터진 자리에 새 숫자가 '톡' 들어와요. 새 숫자는 대부분 바로 합이 안 되게 골라서
+   저절로 끝없이 터지는 연쇄를 막아요 (생각하는 퍼즐). 특수 숫자가 터질 때만 연쇄가 이어져요. */
+const _jwApplyN2=jwApply;jwApply=function(pl){if(!JW||!JW.num)return _jwApplyN2(pl);const N=JW.N,G=JW.G,fall=Array(N*N).fill(0);pl.unlock.forEach(i=>JW.L[i]=0);
+  const nb=new Set();for(const i of pl.clear){const r=Math.floor(i/N),c=i%N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{const j=y*N+x;if(y>=0&&y<N&&x>=0&&x<N&&JW.CL[j]&&!pl.clear.has(j))nb.add(j)})}nb.forEach(j=>JW.CL[j]--);
+  for(const i of pl.clear){if(JW.CL[i]>0)JW.CL[i]--;G[i]=null;JW.L[i]=0}JW.nt=Math.max(0,JW.nt-(pl.sums||0));
+  pl.make.forEach(m=>G[m.i]={c:m.c,s:m.s});
+  const em=shuf([...pl.clear].filter(i=>JW.M[i]&&!G[i]));for(const i of em){const g={c:0,s:0};G[i]=g;fall[i]=1;
+    if(Math.random()<.06){g.c=jwRand();continue}const ok=[];for(let c=0;c<JW.K;c++){g.c=c;if(!jwRuns().some(r=>r.cells.includes(i)))ok.push(c)}g.c=ok.length?ok[Math.floor(Math.random()*ok.length)]:jwRand()}
+  try{const sn=jwP().seen||(jwP().seen={});pl.make.forEach(m=>{const q=m.s==='v'?'h':m.s;if(q&&!sn[q]&&!JW.tip)JW.tip=q})}catch(_){}
+  return fall};
+function jnStart(){JW_NUM=1;jwStart();try{lmSet('jn')}catch(_){}}
+(function(){document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+JN_C.map((c,k)=>'<linearGradient id="jnt'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+JN_L[k]+'"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="'+jwMix(c,JN_D[k],.5)+'"/></linearGradient>').join('')+'</defs></svg>'+
+  '<style>.jwgo .jnT{background:#2c2a6b;border-color:#ffd43b;color:#ffe066;font-size:14px;padding:3px 12px}.jwgo .jnT b{font-size:24px;color:#ffe066}.jnI{font-size:12px;color:var(--mute)}</style>');
+  const ON=!BG_OFF.includes('jn');if(!ON)return;
+  BG.push(['jn','💫','별빛 더하기','숫자를 바꿔 더해서 합 맞추기','#e8590c',jnStart,()=>{const s=JW_NUM;JW_NUM=1;const v=jwP().lv;JW_NUM=s;return v+'단계'}]);
+  MODES.push(['jn','💫','별빛 더하기','#e8590c',()=>bgPlay('jn'),()=>((P.jn&&P.jn.lv)||1)+'단계']);
+  try{const f=BR_A.find(a=>a[0]==='num');if(f&&!f[3].includes('jn'))f[3].push('jn')}catch(_){}
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='jn'&&JW&&JW.num)return 50+Math.min(45,JW.lv*1.5)-(3-JW.hint)*5;return _bs(g)};
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='jn'){BGON=1;BGK='jn';try{sTap()}catch(_){}return jnStart()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
+  const _bp=bgPlay;bgPlay=function(k){if(k==='jn'){try{sTap()}catch(_){}BGON=1;BGK=k;return jnStart()}return _bp.apply(this,arguments)};
+  ACH.push(['jn1','💫','첫 더하기','별빛 더하기 1단계',1,()=>(P.jn&&P.jn.n)||0,5],['jn2','💫','더하기 별','별빛 더하기 20단계',20,()=>(P.jn&&P.jn.n)||0,30]);
+  try{h17Upd()}catch(_){}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
