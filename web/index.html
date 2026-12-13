@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.67"</script>
+<script>window.APP_VERSION="7.68"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6215,6 +6215,240 @@ function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-hei
   const _bp=bgPlay;bgPlay=function(k){if(k==='sk'){try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(k);return skStart()}return _bp.apply(this,arguments)};
   const _gh=goHome;goHome=function(){SK=null;return _gh.apply(this,arguments)};
   ACH.push(['sk1','🃏','첫 덱','스도덱 스테이지 5 도달',5,()=>skP().bestSt||0,15]);try{h17Upd()}catch(_){}})();
+
+/* ===== 7.68 (젠다 12-13 스도덱 시안 이미지 3장 "똑같이 해도 상관없어"): 네온 박스 판, 일러스트 카드, 라인 완성 배너,
+   카드 드래프트(새로고침 🪙5, 현재 보유 카드), 보스 스테이지(숫자 골렘 HP, 5턴마다 시한 폭탄), 유물 아이콘, 큰 점수·콤보.
+   발열: 빛은 정적 그라디언트·테두리 + 가벼운 그림자 한 겹, 반짝임/배너는 한 번만, 타이머·반복 애니메이션 없음 ===== */
+Object.assign(SK_CARDS,{defuse:['✂️','폭탄 해체기','판 위 모든 폭탄 +3턴','r'],hl:['🔆','전체 하이라이트','다음에 누른 숫자가 들어갈 수 있는 칸을 빛내요','n'],freeze:['⏳','시간 정지','5턴 동안 폭탄이 멈춰요','r']});
+const SK_EN={eye:'X-RAY',shield:'SHIELD',scan:'ROW SCAN',gold:'GOLD TOUCH',boom:'CHAIN BURST',num:'NUMBER SHIFT',heal:'HEAL',defuse:'BOMB DEFUSER',hl:'HIGHLIGHT',freeze:'TIME STOP'};
+const SK_CC={eye:['#0e7490','#0c4a6e','#67e8f9'],shield:['#6d28d9','#3b0764','#c4b5fd'],scan:['#c2410c','#7c2d12','#fdba74'],gold:['#a16207','#422006','#fde047'],boom:['#b91c1c','#450a0a','#fca5a5'],num:['#0f766e','#042f2e','#5eead4'],heal:['#be185d','#500724','#f9a8d4'],defuse:['#ea580c','#431407','#fed7aa'],hl:['#0284c7','#082f49','#7dd3fc'],freeze:['#b45309','#451a03','#fcd34d']};
+const SK_RLI={pencil:['✏️','황금 연필'],master:['🔥','콤보의 달인'],bag:['🎒','두꺼운 가방'],sight:['🔭','확장 시야']};
+const SK_BOXC=['#22d3ee','#3b82f6','#a855f7','#06b6d4','#6366f1','#d946ef','#14b8a6','#8b5cf6','#f472b6'];
+function skBoss(){return SK&&SK.st>=5&&SK.st%5===0}
+function skStName(){if(skBoss())return'BOSS: 숫자 골렘';const g=SK.gim;if(!g.length)return SK.st<3?'기본 훈련 (튜토리얼)':'기본 훈련';return g.map(k=>({fog:'안개 미궁',lock:'잠긴 금고',bomb:'폭탄 공방'})[k]).join(' + ')}
+function skCardHtml(k,cls,attr){const c=SK_CARDS[k],cc=SK_CC[k]||['#334155','#0f172a','#e2e8f0'];return'<button class="sk2cd '+(cls||'')+'" '+(attr||'')+' style="--c1:'+cc[0]+';--c2:'+cc[1]+';--c3:'+cc[2]+'"><span class="sk2art">'+c[0]+'</span><b>'+c[1]+'</b><i>('+(SK_EN[k]||'')+')</i></button>'}
+skStage=(function(prev){return function(){prev();
+  if(skBoss()){const bl=SK.g.filter(v=>!v).length;SK.bhp=SK.bmx=bl*100;SK.bnext=5;SK.gim=SK.gim.filter(k=>k!=='bomb');SK.bombs={};SK.boss=1}else SK.boss=0;
+  SK.hlN=0;SK.hlMode=0;SK.frz=0;
+  const N=SK.N,keyCols=N===4?2:3;
+  $('bgpB').innerHTML='<div class="skw sk2">'+
+   (SK.boss?'<div class="sk2boss"><div class="sk2gol">🗿</div><div style="flex:1;min-width:0"><b>STAGE '+skLabel(SK.st)+' BOSS: 숫자 골렘</b><div class="sk2bar"><i id="skBh"></i><span id="skBt"></span></div><small>5턴마다 빈칸에 \'시한 폭탄\'이 생겨요</small></div></div>':'<div class="sk2tt">STAGE '+skLabel(SK.st)+': '+skStName()+'</div>')+
+   '<div class="sk2top"><div><small>HP</small><b id="skHp"></b><span id="skCo" class="sk2co"></span></div><div class="mid"><small>Score</small><b id="skSc"></b><span id="skCb"></span></div><div class="rt"><small>Relics</small><span id="skRl"></span></div></div>'+
+   '<div class="sk2warn" id="skGm"></div>'+
+   '<div class="skbw sk2bw"><div class="sk2b" id="skB"></div></div>'+
+   '<div class="sk2hl"><span>보유 카드 (HAND: <b id="skHn"></b>)</span></div><div class="sk2hand" id="skH"></div>'+
+   '<div class="sk2pd"><div class="sk2keys" id="skK" style="grid-template-columns:repeat('+keyCols+',1fr)">'+Array.from({length:N},(_,i)=>'<button data-n="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="sk2side"><button id="skM">메모<small>(PENCIL)</small></button><button id="skE">지우기<small>(ERASE)</small></button></div></div></div>';
+  $('skB').onclick=e=>{const c=e.target.closest('[data-i]');if(!c||SK.done)return;SK.sel=+c.dataset.i;try{sTap()}catch(_){}skDraw()};
+  $('skK').onclick=e=>{const b=e.target.closest('button');if(b)skIn(+b.dataset.n)};$('skE').onclick=()=>{if(SK.sel>=0&&!SK.g[SK.sel]){SK.memo[SK.sel]=0;skDraw()}};
+  $('skM').onclick=()=>{SK.memoOn^=1;$('skM').classList.toggle('on',!!SK.memoOn)};
+  $('skH').onclick=e=>{const c=e.target.closest('[data-h]');if(c)skUse(+c.dataset.h)};
+  skDraw();if(SK.boss)note('🗿 보스 스테이지! 숫자 골렘이 5턴마다 폭탄을 놓아요')}})(skStage);
+skDraw=function(){if(!SK||!$('skB')||!$('skRl'))return;const N=SK.N,sel=SK.sel,sr=sel>=0?Math.floor(sel/N):-1,sc=sel>=0?sel%N:-1,sb=sel>=0?skBox(sel):-1,sv=sel>=0?SK.g[sel]:0,bx=N/SK.bc,by=N/SK.br;
+  const cand=i=>{if(!SK.hlN||SK.g[i]||SK.fog.has(i))return false;return!skPeers(i).some(k=>SK.g[k]===SK.hlN&&!SK.fog.has(k))};
+  let h='';for(let b=0;b<bx*by;b++){const br0=Math.floor(b/bx)*SK.br,bc0=(b%bx)*SK.bc,col=SK_BOXC[b%SK_BOXC.length];h+='<div class="sk2box" style="--bc:'+col+';grid-template-columns:repeat('+SK.bc+',minmax(0,1fr))">';
+    for(let r=br0;r<br0+SK.br;r++)for(let q=bc0;q<bc0+SK.bc;q++){const i=r*N+q,v=SK.g[i],fog=SK.fog.has(i),bm=SK.bombs[i];
+      let cl='skc sk2c'+(SK.giv[i]?' gv':v?' us':'')+(i===sel?' sel':(r===sr||q===sc||b===sb)?' rel':'')+(sv&&v===sv&&i!==sel&&!fog?' same':'')+(fog?' fog':'')+(bm!=null?' bomb':'')+(cand(i)?' hlc':'');
+      let inner='';if(fog)inner='☁️';else if(v)inner=v;else if(SK.memo[i]){inner='<div class="skmm" style="grid-template-columns:repeat('+(N===4?2:3)+',1fr)">';for(let n=1;n<=N;n++)inner+='<i>'+(SK.memo[i]>>n&1?n:'')+'</i>';inner+='</div>'}
+      if(bm!=null)inner+='<span class="sk2bm">💣<b>'+bm+'</b></span>';h+='<div class="'+cl+'" data-i="'+i+'">'+inner+'</div>'}
+    h+='</div>'}
+  const B=$('skB');B.style.gridTemplateColumns='repeat('+bx+',minmax(0,1fr))';B.innerHTML=h;B.style.fontSize=N===9?'19px':N===6?'25px':'32px';
+  $('skHp').innerHTML=Array.from({length:SK.mx},(_,k)=>k<SK.hp?'❤️':'<span style="opacity:.3">🖤</span>').join('')+(SK.shield?'🛡️':'');
+  $('skCo').innerHTML='🪙 '+SK.coin;$('skSc').innerHTML=SK.score.toLocaleString()+' <small>PTS</small>';$('skCb').innerHTML=SK.streak>=2?'COMBO x'+skMult().toFixed(2).replace(/\.?0+$/,'')+'🔥':'';
+  const rl=Object.keys(SK.rl||{}).filter(k=>SK.rl[k]&&SK_RLI[k]);$('skRl').innerHTML=rl.length?rl.map(k=>'<i title="'+SK_RLI[k][1]+'">'+SK_RLI[k][0]+'</i>').join(''):'<em>—</em>';
+  let w=SK.gim.map(k=>SK_GN[k][0]+' '+SK_GN[k][1]).join(' · ');
+  if(SK.boss){const p=Math.max(0,SK.bhp)/SK.bmx;$('skBh').style.width=(p*100)+'%';$('skBt').textContent='HP: '+Math.max(0,SK.bhp)+' / '+SK.bmx;w='BOSS TURN: '+SK.bnext+'턴 뒤 폭탄'+(w?' · '+w:'')}
+  if(SK.frz)w='⏳ 시간 정지 '+SK.frz+'턴'+(w?' · '+w:'');if(SK.hlMode)w='🔆 빛낼 숫자를 눌러 주세요';else if(SK.hlN)w='🔆 '+SK.hlN+'이(가) 들어갈 수 있는 칸';
+  const g=$('skGm');g.textContent=w;g.style.display=w?'':'none';g.classList.toggle('boss',!!SK.boss);
+  $('skHn').textContent=SK.hand.length+'/'+SK.slots;let hh=SK.hand.map((k,j)=>skCardHtml(k,'','data-h="'+j+'"')).join('');for(let e=SK.hand.length;e<SK.slots;e++)hh+='<div class="sk2emp"></div>';$('skH').innerHTML=hh;
+  $('skK').querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,left=SK.sol.some((s,i)=>s===n&&!SK.g[i]);b.classList.toggle('dn',!left);b.classList.toggle('lk',SK.lock===n);b.innerHTML=SK.lock===n?'🔒':n});
+  if($('skM'))$('skM').classList.toggle('on',!!SK.memoOn)};
+/* 하이라이트 카드: 다음 숫자 = 빛내기, 그다음 입력에서 꺼져요 */
+skIn=(function(prev){return function(n){if(!SK||SK.done)return;if(SK.hlMode){SK.hlMode=0;SK.hlN=n;try{sTap()}catch(_){}return skDraw()}if(SK.sel<0)return;if(SK.hlN&&!SK.memoOn)SK.hlN=0;return prev(n)}})(skIn);
+/* 보스: 정답마다 골렘 HP -100, 5턴마다 폭탄(6턴) / 시간 정지 */
+skPlace=(function(prev){return function(i,byCard,cm){const r=prev(i,byCard,cm);if(SK.boss){SK.bhp-=100;if(SK.bhp<=0&&!SK.bdead){SK.bdead=1;skPop('🗿 골렘 쓰러짐!','#fbbf24')}}return r}})(skPlace);
+skTurn=function(){SK.turn++;let boom=0;if(SK.frz>0)SK.frz--;else Object.keys(SK.bombs).forEach(k=>{SK.bombs[k]--;if(SK.bombs[k]<=0){delete SK.bombs[k];boom++}});
+  if(SK.boss&&!SK.bdead){SK.bnext--;if(SK.bnext<=0){SK.bnext=5;const e=SK.g.map((v,i)=>!v&&SK.bombs[i]==null&&i!==SK.sel?i:-1).filter(i=>i>=0);if(e.length>1){const c=e[Math.floor(Math.random()*e.length)];SK.bombs[c]=6;setTimeout(()=>{skFlash([c],'bad');skPop('🗿 골렘이 폭탄을 놓았어요!','#fb7185')},30)}}}
+  for(let b=0;b<boom;b++)skHurt('💣 폭탄이 터졌어요!');if(SK.gim.includes('lock'))skLockNext()};
+skUse=(function(prev){return function(j){if(!SK||SK.done)return;const k=SK.hand[j];
+  if(k==='defuse'){if(!Object.keys(SK.bombs).length){note('판에 폭탄이 없어요');return}Object.keys(SK.bombs).forEach(b=>SK.bombs[b]+=3);skPop('✂️ 폭탄 +3턴','#fdba74')}
+  else if(k==='freeze'){SK.frz+=5;skPop('⏳ 5턴 시간 정지','#fcd34d')}
+  else if(k==='hl'){SK.hlMode=1;SK.hlN=0;skPop('🔆 숫자를 눌러요','#7dd3fc')}
+  else return prev(j);
+  SK.hand.splice(j,1);try{sStep(8)}catch(_){}buzz(10);skDraw();skCheck()}})(skUse);
+/* 라인 완성 배너 (한 번) */
+skAfter=(function(prev){return function(groups){prev(groups);if(!groups.length)return;const w=$('bgpB').querySelector('.sk2bw');if(!w)return;const d=document.createElement('div');d.className='sk2ban';d.innerHTML='+'+(50*groups.length)+' PTS!<br>'+(groups.length>1?'COMBO LINE x'+groups.length:'LINE COMPLETE!')+' ⚡';w.appendChild(d);setTimeout(()=>d.remove(),1300)}})(skAfter);
+/* 카드 드래프트: 리본 배너 + 새로고침 🪙5 + 현재 보유 카드 */
+skDraft=function(){if(!SK||SK.done||!SK.q||$('skDr'))return;SK.q--;let o=skPick();const full=SK.hand.length>=SK.slots;
+  const body=()=>'<div class="sk2rib"><b>라인 완성! 카드 획득</b><small>(LINE COMPLETE! CARD DRAFT)</small></div><p class="sk2ch">3장의 카드 중 1장을 선택하세요<small>(CHOOSE 1 CARD)</small></p>'+(full?'<p class="sk2full">카드 칸이 가득 찼어요. 건너뛰면 🪙 +2</p>':'')+
+   '<div class="sk2drr">'+o.map(k=>{const c=SK_CARDS[k],cc=SK_CC[k];return'<button class="sk2big '+c[3]+'" data-k="'+k+'"'+(full?' disabled':'')+' style="--c1:'+cc[0]+';--c2:'+cc[1]+';--c3:'+cc[2]+'"><span class="sk2art">'+c[0]+'</span><b>'+c[1]+'</b><i>('+SK_EN[k]+')</i><small>'+c[2]+'</small><u>'+(c[3]==='n'?'◆':c[3]==='r'?'◆◆':'◆◆◆')+'</u></button>'}).join('')+'</div>'+
+   '<div class="sk2drb"><button id="skRr"'+(SK.coin<5?' disabled':'')+'>새로고침 <span>🪙 5</span><small>(REROLL)</small></button><button id="skSk">건너뛰기'+(full?' 🪙+2':'')+'</button></div>'+
+   '<div class="sk2deck"><small>현재 보유 카드 (YOUR DECK: '+SK.hand.length+'/'+SK.slots+')</small><div>'+SK.hand.map(k=>skCardHtml(k,'mini','disabled')).join('')+Array.from({length:Math.max(0,SK.slots-SK.hand.length)},()=>'<div class="sk2emp mini"></div>').join('')+'</div></div>';
+  modal('<div id="skDr" class="skdr sk2dr">'+body()+'</div>');
+  const bind=()=>{$('skRr').onclick=()=>{if(SK.coin<5)return;SK.coin-=5;o=skPick();try{sTap()}catch(_){}$('skDr').innerHTML=body();bind();skDraw()};
+    $('skSk').onclick=()=>{if(full)SK.coin+=2;closeModal();skDraw();setTimeout(skCheck,50)}};
+  $('skDr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;SK.hand.push(b.dataset.k);try{sStep(9)}catch(_){}buzz(12);closeModal();skDraw();setTimeout(skCheck,50)};bind()};
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.sk2{background:radial-gradient(120% 60% at 50% 0%,#14213d 0%,#0b0f19 70%);padding:6px 6px 8px}'+
+'.sk2tt{text-align:center;font-weight:800;font-size:12.5px;letter-spacing:.3px;color:#e2e8f0;margin:0 0 4px}'+
+'.sk2boss{display:flex;gap:8px;align-items:center;background:linear-gradient(90deg,#3f1d1d,#1c1917);border:1.5px solid #b45309;border-radius:12px;padding:5px 8px;margin-bottom:5px}'+
+'.sk2boss b{font-size:12px;color:#fde68a;display:block}.sk2boss small{font-size:10.5px;color:#fca5a5}'+
+'.sk2gol{width:44px;height:44px;flex:none;border-radius:9px;background:linear-gradient(160deg,#78350f,#1c1917);display:flex;align-items:center;justify-content:center;font-size:30px;border:1px solid #f59e0b}'+
+'.sk2bar{position:relative;height:13px;border-radius:7px;background:#1f2937;border:1px solid #7f1d1d;overflow:hidden;margin:3px 0 2px}.sk2bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .3s}.sk2bar span{position:relative;font-size:9.5px;font-weight:800;color:#fff;padding-left:6px;line-height:13px;display:block}'+
+'.sk2top{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;margin-bottom:4px}.sk2top small{display:block;font-size:10px;color:#94a3b8;font-weight:700}.sk2top b{font-size:13px}'+
+'.sk2top .mid{text-align:center}.sk2top .mid b{font-size:22px;color:#fcd34d;font-weight:900;line-height:1.1}.sk2top .mid b small{display:inline;font-size:11px;color:#fde68a}.sk2top .mid span{display:block;font-size:11px;font-weight:900;color:#fb923c;min-height:13px}'+
+'.sk2co{display:block;font-size:12px;font-weight:800;color:#fbbf24}.sk2top .rt{text-align:right}.sk2top .rt span i{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#1e293b;border:1px solid #475569;align-items:center;justify-content:center;font-style:normal;font-size:13px;margin-left:2px}.sk2top .rt em{color:#475569;font-style:normal}'+
+'.sk2warn{text-align:center;font-size:11.5px;font-weight:800;color:#93c5fd;background:#0f1a33;border:1px solid #1e3a8a;border-radius:9px;padding:2px 6px;margin:0 auto 4px;width:max-content;max-width:100%}.sk2warn.boss{color:#fecaca;background:#3b0d0d;border-color:#b91c1c}'+
+'.sk2bw{background:#0a1224;border:1.5px solid #1e3a5f;border-radius:14px;padding:5px;margin:0 auto 5px;width:min(100%,calc(100vh - 390px));box-sizing:border-box}'+
+'.sk2b{display:grid;gap:4px;aspect-ratio:1;font-weight:800}'+
+'.sk2box{display:grid;gap:2px;padding:2px;border:2px solid var(--bc);border-radius:8px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(0,0,0,0));box-shadow:0 0 5px var(--bc);min-width:0}'+
+'.sk2c{border:0!important;border-radius:4px;background:#111c33;color:#67e8f9;aspect-ratio:1}.sk2c.gv{background:linear-gradient(180deg,#334155,#1e293b);color:#f8fafc}.sk2c.us{color:#5eead4}.sk2c.rel{background:#16233f}.sk2c.gv.rel{background:linear-gradient(180deg,#3b4a63,#243247)}'+
+'.sk2c.hlc{background:#0c4a6e!important;box-shadow:inset 0 0 0 2px #38bdf8}.sk2c.bomb{background:#3f0d12!important;box-shadow:inset 0 0 0 2px #ef4444}'+
+'.sk2bm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.62em;gap:1px}.sk2bm b{font-size:1.15em;color:#fff}.sk2c.bomb .skmm{opacity:.3}'+
+'.sk2ban{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#3a2a06,#1c1405);border:2px solid #fbbf24;color:#fde68a;font-weight:900;font-size:15px;text-align:center;padding:6px 14px;border-radius:12px;box-shadow:0 0 10px rgba(251,191,36,.5);pointer-events:none;animation:sk2ban 1.3s ease-out 1 both;z-index:3;line-height:1.25;white-space:nowrap}'+
+'@keyframes sk2ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}'+
+'.sk2c.fl{animation:sk2fl .7s ease-out 1 both}@keyframes sk2fl{0%{background:#fbbf24;color:#1c1405}100%{}}'+
+'.sk2hl{text-align:center;margin:2px 0 3px}.sk2hl span{font-size:11px;font-weight:800;color:#cbd5e1;background:#111827;border:1px solid #334155;border-radius:8px;padding:1px 10px}'+
+'.sk2hand{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border:1.5px solid #312e81;border-radius:12px;background:linear-gradient(180deg,#1a1540,#0f0d26);margin-bottom:5px}'+
+'.sk2hand.five{grid-template-columns:repeat(5,1fr)}'+
+'.sk2cd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;height:84px;padding:3px 2px 4px;border-radius:9px;border:2px solid var(--c3);background:linear-gradient(170deg,var(--c1),var(--c2));color:#fff;font-family:var(--fd);box-shadow:0 0 5px var(--c1);min-width:0;overflow:hidden}'+
+'.sk2cd .sk2art{flex:1;display:flex;align-items:center;justify-content:center;font-size:28px;width:100%;border-radius:6px;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 65%)}.sk2cd b{font-size:11px;white-space:nowrap}.sk2cd i{font-size:7.5px;font-style:normal;opacity:.75;white-space:nowrap}'+
+'.sk2cd.mini{height:58px;pointer-events:none}.sk2cd.mini .sk2art{font-size:18px}.sk2cd.mini b{font-size:9px}.sk2cd.mini i{display:none}'+
+'.sk2emp{height:84px;border:2px dashed #475569;border-radius:9px;opacity:.6}.sk2emp.mini{height:58px}'+
+'.sk2pd{display:grid;grid-template-columns:1fr 86px;gap:7px;align-items:stretch}.sk2keys{display:grid;gap:5px}'+
+'.sk2keys button,.sk2side button{border:1.5px solid #475569;border-radius:9px;background:linear-gradient(180deg,#334155,#1e293b);color:#f1f5f9;font-weight:900;font-size:19px;font-family:var(--fd);height:38px;padding:0}'+
+'.sk2keys button:active{border-color:#38bdf8;background:#0c4a6e}.sk2keys button.dn{opacity:.3}.sk2keys button.lk{background:#3f3f46;color:#a1a1aa}'+
+'.sk2side{display:flex;flex-direction:column;gap:5px}.sk2side button{flex:1;font-size:14px;height:auto;line-height:1.1}.sk2side small{display:block;font-size:9px;color:#94a3b8;font-weight:700}.sk2side button.on{border-color:#fbbf24;color:#fde68a;background:linear-gradient(180deg,#5b4a2e,#3a2a10)}'+
+'#ovc:has(.sk2dr){background:radial-gradient(120% 50% at 50% 0%,#2a2250,#120f24 70%)!important;border:1.5px solid #8b6b2e!important}'+
+'.sk2rib{margin:-4px -6px 8px;padding:9px 6px 7px;text-align:center;background:linear-gradient(180deg,#1f4a5a,#123040);border:2px solid #d4a64a;border-radius:10px;box-shadow:0 0 10px rgba(212,166,74,.35)}.sk2rib b{display:block;font-size:21px;font-weight:900;color:#fde68a}.sk2rib small{font-size:10px;color:#e2e8f0;font-weight:700}'+
+'.sk2ch{text-align:center;color:#e2e8f0;font-weight:800;font-size:14px;margin:0 0 8px}.sk2ch small{display:block;font-size:10px;color:#94a3b8}.sk2full{text-align:center;color:#fb7185;font-size:12px;margin:-4px 0 6px}'+
+'.sk2drr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}'+
+'.sk2big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px 6px;border-radius:11px;border:2px solid var(--c3);background:linear-gradient(170deg,var(--c1),var(--c2));color:#fff;font-family:var(--fd);box-shadow:0 0 8px var(--c1);min-width:0}'+
+'.sk2big .sk2art{width:100%;height:74px;display:flex;align-items:center;justify-content:center;font-size:42px;border-radius:8px;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 65%),rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2)}'+
+'.sk2big b{font-size:14px;margin-top:3px}.sk2big i{font-size:8.5px;font-style:normal;opacity:.8}.sk2big small{font-size:10.5px;line-height:1.3;background:rgba(0,0,0,.3);border-radius:6px;padding:4px 3px;min-height:40px;width:100%;box-sizing:border-box;word-break:keep-all}.sk2big u{text-decoration:none;font-size:8px;color:var(--c3);letter-spacing:2px}.sk2big:disabled{opacity:.45}'+
+'.sk2drb{display:flex;gap:8px;justify-content:center;margin:10px 0 6px}.sk2drb button{border:1.5px solid #94a3b8;border-radius:10px;background:linear-gradient(180deg,#475569,#1e293b);color:#fff;font-weight:800;font-family:var(--fd);font-size:14px;padding:6px 14px;line-height:1.15}.sk2drb button span{color:#fcd34d;margin-left:4px}.sk2drb button small{display:block;font-size:9px;color:#cbd5e1}.sk2drb button:disabled{opacity:.4}'+
+'.sk2deck{border-top:1.5px solid #4c3d7a;padding-top:6px;text-align:center}.sk2deck>small{font-size:11px;color:#e2e8f0;font-weight:800}.sk2deck>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:4px}'+
+'</style>');
+skDraw=(function(prev){return function(){prev();const h=$('skH');if(h)h.classList.toggle('five',SK.slots>4)}})(skDraw);
+/* --- 7.68 2부 (젠다 시안 3장 더): 상점 & 유물 화면, 스테이지 지도(갈림길·돌발·보스), 도전 실패 결과 화면, 랭크 경험치·카드 해금 --- */
+Object.assign(SK_RL,{dice:['🎲','행운의 주사위','오답 때 25% 확률로 하트가 안 줄어요',14],glass:['⏳','고대 모래시계','스테이지 시작 때 모든 시한 폭탄 +2턴',10]});
+Object.assign(SK_RLI,{dice:['🎲','행운의 주사위'],glass:['⏳','고대 모래시계']});
+const SK_UNL={hl:2,boom:3,freeze:4,num:5};
+function skLv(){const x=skP().xp||0;return 1+Math.floor(x/200)}
+skPick=function(){const lv=skLv(),pool=Object.keys(SK_CARDS).filter(k=>!SK_UNL[k]||SK_UNL[k]<=lv),w=k=>SK_CARDS[k][3]==='n'?5:SK_CARDS[k][3]==='r'?3:1,o=[];
+  while(o.length<3&&o.length<pool.length){let t=pool.reduce((s,k)=>s+(o.includes(k)?0:w(k)),0),x=Math.random()*t;for(const k of pool){if(o.includes(k))continue;x-=w(k);if(x<=0){o.push(k);break}}}return o};
+function skCK(st){return{c:Math.floor((st-1)/5),k:(st-1)%5+1}}
+function skRun(){return skP().run||{}}
+skGim=function(st){const{c,k}=skCK(st),R=skRun(),pa=(R.path||{})[st],ev=(R.ev||{})[st],rnd=n=>shuf(['fog','lock','bomb']).slice(0,n);
+  if(k===5)return c>=1?['fog']:[];
+  if(k===3)return pa==='elite'?(c>=1?['fog','lock','bomb']:['fog','lock']):(c>=2?['fog','bomb']:['fog']);
+  if(k===4){const b=ev==='trap'?['bomb']:ev==='lock'?['lock']:[];if(c>=1){const x=rnd(3).find(g=>!b.includes(g));b.push(x)}return b}
+  return c===0?[]:rnd(c>=2?2:1)};
+skDims=(function(prev){return function(st){const d=prev(st),R=skRun();if((R.path||{})[st]==='elite')d.bl=Math.min(56,d.bl+4);return d}})(skDims);
+skStName=function(){const{c,k}=skCK(SK.st),R=skRun();if(skBoss())return'BOSS: 숫자 골렘';if(k===3)return(R.path||{})[SK.st]==='elite'?'엘리트 수호자':'안개 구역';
+  if(k===4)return'돌발 기믹 · '+({trap:'폭탄 함정',lock:'잠긴 금고',gift:'선물 상자',gold:'황금비'})[(R.ev||{})[SK.st]]||'돌발 기믹';if(c===0)return k===1?'튜토리얼':'기본 그리드';return'기본 그리드'};
+function skLabel(st){const{c,k}=skCK(st);return(c+1)+'-'+k}
+/* 기록 (원정 요약) */
+function skStat(){if(!SK.stat)SK.stat={cells:0,wrong:0,lines:0,boxes:0,mc:0,earn:0};return SK.stat}
+skSave=(function(prev){return function(){prev();const r=skP().run;if(r){r.stat=skStat();r.path=skRun().path||SK.path||{};r.ev=SK.ev||{};}save()}})(skSave);
+skStage=(function(prev){return function(){const R=skRun();prev();SK.stat=R.stat||{cells:0,wrong:0,lines:0,boxes:0,mc:0,earn:0};SK.path=R.path||{};SK.ev=R.ev||{};
+  const ev=SK.ev[SK.st];if(ev==='gift'){if(SK.hand.length<SK.slots){SK.hand.push(skPick()[0]);note('🎁 선물 상자! 카드 1장을 받았어요')}else{SK.coin+=4;note('🎁 선물 상자! 🪙 +4')}}
+  else if(ev==='gold'){SK.gold=10;note('🌟 황금비! 다음 정답 10번 코인 2배')}
+  if(SK.rl.glass)Object.keys(SK.bombs).forEach(b=>SK.bombs[b]+=2);skDraw()}})(skStage);
+skPlace=(function(prev){return function(i,byCard,cm){const c0=SK.coin,r=prev(i,byCard,cm),s=skStat();s.earn+=Math.max(0,SK.coin-c0);if(!byCard){s.cells++;s.mc=Math.max(s.mc,SK.streak)}else s.cells++;return r}})(skPlace);
+skAfter=(function(prev){return function(gs){const c0=SK.coin,s=skStat();gs.forEach(g=>{const N=SK.N,rows=new Set(g.map(i=>Math.floor(i/N))),cols=new Set(g.map(i=>i%N));if(rows.size>1&&cols.size>1)s.boxes++;else s.lines++});prev(gs);s.earn+=Math.max(0,SK.coin-c0)}})(skAfter);
+skIn=(function(prev){return function(n){if(SK&&!SK.done&&!SK.hlMode&&SK.sel>=0&&!SK.memoOn&&!SK.g[SK.sel]&&!SK.fog.has(SK.sel)&&SK.lock!==n&&SK.sol[SK.sel]!==n){skStat().wrong++;SK.lastWrong=1}return prev(n)}})(skIn);
+skHurt=(function(prev){return function(msg){if(SK.lastWrong&&SK.rl.dice&&!SK.shield&&Math.random()<.25){SK.lastWrong=0;SK.streak=0;skPop('🎲 행운! 하트 그대로','#fcd34d');return}SK.lastWrong=0;return prev(msg)}})(skHurt);
+skTurn=(function(prev){return function(){const before=Object.keys(SK.bombs).length;prev();if(SK.rl.glass&&Object.keys(SK.bombs).length>before)Object.keys(SK.bombs).forEach(b=>{if(SK.bombs[b]===6)SK.bombs[b]=8})}})(skTurn);
+skClear=(function(prev){return function(){if(SK.done)return;const st=SK.st,c0=SK.coin,pa=(SK.path||{})[st];prev();const s=skStat();s.earn+=Math.max(0,SK.coin-c0);
+  if(pa==='elite'){const ks=Object.keys(SK_RL).filter(k=>!SK.rl[k]);if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)];SK.rl[k]=1;if(k==='bag')SK.slots++;setTimeout(()=>note('⚔️ 엘리트 보상! 유물 '+SK_RL[k][0]+' '+SK_RL[k][1]),300)}}
+  else if(pa==='fog'){SK.coin+=5;s.earn+=5}skSave()}})(skClear);
+function skRedo(){modal('<h2>새로 시작할까요?</h2><p class="c">지금 도전은 끝나고 스테이지 1부터 다시 해요.</p><div class="row"><button class="btn pri" id="skY">새로 시작</button><button class="btn" id="skN">계속하기</button></div>');$('skY').onclick=()=>{closeModal();skP().run=null;save();skNewRun()};$('skN').onclick=closeModal}
+skNewRun=function(){const p=skP();p.runs++;p.run={st:1,hp:3,mx:3,coin:0,score:0,hand:[],slots:4,rl:{},path:{},ev:{},stat:{cells:0,wrong:0,lines:0,boxes:0,mc:0,earn:0}};save();SK=null;skMap()};
+skStart=function(){const p=skP();if(p.run&&p.run.st){SK=null;skMap()}else skNewRun()};
+/* 스테이지 지도 */
+function skMap(){try{if($('skDr'))closeModal()}catch(_){}const p=skP(),R=p.run;if(!R)return skNewRun();const st=R.st,{c,k}=skCK(st),base=c*5;R.path=R.path||{};R.ev=R.ev||{};
+  if(k===4&&!R.ev[st]){R.ev[st]=['trap','lock','gift','gold'][Math.floor(Math.random()*4)];save()}
+  bgsScreen('🃏 스도덱',skHow,skRedo);
+  const node=(kk,ic,t,en,cls,extra)=>{const s=base+kk,done=s<st,cur=s===st;return'<div class="sk2nd '+(done?'dn ':'')+(cur?'cur ':'')+(cls||'')+'"'+(extra||'')+'><div class="sk2ni">'+(done?'✔':ic)+'</div><div class="sk2nt"><small>STAGE '+(c+1)+'-'+kk+'</small><b>'+t+'</b><i>'+en+'</i></div></div>'};
+  const pa=R.path[base+3];
+  const fork=k<=3?'<div class="sk2fork">'+node(3,'☁️','안개 구역','Fog Grid · 시야 제한 / 코인 +5',(pa==='fog'?'pick ':'')+(k===3?'can':''),' data-p="fog"')+'<div class="sk2vs">VS</div>'+node(3,'⚔️','엘리트 수호자','Elite · 난이도↑ / 유물 보상',(pa==='elite'?'pick ':'')+(k===3?'can':''),' data-p="elite"')+'</div>'
+    :node(3,pa==='elite'?'⚔️':'☁️',pa==='elite'?'엘리트 수호자':'안개 구역',pa==='elite'?'Elite Guardian':'Fog Grid');
+  const evn=R.ev[base+4],evT={trap:'폭탄 함정',lock:'잠긴 금고',gift:'선물 상자',gold:'황금비'};
+  $('bgpB').innerHTML='<div class="skw sk2 sk2map"><div class="sk2mh"><b>스테이지 지도: 챕터 '+(c+1)+'</b><small>(STAGE MAP)</small></div>'+
+   '<div class="sk2mb"><span>🪙 '+R.coin+' GOLD</span><span>❤️ '+R.hp+'/'+R.mx+' HP</span><span>🃏 '+R.hand.length+' CARDS</span><span>🔗 '+Object.keys(R.rl||{}).filter(x=>R.rl[x]).length+' RELICS</span></div>'+
+   '<div class="sk2path">'+node(5,'🗿','숫자 골렘'+(c?' Lv.'+(c+1):''),'BOSS · 5턴마다 시한 폭탄','boss')+'<div class="sk2ln"></div>'+node(4,evn&&st>=base+4?({trap:'💣',lock:'🔒',gift:'🎁',gold:'🌟'})[evn]:'❓','돌발 기믹'+(evn&&st>=base+4?' · '+evT[evn]:''),'Event / Mystery')+'<div class="sk2ln"></div>'+fork+'<div class="sk2ln"></div>'+
+   node(2,'▦',c?'기본 그리드':'기본 그리드','9x9'.replace('9x9',c?'9x9':'6x6'))+'<div class="sk2ln"></div>'+node(1,'▦',c?'기본 그리드':'튜토리얼',c?'9x9':'4x4')+'</div>'+
+   '<div class="sk2mf"><button id="skDk">🃏 내 덱 확인<small>(VIEW DECK)</small></button><div class="sk2left"><small>보스까지 남은 단계</small><b>'+(5-k)+'</b></div><button id="skGo" class="gold">▶ 다음 구역 진입<small>STAGE '+skLabel(st)+'</small></button></div></div>';
+  const go=$('skGo');const upd=()=>{go.disabled=k===3&&!R.path[st]};upd();
+  $('bgpB').querySelectorAll('.sk2nd.can').forEach(n=>n.onclick=()=>{R.path[st]=n.dataset.p;save();try{sTap()}catch(_){}skMap()});
+  if(k===3&&!R.path[st])note('☁️ 안개 구역과 ⚔️ 엘리트 중 길을 골라요');
+  $('skDk').onclick=()=>{modal('<div class="skdr sk2dr"><div class="sk2rib"><b>내 덱 · 유물</b><small>(MY DECK & RELICS)</small></div><div class="sk2deck" style="border:0"><div>'+(R.hand.length?R.hand.map(x=>skCardHtml(x,'mini','disabled')).join(''):'<p style="grid-column:1/-1;color:#94a3b8">아직 카드가 없어요</p>')+'</div></div><p style="text-align:center;color:#e2e8f0;font-size:14px;margin:10px 0">'+(Object.keys(R.rl||{}).filter(x=>R.rl[x]).map(x=>SK_RL[x][0]+' '+SK_RL[x][1]).join(' · ')||'유물 없음')+'</p><div class="row"><button class="btn" id="skDc">닫기</button></div></div>');$('skDc').onclick=closeModal};
+  go.onclick=()=>{if(go.disabled)return;try{sTap()}catch(_){}skStage()}}
+/* 상점 & 유물 */
+skShop=function(bonus){const R=skP().run;skSave();const cardP=k=>SK_CARDS[k][3]==='n'?8:SK_CARDS[k][3]==='r'?12:18;
+  const cards=skPick().map(k=>({k,p:cardP(k),sold:0})),rel=shuf(Object.keys(SK_RL).filter(k=>!SK.rl[k])).slice(0,3).map(k=>({k,sold:0}));let refine=0;
+  const sv=[['hp1','❤️','하트 회복','(+1 HP)',5,()=>SK.hp<SK.mx,()=>{SK.hp++}],['hpm','💗','최대 하트','(+1 MAX)',12,()=>SK.mx<6,()=>{SK.mx++;SK.hp++}],['slot','➕','카드 슬롯 확장','(+1 SLOT)',12,()=>SK.slots<6,()=>{SK.slots++}],['ref','🗂️','덱 정제','(카드 1장 제거)',3,()=>SK.hand.length>0,()=>{refine=1}]];
+  bgsScreen('🃏 스도덱',skHow,skRedo);
+  const draw=()=>{$('bgpB').innerHTML='<div class="skw sk2 sk2shop"><div class="sk2sh"><div class="sk2mer">🧌</div><div style="flex:1;min-width:0"><div class="sk2mh" style="margin:0"><b>상점 & 유물</b><small>(SHOP & RELIC LAB)</small></div><div class="sk2mb sm"><span>🪙 '+SK.coin+'<small>GOLD</small></span><span>❤️ '+SK.hp+'/'+SK.mx+'<small>HP</small></span><span>STAGE '+skLabel(SK.st-1)+'<small>CLEAR'+(bonus?' +'+bonus:'')+'</small></span></div></div></div>'+
+    (refine?'<div class="sk2warn" style="display:block">🗂️ 버릴 카드를 눌러 주세요</div><div class="sk2hand">'+SK.hand.map((k,j)=>skCardHtml(k,'','data-rf="'+j+'"')).join('')+'</div>':'')+
+    '<div class="sk2sec">특수 카드 구매<small>(PURCHASE CARDS)</small></div><div class="sk2shelf">'+cards.map((c,j)=>'<div class="sk2buy">'+skCardHtml(c.k,c.sold?'sold':'','data-c="'+j+'"'+(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots?' disabled':''))+'<span class="sk2pr">'+(c.sold?'판매 완료':'🪙 '+c.p)+'</span></div>').join('')+'</div>'+
+    '<div class="sk2sec">패시브 유물<small>(PASSIVE RELICS)</small></div><div class="sk2rel">'+(rel.length?rel.map((r,j)=>{const d=SK_RL[r.k];return'<button class="sk2rl" data-r="'+j+'"'+(r.sold||SK.coin<d[3]?' disabled':'')+'><span class="ped">'+d[0]+'<i>'+(r.sold?'✔':'🪙 '+d[3])+'</i></span><b>'+d[1]+'</b><small>'+d[2]+'</small></button>'}).join(''):'<p style="color:#94a3b8;grid-column:1/-1;text-align:center">유물을 모두 모았어요!</p>')+'</div>'+
+    '<div class="sk2sec">서비스 & 업그레이드<small>(SERVICES)</small></div><div class="sk2svc">'+sv.map((x,j)=>'<button data-s="'+j+'"'+(x[5]()&&SK.coin>=x[4]?'':' disabled')+'><em>'+x[1]+'</em><span><b>'+x[2]+'</b><small>'+x[3]+'</small><i>🪙 '+x[4]+'</i></span></button>').join('')+'</div>'+
+    '<div class="sk2mf"><div class="sk2own"><small>보유 유물</small><b>'+(Object.keys(SK.rl).filter(x=>SK.rl[x]).map(x=>SK_RL[x][0]+' '+SK_RL[x][1]).join(', ')||'없음')+'</b></div><button id="skNx" class="gold">다음 스테이지로<small>(NEXT STAGE →)</small></button></div></div>';
+    const B=$('bgpB');const buy=()=>{try{sStep(7)}catch(_){}buzz(10);skSave();draw()};
+    B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.c];if(c.sold||SK.coin<c.p||SK.hand.length>=SK.slots)return;SK.coin-=c.p;c.sold=1;SK.hand.push(c.k);buy()});
+    B.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=rel[+b.dataset.r],d=SK_RL[r.k];if(r.sold||SK.coin<d[3])return;SK.coin-=d[3];r.sold=1;SK.rl[r.k]=1;if(r.k==='bag')SK.slots++;buy()});
+    B.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const x=sv[+b.dataset.s];if(!x[5]()||SK.coin<x[4])return;SK.coin-=x[4];x[6]();buy()});
+    B.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{SK.hand.splice(+b.dataset.rf,1);refine=0;buy()});
+    $('skNx').onclick=()=>{skSave();try{sTap()}catch(_){}skMap()}};draw()};
+/* 도전 실패 결과 */
+skOver=function(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=SK.score,newBest=sc>(p.best||0),s=skStat(),deck=SK.hand.slice(),rl=Object.keys(SK.rl).filter(k=>SK.rl[k]),stN=skStName(),lab=skLabel(SK.st);
+  p.best=Math.max(p.best||0,sc);p.run=null;const lv0=skLv(),gain=Math.floor(sc/100)+cleared*15+5;p.xp=(p.xp||0)+gain;const lv1=skLv();save();const got=stGive(Math.max(1,cleared));skDraw();
+  const unl=Object.keys(SK_UNL).filter(k=>SK_UNL[k]>lv0&&SK_UNL[k]<=lv1),acc=s.cells+s.wrong?Math.round(100*s.cells/(s.cells+s.wrong)):100,xp=p.xp%200;
+  setTimeout(()=>{bgsScreen('🃏 스도덱',skHow,skRedo);$('bgpB').innerHTML='<div class="skw sk2 sk2over"><div class="sk2fail">💔<b>도전 실패</b><small>(CHALLENGE FAILED)</small></div><p class="sk2where">STAGE '+lab+': '+stN+'에서 쓰러짐</p>'+
+   '<div class="sk2sum"><div class="sk2sumh">원정 요약<small>(RUN SUMMARY)</small></div>'+(newBest?'<span class="sk2nb">최고 기록 갱신!</span>':'')+
+   [['최종 점수','FINAL SCORE','<b class="big">'+sc.toLocaleString()+' <small>PTS</small></b>'],['도달 스테이지','STAGE REACHED','STAGE '+lab+' ('+stN+')'],['총 해결한 빈칸','CELLS SOLVED',s.cells+'칸 (정확도 '+acc+'%)'],['완성한 라인/박스','LINES COMPLETED',s.lines+'줄 / '+s.boxes+'박스'],['최대 콤보','MAX COMBO','<b style="color:#fb923c">'+s.mc+'x COMBO 🔥</b>'],['획득 코인','COINS EARNED','🪙 '+s.earn]].map(r=>'<div class="sk2row"><span>'+r[0]+'<small>('+r[1]+')</small></span><em>'+r[2]+'</em></div>').join('')+'</div>'+
+   '<div class="sk2sec">사용된 덱 & 유물<small>(FINAL DECK & RELICS)</small></div><div class="sk2fd">'+(deck.map(k=>skCardHtml(k,'mini','disabled')).join('')||'<span style="color:#64748b;font-size:12px">카드 없음</span>')+'<i></i>'+rl.map(k=>'<span class="sk2ri">'+SK_RL[k][0]+'</span>').join('')+'</div>'+
+   '<div class="sk2sec">플레이어 랭크 경험치<small>(RANK EXP)</small></div><div class="sk2xp"><span>Lv.'+lv1+'</span><div><i style="width:'+(xp/2)+'%"></i></div><span>Lv.'+(lv1+1)+'</span></div><p class="sk2gain">+'+gain+' EXP · <b>★ '+got+'</b> 받았어요</p>'+
+   (unl.length?'<div class="sk2unl"><span>'+SK_CARDS[unl[0]][0]+'</span><div><b>새로운 카드 해금! ['+unl.map(k=>SK_CARDS[k][1]).join(', ')+']</b><small>(Unlocked New Card)</small></div></div>':(SK_UNL&&Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)?'<p class="sk2gain" style="color:#94a3b8">Lv.'+(lv1+1)+'이 되면 새 카드 ['+SK_CARDS[Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)][1]+'] 해금</p>':''))+
+   '<button class="sk2big2 gold" id="skA">🔄 다시 도전하기<small>(TRY AGAIN)</small></button><button class="sk2big2" id="skB2">🧠 다른 두뇌 게임<small>(MAIN MENU)</small></button></div>';
+   $('skA').onclick=()=>skNewRun();$('skB2').onclick=()=>bgOpen();try{sStep(1)}catch(_){}},700)};
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.sk2bw{width:min(100%,calc(100vh - 445px))}.sk2:has(.sk2boss) .sk2bw{width:min(100%,calc(100vh - 495px))}.sk2cd{height:68px}.sk2emp{height:68px}.sk2hand{padding:5px}.sk2cd .sk2art{font-size:24px}.sk2keys button{height:35px}'+
+'.sk2map,.sk2shop,.sk2over{padding:10px 8px 12px;background:radial-gradient(120% 50% at 50% 0%,#1d2a4a,#0b0f19 70%)}'+
+'.sk2mh{text-align:center;margin-bottom:6px}.sk2mh b{display:block;font-size:19px;color:#fde68a;font-weight:900}.sk2mh small{font-size:10px;color:#94a3b8}'+
+'.sk2mb{display:flex;justify-content:space-around;background:#111827;border:1px solid #334155;border-radius:10px;padding:5px 2px;font-size:11.5px;font-weight:800;color:#e2e8f0;margin-bottom:8px}.sk2mb span:first-child{color:#fbbf24}.sk2mb span:nth-child(2){color:#fb7185}.sk2mb.sm span small{display:block;font-size:9px;color:#94a3b8;text-align:center}.sk2mb.sm{margin:4px 0 0}'+
+'.sk2path{display:flex;flex-direction:column;align-items:center;padding:6px 0;background:repeating-linear-gradient(0deg,rgba(148,163,184,.05) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(148,163,184,.05) 0 1px,transparent 1px 24px);border:1px solid #3f3a2a;border-radius:12px}'+
+'.sk2ln{width:0;height:16px;border-left:2px dashed #64748b}'+
+'.sk2nd{display:flex;align-items:center;gap:8px;min-width:0}.sk2ni{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:#1e293b;border:2px solid #64748b;color:#e2e8f0}'+
+'.sk2nt small{display:block;font-size:9.5px;color:#94a3b8;font-weight:800}.sk2nt b{display:block;font-size:14px;color:#f1f5f9}.sk2nt i{display:block;font-size:9.5px;color:#94a3b8;font-style:normal}'+
+'.sk2nd.dn .sk2ni{background:#14532d;border-color:#4ade80;color:#bbf7d0;font-size:20px}.sk2nd.dn .sk2nt small{color:#4ade80}'+
+'.sk2nd.cur .sk2ni{border-color:#fbbf24;box-shadow:0 0 8px #fbbf24;background:#3a2a06}.sk2nd.cur .sk2nt small{color:#fbbf24}'+
+'.sk2nd.boss .sk2ni{width:58px;height:58px;font-size:30px;background:radial-gradient(circle,#6b21a8,#1e1b4b);border-color:#c084fc}.sk2nd.boss .sk2nt small{color:#f87171}'+
+'.sk2fork{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;width:100%}.sk2fork .sk2nd{flex-direction:column;text-align:center;gap:3px;padding:5px 2px;border-radius:10px;border:1.5px solid transparent}.sk2fork .sk2nd.can{cursor:pointer;border-color:#475569;background:rgba(30,41,59,.6)}'+
+'.sk2fork .sk2nd.pick{border-color:#fbbf24;background:rgba(58,42,6,.7)}.sk2fork .sk2nd[data-p=elite] .sk2ni{border-color:#f87171;background:#450a0a}.sk2vs{font-weight:900;color:#cbd5e1;font-size:15px}'+
+'.sk2mf{display:flex;gap:7px;align-items:stretch;margin-top:9px}.sk2mf button{border:1.5px solid #64748b;border-radius:11px;background:linear-gradient(180deg,#334155,#1e293b);color:#f1f5f9;font-weight:900;font-family:var(--fd);font-size:13px;padding:6px 10px;line-height:1.15}.sk2mf button small{display:block;font-size:9px;font-weight:700;color:#cbd5e1}'+
+'.sk2mf button.gold,.sk2big2.gold{background:linear-gradient(180deg,#d97706,#92400e);border-color:#fcd34d;color:#fffbeb;flex:1}.sk2mf button:disabled{opacity:.45}.sk2left{flex:1;text-align:center}.sk2left small{display:block;font-size:10px;color:#94a3b8}.sk2left b{font-size:22px;color:#f87171}'+
+'.sk2sh{display:flex;gap:8px;align-items:center;margin-bottom:4px}.sk2mer{width:64px;height:64px;flex:none;border-radius:14px;font-size:42px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3f6212,#1a2e05);border:2px solid #a3a35a}'+
+'.sk2sec{text-align:center;font-size:13px;font-weight:900;color:#fde68a;margin:8px auto 5px;padding:2px 14px;background:linear-gradient(90deg,transparent,#7f1d1d 15%,#7f1d1d 85%,transparent)}.sk2sec small{display:block;font-size:8.5px;color:#fecaca;font-weight:700}'+
+'.sk2shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;background:linear-gradient(180deg,#3b2414,#24150b);border:1.5px solid #78350f;border-radius:10px}.sk2buy{display:flex;flex-direction:column;align-items:center;gap:3px}.sk2buy .sk2cd{width:100%;height:84px}.sk2cd:disabled{opacity:.5}.sk2cd.sold{opacity:.3}'+
+'.sk2pr{font-size:12px;font-weight:900;color:#fcd34d;background:#7f1d1d;border-radius:7px;padding:1px 9px}'+
+'.sk2rel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sk2rl{border:0;background:none;color:#e2e8f0;font-family:var(--fd);display:flex;flex-direction:column;align-items:center;gap:2px;padding:0}.sk2rl:disabled{opacity:.45}'+
+'.sk2rl .ped{width:100%;height:58px;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;background:radial-gradient(50% 30% at 50% 90%,#b45309,transparent),radial-gradient(circle at 50% 40%,rgba(253,224,71,.25),transparent 60%);border-radius:10px}.sk2rl .ped i{position:absolute;bottom:2px;font-size:11px;font-style:normal;font-weight:900;color:#fde68a;background:#451a03;border-radius:6px;padding:0 6px}'+
+'.sk2rl b{font-size:12.5px;color:#fde68a}.sk2rl small{font-size:10px;color:#cbd5e1;line-height:1.25;word-break:keep-all}'+
+'.sk2svc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sk2svc button{display:flex;align-items:center;gap:6px;text-align:left;border:1.5px solid #6d28d9;border-radius:10px;background:linear-gradient(180deg,#2e1065,#1e1b4b);color:#f1f5f9;font-family:var(--fd);padding:5px 7px}.sk2svc button:disabled{opacity:.4}.sk2svc em{font-style:normal;font-size:22px}.sk2svc b{display:block;font-size:12.5px}.sk2svc small{font-size:9.5px;color:#c4b5fd}.sk2svc i{display:block;font-style:normal;font-size:11px;font-weight:900;color:#fcd34d}'+
+'.sk2own{flex:1;min-width:0;background:#111827;border:1px solid #334155;border-radius:10px;padding:4px 8px}.sk2own small{display:block;font-size:9.5px;color:#94a3b8}.sk2own b{font-size:11.5px;color:#fde68a}'+
+'.sk2fail{text-align:center;margin:2px auto 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(180deg,#57534e,#292524);border:2px solid #a8a29e;width:max-content;font-size:22px}.sk2fail b{display:block;font-size:30px;font-weight:900;color:#fafaf9;letter-spacing:2px}.sk2fail small{font-size:10px;color:#d6d3d1}'+
+'.sk2where{text-align:center;color:#f1f5f9;font-weight:800;font-size:13.5px;margin:4px 0 8px}'+
+'.sk2sum{position:relative;border:2px solid #78716c;border-radius:12px;background:linear-gradient(180deg,#292524,#1c1917);padding:6px 10px}.sk2sumh{text-align:center;font-weight:900;color:#e7e5e4;font-size:14px;margin-bottom:3px}.sk2sumh small{display:block;font-size:9px;color:#a8a29e}'+
+'.sk2nb{position:absolute;right:-4px;top:-10px;transform:rotate(8deg);background:linear-gradient(180deg,#facc15,#b45309);color:#1c1917;font-weight:900;font-size:11px;padding:2px 7px;border-radius:7px;border:1.5px solid #fef08a}'+
+'.sk2row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid #44403c;font-size:12.5px}.sk2row span{color:#e7e5e4;font-weight:800}.sk2row span small{display:block;font-size:8.5px;color:#a8a29e;font-weight:700}.sk2row em{font-style:normal;color:#f5f5f4;font-weight:800;text-align:right}.sk2row b.big{font-size:22px;color:#fcd34d}.sk2row b.big small{font-size:11px}'+
+'.sk2fd{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap}.sk2fd .sk2cd.mini{width:52px}.sk2fd>i{width:10px}.sk2ri{width:38px;height:38px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(180deg,#78350f,#451a03);border:1.5px solid #d97706}'+
+'.sk2xp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#fde68a}.sk2xp div{flex:1;height:12px;border-radius:6px;background:#292524;border:1px solid #78716c;overflow:hidden}.sk2xp i{display:block;height:100%;background:linear-gradient(90deg,#b45309,#fbbf24)}'+
+'.sk2gain{text-align:center;font-size:12px;color:#e7e5e4;margin:4px 0}.sk2gain b{color:#fcd34d}'+
+'.sk2unl{display:flex;gap:8px;align-items:center;border:1.5px solid #d97706;border-radius:10px;background:#292012;padding:6px 10px;margin:6px 0}.sk2unl>span{font-size:26px}.sk2unl b{display:block;font-size:13px;color:#fde68a}.sk2unl small{font-size:9.5px;color:#a8a29e}'+
+'.sk2big2{display:block;width:80%;margin:8px auto 0;border:1.5px solid #78716c;border-radius:11px;background:linear-gradient(180deg,#44403c,#292524);color:#fafaf9;font-weight:900;font-family:var(--fd);font-size:16px;padding:8px}.sk2big2 small{display:block;font-size:9.5px;color:#e7e5e4}'+
+'</style>');
 
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
