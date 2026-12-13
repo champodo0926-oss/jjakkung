@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.80"</script>
+<script>window.APP_VERSION="7.81"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6979,6 +6979,58 @@ dsMap=(function(prev){return function(sel){prev(sel);const n=$('bgpB')&&$('bgpB'
       e.dataset.d=d;e.dataset.g=ch});
     const w=B.closest('.dsw');if(w)w.classList.toggle('hasmv',any)}catch(_){}return r};
 })();
+
+/* ===== 7.81 (젠다 12-13 "스도덱 디자인 별로, 눈에 잘 띄게 고급스럽게"): 스도덱 게임·지도 새 옷 (정적 CSS만).
+   빈칸 = 안으로 파인 어두운 홈, 주어진 숫자 = 도톰한 은빛 타일(진한 글씨), 내가 넣은 숫자 = 청록 유리 타일 → 한눈에 구분.
+   판 = 황동 이중 액자 + 굵은 네온 상자, 숫자 버튼 = 입체 버튼, 카드 = 윗면 광택. 지도 = 금속 메달 노드, 금빛 길. */
+(function(){const Z='html body ';document.body.insertAdjacentHTML('beforeend','<style>'+
+Z+'.sk2{background:radial-gradient(120% 55% at 50% 0%,#1f2d55 0%,#0d1326 60%,#070a14 100%)!important;border:1.5px solid #c9a24a55;border-radius:18px}'+
+Z+'.sk2bw{background:linear-gradient(180deg,#0b1224,#060a16)!important;border:0!important;border-radius:16px!important;padding:7px!important;box-shadow:0 0 0 2px #6b4d15,0 0 0 4px #e3bf6a,0 0 0 5px #6b4d15,0 4px 0 5px #2a1d06!important}'+
+Z+'.sk2b{gap:5px!important}'+
+Z+'.sk2box{border-width:2.5px!important;border-radius:10px!important;gap:3px!important;padding:3px!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.25))!important;box-shadow:0 0 0 1px #000,0 0 6px var(--bc),inset 0 0 0 1px rgba(255,255,255,.08)!important}'+
+Z+'.sk2c{background:#060b17!important;color:#67e8f9;border-radius:6px!important;box-shadow:inset 0 2px 0 rgba(0,0,0,.7),inset 0 0 0 1px #1b2944!important}'+
+Z+'.sk2c.rel{background:#0d1a33!important}'+
+Z+'.sk2c.gv{background:linear-gradient(180deg,#ffffff 0%,#dfe6f0 55%,#b8c3d3 100%)!important;color:#0f172a!important;box-shadow:inset 0 -3px 0 rgba(15,23,42,.28),inset 0 1px 0 #fff,0 1px 0 #000!important;text-shadow:none!important}'+
+Z+'.sk2c.gv.rel{background:linear-gradient(180deg,#ffffff,#e8eef8 55%,#c9d3e3)!important}'+
+Z+'.sk2c.us{background:linear-gradient(180deg,#22d3ee 0%,#0e7490 60%,#155e75 100%)!important;color:#ecfeff!important;text-shadow:0 1px 0 #083344;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),inset 0 1px 0 #a5f3fc,0 1px 0 #000!important}'+
+Z+'.sk2c.same{background:linear-gradient(180deg,#fde68a,#f59e0b)!important;color:#3b2304!important;text-shadow:none!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 1px 0 #fff7d1!important}'+
+Z+'.sk2c.sel{box-shadow:inset 0 0 0 3px #fbbf24,0 0 0 2px #fde68a!important}'+
+Z+'.sk2c.sel:not(.gv):not(.us){background:#3a2a06!important}'+
+Z+'.sk2c.fog{background:linear-gradient(180deg,#64748b,#334155)!important;color:#e2e8f0!important}'+
+Z+'.sk2c.bomb{background:linear-gradient(180deg,#7f1d1d,#3f0d12)!important;box-shadow:inset 0 0 0 2px #f87171!important}'+
+Z+'.sk2c .skmm{color:#7dd3fc!important;font-weight:800!important}'+
+Z+'.sk2keys button,'+Z+'.sk2side button{border:0!important;border-radius:11px!important;background:linear-gradient(180deg,#5b6b85 0%,#334155 45%,#1e293b 100%)!important;color:#fff!important;box-shadow:inset 0 1px 0 #94a3b8,0 3px 0 #0b1220,0 4px 0 #000!important;text-shadow:0 1px 0 #000}'+
+Z+'.sk2keys button{font-size:21px!important}'+
+Z+'.sk2keys button:active,'+Z+'.sk2side button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #94a3b8,0 1px 0 #0b1220!important}'+
+Z+'.sk2keys button.dn{opacity:.25!important}'+
+Z+'.sk2side #skM{background:linear-gradient(180deg,#c7a5ff,#7c3aed 55%,#4c1d95)!important;box-shadow:inset 0 1px 0 #e9d5ff,0 3px 0 #2e1065,0 4px 0 #000!important}'+
+Z+'.sk2side #skE{background:linear-gradient(180deg,#fda4af,#e11d48 55%,#881337)!important;box-shadow:inset 0 1px 0 #ffe4e6,0 3px 0 #4c0519,0 4px 0 #000!important}'+
+Z+'.sk2side small{color:#fff9!important}'+
+Z+'.sk2side button.on{background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#92400e)!important;color:#3b2304!important;text-shadow:none!important}'+
+Z+'.sk2hand{border:1.5px solid #c9a24a66!important;background:linear-gradient(180deg,#1c1745,#0c0a22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}'+
+Z+'.sk2cd{position:relative;box-shadow:0 0 0 1px #000,0 3px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)!important}'+
+Z+'.sk2cd::before{content:"";position:absolute;left:4%;right:4%;top:3%;height:34%;border-radius:7px 7px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}'+
+Z+'.sk2cd b{font-size:12px!important;text-shadow:0 1px 0 rgba(0,0,0,.5)}'+
+Z+'.sk2top .mid b{font-size:26px!important;text-shadow:0 2px 0 #7c4a03}'+
+Z+'.sk2hl span{background:linear-gradient(180deg,#2a2150,#151030)!important;border-color:#c9a24a88!important;color:#fde68a!important}'+
+/* map */
+Z+'.sk2map{border:1.5px solid #c9a24a55;border-radius:18px}'+
+Z+'.sk2mh b{font-size:22px!important;background:linear-gradient(180deg,#fff3c4,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}'+
+Z+'.sk2mb{background:linear-gradient(180deg,#1b2440,#0e1428)!important;border:1.5px solid #c9a24a66!important;border-radius:14px!important;padding:7px 2px!important;font-size:12.5px!important}'+
+Z+'.sk2path{border:1.5px solid #c9a24a44!important;background:radial-gradient(90% 60% at 50% 30%,rgba(124,58,237,.12),transparent),repeating-linear-gradient(0deg,rgba(148,163,184,.05) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(148,163,184,.05) 0 1px,transparent 1px 24px)!important}'+
+Z+'.sk2ln{border-left:3px dotted #e3bf6a!important;height:18px!important}'+
+Z+'.sk2ni{width:52px!important;height:52px!important;font-size:23px!important;background:radial-gradient(circle at 35% 30%,#475569,#1e293b 70%)!important;border:3px solid #94a3b8!important;box-shadow:0 0 0 2px #0b1220,0 3px 0 #000,inset 0 2px 0 rgba(255,255,255,.25)!important}'+
+Z+'.sk2nd.dn .sk2ni{background:radial-gradient(circle at 35% 30%,#4ade80,#15803d 70%)!important;border-color:#bbf7d0!important;color:#fff!important}'+
+Z+'.sk2nd.cur .sk2ni{background:radial-gradient(circle at 35% 30%,#fde68a,#d97706 70%)!important;border-color:#fff3c4!important;color:#3b2304!important;box-shadow:0 0 0 2px #0b1220,0 0 0 5px #fbbf2466,0 3px 0 #000!important}'+
+Z+'.sk2nd.boss .sk2ni{width:66px!important;height:66px!important;font-size:34px!important;background:radial-gradient(circle at 35% 30%,#a855f7,#4c1d95 65%,#1e1b4b)!important;border-color:#e9d5ff!important;box-shadow:0 0 0 2px #0b1220,0 0 0 5px #a855f755,0 3px 0 #000!important}'+
+Z+'.sk2fork .sk2nd[data-p=elite] .sk2ni{background:radial-gradient(circle at 35% 30%,#f87171,#991b1b 70%)!important;border-color:#fecaca!important}'+
+Z+'.sk2fork .sk2nd.can{background:linear-gradient(180deg,rgba(51,65,85,.55),rgba(15,23,42,.7))!important;border-color:#64748b!important}'+
+Z+'.sk2fork .sk2nd.pick{background:linear-gradient(180deg,rgba(120,80,10,.65),rgba(40,26,4,.8))!important;border-color:#fbbf24!important;box-shadow:0 0 0 2px #fbbf2444}'+
+Z+'.sk2nt b{font-size:15.5px!important;text-shadow:0 1px 0 #000}.sk2nt small{font-size:10.5px!important}'+
+Z+'.sk2vs{color:#fde68a!important;font-size:17px!important;text-shadow:0 2px 0 #7c4a03}'+
+Z+'.sk2mf button{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #000!important}'+
+Z+'.sk2mf button.gold{background:linear-gradient(180deg,#fff3c4,#fbbf24 45%,#b45309)!important;color:#3b2304!important;border:0!important}'+
+'</style>')})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
