@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.76"</script>
+<script>window.APP_VERSION="7.77"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6889,6 +6889,35 @@ dsMap=(function(prev){return function(sel){prev(sel);const n=$('bgpB')&&$('bgpB'
 (function(){const b=$('flBk');if(b)b.textContent='✕ 지우기';
   const n0=note;note=function(t){if(typeof t==='string')t=t.replace('놓은 길은 못 지워요 · 되돌리기를 써요','놓은 길은 못 지워요').replace('더 이어 가거나 ↶ 되돌리기','더 이어 가거나 ✕ 지우기');return n0.apply(this,[t].concat([].slice.call(arguments,1)))};
   const m0=flMsg;flMsg=function(t){if(typeof t==='string')t=t.replace('더 이어 가거나 ↶ 되돌리기','더 이어 가거나 ✕ 지우기');return m0.apply(this,arguments.length>1?[t].concat([].slice.call(arguments,1)):[t])};})();
+
+/* ===== 7.77 (젠다 12-13 "되돌리기 말고 지우기로, 디자인이 너무 밋밋해"): 별 짝꿍 새 옷.
+   밤하늘 판(별 점은 정적 배경) + 칸마다 도톰한 숫자 타일(숫자별 보석색) · 찾은 짝꿍은 금빛 ★ 타일, 타일 사이로 짝꿍 끈이 이어져 보여요.
+   긋는 줄은 타일 위에 반투명 형광펜처럼. 효과는 ★ 될 때 한 번 톡(.32s)만. ↶ 되돌리기 → ✕ 지우기 (마지막 짝꿍을 지워요, 3번). */
+(function(){
+  const BJC=['','#e8590c','#2f9e44','#1971c2','#c2255c','#7048e8','#0c8599','#d9480f','#5c940d','#ae3ec9'];
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+  '.bjb{background:radial-gradient(1.5px 1.5px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 82%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 30% 92%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 55% 48%,#fff5 50%,transparent 51%),linear-gradient(160deg,#2f2768,#4b3c9e 55%,#5a3f8f)!important;border:2px solid #e9c46a!important;box-shadow:0 5px 0 #231b52,0 0 0 4px #e9c46a22!important;border-radius:22px!important}'+
+  '.bjb .lws{z-index:1}.bjb .lws line.bjf{opacity:.95}.bjb .bjo{position:absolute;left:8px;top:8px;z-index:3;pointer-events:none}.bjb .bjo line{opacity:.42}.bjb .bjo .lwhn{opacity:.55}'+
+  '.bjg span{margin:5px;border-radius:14px;background:linear-gradient(180deg,#ffffff 0%,#f4f0ff 100%);box-shadow:0 4px 0 #a99ad8,inset 0 1px 0 #fff;font-weight:800;transition:transform .08s}'+
+  BJC.map((c,i)=>i?'.bjg span[data-v="'+i+'"]{color:'+c+'}':'').join('')+
+  '.bjg span.st{background:linear-gradient(180deg,#ffe8a3 0%,#f7c234 60%,#f0a500 100%)!important;box-shadow:0 4px 0 #b97800,inset 0 1px 0 #fff6!important}'+
+  '.bjg span.st i{color:#fff!important;text-shadow:0 2px 0 #c98600;font-size:1.1em!important}.bjg span.st em{color:#7a4b00!important;font-weight:800;right:12%!important;bottom:6%!important;font-size:.3em!important}'+
+  '.bjg span.dn{transform:translateY(3px);box-shadow:0 1px 0 #a99ad8!important;background:#fff6cf!important}'+
+  '#bjU::first-letter{color:#e03131}</style>');
+  const _bb=bjBand;bjBand=function(cs,col,cls){const h=_bb(cs,col,cls);return cls==='bjf'?h.replace(/stroke-width="[\d.]+"/,'stroke-width="'+(BJ.cs*.26).toFixed(1)+'"'):h};
+  const _st=bjStart;bjStart=function(){_st.apply(this,arguments);if(!BJ||!$('bjB'))return;
+    const S=$('bjS'),o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','bjo');o.id='bjO';o.setAttribute('viewBox',S.getAttribute('viewBox'));o.style.width=S.style.width;o.style.height=S.style.height;$('bjB').appendChild(o);
+    [...$('bjG').children].forEach((el,i)=>el.dataset.v=BJ.g[i]);bjDraw()};
+  const _dr=bjDraw;bjDraw=function(){_dr.apply(this,arguments);const o=$('bjO'),S=$('bjS');if(!o||!S)return;const g=S.querySelector('#bjCur');
+    if(o.querySelector('#bjCur')){if(g)g.remove()}else if(g)o.appendChild(g);
+    const u=$('bjU');if(u)u.textContent='✕ 지우기 '+BJ.undo};
+  const _sh=bjShow;bjShow=function(){_sh.apply(this,arguments);const sp=$('bjG').children,cs=BJ.sel?BJ.sel.cs:[];for(let i=0;i<sp.length;i++)sp[i].classList.toggle('dn',cs.includes(i))};
+  const _up=bjUp;bjUp=function(){const n0=BJ&&BJ.found?BJ.found.length:0;_up.apply(this,arguments);if(BJ&&BJ.found.length>n0&&$('bjCur'))$('bjCur').innerHTML='';const sp=$('bjG')?$('bjG').children:[];for(let i=0;i<sp.length;i++)sp[i].classList.remove('dn')};
+  const _sk=bjStuck;bjStuck=function(){_sk.apply(this,arguments);const b=$('bjEU');if(b)b.textContent='✕ 마지막 짝꿍 지우기 ('+BJ.undo+')'};
+  const _n=note;note=function(t){if(typeof t==='string')t=t.replace('되돌리기도 써 보세요','✕ 지우기로 짝꿍을 지워 보세요');return _n.apply(this,arguments.length>1?[t].concat([].slice.call(arguments,1)):[t])};
+  const _hw=bjHow;bjHow=function(){_hw.apply(this,arguments);const m=document.querySelector('.ov.on p, .ov p');document.querySelectorAll('.ov p').forEach(p=>{p.innerHTML=p.innerHTML.replace('되돌리기 3번','✕ 지우기 3번 (마지막 짝꿍을 지워요)')})};
+  $('bjU')&&($('bjU').textContent='✕ 지우기 3');
+})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
