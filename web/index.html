@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.70"</script>
+<script>window.APP_VERSION="7.71"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6606,6 +6606,28 @@ skMap=(function(prev){return function(){prev();const R=skP().run;if(!R)return;co
     modal('<div class="skdr sk2dr"><div class="sk2rib"><b>챕터 '+(c+1)+' 시작!</b><small>(CHAPTER '+(c+1)+')</small></div><p style="text-align:center;font-size:44px;margin:8px 0 2px">'+I.ic+'</p><p style="text-align:center;color:#fde68a;font-weight:900;font-size:17px;margin:0">새 보스: '+I.name+'</p><p style="text-align:center;color:#cbd5e1;font-size:13.5px;margin:2px 0 10px">'+I.every+I.d+'</p><p style="text-align:center;color:#e2e8f0;font-size:14px;margin:0 0 10px">이번 챕터 기믹: '+nw+'</p><div class="row"><button class="btn pri" id="skCh">출발!</button></div></div>');$('skCh').onclick=closeModal}}})(skMap);
 skHow=(function(prev){return function(){prev();const p=$('ovc').querySelector('p');if(p)p.insertAdjacentHTML('beforeend','<br><br><b>챕터</b>: 5스테이지마다 보스가 나와요. 챕터마다 새 보스(🗿 골렘 → 🧙 안개 마녀 → ⛓️ 사슬 기사 → 🐉 혼돈의 용)와 새 기믹(🔗 사슬 칸, 🌵 가시 칸)이 나오고, 한 바퀴 돌면 보스가 더 강해져서 끝없이 이어져요.')}})(skHow);
 document.head.insertAdjacentHTML('beforeend','<style>.skc.chn{background:#1f2937!important;box-shadow:inset 0 0 0 2px #94a3b8}.sk3ch{position:absolute;left:1px;top:0;font-size:9px;color:#e2e8f0;font-weight:700;line-height:1.1}.skc.thn{box-shadow:inset 0 0 0 2px #65a30d}.sk3th{position:absolute;left:1px;bottom:0;font-size:9px;line-height:1}</style>');
+
+/* ===== 7.71 (젠다 12-13 "화살 별 빼내기인데 별이 없네" → 1번): 칸마다 반짝이는 별, 별 꼭짓점 앞에 화살촉(별이 가는 방향).
+   날아갈 때 별 뒤로 빛 꼬리가 생기고 자리에 반짝이 한 번. 발열: 모두 1번만 도는 CSS 전환·애니메이션, 타이머 없음 ===== */
+const AR_G=[['#d0bfff','#7950f2','#4c2fb0'],['#ffe8a3','#f59f00','#b86e00'],['#a5f0f8','#1098ad','#0b6a78'],['#ffc2d9','#e64980','#a61e55']];
+function arStarSvg(d){const c=AR_G[d];let p='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?13.5:31;p+=(k?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(57+r*Math.sin(a)).toFixed(1)}
+  return'<svg viewBox="0 0 100 100" style="transform:rotate('+(d*90)+'deg)"><defs><linearGradient id="arT'+d+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".85"/><stop offset="1" stop-color="'+c[1]+'" stop-opacity="0"/></linearGradient></defs>'+
+    '<rect class="artl" x="38" y="60" width="24" height="230" rx="12" fill="url(#arT'+d+')"/>'+
+    '<g class="arst"><path d="M44 88 L42 99 M56 88 L58 99 M50 90 L50 100" stroke="'+c[0]+'" stroke-width="3" stroke-linecap="round" opacity=".55"/>'+
+    '<path d="'+p+'Z" fill="url(#arS'+d+')" stroke="'+c[2]+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<ellipse cx="42" cy="50" rx="6" ry="9" fill="#fff" opacity=".45" transform="rotate(-25 42 50)"/>'+
+    '<path d="M50 4 L62 19 L54.5 19 L54.5 24 L45.5 24 L45.5 19 L38 19 Z" fill="#fff" stroke="'+c[2]+'" stroke-width="2.5" stroke-linejoin="round"/></g></svg>'}
+arDraw=function(){const G=$('arG');if(!G)return;$('arH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(AR.hp)+'</span>'+'♡'.repeat(3-AR.hp);
+  const defs='<svg width="0" height="0" style="position:absolute"><defs>'+AR_G.map((c,d)=>'<radialGradient id="arS'+d+'" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient>').join('')+'</defs></svg>';
+  G.innerHTML=defs+AR.g.map((d,i)=>d<0?'<span></span>':'<button data-i="'+i+'" style="--ac:'+AR_C[d]+'">'+arStarSvg(d)+'</button>').join('');
+  G.querySelectorAll('button').forEach(b=>b.onclick=()=>arTap(+b.dataset.i))};
+arTap=(function(prev){return function(i){if(!AR||AR.done||AR.g[i]<0)return prev(i);const e=document.querySelector('#arG button[data-i="'+i+'"]');prev(i);
+  if(AR.g[i]<0&&e){e.classList.add('fly');const G=$('arG'),R=G.getBoundingClientRect(),b=e.getBoundingClientRect(),s=document.createElement('i');s.className='arsp';
+    s.style.left=(b.left-R.left+b.width/2)+'px';s.style.top=(b.top-R.top+b.height/2)+'px';s.style.setProperty('--ac',e.style.getPropertyValue('--ac'));G.appendChild(s);setTimeout(()=>s.remove(),520)}}})(arTap);
+(function(){document.body.insertAdjacentHTML('beforeend','<style>#arG{position:relative}#arG button{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 -3px 0 rgba(0,0,0,.25);overflow:visible}'+
+  '#arG svg{width:88%;height:88%;overflow:visible;pointer-events:none}#arG .artl{opacity:0}#arG button.fly .artl{opacity:1;transition:opacity .08s}#arG button.fly{background:transparent;box-shadow:none}'+
+  '.arsp{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--ac) 45%,transparent 70%);animation:arsp .5s ease-out 1 forwards;z-index:4}'+
+  '@keyframes arsp{0%{transform:scale(.4);opacity:1}100%{transform:scale(6);opacity:0}}</style>')})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
