@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.71"</script>
+<script>window.APP_VERSION="7.72"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6628,6 +6628,236 @@ arTap=(function(prev){return function(i){if(!AR||AR.done||AR.g[i]<0)return prev(
   '#arG svg{width:88%;height:88%;overflow:visible;pointer-events:none}#arG .artl{opacity:0}#arG button.fly .artl{opacity:1;transition:opacity .08s}#arG button.fly{background:transparent;box-shadow:none}'+
   '.arsp{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--ac) 45%,transparent 70%);animation:arsp .5s ease-out 1 forwards;z-index:4}'+
   '@keyframes arsp{0%{transform:scale(.4);opacity:1}100%{transform:scale(6);opacity:0}}</style>')})();
+
+function dsShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dsNb(N,i){const r=Math.floor(i/N),c=i%N;return[((r+N-1)%N)*N+c,((r+1)%N)*N+c,r*N+(c+N-1)%N,r*N+(c+1)%N]}
+function dsWrap(N,a,b){const ra=Math.floor(a/N),ca=a%N,rb=Math.floor(b/N),cb=b%N;return Math.abs(ra-rb)>1||Math.abs(ca-cb)>1}
+function dsHome(N,t){return t?t-1:N*N-1}
+function dsInv(N,g){/* 짝수 판: 순열 홀짝 XOR 웜홀 칸 (r+c) 홀짝 = 0 이어야 풀 수 있음 */if(N%2)return 0;const n=N*N,seen=Array(n).fill(0);let par=0;
+  for(let i=0;i<n;i++){if(seen[i])continue;let j=i,len=0;while(!seen[j]){seen[j]=1;j=dsHome(N,g[j]);len++}par^=(len-1)&1}
+  const b=g.indexOf(0);return par^((Math.floor(b/N)+b%N)&1)}
+function dsH(N,g){let h=0;for(let i=0;i<g.length;i++){const t=g[i];if(!t)continue;const h0=t-1,dr=Math.abs(Math.floor(i/N)-Math.floor(h0/N)),dc=Math.abs(i%N-h0%N);h+=Math.min(dr,N-dr)+Math.min(dc,N-dc)}return h}
+/* 3×3 최소 이동 (IDA*, 얼음 칸은 못 지나감). 못 찾으면 -1 */
+function dsOpt(N,g0,ice,cap){const g=g0.slice();let nodes=0,b=g.indexOf(0);
+  function dfs(d,lim,prev){const h=dsH(N,g);if(!h)return d;if(d+h>lim)return-(d+h);if(++nodes>cap)return 1e9;let mn=1e9;
+    for(const j of dsNb(N,b)){if(j===prev||ice.has(j))continue;const t=g[j];g[b]=t;g[j]=0;const ob=b;b=j;const r=dfs(d+1,lim,ob);b=ob;g[j]=t;g[b]=0;if(r>=0&&r<1e9)return r;if(r===1e9)return 1e9;if(-r<mn)mn=-r}return-mn}
+  let lim=dsH(N,g);for(let k=0;k<40;k++){const r=dfs(0,lim,-1);if(r>=0&&r<1e9)return r;if(r===1e9)return-1;lim=-r}return-1}
+function dsGen(N,K,nIce){const n=N*N;let best=null;
+  for(let t=0;t<20;t++){const g=[...Array(n).keys()].map(i=>(i+1)%n),ice=new Set();
+    const cand=dsShuf([...Array(n-1).keys()]);for(const c of cand){if(ice.size>=nIce)break;ice.add(c)}
+    let b=n-1,prev=-1;for(let k=0;k<K;k++){const ns=dsNb(N,b).filter(j=>j!==prev&&!ice.has(j));const j=ns[Math.floor(Math.random()*ns.length)];g[b]=g[j];g[j]=0;prev=b;b=j}
+    const mis=g.filter((v,i)=>v&&i!==v-1).length;if(mis>=Math.min(n-1-nIce,N+1)){best={g,ice};break}best={g,ice}}
+  return best}
+/* ===== 7.72 (젠다 12-13 기획안 + 시안 6장 "숫자 밀기를 이대로"): 🌀 디멘션 슬라이더 (숫자 밀기 자리, 키 ns. 옛 숫자 밀기 코드는 DS_ON=false면 그대로).
+   규칙: 빈칸 = 웜홀. 웜홀 옆 타일을 누르면 웜홀로 미끄러져요. 판 가장자리는 포탈로 이어져 있어서 맨 끝 타일은 반대편 웜홀로도 갈 수 있어요(워프).
+   얼음 타일 ❄️ = 제자리에 얼어 있어 못 움직여요. 그 줄(가로나 세로)의 다른 칸이 다 맞으면 깨져요.
+   이동 횟수 안에 1부터 차례로(웜홀은 오른쪽 아래) 맞추면 클리어. 남은 이동으로 별 1~3.
+   도구(차원 에너지 사용): 🔄 기어 회전(2×2 시계 방향), 🔥 얼음 해제, 🌀 웜홀 교체(아무 타일과 자리 바꾸기). 4×4는 풀 수 없는 모양이 되는 회전·교체는 막아요.
+   챕터 = 7스테이지 (3×3 → 4×4, 4단계 얼음, 7단계 보스 크로노스 기어: N턴마다 타일 1개 3턴 빙결, 방어막 = 남은 틀린 타일). 끝없이 이어지고 챕터마다 어려워져요.
+   기어 연구소: 클리어 코인으로 얼음 파쇄기·포탈 충전·기어 정비·에너지 탱크 강화.
+   발열: 모두 탭할 때만 그림. 포탈 빛·웜홀은 정적 그라디언트, 미끄러짐/워프/배너는 한 번만, 타이머 없음 ===== */
+const DS_ON=true;let DS=null;
+function dsP(){P.ds=P.ds||{st:1,top:1,s:{},coin:0,lab:{},n:0,best:0};const p=P.ds;p.lab=p.lab||{};p.s=p.s||{};return p}
+const DS_NM=['입문 그리드','웜홀의 첫걸음','차원 포탈','얼어붙은 톱니바퀴','4×4 확장 구역','얼음 미궁','보스: 크로노스 기어'],DS_IC=['▦','🌀','🌀','❄️','▦','❄️','⚙️'];
+const DS_CH=['태엽의 우주','얼음 시계탑','쌍둥이 성운','차원의 심장','황금 톱니 은하'];
+function dsCK(st){return{c:Math.floor((st-1)/7),k:(st-1)%7+1}}
+function dsLab(st){const{c,k}=dsCK(st);return(c+1)+'-'+k}
+function dsChName(c){return DS_CH[c%DS_CH.length]+(c>=DS_CH.length?' '+(Math.floor(c/DS_CH.length)+1):'')}
+function dsCfg(st){const{c,k}=dsCK(st);const N=(c===0?k<=4:k<=2)?3:4;
+  const K=N===3?[8,12,16,14][Math.min(3,k-1)]+c*4:[16,20,24,22,26,28,30][k-1]+c*5;
+  const ice=k===4||k===6?(N===3?1:Math.min(3,1+Math.floor(c/2))):(c>=2&&N===4?1:0);
+  const slack=Math.max(1.3,1.8-c*.12),boss=k===7,mag=(c===0&&k===6)||(c>=1&&(k===2||k===5))?(N===4?2:1):0,lock=(c>=1&&(k===3||k===6))||(c>=2&&k===4)?Math.min(3,1+Math.floor(c/2)):0;return{c,k,N,K:Math.min(N===3?28:60,K),nIce:ice,slack,boss,mag,lock,every:Math.max(3,4-Math.floor(c/2))}}
+const DS_LABS=[['ice','⛏️','얼음 파쇄기','Ice Breaker','얼음 해제 에너지 −5','#38bdf8'],['portal','🌀','포탈 충전','Portal Efficiency','워프 이동 10% 확률로 이동 횟수 무료','#a855f7'],['gear','⚙️','기어 정비','Gear Tune','기어 회전 에너지 −5','#f59e0b'],['tank','🔋','에너지 탱크','Energy Tank','시작 차원 에너지 +10%','#22c55e']];
+const DS_PRICE=[60,120,200,320,480];
+function dsCost(t){const L=dsP().lab;return t==='rot'?35-5*(L.gear||0):t==='thaw'?25-5*(L.ice||0):t==='pin'?15:30}
+function dsStart(st){const p=dsP();st=st||p.st;const C=dsCfg(st);let s,opt=-1;
+  for(let t=0;t<6;t++){s=dsGen(C.N,C.K,C.nIce);if(C.N===3){opt=dsOpt(3,s.g,s.ice,150000);if(opt>=6)break}else break}
+  const base=C.N===3&&opt>0?opt:Math.round(C.K*.8),lim=Math.max(base+4,Math.round(base*C.slack)+4);
+  DS=Object.assign({st,g:s.g,ice:s.ice,tmp:{},mv:0,lim,en:Math.min(150,100+10*(p.lab.tank||0)),sc:0,cb:0,mcb:0,warpP:0,sync:new Set(),tool:null,done:0,cont:0,syncN:0},C);
+  if(C.boss){DS.bnext=C.every;DS.mis0=dsMis();DS.shield=500;DS.bdmg=0;DS.bact=0}
+  DS.lk={};DS.pin=-1;DS.mag=new Set();const free=dsShuf(DS.g.map((v,i)=>v&&!DS.ice.has(i)&&i!==v-1?i:-1).filter(i=>i>=0));
+  for(let k=0;k<C.lock&&free.length>2;k++)DS.lk[free.pop()]=5+C.c;
+  dsShuf(DS.g.filter((v,i)=>v&&!DS.ice.has(i))).slice(0,C.mag).forEach(t=>DS.mag.add(t));
+  p.boost=p.boost||{};if(p.boost.mv){DS.lim+=3;p.boost.mv--;note('🧭 이동 +3 부스터 사용!')}if(p.boost.en){DS.en=Math.min(150,DS.en+30);p.boost.en--}
+  p.seen=p.seen||{};['portal','wormhole'].concat(C.nIce?['ice']:[],C.mag?['magnet']:[],C.lock?['lock']:[],C.boss?['boss']:[]).forEach(k=>p.seen[k]=1);save();
+  dsScreen();dsDraw(1);if(!P.dsHow){P.dsHow=1;save();dsHow()}else if(C.boss)note('⚙️ 보스 크로노스 기어! '+C.every+'턴마다 타일 1개를 얼려요');else if(C.nIce&&C.k===4)note('❄️ 얼음 타일! 그 줄의 다른 칸을 다 맞추면 깨져요')}
+function dsMis(){return DS.g.filter((v,i)=>v&&i!==v-1).length}
+function dsIced(i){return DS.ice.has(i)||DS.tmp[i]>0||(DS.lk&&DS.lk[i]>0)}
+function dsScreen(){bgsScreen('🌀 디멘션 슬라이더 · '+dsLab(DS.st),dsHow,()=>dsStart(DS.st));const N=DS.N;
+  $('bgpB').innerHTML='<div class="dsw" id="dsW">'+(DS.boss?'<div class="dsboss"><div class="dsbi">⚙️</div><div style="flex:1;min-width:0"><b>보스: 크로노스 기어</b><span class="dssh">SHIELD: <i id="dsSh"></i></span><div class="dsbar"><i id="dsShB"></i></div><small>'+DS.every+'턴마다 타일 1개 빙결 (3턴)</small></div></div>':'')+
+   '<div class="dshd"><b id="dsT1"></b><span id="dsT2"></span></div>'+
+   '<div class="dsfr" id="dsFr"><div class="dsbd" id="dsB"></div></div>'+
+   '<div class="dstip" id="dsTip"></div>'+
+   '<div class="dstools">'+[['rot','🔄','기어 회전','Rotate'],['pin','📌','타일 고정','Freeze'],['swap','🌀','웜홀 교체','Swap'],['thaw','🔥','얼음 해제','Thaw']].map(t=>'<button data-t="'+t[0]+'"><em>'+t[1]+'</em><b>'+t[2]+'</b><small>'+t[3]+' · ⚡'+dsCost(t[0])+'%</small></button>').join('')+'</div>'+
+   dsNavHtml()+'</div>';
+  const W=Math.min(($('bgpB').clientWidth||window.innerWidth-24)-66,330),top=$('dsFr').getBoundingClientRect().top,H=window.innerHeight-top-318;DS.cs=Math.floor(Math.max(180,Math.min(W,H))/N);
+  const B=$('dsB'),wh=DS.cs*N;B.style.width=B.style.height=wh+'px';
+  let po='';for(let k=0;k<N;k++){const m=(k+.5)*DS.cs;po+='<i class="dspo v" data-p="L'+k+'" style="left:-13px;top:'+m+'px"></i><i class="dspo v" data-p="R'+k+'" style="left:'+(wh+13)+'px;top:'+m+'px"></i><i class="dspo h" data-p="T'+k+'" style="top:-13px;left:'+m+'px"></i><i class="dspo h" data-p="B'+k+'" style="top:'+(wh+13)+'px;left:'+m+'px"></i>'}
+  B.innerHTML=po+'<i class="dswh" id="dsWh" style="width:'+DS.cs+'px;height:'+DS.cs+'px"></i>'+Array.from({length:N*N-1},(_,t)=>'<div class="dst r'+(Math.floor(t/N)%3)+'" data-t="'+(t+1)+'" style="width:'+DS.cs+'px;height:'+DS.cs+'px;font-size:'+Math.round(DS.cs*.42)+'px"><span>'+(t+1)+'</span></div>').join('');
+  B.onclick=e=>{const el=e.target.closest('.dst');if(el)dsTap(DS.g.indexOf(+el.dataset.t));else if(e.target.closest('.dswh')&&DS.tool==='rot')dsUseTool(DS.g.indexOf(0))};
+  $('bgpB').querySelector('.dstools').onclick=e=>{const b=e.target.closest('button');if(!b||DS.done)return;const t=b.dataset.t;if(DS.tool===t){DS.tool=null;dsDraw();return}
+    if(DS.en<dsCost(t)){note('⚡ 차원 에너지가 모자라요');return}if(t==='thaw'&&!DS.ice.size&&!Object.keys(DS.tmp).length&&!Object.keys(DS.lk).length){note('얼음·속박 타일이 없어요');return}DS.tool=t;try{sTap()}catch(_){}dsDraw()};
+  dsNavBind('game')}
+function dsDraw(first){if(!DS||!$('dsB'))return;const N=DS.N,u=DS.cs,B=$('dsB');
+  DS.g.forEach((t,i)=>{const x=(i%N)*u,y=Math.floor(i/N)*u;if(!t){const w=$('dsWh');w.style.left=x+'px';w.style.top=y+'px';return}
+    const el=B.querySelector('.dst[data-t="'+t+'"]');el.style.transform='translate('+x+'px,'+y+'px)';
+    el.classList.toggle('ok',i===t-1);el.classList.toggle('ice',DS.ice.has(i));el.classList.toggle('tmp',DS.tmp[i]>0);el.dataset.n=DS.tmp[i]>0?DS.tmp[i]:DS.lk[i]>0?DS.lk[i]:'';el.classList.toggle('lk',DS.lk[i]>0);el.classList.toggle('mag',DS.mag.has(t));el.classList.toggle('pin',DS.pin===i);
+    el.classList.toggle('sel',!!DS.tool&&!DS.done&&(DS.tool==='thaw'?dsIced(i):!dsIced(i)))});
+  $('dsWh').classList.toggle('sel',DS.tool==='rot'&&!DS.done);
+  if(first)B.querySelectorAll('.dst').forEach(e=>{e.style.transition='none';void e.offsetWidth;e.style.transition=''});
+  $('dsT1').innerHTML=N+'×'+N+' 포탈 그리드 · 이동 횟수 <em'+(DS.lim-DS.mv<=3?' class="lo"':'')+'>'+DS.mv+' / '+DS.lim+'</em>';
+  $('dsT2').innerHTML='차원 에너지: <em>'+DS.en+'%</em> ⚡'+(DS.ice.size?' · 얼음 ❄️':'')+(DS.mag.size?' · 자석 🧲':'')+(Object.keys(DS.lk).length?' · 속박 🔗':'')+(!DS.ice.size&&!DS.mag.size&&!Object.keys(DS.lk).length&&!DS.boss?' · 포탈 연결됨 🌀':'')+(DS.boss&&!DS.done?' · <b class="dsfz">빙결까지 '+DS.bnext+'턴 ❄</b>':'');
+  const tip={pin:'📌 고정할 타일을 눌러요 · 기어 회전 때 그 타일만 제자리',rot:DS.N%2?'🔄 돌릴 2×2의 왼쪽 위 칸을 눌러요 (웜홀도 돼요)':'🔄 2×2의 왼쪽 위 칸을 눌러요 · 4×4는 웜홀이나 📌이 들어간 곳만',thaw:'🔥 녹일 얼음 타일을 눌러요',swap:'🌀 웜홀과 자리를 바꿀 타일을 눌러요'}[DS.tool];
+  $('dsTip').textContent=tip||'포탈을 통과하면 반대편으로 타일이 즉시 워프해요!';$('dsTip').classList.toggle('on',!!tip);
+  $('bgpB').querySelectorAll('.dstools button').forEach(b=>{b.classList.toggle('on',DS.tool===b.dataset.t);b.disabled=DS.done||DS.en<dsCost(b.dataset.t)});
+  if(DS.boss){const sh=Math.max(0,Math.round(500*dsMis()/Math.max(1,DS.mis0))-DS.bdmg);$('dsSh').textContent=Math.min(500,sh)+' / 500';$('dsShB').style.width=Math.min(100,sh/5)+'%'}
+  $('dsW').className='dsw sk-'+(dsP().skin||'brass')}
+function dsFx(txt,col,big){const F=$('dsFr');if(!F)return;const d=document.createElement('div');d.className='dsfx'+(big?' big':'');d.style.color=col||'#fde68a';d.innerHTML=txt;F.appendChild(d);setTimeout(()=>d.remove(),1100)}
+function dsPortal(a,b){const N=DS.N,ra=Math.floor(a/N),ca=a%N,rb=Math.floor(b/N),cb=b%N,ps=ra===rb?['L'+ra,'R'+ra]:['T'+ca,'B'+ca];
+  ps.forEach(p=>{const e=$('dsB').querySelector('[data-p="'+p+'"]');if(e){e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}})}
+function dsTap(i){if(!DS||DS.done||i<0)return;const N=DS.N,b=DS.g.indexOf(0);
+  if(DS.tool)return dsUseTool(i);
+  if(dsIced(i)){buzz(25);const el=$('dsB').querySelector('.dst[data-t="'+DS.g[i]+'"]');if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}note(DS.lk[i]>0?'🔗 속박 타일 · '+DS.lk[i]+'턴 뒤 풀려요 (워프 콤보 x2로 바로 풀기!)':DS.tmp[i]>0?'❄️ 보스가 얼린 타일이에요 · '+DS.tmp[i]+'턴 뒤 녹아요':'❄️ 얼음 타일! 그 줄의 다른 칸을 다 맞추면 깨져요');return}
+  if(!dsNb(N,b).includes(i)){buzz(15);return}
+  const t=DS.g[i],wr=dsWrap(N,i,b);DS.g[b]=t;DS.g[i]=0;if(DS.pin===i)DS.pin=-1;
+  const free=wr&&Math.random()<.1*(dsP().lab.portal||0);if(!free)DS.mv++;
+  if(wr){DS.cb++;DS.mcb=Math.max(DS.mcb,DS.cb);const pts=50*DS.cb;DS.warpP+=pts;if(DS.cb>=2){if(DS.boss)DS.bdmg+=40*(DS.cb-1);const ks=Object.keys(DS.lk);if(ks.length){DS.lk={};setTimeout(()=>dsFx('🔗 워프 콤보로 속박 해제!','#fde68a'),300)}}dsPortal(i,b);const el=$('dsB').querySelector('.dst[data-t="'+t+'"]');
+    el.style.transition='none';el.classList.remove('warp');DS.g.forEach(()=>0);dsDraw();void el.offsetWidth;el.classList.add('warp');el.style.transition='';
+    dsFx('+'+pts+(DS.cb>1?'<small>WARP COMBO x'+DS.cb+'</small>':'<small>WARP!</small>')+(free?'<small>⚡ 포탈 충전: 이동 무료</small>':''),'#e9d5ff');try{sStep(6)}catch(_){}}
+  else{DS.cb=0;dsDraw();try{sStep(3+(DS.mv%5))}catch(_){}}
+  buzz(8);dsAfter()}
+function dsAfter(){const N=DS.N;
+  for(const k in DS.tmp){if(--DS.tmp[k]<=0)delete DS.tmp[k]}for(const k in DS.lk){if(--DS.lk[k]<=0)delete DS.lk[k]}
+  dsMagnet();
+  /* 줄 정렬 (Sequence Sync): 가로줄이 처음으로 다 맞으면 +200, 에너지 +10 */
+  for(let r=0;r<N;r++){const ok=[...Array(N).keys()].every(c=>{const i=r*N+c,v=DS.g[i];return v?i===v-1:i===N*N-1});if(ok&&!DS.sync.has(r)){DS.sync.add(r);DS.syncN++;if(DS.boss)DS.bdmg+=80;DS.en=Math.min(150,DS.en+10);dsFx('+200<small>순서 정렬 완료! (SEQUENCE SYNC) ⚡+10%</small>','#fde68a');try{play([[523.25,0],[659.25,.06],[783.99,.12]].map(([f,at])=>({f,at,p:SOFT,v:.09,w:.4,lp:2200})))}catch(_){}}}
+  /* 얼음: 같은 가로줄 또는 세로줄의 다른 칸이 다 맞으면 깨짐 */
+  const okc=i=>{const v=DS.g[i];return v?i===v-1:i===N*N-1};
+  [...DS.ice].forEach(i=>{const r=Math.floor(i/N),c=i%N,row=[...Array(N).keys()].every(k=>k===c||okc(r*N+k)),col=[...Array(N).keys()].every(k=>k===r||okc(k*N+c));if(row||col){DS.ice.delete(i);dsFx('❄️ 얼음 깨짐!','#7dd3fc');buzz(20)}});
+  if(DS.boss&&!DS.done){DS.bnext--;if(DS.bnext<=0){DS.bnext=DS.every;const b=DS.g.indexOf(0),mov=dsNb(N,b).filter(j=>!dsIced(j)),cand=DS.g.map((v,i)=>v&&!dsIced(i)?i:-1).filter(i=>i>=0&&!(mov.length<=1&&mov.includes(i)));
+    if(cand.length){const j=cand[Math.floor(Math.random()*cand.length)];DS.bact++;if(DS.bact%2){DS.tmp[j]=3;setTimeout(()=>dsFx('⚙️ 크로노스 기어가 타일을 얼렸어요!','#93c5fd'),60)}else{DS.lk[j]=4;setTimeout(()=>dsFx('⚙️ 크로노스 기어가 타일을 속박했어요!','#fde68a'),60)}}}
+    const sh=Math.max(0,Math.round(500*dsMis()/Math.max(1,DS.mis0))-DS.bdmg);if(DS.lsh!=null&&sh<DS.lsh)dsFx('보스 방어막 파괴 중!<small>(−'+(DS.lsh-sh)+' DMG)</small>','#fca5a5');DS.lsh=sh}
+  dsDraw();
+  if(DS.g.every((v,i)=>v?i===v-1:i===N*N-1))return dsWin();
+  if(DS.mv>=DS.lim)dsOut()}
+function dsUseTool(i){const N=DS.N,t=DS.tool,cost=dsCost(t);
+  if(t==='thaw'){if(!dsIced(i))return note('얼음·속박 타일을 눌러 주세요');DS.ice.delete(i);delete DS.tmp[i];delete DS.lk[i];dsFx('🔥 해제!','#fdba74')}
+  else if(t==='pin'){if(dsIced(i))return note('얼음 타일은 이미 고정돼 있어요');DS.pin=i;dsFx('📌 타일 고정!','#fca5a5')}
+  else if(t==='swap'){if(dsIced(i))return note('얼음 타일은 바꿀 수 없어요');const b=DS.g.indexOf(0),g=DS.g.slice();g[b]=g[i];g[i]=0;if(dsInv(N,g))return note('이렇게 바꾸면 풀 수 없는 판이 돼요. 다른 타일을 골라요');DS.g=g;dsFx('🌀 웜홀 교체!','#e9d5ff')}
+  else{const r=Math.floor(i/N),c=i%N,cs=[i,r*N+(c+1)%N,((r+1)%N)*N+(c+1)%N,((r+1)%N)*N+c];if(cs.some(dsIced))return note('얼음·속박 타일이 있는 곳은 돌릴 수 없어요');
+    const rc=cs.filter(j=>j!==DS.pin),g=DS.g.slice();rc.forEach((j,k)=>{g[rc[(k+1)%rc.length]]=DS.g[j]});if(dsInv(N,g))return note('4×4에서는 웜홀이나 📌 고정 타일이 들어간 2×2만 돌릴 수 있어요');DS.g=g;const hadPin=rc.length<4;DS.pin=-1;dsFx(hadPin?'🔄 기어 회전! (📌 고정 타일은 그대로)':'🔄 기어 회전!','#fcd34d')}
+  DS.en-=cost;DS.tool=null;try{sStep(7)}catch(_){}buzz(12);dsAfter()}
+function dsOut(){DS.done=1;dsDraw();stPend='';setTimeout(()=>{modal('<div class="dsmd"><h2>⏳ 이동 횟수를 다 썼어요</h2><p class="c">조금만 더 하면 될 것 같아요!</p><div class="row">'+(DS.cont?'':'<button class="btn pri" id="dsC">📺 +5 이동</button>')+'<button class="btn'+(DS.cont?' pri':'')+'" id="dsR">다시 하기</button><button class="btn" id="dsM">🗺️ 지도</button></div></div>');
+  if($('dsC'))$('dsC').onclick=()=>rewarded('dsmove',ok=>{closeModal();if(!ok)return;DS.cont=1;DS.lim+=5;DS.done=0;dsDraw()});$('dsR').onclick=()=>{closeModal();dsStart(DS.st)};$('dsM').onclick=()=>{closeModal();dsMap()}},350)}
+function dsWin(){DS.done=1;const p=dsP(),left=DS.lim-DS.mv,stars=left>=DS.lim*.45?3:left>=DS.lim*.2?2:1,sc=left*100+DS.syncN*200+DS.warpP+stars*500+(DS.boss?2000:0),coin=stars*15+Math.floor(sc/250)+(DS.boss?60:0);
+  const prev=p.s[DS.st]||0;p.s[DS.st]=Math.max(prev,stars);p.coin+=coin;p.n++;p.best=Math.max(p.best||0,sc);if(DS.st>=p.top){p.top=DS.st+1;p.st=DS.st+1}
+  const got=stGive(Math.max(0,stars-prev)+(DS.boss&&!prev?2:0)||1);stPend=stLine(got);P.games=(P.games||0)+1;try{cmDay()}catch(_){}save();try{sWin()}catch(_){}buzz([20,40,30]);
+  dsFx(DS.boss?'⚙️ 크로노스 기어 격파!':'✨ 완벽 정렬!','#fde68a',1);
+  const nx=dsCfg(DS.st+1),unl=nx.k===4&&nx.c===0?['❄️','얼음 타일','줄을 맞추면 깨지는 얼음 기믹!']:nx.k===5&&nx.c===0?['▦','4×4 확장 구역','더 큰 포탈 그리드!']:nx.k===7?['⚙️','보스 스테이지','크로노스 기어가 기다려요!']:nx.k===1?['🌌','새 챕터: '+dsChName(nx.c),'더 어려운 차원으로!']:null;
+  const N=DS.N;setTimeout(()=>{bgsScreen('🌀 디멘션 슬라이더',dsHow,()=>dsStart(DS.st));
+    $('bgpB').innerHTML='<div class="dsclr"><h1>STAGE CLEAR!</h1><p class="sub">스테이지 '+dsLab(DS.st)+' 클리어!</p><div class="dsstars">'+[0,1,2].map(k=>'<i class="'+(k<stars?'on':'')+'">★</i>').join('')+'</div>'+
+     '<div class="dsrows">'+[['이동 횟수 (Moves Taken)',DS.mv+' / '+DS.lim+' 턴'],['남은 차원 에너지',DS.en+'%'],['획득 점수 (Score)',sc.toLocaleString()+' PTS'],['연쇄 포탈 콤보',DS.mcb+' COMBO 🌀'],['획득 코인 (Coins)','🪙 +'+coin]].map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div>'+
+     '<div class="dsmini" style="grid-template-columns:repeat('+N+',1fr)">'+DS.g.map(v=>v?'<i>'+v+'</i>':'<i class="w"></i>').join('')+'</div>'+
+     (unl?'<div class="dsunl"><span>'+unl[0]+'</span><div><small>✦ 새로운 기믹 해금! ✦</small><b>'+unl[1]+'</b><em>'+unl[2]+'</em></div></div>':'')+
+     '<div class="dsbtn"><button id="dsA">↻ 다시하기</button><button id="dsN" class="gold">다음 스테이지 →</button><button id="dsMm">🗺️ 지도</button></div><p class="dsst">'+(stPend||'')+'</p></div>';
+    stPend='';$('dsA').onclick=()=>dsStart(DS.st);$('dsN').onclick=()=>dsStart(DS.st+1);$('dsMm').onclick=()=>dsMap()},900)}
+function dsMap(sel){const p=dsP();try{closeModal()}catch(_){}const top=p.top,cur=sel||Math.min(p.st,top),{c}=dsCK(cur),base=c*7;
+  bgsScreen('🌀 디멘션 슬라이더',dsHow,()=>dsMap());const tot=Object.values(p.s).reduce((a,b)=>a+b,0);
+  const node=k=>{const st=base+k,C=dsCfg(st),lock=st>top,done=p.s[st],isC=st===cur;return'<div class="dsnd'+(lock?' lock':'')+(done?' done':'')+(isC?' cur':'')+(C.boss?' boss':'')+'" data-s="'+st+'" style="--x:'+[50,26,68,34,70,30,50][k-1]+'%"><div class="dsni">'+(lock?'🔒':done?'✔':DS_IC[k-1])+'</div><div class="dsnt">'+(done?'<u>'+'★'.repeat(done)+'<s>'+'★'.repeat(3-done)+'</s></u>':'')+'<b>'+k+'단계: '+DS_NM[k-1]+'</b><small>('+C.N+'×'+C.N+')</small></div></div>'};
+  const C=dsCfg(cur);
+  $('bgpB').innerHTML='<div class="dsmap"><div class="dsmh"><b>스테이지 맵: '+dsChName(c)+'</b><small>챕터 '+(c+1)+'</small></div><div class="dsmb"><span>★ '+tot+'/'+Math.max(3,(top-1)*3)+'</span><span>🪙 '+p.coin+' COINS</span><span>🔋 차원 연료: '+Math.min(150,100+10*(p.lab.tank||0))+'%</span></div>'+
+    '<div class="dspath">'+[7,6,5,4,3,2,1].map(node).join('')+'</div>'+
+    '<div class="dsinfo"><b>'+dsLab(cur)+': '+DS_NM[C.k-1]+' ('+C.N+'×'+C.N+')</b><small>목표: 1~'+(C.N*C.N-1)+' 정렬 · 기믹: '+(C.boss?'보스 빙결':C.nIce?'얼음 타일 ❄️':'포탈 워프 🌀')+'</small><button id="dsGo" class="gold">도전하기 (PLAY)</button></div>'+
+    '<div class="dsnav"><button id="dsPrev"'+(c?'':' disabled')+'>◀ 이전 챕터</button><button id="dsNext"'+(base+8<=top?'':' disabled')+'>다음 챕터 ▶</button></div>'+dsNavHtml('map')+'</div>';
+  $('bgpB').querySelectorAll('.dsnd:not(.lock)').forEach(n=>n.onclick=()=>{try{sTap()}catch(_){}dsMap(+n.dataset.s)});
+  $('dsGo').onclick=()=>dsStart(cur);dsNavBind('map');
+  $('dsPrev').onclick=()=>dsMap(base-6);$('dsNext').onclick=()=>dsMap(Math.min(top,base+8))}
+function dsLabOpen(back){const p=dsP();bgsScreen('⚙️ 기어 연구소',dsHow,()=>dsLabOpen(back));
+  const draw=()=>{$('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>기어 연구소 · 능력 강화</b><small>🪙 '+p.coin+' COINS</small></div>'+DS_LABS.map(L=>{const lv=p.lab[L[0]]||0,max=lv>=5,pr=DS_PRICE[lv];return'<div class="dslc" style="--c:'+L[5]+'"><div class="dsli">'+L[1]+'</div><div class="dslt"><b>'+L[2]+'</b><small>'+L[3]+' Lv.'+lv+'</small><span>'+L[4]+'</span><em>Lv.'+lv+(max?' (MAX)':' → Lv.'+(lv+1))+'</em></div><button data-l="'+L[0]+'"'+(max||p.coin<pr?' disabled':'')+'>'+(max?'MAX':'🪙 '+pr+'<small>[업그레이드]</small>')+'</button></div>'}).join('')+
+    '<p class="dssyn">스테이지를 클리어하면 코인을 받아요 · 별이 많을수록 더 많이!</p>'+dsNavHtml('lab')+'</div>';
+    $('bgpB').querySelectorAll('.dslc button').forEach(b=>b.onclick=()=>{const k=b.dataset.l,lv=p.lab[k]||0;if(lv>=5||p.coin<DS_PRICE[lv])return;p.coin-=DS_PRICE[lv];p.lab[k]=lv+1;save();try{sStep(8)}catch(_){}buzz(12);draw()});dsNavBind('lab')};draw()}
+function dsHow(){modal('<h2>🌀 디멘션 슬라이더</h2><p style="font-size:15px;line-height:1.6">숫자를 <b>1부터 차례로</b> 맞춰요. 빈칸은 <b>웜홀</b>이에요. 웜홀 옆 타일을 누르면 미끄러져 들어가요.<br>판의 가장자리는 <b>포탈</b>로 이어져 있어요. 맨 끝 타일은 반대편 끝의 웜홀로 <b>워프</b>할 수 있어요! (연속 워프 = 콤보)<br>❄️ <b>얼음 타일</b>은 움직이지 않아요. 그 가로줄이나 세로줄의 다른 칸을 다 맞추면 깨져요.<br><b>이동 횟수</b> 안에 맞추면 클리어! 남은 이동이 많을수록 별이 많아요.<br>도구는 ⚡차원 에너지를 써요: 🔄 기어 회전(2×2 돌리기) · 🔥 얼음 해제 · 🌀 웜홀 교체. 가로줄을 처음 맞출 때마다 에너지 +10%.<br>7단계마다 보스 <b>크로노스 기어</b>가 타일을 잠깐 얼려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){if(!DS_ON)return;document.body.insertAdjacentHTML('beforeend','<style>'+
+ '.dsw,.dsmap,.dslab,.dsclr{background:radial-gradient(120% 60% at 50% 0%,#2a2350 0%,#141030 55%,#0b0a1c 100%);color:#e9e4ff;border-radius:18px;padding:10px 8px 12px;margin:0 -6px;box-sizing:border-box;position:relative;overflow:hidden}'+
+ '.dsw::before,.dsmap::before,.dslab::before{content:"⚙";position:absolute;left:-30px;bottom:-40px;font-size:150px;color:rgba(212,170,90,.08);line-height:1;pointer-events:none}.dsw::after,.dsmap::after{content:"⚙";position:absolute;right:-24px;top:60px;font-size:110px;color:rgba(212,170,90,.07);line-height:1;pointer-events:none}'+
+ '.dshd{text-align:center;margin:2px 0 10px;position:relative;z-index:1}.dshd b{display:block;font-size:16px;color:#fff;font-family:var(--fd)}.dshd b em{font-style:normal;color:#fbbf24}.dshd b em.lo{color:#f87171}.dshd span{font-size:12.5px;color:#c4b5fd}.dshd span em{font-style:normal;color:#67e8f9;font-weight:800}.dsfz{color:#93c5fd}'+
+ '.dsfr{position:relative;width:max-content;margin:0 auto;padding:24px;border-radius:22px;background:linear-gradient(145deg,#6b4e1e,#3b2a10 40%,#5a4119);box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 0 7px #2a1d08,0 6px 18px rgba(0,0,0,.45);z-index:1}'+
+ '.dsbd{position:relative;background:#120f2a;border-radius:10px;box-shadow:inset 0 0 0 2px #8a6a2a}'+
+ '.dspo{position:absolute;border-radius:50%;pointer-events:none;border:2px solid #c084fc;background:radial-gradient(closest-side,rgba(216,180,254,.55),rgba(168,85,247,.25) 60%,transparent);box-shadow:0 0 6px #a855f7}.dspo.v{width:10px;height:34px;margin:-17px 0 0 -5px}.dspo.h{width:34px;height:10px;margin:-5px 0 0 -17px}'+
+ '.dspo.on{animation:dspo .45s ease-out 1}@keyframes dspo{0%{transform:scale(1.9);background:radial-gradient(closest-side,#fff,#c084fc 60%,transparent)}100%{transform:scale(1)}}'+
+ '.dswh{position:absolute;border-radius:12px;background:radial-gradient(circle,#000 0 22%,#3b0764 38%,#7c3aed 55%,#1e1b4b 72%);box-shadow:inset 0 0 0 2px #a78bfa,inset 0 0 14px #c084fc;transition:left .14s,top .14s}'+
+ '.dst{position:absolute;left:0;top:0;padding:4px;box-sizing:border-box;transition:transform .14s ease-out;cursor:pointer}.dst span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:12px;font-family:var(--fd);font-weight:900;box-sizing:border-box}'+
+ '.dst.r0 span{background:linear-gradient(160deg,#fde9a8,#e0b44c 45%,#a87a22);color:#4a3206;box-shadow:inset 0 0 0 2px #fff3c4,inset 0 -4px 0 rgba(0,0,0,.25),0 2px 0 #5c420f}'+
+ '.dst.r1 span{background:linear-gradient(160deg,#eef2f7,#b9c3d1 45%,#7b8799);color:#1f2a3a;box-shadow:inset 0 0 0 2px #fff,inset 0 -4px 0 rgba(0,0,0,.25),0 2px 0 #3c4555}'+
+ '.dst.r2 span{background:linear-gradient(160deg,#e9d5ff,#a78bfa 45%,#6d28d9);color:#fff;text-shadow:0 1px 0 #3b0764;box-shadow:inset 0 0 0 2px #f3e8ff,inset 0 -4px 0 rgba(0,0,0,.25),0 2px 0 #3b0764}'+
+ '.dst.ok span{outline:2px solid #fbbf24;outline-offset:-1px}.dst.ice span{background:linear-gradient(150deg,#f0fbff,#a5e3fb 40%,#5ab8e6);color:#0c4a6e;text-shadow:0 1px 0 #fff;box-shadow:inset 0 0 0 2px #e0f7ff,inset 0 0 10px #fff,0 2px 0 #1e6a91;position:relative}'+
+ '.dst.ice span::after{content:"❄";position:absolute;right:6px;top:2px;font-size:13px;color:#fff}.dst.tmp span{background:linear-gradient(150deg,#f0fbff,#a5e3fb 40%,#5ab8e6);color:#0c4a6e}.dst.tmp::after{content:"❄"attr(data-n);position:absolute;right:7px;top:5px;font-size:11px;color:#0c4a6e;font-weight:800}'+
+ '.dst.sel span{box-shadow:inset 0 0 0 3px #fbbf24,0 0 8px #fbbf24}.dst.bump{animation:arb .25s 1}.dst.warp span{animation:dswp .3s ease-out 1}@keyframes dswp{0%{transform:scale(.2);opacity:0;filter:brightness(2) hue-rotate(60deg)}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}'+
+ '.dsfx{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-family:var(--fd);font-weight:900;font-size:24px;text-align:center;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;animation:dsfx 1.1s ease-out 1 forwards}.dsfx small{display:block;font-size:12px}.dsfx.big{font-size:30px}@keyframes dsfx{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}'+
+ '.dstip{text-align:center;font-size:12.5px;color:#c4b5fd;margin:10px auto 8px;padding:4px 12px;border-radius:99px;background:rgba(124,58,237,.18);border:1px solid rgba(167,139,250,.35);width:max-content;max-width:94%;position:relative;z-index:1}.dstip.on{color:#fde68a;border-color:#fbbf24;background:rgba(251,191,36,.12)}'+
+ '.dstools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}.dstools button{border:0;background:none;color:#e9e4ff;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--fd);padding:0}.dstools em{font-style:normal;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;background:radial-gradient(circle at 40% 35%,#4c3a7a,#1c1640);box-shadow:inset 0 0 0 3px #c9a24a,0 2px 0 #000}.dstools b{font-size:13px}.dstools small{font-size:9.5px;color:#a79fd0}'+
+ '.dstools button.on em{box-shadow:inset 0 0 0 3px #fbbf24,0 0 10px #fbbf24;background:radial-gradient(circle at 40% 35%,#7c5a1a,#2a1d08)}.dstools button:disabled{opacity:.4}'+
+ '.dsnav{display:flex;gap:6px;justify-content:center;margin-top:10px;position:relative;z-index:1}.dsnav button,.dsbtn button,.dsinfo button{border:1.5px solid #8a6a2a;background:linear-gradient(180deg,#3a2d62,#1e1840);color:#f5edff;border-radius:11px;padding:7px 11px;font-family:var(--fd);font-weight:800;font-size:13px}.dsnav button:disabled{opacity:.35}'+
+ 'button.gold{background:linear-gradient(180deg,#f2c14e,#b7791f)!important;color:#3b2304!important;border-color:#fde68a!important}'+
+ '.dsboss{display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#3b0f1c,#1f0a14);border:2px solid #b91c1c;border-radius:14px;padding:8px 10px;margin-bottom:8px;position:relative;z-index:1}.dsbi{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:radial-gradient(circle,#d4a24a,#5c3d0c);box-shadow:inset 0 0 0 2px #fde68a}'+
+ '.dsboss b{font-size:14.5px;color:#fecaca}.dssh{float:right;font-size:11.5px;color:#fde68a;font-weight:800}.dsbar{height:9px;border-radius:5px;background:#3f0d16;overflow:hidden;margin:4px 0 2px;clear:both}.dsbar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#ef4444);transition:width .3s}.dsboss small{font-size:11px;color:#fca5a5}'+
+ '.dsmh{text-align:center;margin-bottom:6px;position:relative;z-index:1}.dsmh b{display:block;font-size:18px;color:#fde68a;font-family:var(--fd)}.dsmh small{font-size:11px;color:#c4b5fd}'+
+ '.dsmb{display:flex;justify-content:space-around;background:rgba(0,0,0,.35);border:1px solid #5b4a8a;border-radius:10px;padding:5px 2px;font-size:11.5px;font-weight:800;margin-bottom:8px;position:relative;z-index:1}.dsmb span:first-child{color:#fde68a}.dsmb span:nth-child(2){color:#fbbf24}.dsmb span:nth-child(3){color:#86efac}'+
+ '.dspath{position:relative;height:372px;border-radius:14px;border:1.5px solid #8a6a2a;background:radial-gradient(60% 40% at 50% 40%,rgba(124,58,237,.25),transparent),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 26px),#17123a;z-index:1}'+
+ '.dsnd{position:absolute;left:var(--x);transform:translateX(-50%);display:flex;align-items:center;gap:6px;cursor:pointer}.dspath .dsnd:nth-child(1){top:8px}.dspath .dsnd:nth-child(2){top:58px}.dspath .dsnd:nth-child(3){top:108px}.dspath .dsnd:nth-child(4){top:158px}.dspath .dsnd:nth-child(5){top:208px}.dspath .dsnd:nth-child(6){top:258px}.dspath .dsnd:nth-child(7){top:306px}'+
+ '.dsni{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:radial-gradient(circle at 40% 35%,#5b3fa0,#1e1640);box-shadow:inset 0 0 0 3px #a78bfa}.dsnd.done .dsni{background:radial-gradient(circle,#22c55e,#14532d);box-shadow:inset 0 0 0 3px #bbf7d0;color:#fff}'+
+ '.dsnd.cur .dsni{box-shadow:inset 0 0 0 3px #fbbf24,0 0 12px #fbbf24}.dsnd.lock{opacity:.5;cursor:default}.dsnd.lock .dsni{background:#2b2b3a;box-shadow:inset 0 0 0 3px #6b7280}.dsnd.boss .dsni{width:58px;height:58px;font-size:30px;background:radial-gradient(circle,#d4a24a,#5c3d0c);box-shadow:inset 0 0 0 3px #fde68a}'+
+ '.dsnt{display:flex;flex-direction:column;max-width:150px}.dsnt b{font-size:12.5px;color:#fff;line-height:1.2}.dsnt small{font-size:10px;color:#c4b5fd}.dsnt u{text-decoration:none;color:#fbbf24;font-size:11px;letter-spacing:1px}.dsnt u s{text-decoration:none;color:#4b4370}'+
+ '.dsinfo{margin-top:8px;border:2px solid #c9a24a;border-radius:12px;background:linear-gradient(180deg,#2a2152,#18123a);padding:8px 10px;text-align:center;position:relative;z-index:1}.dsinfo b{display:block;color:#fde68a;font-size:14.5px}.dsinfo small{display:block;color:#c4b5fd;font-size:11.5px;margin:2px 0 7px}.dsinfo button{width:70%;font-size:15px;padding:8px}'+
+ '.dslab .dslc{display:flex;gap:9px;align-items:center;border:2px solid #8a6a2a;border-radius:14px;background:linear-gradient(180deg,#1f2a44,#141b30);padding:8px;margin-bottom:8px;position:relative;z-index:1}.dsli{width:58px;height:58px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 45%,#0b1020),#0b1020);box-shadow:inset 0 0 0 2px var(--c)}'+
+ '.dslt{flex:1;min-width:0;display:flex;flex-direction:column}.dslt b{font-size:15px;color:#fde68a}.dslt small{font-size:10.5px;color:#94a3b8}.dslt span{font-size:11.5px;color:#e2e8f0}.dslt em{font-style:normal;font-size:12px;color:#fbbf24;font-weight:800}.dslc button{flex:none;border:1.5px solid #fde68a;border-radius:10px;background:linear-gradient(180deg,#f2c14e,#b7791f);color:#3b2304;font-weight:900;font-family:var(--fd);font-size:13px;padding:6px 8px}.dslc button small{display:block;font-size:9px}.dslc button:disabled{opacity:.4}'+
+ '.dssyn{text-align:center;font-size:12px;color:#c4b5fd;position:relative;z-index:1}'+
+ '.dsclr{background:radial-gradient(120% 70% at 50% 0%,#5a4214 0%,#2a1d08 60%,#140d03);text-align:center;border:2px solid #c9a24a}.dsclr h1{font-family:var(--fd);font-size:38px;margin:6px 0 0;color:#fde68a;text-shadow:0 3px 0 #7c5a12,0 0 10px rgba(251,191,36,.5)}.dsclr .sub{margin:0;color:#fff;font-weight:800}'+
+ '.dsstars{display:flex;justify-content:center;gap:8px;margin:6px 0}.dsstars i{font-style:normal;font-size:46px;color:#4a3a1a;text-shadow:0 2px 0 #000}.dsstars i.on{color:#fbbf24;text-shadow:0 0 8px rgba(251,191,36,.7),0 2px 0 #7c5a12}.dsstars i:nth-child(2){font-size:54px}'+
+ '.dsrows{border:1.5px solid #8a6a2a;border-radius:12px;background:rgba(0,0,0,.35);padding:4px 10px;text-align:left}.dsrows div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(201,162,74,.25);font-size:12.5px}.dsrows div:last-child{border:0}.dsrows span{color:#e7dcc0}.dsrows b{color:#fde68a}'+
+ '.dsmini{display:grid;gap:4px;width:150px;margin:10px auto;padding:6px;border-radius:10px;background:#3b2a10;box-shadow:inset 0 0 0 2px #c9a24a}.dsmini i{font-style:normal;aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:900;color:#4a3206;background:linear-gradient(160deg,#fde9a8,#d4a24a)}.dsmini i.w{background:radial-gradient(circle,#000 20%,#7c3aed 60%,#1e1b4b)}'+
+ '.dsunl{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid #c9a24a;border-radius:12px;background:rgba(0,0,0,.35);padding:7px 10px;margin:4px 0 8px}.dsunl>span{font-size:30px}.dsunl small{display:block;color:#fbbf24;font-size:11px}.dsunl b{display:block;color:#fff;font-size:15px}.dsunl em{font-style:normal;font-size:11.5px;color:#e7dcc0}'+
+ '.dsbtn{display:flex;gap:6px;justify-content:center}.dsbtn button{flex:1}.dsst{font-size:12.5px;color:#fde68a;margin:8px 0 0}'+
+ '</style>');
+ nsOpen=function(){const p=dsP();if(p.top<=1&&!p.n)return dsStart(1);dsMap()};
+ for(const b of BG)if(b[0]==='ns'){b[1]='🌀';b[2]='디멘션 슬라이더';b[3]='포탈·웜홀로 숫자를 차례로 맞추기';b[6]=()=>'스테이지 '+dsLab(dsP().top)}
+ for(const m of MODES)if(m[0]==='ns'){m[1]='🌀';m[2]='디멘션 슬라이더';m[5]=()=>'스테이지 '+dsLab(dsP().top)}
+ for(const a of ACH)if(/^ns\d/.test(a[0])){a[1]='🌀';a[2]='차원 여행자';a[3]='디멘션 슬라이더 10스테이지';a[4]=10;a[5]=()=>dsP().n}
+ const _bs=brScoreNow;brScoreNow=function(g){if(g==='ns'&&DS)return Math.max(25,Math.min(98,45+Math.min(35,DS.st*2)+Math.round(15*(DS.lim-DS.mv)/DS.lim)));return _bs(g)};
+ const _gh=goHome;goHome=function(){DS=null;return _gh.apply(this,arguments)}})();
+
+/* 7.72 추가 (젠다 통합 기획서): 🧲 자석 타일 · 🔗 속박 타일 · 📌 타일 고정 · 보스 콤보 데미지 · 하단 내비 (월드 맵/기어 연구소/도감/상점) · 보드 스킨 */
+function dsMagnet(){if(!DS||!DS.mag||!DS.mag.size)return;const N=DS.N,b=DS.g.indexOf(0);if(b===N*N-1)return;
+  for(const t of DS.mag){const h=t-1;if(DS.g[h]!==t||!dsNb(N,h).includes(b))continue;const o=b+1,j=DS.g.indexOf(o);if(j<0||!dsNb(N,b).includes(j)||dsIced(j))continue;
+    DS.g[b]=o;DS.g[j]=0;if(DS.pin===j)DS.pin=-1;setTimeout(()=>dsFx('🧲 자석이 '+o+'번을 끌어당겼어요!<small>(이동 무료)</small>','#fca5a5'),200);try{sStep(9)}catch(_){}return}}
+const DS_NAV=[['map','🗺️','월드 맵'],['lab','⚙️','기어 연구소'],['dex','📖','도감'],['shop','🛒','상점']];
+function dsNavHtml(cur){return'<div class="dsbn">'+DS_NAV.map(n=>'<button data-nv="'+n[0]+'"'+(n[0]===cur?' class="on"':'')+'><em>'+n[1]+'</em><small>'+n[2]+'</small></button>').join('')+'</div>'}
+function dsNavBind(cur){const box=$('bgpB').querySelector('.dsbn');if(!box)return;box.onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const k=b.dataset.nv;if(k===cur&&k!=='map')return;try{sTap()}catch(_){}
+  const go=()=>{DS=null;({map:()=>dsMap(),lab:()=>dsLabOpen(()=>dsMap()),dex:dsDex,shop:dsShop})[k]()};
+  if(cur==='game'&&DS&&!DS.done&&DS.mv>0){modal('<div class="dsmd"><h2>이번 판을 그만할까요?</h2><p class="c">지금 판의 진행은 사라져요.</p><div class="row"><button class="btn pri" id="dsQy">나가기</button><button class="btn" id="dsQn">계속하기</button></div></div>');$('dsQy').onclick=()=>{closeModal();go()};$('dsQn').onclick=closeModal}else go()}}
+const DS_DEX=[['portal','🌀','외곽 포탈','Warp Portal','가장자리 타일이 반대편 웜홀로 워프해요. 연속 워프 = 콤보 점수!'],['wormhole','🕳️','웜홀','Wormhole','빈칸이에요. 옆 타일이 미끄러져 들어와요. 🌀 웜홀 교체로 자리를 바꿀 수 있어요.'],['ice','❄️','얼음 타일','Ice Tile','제자리에 얼어 있어요. 그 가로줄이나 세로줄의 다른 칸이 다 맞으면 깨져요.'],
+  ['magnet','🧲','자석 타일','Magnetic Tile','제자리에 있을 때 옆에 웜홀이 오면, 그 웜홀 자리 주인 타일을 공짜로 끌어당겨요.'],['lock','🔗','속박 타일','Locked Tile','몇 턴 동안 움직이지 않아요. 워프 콤보 x2를 하면 바로 풀려요.'],['boss','⚙️','크로노스 기어','Boss','N턴마다 타일을 얼리거나 속박해요. 줄 정렬·워프 콤보로 방어막을 깎아요.']];
+function dsDex(){const p=dsP(),sn=p.seen||{};bgsScreen('📖 차원 도감',dsHow,dsDex);
+  $('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>차원 도감 · 기믹 기록</b><small>'+DS_DEX.filter(d=>sn[d[0]]).length+' / '+DS_DEX.length+' 발견</small></div>'+DS_DEX.map(d=>{const ok=sn[d[0]];return'<div class="dslc'+(ok?'':' off')+'" style="--c:#a78bfa"><div class="dsli">'+(ok?d[1]:'❔')+'</div><div class="dslt"><b>'+(ok?d[2]:'???')+'</b><small>'+(ok?d[3]:'아직 못 만난 기믹')+'</small><span>'+(ok?d[4]:'스테이지를 진행하면 나타나요')+'</span></div></div>'}).join('')+dsNavHtml('dex')+'</div>';dsNavBind('dex')}
+const DS_SKIN=[['brass','황동 시계탑','기본 보드',0],['neon','네온 차원','보라·하늘빛 네온 타일',150],['ice','얼음 수정','투명한 수정 타일',150]];
+function dsShop(){const p=dsP();p.boost=p.boost||{};p.skins=p.skins||{brass:1};bgsScreen('🛒 차원 상점',dsHow,dsShop);
+  const items=[['mv','🧭','이동 +3 부스터','다음 판 이동 횟수 +3',40],['en','🔋','에너지 +30%','다음 판 시작 에너지 +30%',40]];
+  const draw=()=>{$('bgpB').innerHTML='<div class="dslab"><div class="dsmh"><b>차원 상점</b><small>🪙 '+p.coin+' COINS</small></div><div class="dssec">부스터 (다음 판에 자동 사용)</div>'+
+    items.map(it=>'<div class="dslc" style="--c:#22c55e"><div class="dsli">'+it[1]+'</div><div class="dslt"><b>'+it[2]+'</b><span>'+it[3]+'</span><em>보유 '+(p.boost[it[0]]||0)+'개</em></div><button data-b="'+it[0]+'"'+(p.coin<it[4]?' disabled':'')+'>🪙 '+it[4]+'</button></div>').join('')+
+    '<div class="dssec">보드 스킨</div>'+DS_SKIN.map(k=>{const own=p.skins[k[0]],on=(p.skin||'brass')===k[0];return'<div class="dslc" style="--c:#f59e0b"><div class="dsli dsskin sk-'+k[0]+'"><i>7</i></div><div class="dslt"><b>'+k[1]+'</b><span>'+k[2]+'</span><em>'+(on?'사용 중':own?'보유':'')+'</em></div><button data-k="'+k[0]+'"'+(on||(!own&&p.coin<k[3])?' disabled':'')+'>'+(on?'사용 중':own?'쓰기':'🪙 '+k[3])+'</button></div>'}).join('')+dsNavHtml('shop')+'</div>';
+    $('bgpB').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x[0]===b.dataset.b);if(p.coin<it[4])return;p.coin-=it[4];p.boost[it[0]]=(p.boost[it[0]]||0)+1;save();try{sStep(8)}catch(_){}draw()});
+    $('bgpB').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=DS_SKIN.find(x=>x[0]===b.dataset.k);if(!p.skins[k[0]]){if(p.coin<k[3])return;p.coin-=k[3];p.skins[k[0]]=1}p.skin=k[0];save();try{sStep(8)}catch(_){}draw()});dsNavBind('shop')};draw()}
+dsHow=(function(prev){return function(){prev();const q=$('ovc').querySelector('p');if(q)q.insertAdjacentHTML('beforeend','<br>📌 <b>타일 고정</b>: 기어 회전 때 그 타일만 제자리에 두고 나머지 3칸만 돌아가요. (4×4는 웜홀이나 📌이 들어간 2×2만 돌릴 수 있어요)<br>🧲 <b>자석</b>: 제자리에 있을 때 옆 웜홀의 주인 타일을 공짜로 끌어당겨요. 🔗 <b>속박</b>: 몇 턴 동안 못 움직여요 (워프 콤보 x2로 해제).')}})(dsHow);
+document.body.insertAdjacentHTML('beforeend','<style>'+
+ '.dstools{grid-template-columns:repeat(4,1fr)!important;gap:4px!important}.dstools em{width:48px!important;height:48px!important;font-size:22px!important}.dstools b{font-size:12px!important}'+
+ '.dsbn{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding-top:8px;border-top:1.5px solid rgba(201,162,74,.45);position:relative;z-index:1}.dsbn button{border:0;background:none;color:#a79fd0;display:flex;flex-direction:column;align-items:center;font-family:var(--fd);padding:2px 0}.dsbn em{font-style:normal;font-size:21px}.dsbn small{font-size:11px}.dsbn button.on{color:#fde68a}.dsbn button.on em{filter:drop-shadow(0 0 4px #fbbf24)}'+
+ '.dst.lk span{filter:saturate(.5) brightness(.85);box-shadow:inset 0 0 0 3px #94a3b8,inset 0 -4px 0 rgba(0,0,0,.25)}.dst.lk::after{content:"🔗"attr(data-n);position:absolute;right:6px;top:4px;font-size:11px;color:#fff;font-weight:800;text-shadow:0 1px 0 #000}'+
+ '.dst.mag::before{content:"🧲";position:absolute;left:7px;top:5px;font-size:13px;z-index:1}.dst.mag span{box-shadow:inset 0 0 0 3px #f87171,inset 0 -4px 0 rgba(0,0,0,.25)}.dst.pin::before{content:"📌";position:absolute;left:6px;top:3px;font-size:14px;z-index:1}'+
+ '.dswh.sel{box-shadow:inset 0 0 0 3px #fbbf24,0 0 8px #fbbf24}.dslc.off{opacity:.55}.dssec{text-align:center;font-weight:900;color:#fde68a;font-size:13px;margin:6px 0;position:relative;z-index:1}'+
+ '.sk-neon .dst.r0 span,.dsskin.sk-neon i{background:linear-gradient(160deg,#1e1b4b,#312e81);color:#67e8f9;box-shadow:inset 0 0 0 2px #22d3ee,0 0 6px #22d3ee}.sk-neon .dst.r1 span{background:linear-gradient(160deg,#1e1b4b,#3b0764);color:#f0abfc;box-shadow:inset 0 0 0 2px #e879f9,0 0 6px #e879f9}.sk-neon .dst.r2 span{background:linear-gradient(160deg,#172554,#1e3a8a);color:#93c5fd;box-shadow:inset 0 0 0 2px #60a5fa,0 0 6px #60a5fa}'+
+ '.sk-ice .dst.r0 span,.sk-ice .dst.r1 span,.sk-ice .dst.r2 span,.dsskin.sk-ice i{background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(165,227,251,.75) 45%,rgba(90,184,230,.8));color:#0c4a6e;text-shadow:0 1px 0 #fff;box-shadow:inset 0 0 0 2px #fff,inset 0 -4px 0 rgba(12,74,110,.25)}'+
+ '.dsskin i{font-style:normal;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:900;font-size:20px}.dsskin.sk-brass i{background:linear-gradient(160deg,#fde9a8,#e0b44c 45%,#a87a22);color:#4a3206}'+
+ '</style>');
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
