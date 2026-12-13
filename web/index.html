@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.56"</script>
+<script>window.APP_VERSION="7.57"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5492,6 +5492,16 @@ rgDraw=(function(prev){return function(full){prev(full);const S=$('rgS');if(!S)r
 rgTap=(function(prev){return function(i){const L=$('rgP');if(L&&RG&&!RG.fx[i])L.style.opacity=0;return prev(i)}})(rgTap);
 rgOut=(function(prev){return function(){const L=$('rgP');if(L)L.style.opacity=0;return prev()}})(rgOut);
 document.body.insertAdjacentHTML('beforeend','<style>#rgP{transition:opacity .12s;pointer-events:none}</style>');
+
+/* 7.57 (젠다 "얹힌 것처럼 보여"): 끼워진 두 고리의 교차점 2곳 = 한 곳은 A가 앞, 다른 곳은 B가 앞. 앞 고리 양옆에 어두운 틈을 넣어서
+   뒤 고리가 그 밑으로 지나가는 게 보이게 (체인처럼). 회전 끝난 뒤 한 번만 그림 */
+rgPatches=function(){const L=$('rgP');if(!L||!RG)return;const U=150,R=RG_R,C=i=>{const x=RG.R[i];return[40+x.c*U+U/2,40+x.r*U+U/2]},has=(k,w)=>{const l=((w-RG.ang[k])%360+360)%360;return l>=56&&l<=304};
+  const one=(k,w)=>{const[cx,cy]=C(k);return'<g transform="translate('+cx+' '+cy+')"><path d="'+rgPath(R,w-9,w+9)+'" fill="none" stroke="rgba(8,6,30,.42)" stroke-width="37"/><path d="'+rgPath(R,w-7,w+7)+'" fill="none" stroke="rgba(8,6,30,.35)" stroke-width="32"/>'+rgTube(w-13,w+13,RG.col[k],0)+'</g>'};
+  let h='';for(let i=0;i<RG.R.length;i++){if(!RG.on[i])continue;for(const[j,d]of rgNb(RG,i)){if(j<i)continue;const[ax,ay]=C(i),[bx,by]=C(j);
+      [[i,d*90+RG_A,j],[j,null,i]].forEach(([k,w,o],t)=>{let wk=w;if(t===1){const w2=(d*90-RG_A)*Math.PI/180,px=ax+R*Math.sin(w2),py=ay-R*Math.cos(w2);wk=Math.atan2(px-bx,-(py-by))*180/Math.PI}
+        const[kx,ky]=C(k),wo=(()=>{const px=kx+R*Math.sin(wk*Math.PI/180),py=ky-R*Math.cos(wk*Math.PI/180),[ox,oy]=C(o);return Math.atan2(px-ox,-(py-oy))*180/Math.PI})();
+        if(has(k,wk)&&has(o,wo))h+=one(k,wk)})}}
+  L.innerHTML=h;L.style.opacity=1};
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
