@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.75"</script>
+<script>window.APP_VERSION="7.76"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -6884,6 +6884,11 @@ dsMap=(function(prev){return function(sel){prev(sel);const n=$('bgpB')&&$('bgpB'
   for(let i=ACH.length-1;i>=0;i--){const m=/^([a-z]+)\d+$/.exec(ACH[i][0]);if(m&&BG_OFF.includes(m[1]))ACH.splice(i,1)}
   if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
   if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}})();
+
+/* 7.76 (젠다 12-13 "되돌리기를 지우기로 바꿔줘"): 별셈 판 아래 버튼 이름만 ✕ 지우기 (하는 일은 7.8부터 같아요: 아직 안 놓은 길을 한 번에 지움) */
+(function(){const b=$('flBk');if(b)b.textContent='✕ 지우기';
+  const n0=note;note=function(t){if(typeof t==='string')t=t.replace('놓은 길은 못 지워요 · 되돌리기를 써요','놓은 길은 못 지워요').replace('더 이어 가거나 ↶ 되돌리기','더 이어 가거나 ✕ 지우기');return n0.apply(this,[t].concat([].slice.call(arguments,1)))};
+  const m0=flMsg;flMsg=function(t){if(typeof t==='string')t=t.replace('더 이어 가거나 ↶ 되돌리기','더 이어 가거나 ✕ 지우기');return m0.apply(this,arguments.length>1?[t].concat([].slice.call(arguments,1)):[t])};})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
