@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.60"</script>
+<script>window.APP_VERSION="7.61"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5609,6 +5609,9 @@ function jmHow(){const T=JM?JM.c.T:10;modal('<h2>💫 별 합체</h2><p style="f
 
 
 
+
+
+
 /* ===== 7.60 (젠다 12-13 "고리 말고 다른 소재로, 나만의 방식"): ✨ 별자리 실 풀기 — 별마다 빛나는 실이 한 가닥씩 뻗어 있어요.
    별을 누르면 실이 시계 방향으로 45° 돌아요. 다른 실과 하나도 안 겹치고 다른 별도 안 지나는 실은 하늘로 슝 날아가요.
    ★ 큰 별은 직접 못 돌려요(다른 실이 비켜 줘야 해요). 모든 실을 풀면 별들이 이어져 별자리가 완성되고 이름이 모여요.
@@ -5618,12 +5621,18 @@ let SX=null;
 function sxP(){P.sx=P.sx||{lv:1,n:0,cs:{}};P.sx.cs=P.sx.cs||{};return P.sx}
 const SX_NM=['작은 국자','별콩이','고래','토끼','기린','종이배','열쇠','왕관','돛단배','부엉이','연필','풍선','달팽이','여우','거북이','나침반','시계','피아노','로켓','등대','고양이','우주선','해바라기','돌고래'];
 const SX_D=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
-function sxCfg(lv){const n=lv<=2?3:lv<=5?4:lv<=9?5:lv<=14?6:lv<=22?7:lv<=32?8:9;return{n,G:n<=4?4:n<=6?5:6,L:1.55,fx:lv<7?0:Math.min(2,1+Math.floor((lv-7)/10))}}
+function sxCfg(lv){const n=lv<=2?3:lv<=5?4:lv<=9?5:lv<=14?6:lv<=22?7:lv<=32?8:9;return{n,G:n<=4?3:n<=6?4:5,L:1.55,fx:lv<7?0:Math.min(2,1+Math.floor((lv-7)/10))}}
 function sxSeg(S,i){const p=S.st[i],d=SX_D[S.o[i]],k=(d[0]&&d[1])?S.L/1.2:S.L;return[p.x,p.y,p.x+d[0]*k,p.y+d[1]*k]}
 function sxX(a,b){const[x1,y1,x2,y2]=a,[x3,y3,x4,y4]=b,cr=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),d1=cr(x3,y3,x4,y4,x1,y1),d2=cr(x3,y3,x4,y4,x2,y2),d3=cr(x1,y1,x2,y2,x3,y3),d4=cr(x1,y1,x2,y2,x4,y4);return(d1*d2<0)&&(d3*d4<0)}
 function sxPD(px,py,s){const[x1,y1,x2,y2]=s,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));return Math.hypot(x1+t*dx-px,y1+t*dy-py)}
-function sxBlock(S,i){const a=sxSeg(S,i),o=[];for(let j=0;j<S.st.length;j++){if(j===i||!S.on[j])continue;const b=sxSeg(S,j);if(sxX(a,b)||sxPD(S.st[j].x,S.st[j].y,a)<.21||sxPD(S.st[i].x,S.st[i].y,b)<.21)o.push(j)}
-  const[,,ex,ey]=a;if(ex<-.45||ey<-.45||ex>S.G-.55||ey>S.G-.55){}return o}
+/* 7.61: 내 실 길 위에 있는 것(다른 실이 가로지름, 다른 별, 실 끝이 닿음)만 나를 막아요 */
+function sxHits(S,i){const a=sxSeg(S,i),[x1,y1,x2,y2]=a,dx=x2-x1,dy=y2-y1,on=(px,py)=>{const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));return[x1+t*dx,y1+t*dy]},o=[];
+  for(let j=0;j<S.st.length;j++){if(j===i||!S.on[j])continue;const b=sxSeg(S,j),[x3,y3,x4,y4]=b;
+    if(sxX(a,b)){const den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4),t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den;o.push({j,x:x1+t*dx,y:y1+t*dy});continue}
+    if(sxPD(x3,y3,a)<.21){o.push({j,x:x3,y:y3,s:1});continue}
+    if(sxPD(x4,y4,a)<.1){const p=on(x4,y4);o.push({j,x:p[0],y:p[1]});continue}
+    if(sxPD(x2,y2,b)<.1)o.push({j,x:x2,y:y2})}return o}
+function sxBlock(S,i){return sxHits(S,i).map(h=>h.j)}
 function sxFree(S,i){return S.on[i]&&!sxBlock(S,i).length}
 function sxSettle(S){let ch=true;const out=[];while(ch){ch=false;for(let i=0;i<S.st.length;i++)if(sxFree(S,i)){S.on[i]=0;out.push(i);ch=true;break}}return out}
 function sxPar(S0,cap){cap=cap||6000;const key=S=>S.on.map((v,i)=>v?S.o[i]:9).join(''),seen=new Set([key(S0)]);let fr=[S0],d=0;
@@ -5637,29 +5646,31 @@ function sxMake(lv,dl){const c=sxCfg(lv);dl=dl||Date.now()+1500;for(let t=0;t<30
 function sxStart(){const p=sxP();p.lv=p.lv||1;let S=null;const K=p.lv<=3?1:p.lv<=8?4:7;const t0=Date.now();for(let t=0;t<K*2&&t<14;t++){if(S&&Date.now()-t0>450)break;const T=sxMake(p.lv,t0+(S?700:1800));if(T&&(!S||T.par>S.par))S=T;if(S&&t>=K-1)break}if(!S)S=sxMake(Math.max(1,p.lv-8))||sxMake(1);
   SX=Object.assign(S,{lv:p.lv,taps:0,h:[],hint:3,busy:0,done:0,ang:S.o.map(o=>o*45),nm:SX_NM[Math.floor(Math.random()*SX_NM.length)]});
   bgsScreen('✨ 별자리 실 풀기 · '+SX.lv+'단계',sxHow,()=>sxStart());
-  $('bgpB').innerHTML='<div class="rghd"><span><b id="sxT">0</b><small>누른 횟수</small></span><span class="rgm">남은 실 <b id="sxL"></b>가닥</span><span><b>'+SX.par+'</b><small>최소</small></span></div><div class="sxw" id="sxW" style="background:'+SKY_BG+'"><svg id="sxS"></svg></div><p class="c mut" id="sxTip" style="margin:6px 0 0;font-size:13px;min-height:18px">별을 눌러 실을 돌려요 · 안 겹친 실은 날아가요</p><div class="hfbt"><button class="btn" id="sxU">↶ 되돌리기</button><button class="btn" id="sxH">💡 힌트 3</button></div>';
-  $('sxU').onclick=sxUndo;$('sxH').onclick=sxHint;$('sxS').onpointerdown=sxDown;sxDraw(1);if(!P.sxHow){P.sxHow=1;save();sxHow()}}
-const SX_U=100,sxXY=(S,i)=>[130+S.st[i].x*SX_U,130+S.st[i].y*SX_U];
-function sxDraw(full){const S=$('sxS');if(!S||!SX)return;const W=(SX.G-1)*SX_U+260;S.setAttribute('viewBox','0 0 '+W+' '+W);
+  $('bgpB').innerHTML='<div class="rghd"><span><b id="sxT">0</b><small>누른 횟수</small></span><span class="rgm">남은 실 <b id="sxL"></b>가닥</span><span><b>'+SX.par+'</b><small>최소</small></span></div><div class="sxw" id="sxW" style="background:'+SKY_BG+'"><svg id="sxS"></svg></div><p class="c mut" id="sxTip" style="margin:6px 0 0;font-size:13px;min-height:18px">별을 눌러 실을 돌려요 · 화살표 길이 비면 슝!</p><div class="hfbt"><button class="btn" id="sxU">↶ 되돌리기</button><button class="btn" id="sxH">💡 힌트 3</button></div>';
+  $('sxU').onclick=sxUndo;$('sxH').onclick=sxHint;$('sxS').onpointerdown=sxDown;sxDraw(1);if(!P.sxHow2){P.sxHow2=1;save();sxHow()}}
+const SX_U=100,sxXY=(S,i)=>[S.ox+S.st[i].x*SX_U,S.oy+S.st[i].y*SX_U];
+function sxBox(S){const xs=S.st.map(q=>q.x),ys=S.st.map(q=>q.y),pad=S.L*SX_U+24,w=(Math.max(...xs)-Math.min(...xs))*SX_U,h=(Math.max(...ys)-Math.min(...ys))*SX_U,W=Math.max(w,h)+2*pad;S.W=W;S.ox=(W-w)/2-Math.min(...xs)*SX_U;S.oy=(W-h)/2-Math.min(...ys)*SX_U}
+function sxDraw(full){const S=$('sxS');if(!S||!SX)return;if(SX.W==null)sxBox(SX);const W=SX.W;S.setAttribute('viewBox','0 0 '+W+' '+W);
   if(full){let h='<g id="sxC"></g>';SX.st.forEach((q,i)=>{if(!SX.on[i])return;const[cx,cy]=sxXY(SX,i),d=SX_D[0],k=SX.L*SX_U;
-      h+='<g class="sxs" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="sxo"><g class="sxr" style="transform:rotate('+SX.ang[i]+'deg)"><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="rgba(255,224,102,.28)" stroke-width="16" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="#fffbe6" stroke-width="2" stroke-linecap="round"/><circle cy="-'+k+'" r="6" fill="#fff3bf" stroke="#ffd43b" stroke-width="2"/></g>'+
+      h+='<g class="sxs" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="sxo"><g class="sxr" style="transform:rotate('+SX.ang[i]+'deg)"><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="rgba(255,224,102,.28)" stroke-width="16" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-'+k+'" stroke="#fffbe6" stroke-width="2" stroke-linecap="round"/><line class="sxbad" x1="0" y1="0" x2="0" y2="-'+k+'" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"/><path d="M-11 -'+(k-13)+' L0 -'+(k+2)+' L11 -'+(k-13)+'" fill="none" stroke="#fff3bf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'+
         '<path d="'+stD(0,1.5,SX.fx[i]?24:17,.45)+'" fill="'+(SX.fx[i]?'#ffa94d':'#ffe066')+'" stroke="'+(SX.fx[i]?'#d9480f':'#e8a400')+'" stroke-width="2.5" stroke-linejoin="round"/>'+(SX.fx[i]?'<circle r="4" fill="#fff"/>':'<circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".7"/>')+'</g></g>'});
     S.innerHTML=h+'<g id="sxK" style="pointer-events:none"></g>'}
   else SX.st.forEach((q,i)=>{const g=S.querySelector('.sxs[data-i="'+i+'"] .sxr');if(g)g.style.transform='rotate('+SX.ang[i]+'deg)'});
-  $('sxT').textContent=SX.taps;$('sxL').textContent=SX.on.filter(v=>v).length;const hb=$('sxH');hb.textContent='💡 힌트 '+SX.hint;hb.disabled=!SX.hint||SX.done;$('sxU').disabled=!SX.h.length||SX.done;if(!SX.busy)sxCross()}
+  $('sxT').textContent=SX.taps;$('sxL').textContent=SX.on.filter(v=>v).length;const hb=$('sxH');hb.textContent='💡 힌트 '+SX.hint;hb.disabled=!SX.hint||SX.done;$('sxU').disabled=!SX.h.length||SX.done;if(!SX.busy&&SX.last==null)sxCross()}
 /* 겹친 곳에 작은 빨간 표시 (멈춘 그림) */
-function sxCross(){const K=$('sxK');if(!K||!SX)return;let h='';for(let i=0;i<SX.st.length;i++){if(!SX.on[i])continue;for(let j=i+1;j<SX.st.length;j++){if(!SX.on[j])continue;const a=sxSeg(SX,i),b=sxSeg(SX,j);if(!sxX(a,b))continue;
-    const[x1,y1,x2,y2]=a,[x3,y3,x4,y4]=b,den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4),t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den,px=130+(x1+t*(x2-x1))*SX_U,py=130+(y1+t*(y2-y1))*SX_U;h+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="7" fill="#ff6b6b" stroke="#fff" stroke-width="2"/>'}}
-  /* 실이 다른 별에 닿은 곳도 빨간 점 */
-  for(let i=0;i<SX.st.length;i++){if(!SX.on[i])continue;const a=sxSeg(SX,i),[x1,y1,x2,y2]=a,dx=x2-x1,dy=y2-y1;for(let j=0;j<SX.st.length;j++){if(j===i||!SX.on[j])continue;const q=SX.st[j];if(sxPD(q.x,q.y,a)>=.21)continue;const t=Math.max(0,Math.min(1,((q.x-x1)*dx+(q.y-y1)*dy)/(dx*dx+dy*dy)));
-    h+='<circle cx="'+(130+(x1+t*dx)*SX_U).toFixed(1)+'" cy="'+(130+(y1+t*dy)*SX_U).toFixed(1)+'" r="7" fill="#ff6b6b" stroke="#fff" stroke-width="2"/>'}}K.innerHTML=h}
+function sxCross(pu){const K=$('sxK');if(!K||!SX)return;let h='';const seen={};for(let i=0;i<SX.st.length;i++){if(!SX.on[i])continue;sxHits(SX,i).forEach(p=>{const X=SX.ox+p.x*SX_U,Y=SX.oy+p.y*SX_U,k=(p.s?'s'+p.j:Math.round(X/8)+','+Math.round(Y/8));if(seen[k]){if(pu===i)seen[k].pu=1;return}seen[k]={X,Y,s:p.s,pu:pu===i}})}
+  Object.values(seen).forEach(m=>{h+='<g class="sxk'+(m.pu?' pu':'')+'" transform="translate('+m.X.toFixed(1)+' '+m.Y.toFixed(1)+')"><g>'+(m.s?'<circle r="27" fill="none" stroke="#ff6b6b" stroke-width="4" stroke-dasharray="7 5"/></g></g>':'<circle r="12" fill="#f03e3e" stroke="#fff" stroke-width="2.5"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>')});K.innerHTML=h}
 function sxDown(e){if(!SX||SX.busy||SX.done)return;const S=$('sxS'),b=S.getBoundingClientRect(),vb=S.viewBox.baseVal,x=(e.clientX-b.left)*vb.width/b.width,y=(e.clientY-b.top)*vb.height/b.height;
   let best=-1,bd=1e9;SX.st.forEach((q,i)=>{if(!SX.on[i])return;const[cx,cy]=sxXY(SX,i),d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=i}});if(best<0||bd>SX_U*.55)return;e.preventDefault();sxTap(best)}
 function sxTap(i){if(SX.fx[i]){buzz(25);const g=$('sxS').querySelector('.sxs[data-i="'+i+'"] .sxo');if(g){g.classList.remove('no');void g.getBBox();g.classList.add('no')}$('sxTip').textContent='🟠 큰 별은 직접 못 돌려요. 다른 실을 먼저 풀어 주세요';return}
-  SX.h.push({o:SX.o.slice(),on:SX.on.slice(),ang:SX.ang.slice(),taps:SX.taps});SX.taps++;SX.o[i]=(SX.o[i]+1)%8;SX.ang[i]+=45;try{sStep(3)}catch(_){}buzz(8);SX.busy=1;$('sxK').innerHTML='';sxDraw(0);setTimeout(sxOut,220)}
+  SX.h.push({o:SX.o.slice(),on:SX.on.slice(),ang:SX.ang.slice(),taps:SX.taps});SX.taps++;SX.last=i;SX.flew=0;SX.o[i]=(SX.o[i]+1)%8;SX.ang[i]+=45;try{sStep(3)}catch(_){}buzz(8);SX.busy=1;$('sxK').innerHTML='';sxDraw(0);setTimeout(sxOut,220)}
 function sxOut(){if(!SX)return;let i=-1;for(let k=0;k<SX.st.length;k++)if(sxFree(SX,k)){i=k;break}
-  if(i<0){SX.busy=0;sxDraw(0);if(!SX.on.some(v=>v))sxWin();return}
-  SX.on[i]=0;const g=$('sxS').querySelector('.sxs[data-i="'+i+'"]'),d=SX_D[SX.o[i]];if(g){const o=g.querySelector('.sxr');o.style.setProperty('--fx',(d[0]*260)+'px');o.style.setProperty('--fy',(d[1]*260)+'px');o.classList.add('fly');g.classList.add('lit')}
+  if(i<0){SX.busy=0;sxDraw(0);if(!SX.on.some(v=>v)){sxWin();return}const L=SX.last,tip=$('sxTip');
+    if(SX.flew)tip.textContent='슝! '+SX.flew+'가닥 풀렸어요 ✨';
+    else if(L!=null&&SX.on[L]){sxCross(L);const g=$('sxS').querySelector('.sxs[data-i="'+L+'"]');if(g){g.classList.remove('bad');void g.getBBox();g.classList.add('bad')}tip.innerHTML='화살표 길에 <b style="color:#e03131">✕</b>나 빨간 동그라미 별이 있어서 아직 걸려 있어요';}
+    SX.last=null;return}
+  SX.flew=(SX.flew||0)+1;
+  SX.on[i]=0;const g=$('sxS').querySelector('.sxs[data-i="'+i+'"]'),d=SX_D[SX.o[i]];if(g){const o=g.querySelector('.sxr');o.style.setProperty('--fx',(d[0]*SX.W*.8)+'px');o.style.setProperty('--fy',(d[1]*SX.W*.8)+'px');o.classList.add('fly');g.classList.add('lit')}
   try{sStep(6+SX.on.filter(v=>!v).length%7)}catch(_){}buzz(12);$('sxL').textContent=SX.on.filter(v=>v).length;setTimeout(sxOut,300)}
 function sxWin(){if(!SX||SX.done)return;SX.done=1;const p=sxP(),lv=SX.lv,best=SX.taps<=SX.par;p.lv++;p.n++;p.cs[SX.nm]=(p.cs[SX.nm]||0)+1;try{sBig()}catch(_){}
   /* 별자리 잇기: 가까운 별끼리 (최소 신장 트리) */
@@ -5672,11 +5683,11 @@ function sxHint(){if(!SX||SX.busy||SX.done||!SX.hint)return;const key=S=>S.on.ma
   out:while(fr.length&&seen.size<20000){const nx=[];for(const[S,f]of fr)for(let i=0;i<S.st.length;i++){if(!S.on[i]||S.fx[i])continue;const T=Object.assign({},S,{on:S.on.slice(),o:S.o.slice()});T.o[i]=(T.o[i]+1)%8;sxSettle(T);const ff=f<0?i:f;
     if(!T.on.some(v=>v)){pick=ff;break out}const k=key(T);if(!seen.has(k)){seen.add(k);nx.push([T,ff])}}fr=nx}
   if(pick<0)return;SX.hint--;const g=$('sxS').querySelector('.sxs[data-i="'+pick+'"] .sxo');if(g){g.classList.remove('hn');void g.getBBox();g.classList.add('hn')}try{sTap()}catch(_){}sxDraw(0)}
-function sxHow(){modal('<h2>✨ 별자리 실 풀기</h2><p style="font-size:15.5px;line-height:1.6">별마다 <b>빛나는 실</b>이 한 가닥씩 뻗어 있어요. 실이 서로 엉켜 있죠!<br>별을 <b>누르면 실이 한 칸(45°) 돌아요</b>.<br>다른 실과 <b>하나도 안 겹치는</b> 실은 하늘로 <b>슝</b> 날아가요. (겹친 곳은 <b style="color:#e03131">빨간 점</b>)<br>🟠 큰 별은 직접 못 돌려요. 다른 실을 먼저 풀어 주세요.<br><br>실을 모두 풀면 <b>별자리가 완성</b>되고 이름이 모여요. 최소 횟수로 풀면 ★ 보너스! 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+function sxHow(){modal('<h2>✨ 별자리 실 풀기</h2><p style="font-size:15.5px;line-height:1.6">별마다 <b>빛나는 실</b>이 한 가닥씩 뻗어 있어요. 실이 서로 엉켜 있죠!<br>별을 <b>누르면 실이 한 칸(45°) 돌아요</b>.<br>실은 <b>화살표 쪽</b>으로 날아가요. 그 길에 <b>다른 실이나 별이 없으면</b> 하늘로 <b>슝</b>!<br>길을 막은 실은 <b style="color:#e03131">빨간 ✕</b>, 막은 별은 <b style="color:#e03131">빨간 동그라미</b>로 보여요.<br>🟠 큰 별은 직접 못 돌려요. 다른 실을 먼저 풀어 주세요.<br><br>실을 모두 풀면 <b>별자리가 완성</b>되고 이름이 모여요. 최소 횟수로 풀면 ★ 보너스! 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){document.body.insertAdjacentHTML('beforeend','<style>.sxw{width:min(100%,420px);aspect-ratio:1;margin:0 auto;border-radius:22px 22px 22px 8px;border:2px solid rgba(255,212,59,.55);box-sizing:border-box;overflow:hidden;touch-action:none}.sxw svg{width:100%;height:100%;display:block}'+
   '.sxr{transition:transform .2s ease-out}.sxr.fly{animation:sxfly .4s ease-in 1 forwards}@keyframes sxfly{to{translate:var(--fx) var(--fy);opacity:0}}.sxs.lit .sxo>path{fill:#fff9db;stroke:#ffd43b}'+
   '.sxl{stroke:#fff3bf;stroke-width:3;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:sxl .8s ease-out 1 forwards;opacity:.85}@keyframes sxl{to{stroke-dashoffset:0}}'+
-  '.sxo.no{animation:rgno .3s ease-out 1}.sxo.hn{animation:rghn 1.4s ease-out 1}</style>');
+  '.sxbad{opacity:0}.sxs.bad .sxbad{animation:sxbad .7s ease-out 1}@keyframes sxbad{30%{opacity:.95}}.sxk.pu>g{animation:sxpu .5s ease-out 1}@keyframes sxpu{40%{transform:scale(1.7)}}.sxo.no{animation:rgno .3s ease-out 1}.sxo.hn{animation:rghn 1.4s ease-out 1}</style>');
   /* 🪐 별 고리 풀기는 숨김 (코드는 남김) */
   if(!BG_OFF.includes('rg'))BG_OFF.push('rg');for(let i=BG.length-1;i>=0;i--)if(BG[i][0]==='rg')BG.splice(i,1);for(let i=MODES.length-1;i>=0;i--)if(MODES[i][0]==='rg')MODES.splice(i,1);
   BR_A.forEach(a=>{a[3]=a[3].filter(g=>g!=='rg')});for(let i=ACH.length-1;i>=0;i--)if(/^rg\d$/.test(ACH[i][0]))ACH.splice(i,1);if(P.lm&&P.lm.m==='rg')lmSet('sx');
