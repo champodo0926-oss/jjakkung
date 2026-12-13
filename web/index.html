@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.58"</script>
+<script>window.APP_VERSION="7.59"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5509,6 +5509,101 @@ function rgLink(S,i,j,d){return!(S.o[i]===d||S.o[j]===(d+2)%4)}
 rgFree=function(S,i){if(!S.on[i])return false;return rgNb(S,i).every(([j,d])=>!rgLink(S,i,j,d))};
 rgHow=function(){modal('<h2>🪐 별 고리 풀기</h2><p style="font-size:15.5px;line-height:1.6">고리들이 사슬처럼 서로 걸려 있어요. 고리를 <b>누르면 시계 방향으로 한 칸(90°)</b> 돌고, 걸린 <b>옆 고리는 반대로</b> 한 칸 돌아요.<br><br>두 고리 중 <b>어느 쪽이든 뚫린 틈</b>이 상대 고리 쪽을 향하면, 그 둘은 <b>풀려요</b>. 걸린 고리가 <b>하나도 없는</b> 고리는 쏙 빠져나가요. 모두 빼면 다음 단계!<br>⭐ 고리는 직접 못 돌려요. 옆 고리를 돌려서 맞춰요.<br><b>최소</b> 횟수로 풀면 ★ 보너스. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
 if(!P.rgHow3){P.rgHow3=1;P.rgHow=0}
+
+/* ===== 7.59 (젠다 12-13 "획기적으로·창의적으로", 1번 별 합체): 💫 별 합체 — 숫자를 이웃 숫자 쪽으로 밀면 둘이 더해져 하나가 돼요(3+4→7).
+   딱 목표 수가 되면 ★로 터지고, 넘치면 못 붙여요. 빈칸으로도 한 칸 옮길 수 있어요. 한 번 움직일 때마다 새 숫자 하나가 빈칸에 들어와요
+   (다음 숫자는 미리 보여 줌). 조각 4개 이상 모아 만든 ★는 '초신성'이라 옆 숫자까지 터뜨려요. ★를 연달아 만들면 콤보 ×2 ×3.
+   목표 ★ 개수를 이동 횟수 안에 만들면 다음 단계. 판이 꽉 막히거나 이동을 다 쓰면 실패. 이동 수는 판 시작 때 몰래 몇 번 풀어 보고 빠듯하게.
+   발열: 타이머 없음, 움직일 때만 그림, 효과 0.15~0.4초 한 번 ===== */
+let JM=null;
+function jmP(){P.jm=P.jm||{lv:1,n:0,best:0};return P.jm}
+function jmCfg(lv){if(lv<=3)return{N:5,a:1,b:4,T:10,K:3};if(lv<=8)return{N:5,a:1,b:5,T:lv%2?10:12,K:4};if(lv<=15)return{N:5,a:1,b:6,T:[12,15,13][lv%3],K:5};
+  if(lv<=25)return{N:6,a:1,b:7,T:[15,18,20,16][lv%4],K:6};return{N:6,a:2,b:9,T:[18,20,21,24,19][lv%5],K:7}}
+const jmRv=c=>c.a+Math.floor(Math.random()*(c.b-c.a+1));
+function jmNb(N,i){const r=Math.floor(i/N),c=i%N,o=[];if(r>0)o.push(i-N);if(r<N-1)o.push(i+N);if(c>0)o.push(i-1);if(c<N-1)o.push(i+1);return o}
+function jmSpawn(S){const e=[];S.v.forEach((x,i)=>{if(!x)e.push(i)});if(!e.length)return-1;const i=e[Math.floor(Math.random()*e.length)];S.v[i]=S.nx;S.p[i]=1;S.nx=jmRv(S.c);return i}
+function jmCanMove(S){const N=S.c.N;for(let i=0;i<N*N;i++){if(!S.v[i])continue;for(const j of jmNb(N,i)){if(!S.v[j]||S.v[i]+S.v[j]<=S.c.T)return true}}return false}
+/* 한 번 움직이기: i의 숫자를 j로. 반환 {ok, star, blast[]} */
+function jmDo(S,i,j){const T=S.c.T,N=S.c.N;if(!S.v[i]||jmNb(N,i).indexOf(j)<0)return{ok:0};
+  if(!S.v[j]){S.v[j]=S.v[i];S.p[j]=S.p[i];S.v[i]=0;S.p[i]=0;return{ok:1}}
+  const s=S.v[i]+S.v[j];if(s>T)return{ok:0,over:s};const parts=S.p[i]+S.p[j];S.v[i]=0;S.p[i]=0;
+  if(s<T){S.v[j]=s;S.p[j]=parts;return{ok:1,merge:1}}
+  S.v[j]=0;S.p[j]=0;const bl=[];if(parts>=4)jmNb(N,j).forEach(k=>{if(S.v[k]){bl.push(k);S.v[k]=0;S.p[k]=0}});return{ok:1,star:1,parts,blast:bl}}
+function jmNew(lv){const c=jmCfg(lv),N=c.N;for(let t=0;t<50;t++){const S={c,v:Array(N*N).fill(0),p:Array(N*N).fill(0),nx:jmRv(c),stars:0};
+    const n=Math.round(N*N*.48);for(let k=0;k<n;k++)jmSpawn(S);
+    /* 처음부터 바로 ★가 되는 짝은 줄이기 */
+    let ok=jmCanMove(S);if(ok)return S}return null}
+/* 몰래 풀어 보기: 딱 맞는 합이 있으면 그걸, 아니면 아무 합치기(가끔 빈칸 이동) */
+function jmSim(S0){const S={c:S0.c,v:S0.v.slice(),p:S0.p.slice(),nx:S0.nx,stars:0},N=S.c.N,T=S.c.T;let mv=0;
+  while(S.stars<S.c.K&&mv<250){const st=[],mg=[],sl=[];for(let i=0;i<N*N;i++){if(!S.v[i])continue;for(const j of jmNb(N,i)){if(!S.v[j])sl.push([i,j]);else{const s=S.v[i]+S.v[j];if(s===T)st.push([i,j]);else if(s<T)mg.push([i,j])}}}
+    const vs=new Set(S.v.filter(x=>x)),gd=mg.filter(([a,b])=>vs.has(T-S.v[a]-S.v[b]));let m;if(st.length)m=st[Math.floor(Math.random()*st.length)];else if(gd.length&&Math.random()<.8)m=gd[Math.floor(Math.random()*gd.length)];else if(mg.length&&(Math.random()<.6||!sl.length))m=mg[Math.floor(Math.random()*mg.length)];else if(sl.length)m=sl[Math.floor(Math.random()*sl.length)];else if(st.length)m=st[0];else return 250;
+    const r=jmDo(S,m[0],m[1]);mv++;if(r.star)S.stars++;jmSpawn(S);if(!jmCanMove(S))return 250}return mv}
+function jmStart(){const p=jmP();p.lv=p.lv||1;let S=null;for(let t=0;t<5&&!S;t++)S=jmNew(p.lv);
+  const u=[];for(let k=0;k<5;k++)u.push(jmSim(S));u.sort((a,b)=>a-b);const med=Math.min(u[2],120),lv=p.lv,sl=lv<=3?1.5:lv<=8?1.35:lv<=20?1.25:1.2;
+  JM=Object.assign(S,{lv,mv:Math.max(lv<=3?12:8,Math.ceil(med*sl)+2),sc:0,cb:0,hint:3,busy:0,done:0,extra:0,sel:-1});JM.mv0=JM.mv;
+  bgsScreen('💫 별 합체 · '+lv+'단계',jmHow,()=>jmStart());
+  $('bgpB').innerHTML='<div class="jmhd"><span class="jmmv" id="jmMvW"><b id="jmMv"></b><small>남은 이동</small></span><span class="jmgo"><span class="jmT">★ = <b>'+S.c.T+'</b></span><span class="jmK" id="jmK"></span></span><span class="jmsc"><b id="jmSc">0</b><small>점수</small></span></div>'+
+    '<div class="jmw"><div class="jmb" id="jmB" style="grid-template-columns:repeat('+S.c.N+',1fr);background:'+SKY_BG+'"></div><div class="jmfx" id="jmFx"></div></div>'+
+    '<div class="jmft"><span class="jmnx">다음 숫자 <i id="jmNx"></i></span><button class="btn" id="jmH">💡 힌트 3</button></div>';
+  $('jmH').onclick=jmHint;const B=$('jmB');B.onpointerdown=jmDown;B.onpointermove=jmMove;B.onpointerup=B.onpointercancel=()=>{JM&&(JM.ds=null)};
+  jmDraw();if(!P.jmHow){P.jmHow=1;save();jmHow()}}
+const JM_C=['#ff8787','#ffa94d','#fcc419','#69db7c','#3bc9db','#4dabf7','#748ffc','#b197fc','#f783ac'];
+function jmTile(v,p,cls){if(!v)return'';const k=(v-1)%JM_C.length,c=JM_C[k],T=JM?JM.c.T:10,near=T-v<=3&&p>1;
+  return'<i class="jt'+(cls?' '+cls:'')+(near?' near':'')+'" style="--c:'+c+';--d:'+hfMix(c,'#2a1f5a',.35)+';--l:'+hfMix(c,'#ffffff',.45)+'"><b>'+v+'</b>'+(p>1?'<s>'+'•'.repeat(Math.min(p,6))+'</s>':'')+'</i>'}
+function jmDraw(anim){const B=$('jmB');if(!B||!JM)return;const N=JM.c.N;let h='';for(let i=0;i<N*N;i++)h+='<div class="jc2'+(JM.sel===i?' sel':'')+'" data-i="'+i+'">'+jmTile(JM.v[i],JM.p[i],anim&&anim[i])+'</div>';B.innerHTML=h;jmHud()}
+function jmHud(){if(!JM)return;$('jmMv').textContent=JM.mv;const w=$('jmMvW');const low=JM.mv<=3&&!JM.done;if(low&&!w.classList.contains('low')){w.classList.add('low');w.classList.remove('pu');void w.offsetWidth;w.classList.add('pu')}if(!low)w.classList.remove('low','pu');
+  $('jmK').innerHTML=Array.from({length:JM.c.K},(_,k)=>'<svg viewBox="0 0 20 20" class="'+(k<JM.stars?'on':'')+'"><path d="'+stD(10,10.6,8.6)+'"/></svg>').join('');$('jmSc').textContent=JM.sc.toLocaleString();$('jmNx').innerHTML=jmTile(JM.nx,1);
+  const hb=$('jmH');hb.textContent='💡 힌트 '+JM.hint;hb.disabled=!JM.hint||JM.busy||JM.done}
+function jmCell(e){const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('#jmB .jc2');return c?+c.dataset.i:-1}
+function jmDown(e){if(!JM||JM.busy||JM.done)return;const i=jmCell(e);if(i<0)return;e.preventDefault();
+  if(JM.sel>=0&&JM.sel!==i&&jmNb(JM.c.N,JM.sel).includes(i)){const a=JM.sel;JM.sel=-1;jmGo(a,i);return}
+  if(!JM.v[i]){JM.sel=-1;jmDraw();return}JM.ds={i,x:e.clientX,y:e.clientY};JM.sel=i;document.querySelectorAll('#jmB .jc2.sel').forEach(x=>x.classList.remove('sel'));$('jmB').children[i].classList.add('sel');try{sTap()}catch(_){}}
+function jmMove(e){if(!JM||!JM.ds||JM.busy)return;const dx=e.clientX-JM.ds.x,dy=e.clientY-JM.ds.y,u=$('jmB').getBoundingClientRect().width/JM.c.N;if(Math.max(Math.abs(dx),Math.abs(dy))<u*.33)return;
+  const i=JM.ds.i,N=JM.c.N,r=Math.floor(i/N),c=i%N;JM.ds=null;let j=-1;if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&c<N-1)j=i+1;if(dx<0&&c>0)j=i-1}else{if(dy>0&&r<N-1)j=i+N;if(dy<0&&r>0)j=i-N}if(j>=0){JM.sel=-1;jmGo(i,j)}}
+const jmWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function jmGo(i,j){if(!JM||JM.busy||JM.done)return;const N=JM.c.N,B=$('jmB');
+  if(JM.v[j]&&JM.v[i]+JM.v[j]>JM.c.T){buzz(25);const s=JM.v[i]+JM.v[j];note(JM.v[i]+' + '+JM.v[j]+' = '+s+' → '+JM.c.T+'을 넘어요');const t=B.children[i].querySelector('.jt');if(t){t.classList.remove('no');void t.offsetWidth;t.classList.add('no')}JM.sel=-1;return}
+  JM.busy=1;const dx=(j%N)-(i%N),dy=Math.floor(j/N)-Math.floor(i/N),t=B.children[i].querySelector('.jt');if(t){t.style.setProperty('--dx',dx);t.style.setProperty('--dy',dy);t.classList.add('mv')}try{sStep(2)}catch(_){}
+  await jmWait(130);if(!JM)return;const r=jmDo(JM,i,j);JM.mv--;const an={};
+  if(r.star){JM.stars++;JM.cb++;const pts=JM.c.T*10*JM.cb*(r.parts>=4?2:1)+r.blast.length*20;JM.sc+=pts;jmDraw(an);jmBurst(j,r.parts>=4,r.blast,pts);try{sStep(Math.min(14,6+JM.cb*2))}catch(_){}buzz(r.parts>=4?35:18);
+    if(JM.cb>=2)jmCombo(JM.cb);await jmWait(260)}
+  else{JM.cb=0;if(r.merge)an[j]='pop';jmDraw(an)}
+  if(!JM)return;
+  if(JM.stars>=JM.c.K){JM.done=1;const p=jmP(),lv=JM.lv;p.lv++;p.n++;p.best=Math.max(p.best||0,JM.sc);try{sBig()}catch(_){}jmHud();
+    setTimeout(()=>bgLvWin('💫 ★ '+JM.c.K+'개 완성!',lv+'단계 · 이동 '+(JM.mv0+JM.extra*5-JM.mv)+'번 · 점수 '+JM.sc.toLocaleString(),lv%5?1:3,jmStart),350);return}
+  const ni=jmSpawn(JM);const an2={};if(ni>=0)an2[ni]='new';jmDraw(an2);JM.busy=0;jmHud();
+  if(!jmCanMove(JM)){JM.busy=1;setTimeout(()=>jmLose('판이 꽉 막혔어요'),400);return}
+  if(JM.mv<=0){JM.busy=1;setTimeout(()=>jmLose('이동을 다 썼어요'),350)}}
+function jmBurst(j,big,bl,pts){const L=$('jmFx');if(!L||!JM)return;const N=JM.c.N,u=100/N,add=(cls,i,txt)=>{const e=document.createElement('b');e.className=cls;e.style.left=((i%N)*u)+'%';e.style.top=(Math.floor(i/N)*u)+'%';e.style.width=e.style.height=u+'%';if(txt)e.innerHTML=txt;L.appendChild(e);setTimeout(()=>e.remove(),700)};
+  add(big?'jmst big':'jmst',j,'<svg viewBox="0 0 40 40"><path d="'+stD(20,21,17,.45)+'"/></svg><em>+'+pts+'</em>');bl.forEach(k=>add('jmbl',k))}
+function jmCombo(k){const L=$('jmFx');if(!L)return;const e=document.createElement('b');e.className='jncb';e.innerHTML='연속 ★ <i>×'+k+'</i>';L.appendChild(e);setTimeout(()=>e.remove(),750)}
+function jmLose(why){if(!JM)return;try{sStep(1)}catch(_){}const jam=why.indexOf('막혔')>=0,free=adsRemoved();
+  modal('<h2>💫 '+why+'</h2><p class="c">★ '+JM.stars+' / '+JM.c.K+' · 조금만 더 하면 돼요!</p><div class="row">'+(JM.extra?'':'<button class="btn pri" id="jmX">'+(free?'':'▶ ')+(jam?'숫자 4개 치우고 계속':'+5번 더 하기')+'</button>')+'<button class="btn'+(JM.extra?' pri':'')+'" id="jmR">↻ 다시 하기</button><button class="btn" id="jmO">🧠 다른 두뇌 게임</button></div>');
+  if(!JM.extra)$('jmX').onclick=()=>{const go=()=>{closeModal();if(!JM)return;JM.extra=1;if(jam){const f=[];JM.v.forEach((x,i)=>{if(x)f.push(i)});shuf(f).slice(0,4).forEach(i=>{JM.v[i]=0;JM.p[i]=0})}else JM.mv+=5;if(JM.mv<=0)JM.mv=3;JM.busy=0;jmDraw()};if(free)return go();rewarded('jm',ok=>ok?go():(closeModal(),note('광고를 불러오지 못했어요'),jmLose(why)))};
+  $('jmR').onclick=()=>{closeModal();jmStart()};$('jmO').onclick=()=>{closeModal();bgOpen()}}
+function jmHint(){if(!JM||JM.busy||JM.done||!JM.hint)return;const N=JM.c.N,T=JM.c.T;let best=null,bs=-1;
+  for(let i=0;i<N*N;i++){if(!JM.v[i])continue;for(const j of jmNb(N,i)){if(!JM.v[j])continue;const s=JM.v[i]+JM.v[j];if(s>T)continue;const sc=s===T?100+JM.p[i]+JM.p[j]:s;if(sc>bs){bs=sc;best=[i,j]}}}
+  if(!best){for(let i=0;i<N*N&&!best;i++)if(JM.v[i])for(const j of jmNb(N,i))if(!JM.v[j]){best=[i,j];break}}if(!best)return;JM.hint--;const B=$('jmB');best.forEach(i=>B.children[i].classList.add('hn'));try{sTap()}catch(_){}jmHud();setTimeout(()=>document.querySelectorAll('#jmB .hn').forEach(x=>x.classList.remove('hn')),1500)}
+function jmHow(){const T=JM?JM.c.T:10;modal('<h2>💫 별 합체</h2><p style="font-size:15.5px;line-height:1.6">숫자를 옆 숫자 쪽으로 <b>밀면</b> 둘이 <b>더해져 하나</b>가 돼요. <b>3 + 4 → 7</b><br>딱 <b style="color:var(--num)">'+T+'</b>이 되면 <b>★로 반짝 터져요!</b> 넘치면 붙일 수 없어요.<br>빈칸으로도 한 칸 옮길 수 있어요. 한 번 움직일 때마다 <b>새 숫자</b>가 하나 들어와요(아래에 다음 숫자가 보여요).<br><br>조각을 <b>4개 이상</b> 모아 만든 ★는 <b>초신성</b>: 옆 숫자까지 터뜨려요. ★를 <b>연달아</b> 만들면 콤보!<br>이동 횟수 안에 ★를 목표만큼 만들면 다음 단계. 판이 꽉 막히면 실패예요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.jmhd{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin:4px 4px 8px}.jmmv,.jmsc{display:flex;flex-direction:column;align-items:center;min-width:62px;line-height:1}.jmmv b{font-family:var(--fd);font-size:34px;color:var(--num)}.jmsc b{font-family:var(--fd);font-size:22px;color:var(--fg)}.jmmv small,.jmsc small{font-size:12px;color:var(--mute)}'+
+  '.jmmv.low b,.jmmv.low small{color:#e03131}.jmmv.pu b{animation:jnpu .5s ease-out 1}.jmgo{display:flex;flex-direction:column;align-items:center;gap:4px}.jmT{background:#2c2a6b;color:#ffe066;border:1px solid #ffd43b;border-radius:14px;padding:3px 14px;font-size:15px}.jmT b{font-family:var(--fd);font-size:26px}.jmK{display:flex;gap:2px}.jmK svg{width:18px;height:18px;fill:#ddd6f3}.jmK svg.on{fill:#fcc419}'+
+  '.jmw{position:relative;width:min(100%,400px);margin:0 auto}.jmb{display:grid;gap:5px;padding:7px;border-radius:22px 22px 22px 8px;border:2px solid rgba(255,212,59,.55);box-sizing:border-box;touch-action:none;user-select:none}.jmfx{position:absolute;inset:9px;pointer-events:none;z-index:5}'+
+  '.jc2{aspect-ratio:1;position:relative;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.jc2.sel{box-shadow:inset 0 0 0 3px #ffe066}.jc2.hn{box-shadow:inset 0 0 0 3px #69db7c;background:rgba(105,219,124,.25)}'+
+  '.jt{position:absolute;inset:5%;border-radius:12px;background:linear-gradient(180deg,var(--l),var(--c) 55%,var(--d));box-shadow:0 3px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-style:normal;pointer-events:none}'+
+  '.jt b{font-family:var(--fd);font-size:min(9vw,40px);color:#fff;-webkit-text-stroke:1.5px var(--d);line-height:1;font-weight:400}.jt s{position:absolute;bottom:3px;left:0;right:0;text-align:center;text-decoration:none;font-size:10px;letter-spacing:1px;color:#fff;opacity:.85;line-height:1}'+
+  '.jt.near{box-shadow:0 3px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.55),0 0 0 2px #fff8}.jt.mv{transition:transform .13s ease-in;transform:translate(calc(var(--dx)*108%),calc(var(--dy)*108%)) scale(.8)}.jt.pop{animation:jmpop .2s ease-out 1}@keyframes jmpop{50%{transform:scale(1.18)}}.jt.new{animation:jmnew .22s ease-out 1}@keyframes jmnew{from{transform:scale(.2);opacity:0}}'+
+  '.jt.no{animation:rgno .3s ease-out 1}.jmst{position:absolute;display:flex;align-items:center;justify-content:center}.jmst svg{position:absolute;width:90%;height:90%;fill:#ffe066;stroke:#e8a400;stroke-width:1.5;animation:jmst .55s ease-out 1 forwards}.jmst.big svg{animation:jmst2 .6s ease-out 1 forwards}'+
+  '@keyframes jmst{0%{transform:scale(.3) rotate(-30deg)}40%{transform:scale(1.25)}100%{transform:scale(.9) translateY(-30%);opacity:0}}@keyframes jmst2{0%{transform:scale(.3)}40%{transform:scale(2.2)}100%{transform:scale(2.4);opacity:0}}'+
+  '.jmst em{position:relative;font-style:normal;font-family:var(--fd);font-size:18px;color:#fff;-webkit-text-stroke:1px #e8590c;animation:jmpt .7s ease-out 1 forwards}@keyframes jmpt{to{transform:translateY(-70%);opacity:0}}.jmbl{position:absolute;border-radius:12px;background:radial-gradient(circle,#fff,#ffe06688 50%,transparent 70%);animation:fxb .4s ease-out 1 forwards}'+
+  '.jmft{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px}.jmnx{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.jmnx>i{position:relative;width:44px;height:44px;display:inline-block;font-style:normal}.jmnx .jt{inset:0}.jmnx .jt b{font-size:24px}</style>');
+  /* 별빛 더하기 자리를 별 합체로 바꿈 (보석 엔진 숫자판은 코드만 남김) */
+  jnStart=function(){jmStart();try{lmSet('jn')}catch(_){}};
+  for(const b of BG)if(b[0]==='jn'){b[1]='💫';b[2]='별 합체';b[3]='숫자를 밀어 붙여 딱 맞추기';b[5]=jnStart;b[6]=()=>jmP().lv+'단계'}
+  for(const m of MODES)if(m[0]==='jn'){m[2]='별 합체';m[5]=()=>jmP().lv+'단계'}
+  const _bs=brScoreNow;brScoreNow=function(g){if(g==='jn'&&JM)return 50+Math.min(45,JM.lv*1.5)-(3-JM.hint)*5;return _bs(g)};
+  const _gh=goHome;goHome=function(){JM=null;return _gh.apply(this,arguments)};
+  for(const a of ACH)if(a[0]==='jn1'||a[0]==='jn2'){a[2]=a[0]==='jn1'?'첫 합체':'합체 별';a[3]='별 합체 '+(a[0]==='jn1'?1:20)+'단계';a[5]=()=>jmP().n}
+  try{h17Upd()}catch(_){}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
