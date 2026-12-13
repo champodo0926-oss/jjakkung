@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.55"</script>
+<script>window.APP_VERSION="7.56"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5433,7 +5433,7 @@ function rgStart(){const p=rgP();p.lv=p.lv||1;let S=null;for(let t=0;t<5&&!S;t++
   $('bgpB').innerHTML='<div class="rghd"><span><b id="rgT">0</b><small>누른 횟수</small></span><span class="rgm">고리 <b id="rgL"></b>개 남음</span><span><b>'+RG.par+'</b><small>최소</small></span></div><div class="rgw" id="rgW" style="background:'+SKY_BG+'"><svg id="rgS"></svg></div><div class="hfbt"><button class="btn" id="rgU">↶ 되돌리기</button><button class="btn" id="rgH">💡 힌트 3</button></div>';
   $('rgU').onclick=rgUndo;$('rgH').onclick=rgHint;$('rgS').onpointerdown=rgDown;rgDraw(1);if(!P.rgHow){P.rgHow=1;save();rgHow()}}
 function rgDraw(full){const S=$('rgS');if(!S||!RG)return;const U=150,W=RG.W*U+80,H=RG.H*U+80;S.setAttribute('viewBox','0 0 '+W+' '+H);
-  if(full){let h='';RG.R.forEach((x,i)=>{if(!RG.on[i])return;const cx=40+x.c*U+U/2,cy=40+x.r*U+U/2;h+='<g class="rgr" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="rgo"><g class="rgt" style="transform:rotate('+RG.ang[i]+'deg)">'+rgArc(RG.col[i])+'</g>'+(RG.fx[i]?'<path d="'+stD(0,2,20,.45)+'" fill="#ffe066" stroke="#e8a400" stroke-width="2.5"/>':'<circle r="7" fill="'+RG.col[i]+'" opacity=".55"/>')+'</g></g>'});
+  if(full){let h='';RG.R.forEach((x,i)=>{if(!RG.on[i])return;const cx=40+x.c*U+U/2,cy=40+x.r*U+U/2;h+='<g class="rgr" data-i="'+i+'" transform="translate('+cx+' '+cy+')"><g class="rgo"><g class="rgt" style="transform:rotate('+RG.ang[i]+'deg)">'+rgArc(RG.col[i])+'</g>'+(RG.fx[i]?'<path d="'+stD(0,2,20,.45)+'" fill="#ffe066" stroke="#e8a400" stroke-width="2.5"/>':'')+'</g></g>'});
     S.innerHTML=h;const w=$('rgW');const asp=H/W;w.style.aspectRatio=W+'/'+H}
   else RG.R.forEach((x,i)=>{const g=S.querySelector('.rgr[data-i="'+i+'"] .rgt');if(g)g.style.transform='rotate('+RG.ang[i]+'deg)'});
   $('rgT').textContent=RG.taps;$('rgL').textContent=RG.on.filter(v=>v).length;const hb=$('rgH');hb.textContent='💡 힌트 '+RG.hint;hb.disabled=!RG.hint||RG.done;$('rgU').disabled=!RG.h.length||RG.done}
@@ -5471,6 +5471,27 @@ function rgHow(){modal('<h2>🪐 별 고리 풀기</h2><p style="font-size:15.5p
   const _gh=goHome;goHome=function(){RG=null;return _gh.apply(this,arguments)};
   ACH.push(['rg1','🪐','첫 고리','별 고리 풀기 1단계',1,()=>rgP().n,5],['rg2','🪐','고리 마법사','별 고리 풀기 20단계',20,()=>rgP().n,30]);
   try{h17Upd()}catch(_){}})();
+
+/* ===== 7.56 (젠다 12-13 "좀더 입체적으로"): 별 고리 = 동그란 관(튜브) 느낌. 진한 테두리 + 본색 + 밝은 띠 + 반짝 하이라이트(겹친 선, 블러·그림자 효과 없음).
+   끼워진 두 고리는 한 곳은 앞, 한 곳은 뒤로 지나가게(고리가 정말 꿰어진 것처럼). 회전이 끝난 뒤 한 번만 다시 그림 ===== */
+const RG_R=90,RG_A=Math.acos(75/RG_R)*180/Math.PI;
+function rgPath(r,a1,a2){const p=a=>{const t=(a-90)*Math.PI/180;return(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)};return'M'+p(a1)+'A'+r+' '+r+' 0 '+((a2-a1)%360>180?1:0)+' 1 '+p(a2)}
+function rgTube(a1,a2,col,cap){const dk=hfMix(col,'#1a1440',.45),lt=hfMix(col,'#ffffff',.5),lc=cap?'round':'butt',R=RG_R;
+  return'<path d="'+rgPath(R,a1,a2)+'" fill="none" stroke="'+dk+'" stroke-width="27" stroke-linecap="'+lc+'"/>'+
+    '<path d="'+rgPath(R,a1,a2)+'" fill="none" stroke="'+col+'" stroke-width="21.5" stroke-linecap="'+lc+'"/>'+
+    '<path d="'+rgPath(R+5,a1,a2)+'" fill="none" stroke="'+hfMix(col,'#1a1440',.2)+'" stroke-width="6" stroke-linecap="'+lc+'" stroke-opacity=".8"/>'+
+    '<path d="'+rgPath(R-3.8,a1,a2)+'" fill="none" stroke="'+lt+'" stroke-width="7" stroke-linecap="'+lc+'"/>'+
+    '<path d="'+rgPath(R-5,a1,a2)+'" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="'+lc+'" stroke-opacity=".9"/>'}
+rgArc=function(col){return'<path d="'+rgPath(RG_R,45,315)+'" fill="none" stroke="rgba(10,8,40,.35)" stroke-width="27" stroke-linecap="round" transform="translate(2 6)"/>'+rgTube(45,315,col,1)}
+function rgPatches(){const L=$('rgP');if(!L||!RG)return;const U=150;let h='';
+  for(let i=0;i<RG.R.length;i++){if(!RG.on[i])continue;for(const[j,d]of rgNb(RG,i)){if(j<i)continue;const w=d*90+RG_A,loc=((w-RG.ang[i])%360+360)%360;
+      if(loc<58||loc>302)continue;const x=RG.R[i];h+='<g transform="translate('+(40+x.c*U+U/2)+' '+(40+x.r*U+U/2)+')">'+rgTube(w-13,w+13,RG.col[i],0)+'</g>'}}
+  L.innerHTML=h;L.style.opacity=1}
+rgDraw=(function(prev){return function(full){prev(full);const S=$('rgS');if(!S)return;if(full||!$('rgP')){const g=$('rgP');if(g)g.remove();S.insertAdjacentHTML('beforeend','<g id="rgP"></g>')}
+  if(!RG.busy)rgPatches()}})(rgDraw);
+rgTap=(function(prev){return function(i){const L=$('rgP');if(L&&RG&&!RG.fx[i])L.style.opacity=0;return prev(i)}})(rgTap);
+rgOut=(function(prev){return function(){const L=$('rgP');if(L)L.style.opacity=0;return prev()}})(rgOut);
+document.body.insertAdjacentHTML('beforeend','<style>#rgP{transition:opacity .12s;pointer-events:none}</style>');
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
