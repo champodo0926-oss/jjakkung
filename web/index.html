@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.53"</script>
+<script>window.APP_VERSION="7.54"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5042,7 +5042,7 @@ async function jwRun(pre,moved){let combo=0,first=true;while(JW){const pl=jwPlan
     if(combo>=3&&combo%2)toast(['멋져요!','반짝반짝!','눈부셔요!','은하 폭발!'][Math.min(3,(combo-3)>>1)],'#b197fc','',1);
     await jwWait(200);if(!JW)return;const fall=jwApply(pl);jwDraw(fall);await jwWait(230)}
   if(!JW)return;JW.busy=0;
-  if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin(JW.num?'💫 합을 다 만들었어요!':'💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번',lv%5?1:3,jwStart);return}
+  if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin(JW.num?'💫 합을 다 만들었어요!':'💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번'+(JW.num?' · 점수 '+(JW.sc||0).toLocaleString():''),lv%5?1:3,jwStart);return}
   if(JW.mv<=0){JW.busy=1;jwHud();setTimeout(jwLose,350);return}
   if(!jwHasMove()){jwShuffle();note(JW.num?'합을 만들 곳이 없어서 숫자를 섞었어요':'바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
 function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 두뇌 게임</button></div>');
@@ -5278,7 +5278,7 @@ function jnFill(){const N=JW.N,G=JW.G,T=JW.T;
 const _jwMake0=jwMake;jwMake=function(lv){if(!JW_NUM)return _jwMake0(lv);const n=jnCfg(lv);_jwMake0(lv);JW.num=1;JW.V=n.V;JW.T=n.T;
   const L=JW.L.slice();JW.L.fill(0);for(let t=0;t<60;t++){jnFill();if(!jwRuns().length&&jwHasMove())break}JW.L=L;if(!jwHasMove())JW.L.fill(0);
   const c=jwCfg(lv),layers=JW.CL.reduce((a,b)=>a+b,0);JW.need=Array(6).fill(0);JW.need0=JW.need.slice();
-  JW.nt=Math.min(30,6+Math.floor(lv*.7));JW.nt0=JW.nt;JW.mv=Math.ceil(JW.nt*(lv<=5?.85:.65)+layers*.15+c.locks*.3)+4;JW.mv0=JW.mv;return JW};
+  JW.nt=Math.min(40,9+lv);JW.nt0=JW.nt;const rt=lv<=4?3.3:lv<=9?3:lv<=15?2.4:lv<=22?2.9:2.6,sl=lv<=3?.6:lv<=8?.75:.85;JW.mv=Math.ceil(JW.nt/rt/sl+layers*.1+c.locks*.2)+1;JW.mv0=JW.mv;return JW};
 const _jwWonN=jwWon;jwWon=function(){if(JW&&JW.num)return JW.nt<=0&&(!JW.cloud||JW.CL.every(n=>!n));return _jwWonN()};
 /* 숫자 타일 그림 (캐시) */
 const JN_C=['#ff6b6b','#ff922b','#f2b705','#40c057','#22b8cf','#5c7cfa','#9775fa','#f06595'],JN_L=['#ffc9c9','#ffd8a8','#fff3bf','#d3f9d8','#c5f6fa','#dbe4ff','#e5dbff','#ffdeeb'],JN_D=['#c92a2a','#d9480f','#b07d00','#2b8a3e','#0b7285','#364fc7','#5f3dc4','#a61e4d'];
@@ -5294,7 +5294,7 @@ const _jwHudN=jwHud;jwHud=function(){_jwHudN();if(!JW||!JW.num)return;const cl=J
   if(g)g.innerHTML='<span class="jnT">합 <b>'+JW.T+'</b></span><span class="'+(JW.nt?'':'ok')+'"><small class="jnI">남은</small><b>'+(JW.nt?JW.nt+'번':'✓')+'</b></span>'+(JW.cloud?'<span class="'+(cl?'':'ok')+'"><i class="jwcl"></i><b>'+(cl||'✓')+'</b></span>':'');
   const t=$('jwTip');if(t&&JW.bm)t.textContent=(JW.bm==='h'?'🔨 깰 숫자를 눌러요':'☄️ 지울 줄의 숫자를 눌러요')+' · 버튼을 다시 누르면 취소'};
 /* 연쇄가 너무 길게 이어지지 않게 (판이 저절로 계속 터지는 것 방지) */
-const _jwPlanN=jwPlan;jwPlan=function(pre,moved){if(!JW||!JW.num)return _jwPlanN(pre,moved);if(pre||moved)JW.cc=0;else if(++JW.cc>12)return null;JW.lr=null;const pl=_jwPlanN(pre,moved);
+const _jwPlanN=jwPlan;jwPlan=function(pre,moved){if(!JW||!JW.num)return _jwPlanN(pre,moved);if(pre||moved)JW.cc=0;else if(++JW.cc>6)return null;JW.lr=null;const pl=_jwPlanN(pre,moved);
   /* 특수 숫자는 '한 묶음' 길이로: 겹친 묶음을 합친 길이로는 안 만들어요 */
   if(pl&&!pre&&JW.lr)pl.make=pl.make.filter(m=>{if(m.s==='b')return true;const r=JW.lr.find(r=>r.cells.includes(m.i)&&(m.s==='x'||r.d===m.s));if(!r)return true;if(r.w<4)return false;if(r.w===4&&m.s==='x'){m.s=r.d;m.c=JW.G[m.i].c}return true});if(pl)pl.sums=!pre&&JW.lr?JW.lr.length:0;return pl};
 const _jwStartN=jwStart;jwStart=function(){if(JW_NUM)P.jwHow2=1;_jwStartN();if(!JW_NUM||!JW)return;$('bgpT').textContent='💫 별빛 더하기 · '+JW.lv+'단계';
@@ -5354,6 +5354,50 @@ function hfbLt(h,t){return/^#[0-9a-f]{6}$/i.test(h)?hfMix(h,'#ffffff',t):h}
   /* 물건마다 진한 테두리 → 밝은 바탕 위에서 또렷하게 */
   const _dr=hf3Draw;hf3Draw=function(bg,P){const s=_dr('',P).replace(/<g transform=/g,'<g stroke="#3b3355" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".9" transform=').replace(/<text /g,'<text stroke="none" ');return bg+s};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB .hf2w{box-shadow:0 4px 0 rgba(30,20,70,.12)!important;border:2px solid #fff}#bgpB .hf2w em{background:rgba(59,51,85,.55)}#bgpB .hf2w .hfok{stroke:#f76707}#bgpB .hf2w .hfhint{stroke:#f76707;fill:rgba(247,103,7,.12)}</style>')})();
+
+/* ===== 7.54 (젠다 12-13 "긴장감·흥미진진"): 💫 별빛 더하기 — ① 연쇄 콤보: 터지면 위 숫자가 아래로 떨어지고 새 숫자가 위에서 들어와요.
+   떨어진 숫자로 합이 또 맞으면 연달아 터지며 "연쇄 ×2" 크게 한 번 뜸, 점수 = 터진 칸 × 10 × 연쇄 배수.
+   새로 들어오는 숫자는 대부분 바로 합이 안 되게 골라서 연쇄는 가끔 1~3번 정도. ② 이동 수 빠듯하게, 3번 남으면 빨간 숫자.
+   발열: 타이머 없음, 연쇄 글자는 0.7초 한 번 ===== */
+jwApply=(function(prev){return function(pl){if(!JW||!JW.num)return prev(pl);const N=JW.N,G=JW.G,fall=Array(N*N).fill(0);pl.unlock.forEach(i=>JW.L[i]=0);
+  const nb=new Set();for(const i of pl.clear){const r=Math.floor(i/N),c=i%N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{const j=y*N+x;if(y>=0&&y<N&&x>=0&&x<N&&JW.CL[j]&&!pl.clear.has(j))nb.add(j)})}nb.forEach(j=>JW.CL[j]--);
+  for(const i of pl.clear){if(JW.CL[i]>0)JW.CL[i]--;G[i]=null;JW.L[i]=0}JW.nt=Math.max(0,JW.nt-(pl.sums||0));
+  pl.make.forEach(m=>G[m.i]={c:m.c,s:m.s});
+  const fresh=[];
+  for(let c=0;c<N;c++){const list=[];for(let r=0;r<N;r++){const i=r*N+c;if(JW.M[i]&&!JW.L[i])list.push(i)}const gs=[];list.forEach((i,x)=>{if(G[i])gs.push([G[i],x])});const k=list.length-gs.length;
+    list.forEach((i,x)=>{if(x<k){G[i]=null;fresh.push(i);fall[i]=k}else{const[g,ox]=gs[x-k];G[i]=g;fall[i]=x-ox}})}
+  /* 새 숫자: 아래쪽부터 채우고, 대부분은 바로 합이 안 되는 값으로 */
+  fresh.sort((a,b)=>b-a);for(const i of fresh){const g={c:0,s:0};G[i]=g;if(Math.random()<.1){g.c=jwRand();continue}
+    const ok=[];for(let c=0;c<JW.K;c++){g.c=c;if(!jwRuns().some(r=>r.cells.includes(i)))ok.push(c)}g.c=ok.length?ok[Math.floor(Math.random()*ok.length)]:jwRand()}
+  /* 이번 이동의 연쇄 길이(대부분 1~2번, 가끔 3~4번)에 닿으면, 떨어진 숫자 중 합이 되는 곳을 조용히 바꿔 연쇄를 멈춰요 */
+  if((JW.cb||1)>=(JW.cd||1)){const fs=new Set(fresh);for(let t=0;t<60;t++){const rs=jwRuns();if(!rs.length)break;const cs=rs[0].cells;let i=cs.find(x=>fs.has(x));if(i==null)i=cs.find(x=>!G[x].s);if(i==null)i=cs[0];
+    const g=G[i],ok=[];for(let c=0;c<JW.K;c++){g.c=c;if(!jwRuns().some(r=>r.cells.includes(i)))ok.push(c)}g.c=ok.length?ok[Math.floor(Math.random()*ok.length)]:(g.c+1)%JW.K}}
+  if(!JW.SIM)try{const sn=jwP().seen||(jwP().seen={});pl.make.forEach(m=>{const q=m.s==='v'?'h':m.s;if(q&&!sn[q]&&!JW.tip)JW.tip=q})}catch(_){}
+  return fall}})(jwApply);
+/* 점수 + 연쇄 표시 */
+jwPlan=(function(prev){return function(pre,moved){const pl=prev(pre,moved);if(!pl||!JW||!JW.num)return pl;if(pre||moved){JW.cb=0;const r=Math.random();JW.cd=r<.5?1:r<.78?2:r<.93?3:4}JW.cb=(JW.cb||0)+1;
+  const n=[...pl.clear].filter(i=>JW.G[i]&&JW.G[i].c>=0).length;JW.sc=(JW.sc||0)+n*10*JW.cb;
+  if(JW.cb>=2&&pl.sums&&!JW.SIM)setTimeout(()=>jnCombo(JW&&JW.cb),0);return pl}})(jwPlan);
+function jnCombo(k){const L=$('jwFx');if(!L||!k)return;const e=document.createElement('b');e.className='jncb';e.innerHTML='연쇄 <i>×'+k+'</i>';L.appendChild(e);try{buzz(15)}catch(_){}setTimeout(()=>e.remove(),750)}
+jwHud=(function(prev){return function(){prev();if(!JW||!JW.num)return;const lv=document.querySelector('#bgpB .jwlv');if(lv)lv.innerHTML='<b>'+(JW.sc||0).toLocaleString()+'</b><small>점수</small>';
+  const mv=document.querySelector('#bgpB .jwmv');if(mv){const low=JW.mv<=3&&!JW.done;if(low&&!mv.classList.contains('low')){mv.classList.add('low');mv.classList.remove('pu');void mv.offsetWidth;mv.classList.add('pu')}if(!low)mv.classList.remove('low','pu')}}})(jwHud);
+document.body.insertAdjacentHTML('beforeend','<style>#bgpB .jwlv{display:flex;flex-direction:column;align-items:center;line-height:1;min-width:62px}#bgpB .jwlv b{font-family:var(--fd);font-size:22px;color:var(--fg)}#bgpB .jwlv small{font-size:12px;color:var(--mute)}'+
+  '#bgpB .jwmv.low b{color:#e03131}#bgpB .jwmv.low small{color:#e03131}#bgpB .jwmv.pu b{animation:jnpu .5s ease-out 1}@keyframes jnpu{40%{transform:scale(1.35)}}'+
+  '.jncb{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-family:var(--fd);font-size:34px;color:#fff;-webkit-text-stroke:2px #e8590c;white-space:nowrap;text-shadow:0 3px 0 #5f3dc4;animation:jncb .75s ease-out 1 forwards;z-index:6;font-weight:400}.jncb i{font-style:normal;color:#ffe066;font-size:46px}'+
+  '@keyframes jncb{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}</style>');
+/* 7.54: 이동 수는 판마다 맞춤 — 판을 만들 때 '아무 데나 바꾸는 사람'처럼 몇 번 미리 풀어 보고(화면 없이, 판 시작 때 한 번만),
+   그 횟수에 조금만 여유를 줘요. 그래서 판마다 빠듯해요. */
+function jnSimOnce(){const cl=b=>Object.assign({},b,{G:b.G.map(g=>g&&Object.assign({},g)),L:b.L.slice(),CL:b.CL.slice(),need:b.need.slice()});const N=JW.N;let used=0;
+  while(!jwWon()&&used<80){const G=JW.G,mv=[];for(let i=0;i<N*N;i++){if(!jwOkCell(i))continue;for(const j of[i%N<N-1?i+1:-1,i+N<N*N?i+N:-1]){if(j<0||!jwOkCell(j))continue;
+      if(G[i].s==='x'||G[j].s==='x'||(G[i].s&&G[j].s)){mv.push([i,j]);continue}[G[i],G[j]]=[G[j],G[i]];if(jwRuns().some(r=>r.cells.includes(i)||r.cells.includes(j)))mv.push([i,j]);[G[i],G[j]]=[G[j],G[i]]}}
+    if(!mv.length){jwShuffle();continue}const[a,b]=mv[Math.floor(Math.random()*mv.length)],ga=G[a],gb=G[b];[G[a],G[b]]=[G[b],G[a]];used++;
+    let pre=null;if(ga.s==='x'||gb.s==='x'){pre=new Set();if(ga.s==='x'&&gb.s==='x')G.forEach((g,i)=>{if(g&&JW.M[i])pre.add(i)});else{const col=(ga.s==='x'?gb:ga).c;G.forEach((g,i)=>{if(g&&g.c===col)pre.add(i)});pre.add(a);pre.add(b)}}else if(ga.s&&gb.s)pre=new Set([a,b]);
+    let f=true;for(let t=0;t<20;t++){const pl=jwPlan(f?pre:null,f?[a,b]:null);f=false;if(!pl)break;jwApply(pl)}}
+  return used}
+function jnCalib(){const save=JW,cl=b=>Object.assign({},b,{G:b.G.map(g=>g&&Object.assign({},g)),L:b.L.slice(),CL:b.CL.slice(),need:b.need.slice()}),u=[];
+  try{for(let k=0;k<3;k++){JW=cl(save);JW.SIM=1;u.push(jnSimOnce())}}catch(e){}JW=save;if(!u.length)return;u.sort((a,b)=>a-b);
+  const med=u[u.length>>1],lv=JW.lv,sl=lv<=3?1.7:lv<=8?1.35:lv<=20?1.25:1.15;JW.mv=Math.max(lv<=3?8:5,Math.ceil(med*sl)+1);JW.mv0=JW.mv;JW.sc=0}
+jwMake=(function(prev){return function(lv){const r=prev(lv);if(JW&&JW.num)jnCalib();return r}})(jwMake);
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
