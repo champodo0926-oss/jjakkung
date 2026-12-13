@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.51"</script>
+<script>window.APP_VERSION="7.52"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -5243,7 +5243,7 @@ lwHow=function(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;li
 
 
 /* 7.48 (젠다 12-12): 💎 별빛 보석 · 🔎 틀린 그림 찾기 숨김 (코드는 그대로, BG_OFF에서 빼면 다시 나와요) */
-(function(){['jw','hf'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
+(function(){['jw'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});/* 7.52: 틀린 그림 찾기 다시 보임 */
   for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
   for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
   BR_A.forEach(a=>{a[3]=a[3].filter(g=>!BG_OFF.includes(g))});
@@ -5251,7 +5251,7 @@ lwHow=function(){modal('<h2>✨ 열 모아 별</h2><p style="font-size:15.5px;li
   if(P.bgRc&&(BG_OFF.includes(P.bgRc.g)||P.bgRc.n&&BG_OFF.includes(P.bgRc.n.g))){P.bgRc={};save()}
   if(P.lm&&BG_OFF.includes(P.lm.m))lmSet('run');try{h17Upd()}catch(_){}
   /* 집중력 게임이 비어서: 숨은 줄을 찾는 열 모아 별을 집중력으로 옮김 */
-  const nu=BR_A.find(a=>a[0]==='num'),fo=BR_A.find(a=>a[0]==='foc');if(nu&&fo&&!fo[3].length){nu[3]=nu[3].filter(g=>g!=='tn');fo[3].push('tn')}})();
+  const nu=BR_A.find(a=>a[0]==='num'),fo=BR_A.find(a=>a[0]==='foc');if(nu&&fo&&!fo[3].includes('tn')){nu[3]=nu[3].filter(g=>g!=='tn');fo[3].push('tn')}})();
 
 /* ===== 7.50 (젠다 12-13): 💫 별빛 더하기 = 별빛 보석의 숫자판. 이웃한 숫자를 바꿔서 가로·세로로 붙은 숫자 3개 이상의 합이
    목표(처음 10)가 되면 터져요. 같은 숫자 맞추기가 아니에요. 4개 = 별똥별, 가로+세로 겹침 = 초신성, 5개 이상 = 은하(그 숫자 모두).
