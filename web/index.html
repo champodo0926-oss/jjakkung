@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.83"</script>
+<script>window.APP_VERSION="7.84"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7052,6 +7052,27 @@ function skStarize(o){if(!o)return o;const d=Object.getOwnPropertyDescriptor(o,'
   const _sh=skShop;skShop=function(){if(SK)skStarize(SK);return _sh.apply(this,arguments)};
   const _dr=skDraft;skDraft=function(){if(SK)skStarize(SK);return _dr.apply(this,arguments)};
   const _m=skMap;skMap=function(){const p=skP();if(p.run&&p.run.coin>0){P.coins=(P.coins||0)+p.run.coin;p.run.coin=0;save()}return _m.apply(this,arguments)};
+})();
+
+/* ===== 7.84 (젠다 12-13 폰 "터치해서 미는 방식 민감도가 떨어져"): 디멘션 슬라이더 조작.
+   손가락이 닿는 순간 반응(pointerdown 기준, click 대기 없음) + 손가락으로 밀기(스와이프) 방향으로도 이동.
+   타일 어디를 눌러도 되고, 살짝 밀린 탭도 탭으로 인정. 이동 애니메이션 .14s → .09s. 판 touch-action:none(스크롤·확대 방지). 타이머 없음. */
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>html body #dsB{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}html body #dsB .dst{transition:transform .09s ease-out!important}html body #dsB .dst:active span{filter:brightness(1.12)}</style>');
+  function bind(){const B=$('dsB');if(!B||B.dataset.pt)return;B.dataset.pt=1;let st=null;
+    B.onclick=e=>{if(e.target.closest('.dswh')&&DS&&DS.tool==='rot'&&!st)dsUseTool(DS.g.indexOf(0))};
+    B.addEventListener('pointerdown',e=>{if(!DS||DS.done)return;const el=e.target.closest('.dst');st={x:e.clientX,y:e.clientY,t:el?+el.dataset.t:null,fired:false,id:e.pointerId};
+      try{B.setPointerCapture(e.pointerId)}catch(_){}
+      /* 바로 움직일 수 있는 타일이면 누르는 즉시 이동 (도구 사용 중에는 손을 뗄 때) */
+      if(el&&!DS.tool&&el.classList.contains('mv')){st.fired=true;dsTap(DS.g.indexOf(st.t))}e.preventDefault()},{passive:false});
+    B.addEventListener('pointermove',e=>{if(!st||st.fired||!DS||DS.done||DS.tool)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;
+      const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');const c=[...B.querySelectorAll('.dst.mv[data-d="'+d+'"]')];if(!c.length)return;
+      const pick=c.find(x=>+x.dataset.t===st.t)||c.find(x=>!x.classList.contains('wp'))||c[0];st.fired=true;dsTap(DS.g.indexOf(+pick.dataset.t))});
+    const up=e=>{if(!st)return;const s=st;st=null;if(s.fired||!DS||DS.done)return;
+      if(s.t!=null){dsTap(DS.g.indexOf(s.t));return}
+      if(e.target.closest&&e.target.closest('.dswh')&&DS.tool==='rot')dsUseTool(DS.g.indexOf(0))};
+    B.addEventListener('pointerup',up);B.addEventListener('pointercancel',()=>{st=null})}
+  const _d=dsDraw;dsDraw=function(){const r=_d.apply(this,arguments);try{bind()}catch(_){}return r};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
