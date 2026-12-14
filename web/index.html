@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.91"</script>
+<script>window.APP_VERSION="7.92"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7344,6 +7344,72 @@ arHow=function(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15
   '.aritb b{font-size:24px;line-height:1.1}.aritb span{font-size:13px;font-weight:700}.aritb i{position:absolute;right:-6px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:#e8590c;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}'+
   '.aritb.dis{opacity:.45}.aritb.on{background:#fff4e6;border-color:#e8590c}.aritb:active{transform:translateY(2px);box-shadow:0 1px 0 #e2d6bd}'+
   '</style>')})();
+
+/* ===== 7.92 (젠다 12-14 "디멘션 빼고 모든 게임에 하트 3개 · 다 쓰면 광고 보고 한 번만 다시 · 또 다 쓰면 끝 · 한판 승부 빼고 3판에 한 번 광고"):
+   하트 ♥3 공통 규칙: 실수하면 ♥−1 → 0이 되면 📺 광고 보고 ♥3 다시(한 판에 1번, 광고 제거 구매자는 광고 없이) → 또 0이면 게임 끝.
+   새로 넣은 게임과 ♥−1 되는 때: ✚ 십자 셈(칸을 다 채웠는데 틀린 식이 있을 때) · ✨ 별 짝꿍(합이 틀린 짝꿍을 그었을 때) · 💫 별 합체(막혔거나 이동을 다 썼을 때 → ♥−1 하고 이어서) ·
+   ⭐ 마법의 별(다 채웠는데 합이 틀릴 때) · 🧩 별 조각 놓기(놓을 곳이 없을 때 → ♥−1 하고 새 조각) · ✦ 별셈 챕터·데일리(막혔을 때).
+   이미 하트가 있던 게임(별셈 도전, 화살 별 빼내기, 스도덱)은 광고 다시 1번만 맞춰요. 디멘션 슬라이더는 빼요. 한판 승부(대결) 중에는 하트가 줄지 않아요.
+   전면 광고: 한판 승부를 뺀 모든 게임에서 결과가 3번 나올 때마다 1번(다음 버튼을 누를 때). 광고 제거 구매자는 안 나와요.
+   발열: 타이머·반복 애니메이션 없음, 누를 때만 계산. ===== */
+function hpDuel(){try{return mxOn()||(FL&&FL.mode==='fx')}catch(_){return 0}}
+let HP={n:3,ad:0,g:''};
+function hpReset(g){if(hpDuel()){HP={n:3,ad:0,g:''};const r=$('hpRow');if(r)r.remove();return}HP={n:3,ad:0,g,sig:''};hpDraw()}
+function hpHtml(n){return'<span style="color:#fa5252">'+'♥'.repeat(Math.max(0,n))+'</span><span style="color:#ced4da">'+'♥'.repeat(Math.max(0,3-n))+'</span>'}
+function hpDraw(){let r=$('hpRow');const host=HP.g==='xw'?$('xw'):$('bgpB');if(!host)return;
+  if(!r||!host.contains(r)){if(r)r.remove();r=document.createElement('p');r.id='hpRow';r.className='hprow';
+    if(HP.g==='xw'){const b=$('xwB');b&&b.parentNode?b.parentNode.insertBefore(r,b):host.appendChild(r)}else host.insertBefore(r,host.firstChild)}
+  r.innerHTML=hpHtml(HP.n)+(HP.ad?' <small>광고 다시 사용함</small>':'')}
+/* 하트 0 → 광고 한 번 / 끝. cont: 이어서 할 때, lose: 끝날 때 */
+function hpOut(st,cont,lose,ttl){if(st.ad){lose();return}
+  const free=adsRemoved();try{sLose()}catch(_){}
+  setTimeout(()=>{modal('<div class="c" style="font-size:44px;color:#fa5252;line-height:1">♥</div><h2>'+(ttl||'하트를 다 썼어요')+'</h2><p class="c" style="font-size:15px">'+(free?'♥3개로 한 번 더 이어서 할 수 있어요':'광고를 보면 ♥3개로 한 번 더 이어서 할 수 있어요')+'<br><small class="mut">(한 판에 한 번만)</small></p><div class="row"><button class="btn pri" id="hpAd">'+(free?'♥ 이어서 하기':'📺 광고 보고 이어 하기')+'</button><button class="btn" id="hpNo">끝내기</button></div>');
+    $('hpNo').onclick=()=>{closeModal();lose()};
+    $('hpAd').onclick=()=>{const ok=()=>{closeModal();st.ad=1;cont();note('♥ 3개로 이어서 해요! (한 번만)')};if(free)return ok();rewarded('hp',r=>{if(r)ok();else note('광고를 불러오지 못했어요')})}},250)}
+function hpHit(why,recover,lose){if(hpDuel())return;HP.n=Math.max(0,HP.n-1);buzz(40);hpDraw();const r=$('hpRow');if(r){r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit')}
+  if(HP.n>0){if(recover)recover();note((why?why+' · ':'')+'♥ −1');return}
+  hpOut(HP,()=>{HP.n=3;hpDraw();if(recover)recover()},lose)}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>.hprow{text-align:center;font-size:21px;letter-spacing:2px;margin:4px 0 6px;line-height:1.2}.hprow small{font-size:11px;letter-spacing:0;color:#868e96}.hprow.hit{animation:flhit .45s 1}</style>')})();
+
+/* ✚ 십자 셈 */
+(function(){const _s=xwStart;xwStart=function(){const r=_s.apply(this,arguments);if(!(XQ&&XQ.mx))hpReset('xw');return r};
+  const _c=xwCheck;xwCheck=function(){const r=_c.apply(this,arguments);try{if(XQ&&!XQ.mx&&!XQ.done&&HP.g==='xw'&&XQ.blank.every(k=>XQ.f[k]!=null)&&!XQ.eqs.every(e=>xwEqState(e)>0)){const sig=XQ.blank.map(k=>XQ.f[k]).join(',');if(sig!==HP.sig){HP.sig=sig;hpHit('틀린 식이 있어요',null,()=>{XQ.done=1;bgLose('✚ 하트를 다 썼어요','빨간 식을 잘 보고 새 판으로 다시 해 봐요',()=>xwStart())})}}}catch(e){}return r}})();
+/* ✨ 별 짝꿍 */
+(function(){const _s=bjStart;bjStart=function(){const r=_s.apply(this,arguments);if(!(BJ&&BJ.mx))hpReset('tn');return r};
+  const _u=bjUp;bjUp=function(){let wrong=0;try{if(BJ&&BJ.sel&&!BJ.mx&&!BJ.done){const cs=BJ.sel.cs;wrong=cs.length>=2&&!cs.some(i=>BJ.used[i])&&bjSum(cs)!==BJ.T}}catch(_){}
+    const r=_u.apply(this,arguments);if(wrong&&HP.g==='tn')hpHit('합이 '+BJ.T+'이 아니에요',null,()=>{BJ.done=1;bgLose('✨ 하트를 다 썼어요','합이 '+BJ.T+'이 되는 짝꿍만 그어 보세요',bjStart)});return r}})();
+/* ⭐ 마법의 별 */
+(function(){const _s=mgStart;mgStart=function(){const r=_s.apply(this,arguments);hpReset('mg');return r};try{const e=BG.find(x=>x[0]==='mg');if(e)e[5]=()=>{mgStart();try{lmSet('mg')}catch(_){}}}catch(_){}
+  const chk=()=>{try{if(MG&&!MG.done&&HP.g==='mg'&&MG.v.every(x=>x)){const sig=MG.v.join(',');if(sig!==HP.sig){HP.sig=sig;hpHit('합이 다른 줄이 있어요',null,()=>{MG.done=1;bgLose('⭐ 하트를 다 썼어요','다 채우기 전에 줄마다 합을 먼저 맞춰 보세요',mgStart)})}}}catch(_){}};
+  const _i=mgIn;mgIn=function(){const r=_i.apply(this,arguments);chk();return r}})();
+/* 🧩 별 조각 놓기: 놓을 곳이 없으면 ♥−1 하고 새 조각 3개 */
+(function(){const _s=bpStart;bpStart=function(){const r=_s.apply(this,arguments);hpReset('bp');return r};
+  const _o=bpOver;bpOver=function(){if(!BP||BP.done||HP.g!=='bp')return _o.apply(this,arguments);
+    hpHit('놓을 곳이 없어요 · 새 조각을 줄게요',()=>{try{BP.t=BP.stage&&typeof bpDeal==='function'?bpDeal():[bpPiece(),bpPiece(),bpPiece()]}catch(_){BP.t=[bpPiece(),bpPiece(),bpPiece()]}bpDraw();bpTray();if(!BP.t.some(p=>p&&bpAny(p)))setTimeout(bpOver,600)},()=>{HP.g='';_o()})}})();
+/* 💫 별 합체: 막힘/이동 끝 → ♥−1 하고 이어서 (숫자 4개 치우기 또는 +5번) */
+(function(){const _s=jmStart;jmStart=function(){const r=_s.apply(this,arguments);hpReset('jn');return r};
+  const _l=jmLose;jmLose=function(why){if(!JM||HP.g!=='jn')return _l.apply(this,arguments);const jam=why.indexOf('막혔')>=0;
+    hpHit(why,()=>{if(!JM)return;if(jam){const f=[];JM.v.forEach((x,i)=>{if(x)f.push(i)});shuf(f).slice(0,4).forEach(i=>{JM.v[i]=0;JM.p[i]=0})}else JM.mv+=5;if(JM.mv<=0)JM.mv=3;JM.busy=0;jmDraw();try{jmHud()}catch(_){}},
+      ()=>{JM.extra=1;HP.g='';adGameEnd();_l.call(this,why)})}})();
+/* ✦ 별셈 챕터 · 데일리: 막히면 ♥−1 (★ 감점은 그대로) */
+(function(){const _st=flStuck;flStuck=function(){const r=_st.apply(this,arguments);try{if(FL&&(FL.mode==='ch'||FL.mode==='dy')){const R=FL.run;if(R.hpN==null)R.hpN=3;if(R.hpN<=0)return r;R.hpN--;flDraw();
+    if(R.hpN<=0){const m=FL.meta,again=()=>{FL.mode==='ch'?chPlay(m.c,m.l):dyPlay()};hpOut(R.hpS||(R.hpS={ad:0}),()=>{R.hpN=3;flDraw()},()=>{adGameEnd();modal('<h2>✦ 하트를 다 썼어요</h2><p class="c" style="font-size:15px">막히지 않게 남은 칸을 먼저 생각해 보세요</p><div class="row"><button class="btn pri" id="hpRe">다시 하기</button><button class="btn" id="hpHo">홈으로</button></div>');$('hpRe').onclick=()=>{closeModal();again()};$('hpHo').onclick=()=>{closeModal();FL=null;goHome()}})}}}catch(e){}return r};
+  const _d=flDraw;flDraw=function(){const r=_d.apply(this,arguments);try{if(FL&&(FL.mode==='ch'||FL.mode==='dy')){const R=FL.run,h=$('flHp');if(h&&R){if(R.hpN==null)R.hpN=3;h.insertAdjacentHTML('beforeend',' <span style="font-size:15px;letter-spacing:1px">'+hpHtml(R.hpN)+'</span>')}}}catch(_){}return r}})();
+/* 전면 광고: 결과 3번마다 1번 (한판 승부 제외) */
+let AD_PEND=0;
+function adGameEnd(){if(hpDuel())return;P.adG=(P.adG||0)+1;save();if(P.adG%3===0)AD_PEND=1}
+function adShowPend(next){if(!AD_PEND||hpDuel()||!APP||!APP.showInterstitial||adsRemoved()){AD_PEND=0;next&&next();return}AD_PEND=0;adCb.inter=()=>{next&&next()};try{APP.showInterstitial()}catch(e){delete adCb.inter;next&&next()}}
+maybeInter=function(mode,next){if(mode==='live'||hpDuel())return next();adGameEnd();adShowPend(next)};
+(function(){const _w=bgLvWin;bgLvWin=function(){adGameEnd();return _w.apply(this,arguments)};
+  const _l=bgLose;bgLose=function(){adGameEnd();return _l.apply(this,arguments)};
+  const _bo=bpOver;bpOver=function(){const d=BP&&BP.done;const r=_bo.apply(this,arguments);if(!d&&BP&&BP.done)adGameEnd();return r};
+  const _so=skOver;skOver=function(){const d=SK&&SK.done;const r=_so.apply(this,arguments);if(!d&&SK&&SK.done)adGameEnd();return r};
+  try{const _dw=dsWin;dsWin=function(){const r=_dw.apply(this,arguments);if(!(DS&&DS.mx))adGameEnd();return r}}catch(_){}
+  const _cm=closeModal;closeModal=function(){const r=_cm.apply(this,arguments);if(AD_PEND)setTimeout(()=>adShowPend(),60);return r}})();
+/* 🏹 화살 별 빼내기 · 🃏 스도덱: 원래 하트 그대로 + 광고 이어 하기 1번 */
+(function(){const _l=bgLose;bgLose=function(t){if(AR&&!AR.done0&&String(t).indexOf('🏹 하트')===0&&$('arG')&&!AR.adc){AR.adc=1;const a=AR;a.done=1;hpOut({ad:0},()=>{a.done=0;a.hp=3;arDraw()},()=>{a.done0=1;_l.apply(this,['🏹 하트가 다 떨어졌어요','💡 힌트로 길을 먼저 찾아보세요',arStart])});return}return _l.apply(this,arguments)};
+  const _o=skOver;skOver=function(){if(SK&&!SK.done&&SK.hp<=0&&!SK.adc){SK.adc=1;hpOut({ad:0},()=>{SK.hp=SK.mx||3;try{skDraw()}catch(_){}},()=>_o.apply(this,arguments));return}return _o.apply(this,arguments)}})();
+
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
