@@ -7427,7 +7427,7 @@ function skHintCell(){const N=SK.N,emp=SK.g.map((v,i)=>!v&&!SK.fog.has(i)?i:-1).
   emp.forEach(i=>{const used=new Set(skPeers(i).map(k=>SK.g[k]).filter(v=>v));const c=N-used.size;if(c<bc){bc=c;best=i}});return best}
 function skHint(){if(!SK||SK.done)return;if(!(SK.hintN>0)){if(SK.hintAd){note('이번 스테이지 힌트를 다 썼어요');return}return adMore('💡 힌트를',()=>{SK.hintAd=1;SK.hintN=1;skHint()})}
   const i=skHintCell();if(i<0){note('채울 빈칸이 없어요');return}SK.hintN--;SK.sel=i;const gp=skPlace(i,true);try{sStep(8)}catch(_){}skDraw();skFlash([i],'pop');skPop('💡 힌트!','#fde047');skAfter(gp);skCheck()}
-(function(){const _s=skStage;skStage=function(){const r=_s.apply(this,arguments);if(SK){SK.hintN=1;SK.hintAd=0}return r};
+(function(){const _s=skStage;skStage=function(){const r=_s.apply(this,arguments);if(SK){SK.hintN=1;SK.hintAd=0;try{skDraw()}catch(_){}}return r};
   const _d=skDraw;skDraw=function(){const r=_d.apply(this,arguments);try{const h=document.querySelector('#bgpB .sk2hl');if(h&&SK){let b=$('skHintB');if(!b){h.insertAdjacentHTML('beforeend','<button id="skHintB" class="sk2hint"></button>');b=$('skHintB');b.onclick=skHint}
       b.innerHTML='💡 힌트 <b>'+(SK.hintN>0?SK.hintN:SK.hintAd?0:'📺')+'</b>';b.disabled=!!SK.done}}catch(_){}return r};
   document.body.insertAdjacentHTML('beforeend','<style>html body .sk2hl{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.sk2hint{border:1.5px solid #fbbf24;background:linear-gradient(180deg,#3b2f0b,#1f1906);color:#fde68a;border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:800}.sk2hint b{color:#fff;margin-left:2px}.sk2hint:disabled{opacity:.4}</style>')})();
