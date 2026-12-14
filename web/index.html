@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.90"</script>
+<script>window.APP_VERSION="7.91"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7253,6 +7253,97 @@ let _mxNp=null;
   const _dsw=dsWin;dsWin=function(){if(DS&&DS.mx){if(mxOn())mxRoundEnd(100,false);return}return _dsw.apply(this,arguments)};
   const bb=$('bgpBack');if(bb){const o=bb.onclick;bb.onclick=e=>{if(mxOn()&&!G.done)return askQuit();return o&&o(e)}}
 })();
+
+/* ===== 7.91 (젠다 12-14 "화살표 너무 쉬워 → 장애물 + 밑에 도움 아이템 두세 개"):
+   장애물 (단계마다 하나씩 등장): 6단계~ 🪨 별 바위(움직이지 않는 칸, 길을 막음) · 11단계~ 🔒 자물쇠 화살 + 🔑 열쇠 화살(열쇠가 다 나가야 자물쇠가 풀림) · 16단계~ 🔄 회전 화살(다른 화살이 나갈 때마다 시계 방향 90°).
+   도움 아이템 (판마다 무료 1개씩, 다 쓰면 광고 1개 또는 ★5): 💡 힌트(지금 안전하게 뺄 수 있는 화살 1개를 표시) · ↩ 되돌리기(마지막 1개) · 💥 바위 깨기(바위 1개 없애거나 자물쇠 1개 풀기).
+   모든 판은 만들 때 풀이를 찾아서 꼭 풀리는 판만 나와요. 발열: 정적 그림, 타이머·반복 애니메이션 없음(나는 효과 한 번만). 계산은 누를 때만. ===== */
+const AR_ROCK_LV=6,AR_LOCK_LV=11,AR_ROT_LV=16;
+function arBlk(g,n,r,c,d){let y=r+AR_D[d][0],x=c+AR_D[d][1];while(y>=0&&y<n&&x>=0&&x<n){if(g[y*n+x]!==-1)return 1;y+=AR_D[d][0];x+=AR_D[d][1]}return 0}
+function arCanGo(S,i){if(S.g[i]<0)return 0;if(S.t[i]==='L'&&S.t.includes('K'))return 0;return!arBlk(S.g,S.n,Math.floor(i/S.n),i%S.n,S.g[i])}
+function arApply(S,i){const g=S.g.slice(),t=S.t.slice();g[i]=-1;t[i]='';for(let k=0;k<g.length;k++)if(t[k]==='S'&&g[k]>=0)g[k]=(g[k]+1)%4;return{g,t,n:S.n}}
+function arSolve(S,lim){/* 길 찾기: 처음 나갈 화살 순서를 돌려줌 (없으면 null) */
+  const seen=new Set();let nodes=0;const rot=S.t.includes('S');
+  function go(S){if(++nodes>lim)return null;if(S.g.every(v=>v<0))return[];const key=S.g.join(',')+S.t.join('');if(seen.has(key))return null;seen.add(key);
+    const mv=[];for(let i=0;i<S.g.length;i++)if(arCanGo(S,i))mv.push(i);if(!mv.length)return null;
+    if(!rot){/* 회전 화살이 없으면 빼는 순서가 서로 방해하지 않아요 → 한 번에 다 */const r=go(mv.reduce((s,i)=>{const g=s.g.slice(),t=s.t.slice();g[i]=-1;t[i]='';return{g,t,n:s.n}},S));return r?mv.concat(r):null}
+    mv.sort((a,b)=>(S.t[a]==='S')-(S.t[b]==='S'));for(const i of mv){const r=go(arApply(S,i));if(r)return[i].concat(r)}return null}
+  return go(S)}
+function arGen(lv){const n=lv<4?4:lv<9?5:lv<16?6:7;
+  for(let tries=0;tries<40;tries++){const g=Array(n*n).fill(-1),t=Array(n*n).fill('');
+    const nr=lv>=AR_ROCK_LV?Math.min(n-1,1+Math.floor((lv-AR_ROCK_LV)/3)):0;
+    shuf([...Array(n*n).keys()]).slice(0,nr).forEach(i=>{g[i]=-2;t[i]='R'});
+    const ord=[];shuf([...Array(n*n).keys()]).forEach(i=>{if(g[i]!==-1)return;const r=Math.floor(i/n),c=i%n;const L=[r,n-1-c,n-1-r,c],ds=shuf([0,1,2,3]).filter(d=>!arBlk(g,n,r,c,d)).sort((x,y)=>L[y]-L[x]+(Math.random()-.5)*1.5);if(ds.length){g[i]=ds[0];ord.push(i)}});
+    if(ord.length<n*2)continue;
+    if(lv>=AR_LOCK_LV){const np=Math.min(3,1+Math.floor((lv-AR_LOCK_LV)/5)),m=ord.length;
+      const locks=shuf(ord.slice(0,Math.floor(m*.35))).slice(0,np),keys=shuf(ord.slice(Math.ceil(m*.55))).slice(0,np);
+      locks.forEach(i=>t[i]='L');keys.forEach(i=>t[i]='K')}
+    if(lv>=AR_ROT_LV){const nrot=Math.min(4,1+Math.floor((lv-AR_ROT_LV)/5));shuf(ord.filter(i=>!t[i])).slice(0,nrot).forEach(i=>t[i]='S')}
+    const S={g,t,n};if(arSolve(S,30000))return S}
+  const S=arGen(Math.min(lv,AR_ROT_LV-1));return S}
+function arIt(){AR.it=AR.it||{h:1,u:1,b:1};return AR.it}
+arStart=function(){const lv=arP().lv,S=arGen(lv);
+  AR={g:S.g,t:S.t,n:S.n,lv,hp:3,done:0,busy:0,hist:[],it:{h:1,u:1,b:1},bomb:0,hint:-1};
+  bgsScreen('🏹 화살 별 빼내기 · '+lv+'단계',arHow,()=>arStart());
+  $('bgpB').innerHTML='<p class="c" style="font-size:20px;margin:6px 0" id="arH"></p><div class="arg" id="arG" style="grid-template-columns:repeat('+S.n+',1fr)"></div><p class="c mut" style="font-size:13px;margin:10px 0 0" id="arMsg">화살 방향으로 길이 열린 별만 날아가요</p><div class="aritems" id="arIt"></div>';
+  arDraw();const p=arP();
+  if(!P.arHow){P.arHow=1;save();arHow()}
+  else if(lv>=AR_ROCK_LV&&!P.arObR){P.arObR=1;save();arNew('🪨 별 바위가 나타났어요!','바위는 움직이지 않고 화살 길을 막아요. 💥 바위 깨기로 1개 없앨 수 있어요.')}
+  else if(lv>=AR_LOCK_LV&&!P.arObL){P.arObL=1;save();arNew('🔒 자물쇠 화살 · 🔑 열쇠 화살','자물쇠 화살은 <b>열쇠 화살이 모두 빠져나가야</b> 열려요. 열쇠부터 길을 열어 주세요!')}
+  else if(lv>=AR_ROT_LV&&!P.arObS){P.arObS=1;save();arNew('🔄 회전 화살','다른 화살이 하나 나갈 때마다 <b>시계 방향으로 90°</b> 돌아요. 언제 뺄지 잘 골라 보세요!')}};
+function arNew(h,t){modal('<h2>'+h+'</h2><p style="font-size:15.5px;line-height:1.6">'+t+'</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+const AR_ROCK_SVG='<svg viewBox="0 0 100 100"><path d="M18 70 L24 38 L44 22 L70 26 L84 48 L80 74 L56 84 L30 82 Z" fill="#8d8a99" stroke="#5c5a69" stroke-width="3" stroke-linejoin="round"/><path d="M30 44 L46 32 L62 34" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none"/><path d="M44 58 L52 66 L62 56" stroke="#5c5a69" stroke-width="2.5" fill="none" opacity=".6"/><path d="M50 40 l3 6 6.5 .8-4.8 4.5 1.3 6.4-6-3.2-6 3.2 1.3-6.4-4.8-4.5 6.5-.8z" fill="#fff6d6" opacity=".8"/></svg>';
+arDraw=function(){const G=$('arG');if(!G||!AR)return;$('arH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(AR.hp)+'</span>'+'♡'.repeat(Math.max(0,3-AR.hp));
+  const keyLeft=AR.t.includes('K');
+  G.innerHTML=AR.g.map((d,i)=>{if(d===-2)return'<span class="arrock'+(AR.bomb?' arpick':'')+'" data-i="'+i+'">'+AR_ROCK_SVG+'</span>';if(d<0)return'<span></span>';
+    const t=AR.t[i],lk=t==='L'&&keyLeft;
+    return'<button data-i="'+i+'" data-d="'+d+'" style="--ac:'+AR_C[d]+'" class="'+(lk?'arlk':'')+(AR.hint===i?' arhint':'')+(AR.bomb&&lk?' arpick':'')+'">'+arStarSvg(d)+
+      (t==='K'?'<em class="arbd key">🔑</em>':t==='L'?'<em class="arbd">'+(lk?'🔒':'🔓')+'</em>':t==='S'?'<em class="arbd rot">🔄</em>':'')+'</button>'}).join('');
+  G.querySelectorAll('button,span.arrock').forEach(b=>b.onclick=()=>arTap(+b.dataset.i));
+  const it=arIt(),hasOb=AR.g.some(v=>v===-2)||(keyLeft&&AR.t.includes('L'));
+  const B=(k,ic,nm,dis)=>'<button class="aritb'+(dis?' dis':'')+(k==='b'&&AR.bomb?' on':'')+'" data-k="'+k+'"><b>'+ic+'</b><span>'+nm+'</span><i>'+(it[k]>0?it[k]:'+')+'</i></button>';
+  const I=$('arIt');if(I){I.innerHTML=B('h','💡','힌트')+B('u','↩','되돌리기',!AR.hist.length)+B('b','💥','바위 깨기',!hasOb);I.querySelectorAll('.aritb').forEach(b=>b.onclick=()=>arItem(b.dataset.k))}};
+function arMsg(t){const m=$('arMsg');if(m)m.innerHTML=t}
+function arItem(k){if(!AR||AR.done)return;const it=arIt();
+  if(k==='u'&&!AR.hist.length)return arMsg('되돌릴 화살이 아직 없어요');
+  if(k==='b'){const hasOb=AR.g.some(v=>v===-2)||(AR.t.includes('K')&&AR.t.includes('L'));if(!hasOb)return arMsg('깰 바위나 자물쇠가 없어요');if(AR.bomb){AR.bomb=0;arDraw();return arMsg('화살 방향으로 길이 열린 별만 날아가요')}}
+  if(it[k]>0)return arUse(k);
+  const nm={h:'💡 힌트',u:'↩ 되돌리기',b:'💥 바위 깨기'}[k],c=P.coins|0;
+  modal('<h2>'+nm+' 1개 더</h2><p style="font-size:15px">이번 판 무료 아이템을 다 썼어요.</p><div class="row" style="flex-direction:column;gap:8px"><button class="btn pri" id="arAd">📺 광고 보고 1개 받기</button><button class="btn" id="arSt"'+(c<5?' disabled':'')+'>★5로 사기 (내 ★ '+c+')</button><button class="btn" id="arNo">닫기</button></div>');
+  $('arNo').onclick=closeModal;$('arSt').onclick=()=>{if((P.coins|0)<5)return;P.coins-=5;save();closeModal();it[k]++;arUse(k)};
+  $('arAd').onclick=()=>{closeModal();rewarded('ar_'+k,ok=>{if(ok){it[k]++;arUse(k)}})}}
+function arUse(k){const it=arIt();
+  if(k==='h'){const sol=arSolve({g:AR.g,t:AR.t,n:AR.n},40000);if(!sol||!sol.length){arMsg('이 판은 막혔어요. <b>↩ 되돌리기</b>를 써 보세요');return}it.h--;AR.hint=sol[0];arDraw();arMsg('💡 빛나는 별을 먼저 빼 보세요');return}
+  if(k==='u'){const h=AR.hist.pop();if(!h)return;it.u--;AR.g=h.g;AR.t=h.t;AR.hint=-1;arDraw();arMsg('↩ 한 개 되돌렸어요');try{sStep(2)}catch(_){}return}
+  if(k==='b'){AR.bomb=1;arDraw();arMsg('💥 깰 <b>바위</b>나 <b>🔒 자물쇠 화살</b>을 눌러요 (다시 누르면 취소)')}}
+arTap=function(i){if(!AR||AR.done)return;const n=AR.n,d=AR.g[i];
+  if(AR.bomb){const lk=AR.t[i]==='L'&&AR.t.includes('K');if(d===-2||lk){AR.hist.push({g:AR.g.slice(),t:AR.t.slice()});if(d===-2){AR.g[i]=-1;AR.t[i]=''}else AR.t[i]='';arIt().b--;AR.bomb=0;AR.hint=-1;buzz(25);try{sStep(1)}catch(_){}arDraw();arMsg(d===-2?'💥 바위를 깼어요!':'💥 자물쇠를 풀었어요!');
+      const e=document.querySelector('#arG [data-i="'+i+'"]');if(e)e.classList.add('arpop')}return}
+  if(d<0)return;const e=document.querySelector('#arG button[data-i="'+i+'"]');
+  if(AR.t[i]==='L'&&AR.t.includes('K')){buzz(20);if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}arMsg('🔒 <b>🔑 열쇠 화살</b>이 모두 나가야 열려요');return}
+  if(arBlk(AR.g,n,Math.floor(i/n),i%n,d)){AR.hp--;buzz(40);try{sStep(1)}catch(_){}if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}$('arH').innerHTML='<span style="color:#fa5252">'+'♥'.repeat(Math.max(0,AR.hp))+'</span>'+'♡'.repeat(Math.max(0,3-AR.hp));
+    if(AR.hp<=0){AR.done=1;bgLose('🏹 하트가 다 떨어졌어요','막힌 별을 누르면 하트가 줄어요. 💡 힌트도 써 보세요!',arStart)}return}
+  AR.hist.push({g:AR.g.slice(),t:AR.t.slice()});if(AR.hist.length>30)AR.hist.shift();
+  const wasKey=AR.t[i]==='K',S=arApply(AR,i);AR.hint=-1;try{sStep(3+(S.g.filter(v=>v<0).length%6))}catch(_){}buzz(8);
+  /* 날아가는 효과 한 번: 지금 칸을 복사해 날려 보내고, 판은 새 상태로 다시 그림 */
+  let fl=null;if(e){const G=$('arG'),R=G.getBoundingClientRect(),b=e.getBoundingClientRect();fl=e.cloneNode(true);fl.classList.add('fly','arfly');fl.style.cssText+=';position:absolute;left:'+(b.left-R.left)+'px;top:'+(b.top-R.top)+'px;width:'+b.width+'px;height:'+b.height+'px;margin:0;z-index:6'}
+  AR.g=S.g;AR.t=S.t;arDraw();
+  if(fl){const G=$('arG');G.appendChild(fl);void fl.offsetWidth;fl.style.transition='transform .3s ease-in,opacity .3s';fl.style.transform='translate('+AR_D[d][1]*420+'px,'+AR_D[d][0]*420+'px)';fl.style.opacity='0';setTimeout(()=>fl.remove(),340)}
+  if(wasKey&&!AR.t.includes('K')&&AR.t.includes('L'))arMsg('🔓 자물쇠가 모두 열렸어요!');else if(AR.t.includes('S'))arMsg('🔄 회전 화살이 돌았어요');
+  if(AR.g.every(v=>v<0)){AR.done=1;const p=arP();p.lv++;p.n++;setTimeout(()=>bgLvWin('🏹 별을 다 빼냈어요!',AR.lv+'단계 · 남은 하트 '+AR.hp,2,arStart),320)}};
+arHow=function(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15px;line-height:1.6">별을 누르면 <b>화살 방향으로 날아가요</b>. 길에 무언가 있으면 부딪혀서 하트 −1 (하트 3개).<br><br>'+
+  '<b>장애물</b><br>🪨 별 바위 ('+AR_ROCK_LV+'단계~): 움직이지 않고 길을 막아요. 바위는 남아 있어도 화살만 다 빼면 성공!<br>🔒 자물쇠 화살 ('+AR_LOCK_LV+'단계~): 🔑 열쇠 화살이 모두 나가야 열려요.<br>🔄 회전 화살 ('+AR_ROT_LV+'단계~): 다른 화살이 나갈 때마다 시계 방향으로 90° 돌아요.<br><br>'+
+  '<b>도움 아이템</b> (판마다 1개씩 무료, 더 필요하면 광고나 ★5)<br>💡 힌트: 지금 빼도 되는 별을 알려줘요<br>↩ 되돌리기: 마지막에 뺀 별을 되돌려요<br>💥 바위 깨기: 바위 1개를 깨거나 자물쇠 1개를 풀어요</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  'html body #arG span.arrock{background:#e7e2ef!important;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 #cfc8db}html body #arG span.arrock svg{width:86%!important;height:86%!important}'+
+  'html body #arG button{position:relative}#arG .arbd{position:absolute;right:-3px;top:-5px;font-style:normal;font-size:17px;line-height:1;background:#fff;border-radius:50%;padding:3px;box-shadow:0 1px 0 rgba(0,0,0,.18);pointer-events:none}#arG .arbd.key{background:#fff3bf}#arG .arbd.rot{background:#e7f5ff}'+
+  'html body #arG button.arlk{filter:saturate(.35) brightness(.97)}html body #arG button.arhint{outline:4px solid #fcc419;outline-offset:-2px;box-shadow:0 0 0 6px rgba(252,196,25,.35)!important}'+
+  'html body #arG .arpick{outline:3px dashed #e8590c;outline-offset:-3px}#arG .arpop{animation:arpop .3s ease-out 1}@keyframes arpop{0%{transform:scale(1.15)}100%{transform:scale(1)}}'+
+  'html body #arG button.arfly{background:transparent!important;box-shadow:none!important}'+
+  '.aritems{display:flex;justify-content:center;gap:10px;margin:14px auto 0;max-width:420px}.aritb{flex:1;position:relative;background:#fff;border:2px solid #eadfca;border-radius:16px;padding:8px 4px 6px;box-shadow:0 3px 0 #e2d6bd;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:#4a3f35}'+
+  '.aritb b{font-size:24px;line-height:1.1}.aritb span{font-size:13px;font-weight:700}.aritb i{position:absolute;right:-6px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:#e8590c;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}'+
+  '.aritb.dis{opacity:.45}.aritb.on{background:#fff4e6;border-color:#e8590c}.aritb:active{transform:translateY(2px);box-shadow:0 1px 0 #e2d6bd}'+
+  '</style>')})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
