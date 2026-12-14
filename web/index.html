@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.89"</script>
+<script>window.APP_VERSION="7.90"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7169,40 +7169,48 @@ function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]===
 /* ===== 7.89 (젠다 12-14): 한판 승부 = 3게임 3판 2승. 1판 ✦ 별셈(다 채우기 4×4, 60초) · 2판 ✚ 십자 셈(150초) · 3판 🃏 스도덱 6×6(180초, 하트 3).
    두 사람 같은 판(방 번호+판 번호로 같은 씨앗). 판마다 진행도(0~100%) 높은 사람이 승, 둘 다 다 풀면 빠른 사람. 상대가 먼저 다 풀면 그 판은 바로 끝.
    2판 먼저 이기면 승리. 상대 진행은 상대가 바뀔 때만 화면 갱신, 판마다 setTimeout 1개 + CSS 막대(발열). 상대·나 모두 7.89 이상이어야 해요. */
-const MX_N=3,MX_MS=[60000,150000,180000],MX_NM=['✦ 별셈','✚ 십자 셈','🃏 스도덱'];
+const MX_N=3,MX_POOL=['fl','xw','sd','tn','ns'],MX_T={fl:60000,xw:150000,sd:180000,tn:90000,ns:120000},MX_NMK={fl:'✦ 별셈',xw:'✚ 십자 셈',sd:'🃏 스도덱',tn:'✨ 별 짝꿍',ns:'🌀 디멘션 슬라이더'};
+/* 7.90 (젠다 12-14): 한판 승부 3게임은 날마다 바뀌어요 (한국 날짜, 모두 같은 3개). 5개 중 3개 조합 10가지를 차례로. 방장 날짜를 따라가요(자정 무렵 어긋남 방지) */
+const MX_COMBO=(()=>{const L=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)for(let c=b+1;c<5;c++)L.push([a,b,c]);const o=[0,9,3,6,1,8,4,2,7,5];return o.map(i=>L[i])})();
+function mxSet(day){const d=day==null?tgDay():day,c=MX_COMBO[((d%10)+10)%10],r=d%3;const k=c.map(i=>MX_POOL[i]);return k.slice(r).concat(k.slice(0,r))}
+function mxKey(st){return(G&&G.set||mxSet())[st==null?G.stage:st]}
+function mxMs(st){const k=mxKey(st);return k==='fl'?FX2(st).ms:MX_T[k]}
+const MX_NM=new Proxy({},{get:(o,st)=>MX_NMK[mxKey(+st)]||''});
 const mxOn=()=>G&&G.mode==='live'&&G.mx&&!G.ranked;
 function mxSeed(fn,seed){const r0=Math.random;Math.random=mul(seed);try{return fn()}finally{Math.random=r0}}
 function mxPub(){if(!ROOM||!mxOn())return;try{ROOM.presence({mx:G.pg.join(',')+'|'+G.rt.join(',')+'|'+G.myD+'|'+(G.lp||0)})}catch(e){}}
 function mxLive(v){if(!mxOn()||G.myD>=G.stage)return;v=Math.max(0,Math.min(100,Math.round(v)));if(v===G.lp)return;G.lp=v;mxPub();mxBar()}
 (function(){
-  document.body.insertAdjacentHTML('beforeend','<style>#mxBar{position:fixed;left:0;right:0;top:0;z-index:25;background:linear-gradient(180deg,#1d1846,#2c2370);color:#fff;padding:6px 12px 8px;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2)}#mxBar[hidden]{display:none}#mxBar .r{display:flex;justify-content:space-between;align-items:center;gap:8px}#mxBar b{color:#ffe066}#mxBar .w{font-weight:800;letter-spacing:1px}#mxBar .t{height:5px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}#mxBar .t i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd43b,#ff922b)}'+
+  document.body.insertAdjacentHTML('beforeend','<style>#mxBar{position:fixed;left:0;right:0;top:0;z-index:25;background:linear-gradient(180deg,#1d1846,#2c2370);color:#fff;padding:6px 12px 8px;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2)}#mxBar[hidden]{display:none}body.mxon .scr:not(#mxs){padding-top:62px!important}#mxBar .r{display:flex;justify-content:space-between;align-items:center;gap:8px}#mxBar b{color:#ffe066}#mxBar .w{font-weight:800;letter-spacing:1px}#mxBar .t{height:5px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}#mxBar .t i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd43b,#ff922b)}'+
    '#mxs{padding-top:64px!important}#mxs .mxsg{display:grid;gap:3px;width:min(100%,360px);margin:6px auto 10px;padding:6px;border-radius:14px;background:#0b1224;box-shadow:0 0 0 2px #6b4d15,0 0 0 4px #e3bf6a}#mxs .mxsg button{aspect-ratio:1;border:0;border-radius:6px;background:#060b17;color:#67e8f9;font-size:24px;font-weight:800;font-family:var(--fd);box-shadow:inset 0 2px 0 rgba(0,0,0,.7)}#mxs .mxsg button.gv{background:linear-gradient(180deg,#fff,#dfe6f0 55%,#b8c3d3);color:#0f172a;box-shadow:inset 0 -3px 0 rgba(15,23,42,.28)}#mxs .mxsg button.us{background:linear-gradient(180deg,#22d3ee,#0e7490);color:#fff}#mxs .mxsg button.sel{box-shadow:inset 0 0 0 3px #fbbf24}#mxs .mxsg button.bad{background:#7f1d1d;color:#fff}#mxs .mxsg button.alt:not(.gv):not(.us):not(.bad){background:#1c2b4d}#mxs .mxsg button.alt.gv{background:linear-gradient(180deg,#fff8dc,#f2e2b0 55%,#d9c48c)}'+
    '#mxs .mxk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100%,360px);margin:0 auto}#mxs .mxk button{height:50px;border:0;border-radius:11px;background:linear-gradient(180deg,#5b6b85,#334155 45%,#1e293b);color:#fff;font-size:22px;font-weight:900;box-shadow:inset 0 1px 0 #94a3b8,0 3px 0 #0b1220}#mxs h3{text-align:center;margin:4px 0}#mxs .hp{text-align:center;color:#fa5252;font-size:20px}</style>');
   document.body.insertAdjacentHTML('beforeend','<div id="mxBar" hidden></div><section class="scr" id="mxs" hidden><h3>🃏 스도덱 대결 · 6×6</h3><div class="hp" id="mxHp"></div><div class="mxsg" id="mxG"></div><div class="mxk" id="mxK"></div></section>');
 })();
-function mxBar(){const b=$('mxBar');if(!b)return;if(!mxOn()||G.done){b.hidden=true;return}const st=G.stage,w=G.wins||[0,0];
+function mxBar(){const b=$('mxBar');if(!b)return;if(!mxOn()||G.done){b.hidden=true;document.body.classList.remove('mxon');return}const st=G.stage,w=G.wins||[0,0];
   const mine=G.myD>=st?G.pg[st]:(G.lp||0),op=(G.opD>=st?G.opPg[st]:G.opLp)||0;
-  b.hidden=false;b.innerHTML='<div class="r"><span>'+(st+1)+'/'+MX_N+'판 · '+MX_NM[st]+'</span><span class="w">나 '+w[0]+' : '+w[1]+' '+esc(G.opNick||'상대')+'</span></div><div class="r"><span>나 <b>'+mine+'%</b></span><span>상대 <b>'+op+'%</b>'+(G.opD>=st?' ✓':'')+'</span></div><div class="t"><i id="mxT"></i></div>'}
+  document.body.classList.add('mxon');b.hidden=false;b.innerHTML='<div class="r"><span>'+(st+1)+'/'+MX_N+'판 · '+MX_NM[st]+'</span><span class="w">나 '+w[0]+' : '+w[1]+' '+esc(G.opNick||'상대')+'</span></div><div class="r"><span>나 <b>'+mine+'%</b></span><span>상대 <b>'+op+'%</b>'+(G.opD>=st?' ✓':'')+'</span></div><div class="t"><i id="mxT"></i></div>'}
 function mxTimer(ms){clearTimeout(G.mxTo);G.mxTo=setTimeout(()=>mxRoundEnd(null,true),ms);requestAnimationFrame(()=>{const i=$('mxT');if(!i)return;i.style.transition='none';i.style.width='100%';void i.offsetWidth;i.style.transition='width '+ms+'ms linear';i.style.width='0'})}
 function mxRoundEnd(pg,timeout){if(!mxOn())return;const st=G.stage;if(G.myD>=st)return;clearTimeout(G.mxTo);
-  if(pg==null)pg=G.lp||0;G.pg[st]=Math.round(pg);G.rt[st]=Math.round(Math.min(MX_MS[st],performance.now()-G.rt0));G.myD=st;
-  if(st===0&&FL){FL.over=1;try{flDraw()}catch(_){}}if(st===1&&XQ)XQ.done=1;if(st===2&&G.sd)G.sd.done=1;
+  if(pg==null)pg=G.lp||0;G.pg[st]=Math.round(pg);G.rt[st]=Math.round(Math.min(mxMs(st),performance.now()-G.rt0));G.myD=st;
+  const kk=mxKey(st);if(kk==='fl'&&FL){FL.over=1;try{flDraw()}catch(_){}}if(kk==='xw'&&XQ)XQ.done=1;if(kk==='sd'&&G.sd)G.sd.done=1;if(kk==='tn'&&BJ)BJ.done=1;if(kk==='ns'&&DS)DS.done=1;
   try{timeout?sLose():pg>=100?sBig():sTap()}catch(_){}toast(pg>=100?'다 풀었어요!':timeout?'시간 끝':'이번 판 끝','var(--num)','',1);mxPub();mxBar();mxCheck()}
 function mxCheck(){if(!mxOn()||G.done)return;const st=G.stage;if(G.myD<st||G.opD<st||G.mxNx===st)return;G.mxNx=st;
   const a=G.pg[st]||0,b=G.opPg[st]||0,ta=G.rt[st]||0,tb=G.opRt[st]||0;let r=0;if(a!==b)r=a>b?1:-1;else if(Math.abs(ta-tb)>=500)r=ta<tb?1:-1;
   G.wins=G.wins||[0,0];if(r>0)G.wins[0]++;else if(r<0)G.wins[1]++;
   const msg=r>0?'🎉 '+(st+1)+'판 승리!':r<0?esc(G.opNick||'상대')+' '+(st+1)+'판 승리':(st+1)+'판 무승부';
   modal('<h2>'+msg+'</h2><p class="c">'+MX_NM[st]+' · 나 '+a+'% ('+(ta/1000).toFixed(1)+'초) : 상대 '+b+'% ('+(tb/1000).toFixed(1)+'초)</p><p class="c" style="font-family:var(--fd);font-size:26px">'+G.wins[0]+' : '+G.wins[1]+'</p>');mxBar();
-  setTimeout(()=>{if(!G||G.done)return;closeModal();const w=G.wins;if(w[0]>=2||w[1]>=2||st+1>=MX_N){G.me=w[0];G.op=w[1];if(w[0]===w[1])G.draw=1;$('mxBar').hidden=true;liveEnd(w[0]>w[1]);return}
+  setTimeout(()=>{if(!G||G.done)return;closeModal();const w=G.wins;if(w[0]>=2||w[1]>=2||st+1>=MX_N){G.me=w[0];G.op=w[1];if(w[0]===w[1])G.draw=1;$('mxBar').hidden=true;document.body.classList.remove('mxon');liveEnd(w[0]>w[1]);return}
     G.stage++;nextPuzzle()},2200)}
 /* 판 시작 */
-function mxStart(){const st=G.stage;G.lp=0;G.rt0=performance.now();clearTimeout(G.mxTo);
-  if(st===0){G.fx=1;const r=_mxNp.call(this);clearTimeout(G.fxTo);G.rt0=performance.now();mxBar();mxTimer(MX_MS[0]);return r}
+function mxStart(){const st=G.stage,k=mxKey(st),sd=hashStr(G.room+'#mx'+st+k);G.lp=0;G.rt0=performance.now();clearTimeout(G.mxTo);
+  if(k==='fl'){G.fx=1;const r=_mxNp.call(this);clearTimeout(G.fxTo);G.rt0=performance.now();mxBar();mxTimer(mxMs(st));return r}
   G.fxF=0;
-  if(st===1){XW_LV[4]=xwCfg(10);const m=mxSeed(()=>xwMake(4),hashStr(G.room+'#mx1'));if(!m){mxRoundEnd(0,false);return}
+  if(k==='tn'){const p=bjP(),lv0=p.lv;P.bjHow=1;p.lv=12;try{mxSeed(()=>bjStart(),sd)}finally{p.lv=lv0}if(BJ)BJ.mx=1;try{$('bgpT').textContent='✨ 별 짝꿍 대결'}catch(_){}}
+  if(k==='ns'){const p=dsP(),s0=p.st;p.seen=Object.assign(p.seen||{},{how:1});try{mxSeed(()=>dsStart(2),sd)}finally{p.st=s0}if(DS){DS.mx=1;DS.boss=0}try{closeModal();$('bgpT').textContent='🌀 디멘션 슬라이더 대결'}catch(_){}}
+  if(k==='xw'){XW_LV[4]=xwCfg(10);const m=mxSeed(()=>xwMake(4),sd);if(!m){mxRoundEnd(0,false);return}
     XQ=Object.assign(m,{L:4,f:{},sel:null,hint:0,t0:Date.now(),acc:0,done:0,mx:1});XQ.pool=XQ.blank.map(k=>({v:m.g[k].v,at:null})).sort((a,b)=>a.v-b.v);XQ.sel=XQ.blank[0];show('xw');xwDraw()}
-  if(st===2){const D={N:6,br:2,bc:3,bl:16},o=mxSeed(()=>skMake(D),hashStr(G.room+'#mx2'));G.sd={D,sol:o.sol,g:o.g.slice(),giv:o.g.map(v=>!!v),sel:-1,hp:3,done:0};show('mxs');mxSdDraw()}
-  closeModal();mxBar();mxTimer(MX_MS[st]);try{sTap()}catch(_){}}
+  if(k==='sd'){const D={N:6,br:2,bc:3,bl:16},o=mxSeed(()=>skMake(D),sd);G.sd={D,sol:o.sol,g:o.g.slice(),giv:o.g.map(v=>!!v),sel:-1,hp:3,done:0};show('mxs');mxSdDraw()}
+  closeModal();mxBar();mxTimer(mxMs(st));try{sTap()}catch(_){}}
 function mxSdDraw(){const S=G.sd,N=S.D.N;$('mxHp').textContent='♥'.repeat(S.hp)+'♡'.repeat(3-S.hp);const g=$('mxG');g.style.gridTemplateColumns='repeat('+N+',1fr)';
   g.innerHTML=S.g.map((v,i)=>{const r=Math.floor(i/N),c=i%N;return'<button data-i="'+i+'" class="'+(S.giv[i]?'gv':v?'us':'')+(S.sel===i?' sel':'')+((Math.floor(r/S.D.br)+Math.floor(c/S.D.bc))%2?' alt':'')+'">'+(v||'')+'</button>'}).join('');
   g.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i;if(S.giv[i]||S.g[i])return;S.sel=i;mxSdDraw()});
@@ -7214,29 +7222,36 @@ function mxSdPut(n){const S=G.sd;if(!S||S.done||S.sel<0||S.g[S.sel])return;const
   if(ok===tot){mxSdDraw();mxRoundEnd(100,false);return}if(S.hp<=0){toast('하트를 다 썼어요','var(--hot)');mxRoundEnd(pg,false);return}if(S.sel>=0||S.g[i])mxSdDraw()}
 let _mxNp=null;
 (function(){
-  const _jr=joinRoom;joinRoom=async function(code,host,ranked){const r=await _jr.apply(this,arguments);if(G&&G.mode==='live'&&!ranked){Object.assign(G,{mx:1,rounds:MX_N,pg:[],rt:[],opPg:[],opRt:[],opD:-1,myD:-1,wins:[0,0],lp:0,opLp:0});mxPub()}return r};
+  const _jr=joinRoom;joinRoom=async function(code,host,ranked){const r=await _jr.apply(this,arguments);if(G&&G.mode==='live'&&!ranked){Object.assign(G,{mx:1,rounds:MX_N,pg:[],rt:[],opPg:[],opRt:[],opD:-1,myD:-1,wins:[0,0],lp:0,opLp:0,day:tgDay()});G.set=mxSet(G.day);try{ROOM.presence({md:G.day})}catch(e){}mxPub()}return r};
   _mxNp=nextPuzzle;nextPuzzle=function(){if(mxOn())return mxStart.call(this);return _mxNp.apply(this,arguments)};
   /* 1판(별셈) 끝: 기존 다 채우기 대결 끝 처리 뒤 진행도로 */
-  const _re=fxRoundEnd;fxRoundEnd=function(timeout){if(!(mxOn()&&G.stage===0))return _re.apply(this,arguments);const st=0;if(G.myD>=st)return;clearTimeout(G.fxTo);G.fxFin=1;
+  const _re=fxRoundEnd;fxRoundEnd=function(timeout){if(!(mxOn()&&mxKey()==='fl'))return _re.apply(this,arguments);const st=G.stage;if(G.myD>=st)return;clearTimeout(G.fxTo);G.fxFin=1;
     const N=FL?FL.n*FL.n:16,cells=FL?FL.got.reduce((a,x)=>a+x.p.length,0):0;mxRoundEnd(100*cells/N,!!timeout)};
   const _fc=fxCheck;fxCheck=function(){if(mxOn())return;return _fc.apply(this,arguments)};
-  const _fp=fxPub;fxPub=function(){if(mxOn()){if(G.stage===0&&FL&&!FL.over&&G.myD<0){const N=FL.n*FL.n,c=FL.got.reduce((a,x)=>a+x.p.length,0);mxLive(100*c/N)}return}return _fp.apply(this,arguments)};
+  const _fp=fxPub;fxPub=function(){if(mxOn()){if(mxKey()==='fl'&&FL&&!FL.over&&G.myD<G.stage){const N=FL.n*FL.n,c=FL.got.reduce((a,x)=>a+x.p.length,0);mxLive(100*c/N)}return}return _fp.apply(this,arguments)};
   const _fw=fxWait;fxWait=function(){if(mxOn())return;return _fw.apply(this,arguments)};
   /* 2판(십자 셈) 진행·끝 */
   const _xd=xwDraw;xwDraw=function(){const r=_xd.apply(this,arguments);try{if(XQ&&XQ.mx&&mxOn()&&!XQ.done){const ok=XQ.eqs.filter(e=>xwEqState(e)>0).length;mxLive(100*ok/XQ.eqs.length)}}catch(e){}return r};
   const _xc=xwCheck;xwCheck=function(){if(XQ&&XQ.mx){if(!mxOn()||XQ.done)return;if(XQ.blank.every(k=>XQ.f[k]!=null)&&XQ.eqs.every(e=>xwEqState(e)>0)){mxRoundEnd(100,false)}else if(XQ.blank.every(k=>XQ.f[k]!=null))note('틀린 식이 빨갛게 보여요 · 칸을 다시 눌러 바꿔요');return}return _xc.apply(this,arguments)};
   const xb=$('xwBack');if(xb){const o=xb.onclick;xb.onclick=e=>{if(XQ&&XQ.mx&&mxOn())return askQuit();return o&&o(e)}}
   /* 상대 소식 */
-  const _op=onPeers;onPeers=function(){const r=_op.apply(this,arguments);try{if(mxOn()&&G.started&&!G.done){const op=opPeer();if(!op)return r;const s=String((op.presence||{}).mx||'');if(!s||s===G.opMx)return r;G.opMx=s;
+  const _op=onPeers;onPeers=function(){const r=_op.apply(this,arguments);try{if(mxOn()&&!G.host&&!G.dayFix){const op=opPeer(),md=op&&(op.presence||{}).md;if(md!=null){G.dayFix=1;G.day=+md;G.set=mxSet(G.day)}}if(mxOn()&&G.started&&!G.done){const op=opPeer();if(!op)return r;const s=String((op.presence||{}).mx||'');if(!s||s===G.opMx)return r;G.opMx=s;
       const [a,b,d,lp]=s.split('|');G.opPg=a?a.split(',').map(Number):[];G.opRt=b?b.split(',').map(Number):[];const od=G.opD;G.opD=+d;G.opLp=+lp||0;const st=G.stage;
       if(G.opD>=st&&od<st&&G.myD<st){if((G.opPg[st]||0)>=100){toast(esc(G.opNick||'상대')+'가 먼저 다 풀었어요!','var(--hot)','',1);mxRoundEnd(null,false);return r}toast(esc(G.opNick||'상대')+' 이번 판 끝!','var(--hot)','',1)}
       mxBar();mxCheck()}}catch(e){}return r};
-  const _md=modal;modal=function(h){if(mxOn()&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>/,'<p class="c mut">3판 2승 · 같은 판을 누가 먼저 푸나!<br>1판 ✦ 별셈 · 2판 ✚ 십자 셈 · 3판 🃏 스도덱</p>');
+  const _md=modal;modal=function(h){if(mxOn()&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>/,'<p class="c mut">3판 2승 · 같은 판을 누가 먼저 푸나!<br>오늘: '+G.set.map((k,i)=>(i+1)+'판 '+MX_NMK[k]).join(' · ')+'</p>');
     if(mxOn()&&G.done&&/한판 승부 전적/.test(h))h=String(h).replace(/<span>(찾은 길|채운 칸 \(나 : 상대\))<\/span>/,'<span>이긴 판 (나 : 상대)</span>');return _md.call(this,h)};
-  const _fi=finish;finish=function(win){if(mxOn()){clearTimeout(G.mxTo);G.fxF=0;G.fxEnd=0;$('mxBar').hidden=true;G.score=(G.pg||[]).reduce((x,y)=>x+(+y||0),0)}return _fi.apply(this,arguments)};
-  const _gh=goHome;goHome=function(){try{if(G&&G.mxTo)clearTimeout(G.mxTo);$('mxBar').hidden=true;if(G&&G.sd)G.sd.done=1}catch(e){}return _gh.apply(this,arguments)};
-  const _sf=startFriend;startFriend=async function(){const r=await _sf.apply(this,arguments);try{const p=$('ovc').querySelector('p.c');if(p&&/5판 동안/.test(p.innerHTML))p.innerHTML='3판 2승! 같은 판을 누가 먼저 푸나 겨뤄요.<br>1판 <b>✦ 별셈</b> · 2판 <b>✚ 십자 셈</b> · 3판 <b>🃏 스도덱</b>'}catch(e){}return r};
-  try{$('fhFrT').textContent='3판 2승 · 별셈 · 십자 셈 · 스도덱'}catch(e){}
+  const _fi=finish;finish=function(win){if(mxOn()){clearTimeout(G.mxTo);G.fxF=0;G.fxEnd=0;$('mxBar').hidden=true;document.body.classList.remove('mxon');G.score=(G.pg||[]).reduce((x,y)=>x+(+y||0),0)}return _fi.apply(this,arguments)};
+  const _gh=goHome;goHome=function(){try{if(G&&G.mxTo)clearTimeout(G.mxTo);$('mxBar').hidden=true;document.body.classList.remove('mxon');if(G&&G.sd)G.sd.done=1}catch(e){}return _gh.apply(this,arguments)};
+  const _sf=startFriend;startFriend=async function(){const r=await _sf.apply(this,arguments);try{const p=$('ovc').querySelector('p.c');if(p&&/5판 동안/.test(p.innerHTML))p.innerHTML='3판 2승! 같은 판을 누가 먼저 푸나 겨뤄요.<br>오늘의 3게임: '+mxSet().map((k,i)=>(i+1)+'판 <b>'+MX_NMK[k]+'</b>').join(' · ')+'<br><small class="mut">3게임은 날마다 바뀌어요</small>'}catch(e){}return r};
+  const fr=()=>{try{$('fhFrT').textContent='오늘: '+mxSet().map(k=>MX_NMK[k]).join(' · ')+' (3판 2승)'}catch(e){}};fr();const _gh2=goHome;goHome=function(){const r=_gh2.apply(this,arguments);fr();return r};
+  /* 별 짝꿍 · 디멘션 슬라이더 대결 연결 */
+  const _bjd=bjDraw;bjDraw=function(){const r=_bjd.apply(this,arguments);try{if(BJ&&BJ.mx&&mxOn()&&!BJ.done)mxLive(100*bjStars()/(BJ.N*BJ.N))}catch(e){}return r};
+  const _bjf=bjFinish;bjFinish=function(){if(BJ&&BJ.mx){if(mxOn()&&!BJ.done)mxRoundEnd(100*bjStars()/(BJ.N*BJ.N),false);return}return _bjf.apply(this,arguments)};
+  const _bjx=bjFail;bjFail=function(){if(BJ&&BJ.mx){if(mxOn()&&!BJ.done)mxRoundEnd(100*bjStars()/(BJ.N*BJ.N),false);return}return _bjx.apply(this,arguments)};
+  const _dsd=dsDraw;dsDraw=function(){const r=_dsd.apply(this,arguments);try{if(DS&&DS.mx&&mxOn()&&!DS.done){const n=DS.N*DS.N-1;mxLive(100*(n-dsMis())/n)}}catch(e){}return r};
+  const _dsw=dsWin;dsWin=function(){if(DS&&DS.mx){if(mxOn())mxRoundEnd(100,false);return}return _dsw.apply(this,arguments)};
+  const bb=$('bgpBack');if(bb){const o=bb.onclick;bb.onclick=e=>{if(mxOn()&&!G.done)return askQuit();return o&&o(e)}}
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
