@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.88"</script>
+<script>window.APP_VERSION="7.89"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7164,6 +7164,79 @@ function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]===
   const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);try{const L=$('bgList'),f=L&&L.querySelector('.bgt');if(L&&f&&!L.querySelector('[data-g="run"]')){const A=agList().slice(0,2);
       f.insertAdjacentHTML('beforebegin',A.map((g,i)=>'<button class="bgt" data-g="'+g[0]+'" style="--c:'+g[3]+'"><span class="i">'+g[1]+'</span><b>'+g[2]+'</b><small>'+(i?'단계를 하나씩 깨는 별셈':'끝없이 이어지는 별셈')+'</small><em>'+(g[5]()||'')+'</em></button>').join(''));
       A.forEach(g=>{const e=L.querySelector('[data-g="'+g[0]+'"]');if(e)e.onclick=()=>{try{sTap()}catch(_){}g[4]()}})}}catch(e){}return r};
+})();
+
+/* ===== 7.89 (젠다 12-14): 한판 승부 = 3게임 3판 2승. 1판 ✦ 별셈(다 채우기 4×4, 60초) · 2판 ✚ 십자 셈(150초) · 3판 🃏 스도덱 6×6(180초, 하트 3).
+   두 사람 같은 판(방 번호+판 번호로 같은 씨앗). 판마다 진행도(0~100%) 높은 사람이 승, 둘 다 다 풀면 빠른 사람. 상대가 먼저 다 풀면 그 판은 바로 끝.
+   2판 먼저 이기면 승리. 상대 진행은 상대가 바뀔 때만 화면 갱신, 판마다 setTimeout 1개 + CSS 막대(발열). 상대·나 모두 7.89 이상이어야 해요. */
+const MX_N=3,MX_MS=[60000,150000,180000],MX_NM=['✦ 별셈','✚ 십자 셈','🃏 스도덱'];
+const mxOn=()=>G&&G.mode==='live'&&G.mx&&!G.ranked;
+function mxSeed(fn,seed){const r0=Math.random;Math.random=mul(seed);try{return fn()}finally{Math.random=r0}}
+function mxPub(){if(!ROOM||!mxOn())return;try{ROOM.presence({mx:G.pg.join(',')+'|'+G.rt.join(',')+'|'+G.myD+'|'+(G.lp||0)})}catch(e){}}
+function mxLive(v){if(!mxOn()||G.myD>=G.stage)return;v=Math.max(0,Math.min(100,Math.round(v)));if(v===G.lp)return;G.lp=v;mxPub();mxBar()}
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>#mxBar{position:fixed;left:0;right:0;top:0;z-index:25;background:linear-gradient(180deg,#1d1846,#2c2370);color:#fff;padding:6px 12px 8px;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2)}#mxBar[hidden]{display:none}#mxBar .r{display:flex;justify-content:space-between;align-items:center;gap:8px}#mxBar b{color:#ffe066}#mxBar .w{font-weight:800;letter-spacing:1px}#mxBar .t{height:5px;border-radius:3px;background:#ffffff22;margin-top:5px;overflow:hidden}#mxBar .t i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd43b,#ff922b)}'+
+   '#mxs{padding-top:64px!important}#mxs .mxsg{display:grid;gap:3px;width:min(100%,360px);margin:6px auto 10px;padding:6px;border-radius:14px;background:#0b1224;box-shadow:0 0 0 2px #6b4d15,0 0 0 4px #e3bf6a}#mxs .mxsg button{aspect-ratio:1;border:0;border-radius:6px;background:#060b17;color:#67e8f9;font-size:24px;font-weight:800;font-family:var(--fd);box-shadow:inset 0 2px 0 rgba(0,0,0,.7)}#mxs .mxsg button.gv{background:linear-gradient(180deg,#fff,#dfe6f0 55%,#b8c3d3);color:#0f172a;box-shadow:inset 0 -3px 0 rgba(15,23,42,.28)}#mxs .mxsg button.us{background:linear-gradient(180deg,#22d3ee,#0e7490);color:#fff}#mxs .mxsg button.sel{box-shadow:inset 0 0 0 3px #fbbf24}#mxs .mxsg button.bad{background:#7f1d1d;color:#fff}#mxs .mxsg button.alt:not(.gv):not(.us):not(.bad){background:#1c2b4d}#mxs .mxsg button.alt.gv{background:linear-gradient(180deg,#fff8dc,#f2e2b0 55%,#d9c48c)}'+
+   '#mxs .mxk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100%,360px);margin:0 auto}#mxs .mxk button{height:50px;border:0;border-radius:11px;background:linear-gradient(180deg,#5b6b85,#334155 45%,#1e293b);color:#fff;font-size:22px;font-weight:900;box-shadow:inset 0 1px 0 #94a3b8,0 3px 0 #0b1220}#mxs h3{text-align:center;margin:4px 0}#mxs .hp{text-align:center;color:#fa5252;font-size:20px}</style>');
+  document.body.insertAdjacentHTML('beforeend','<div id="mxBar" hidden></div><section class="scr" id="mxs" hidden><h3>🃏 스도덱 대결 · 6×6</h3><div class="hp" id="mxHp"></div><div class="mxsg" id="mxG"></div><div class="mxk" id="mxK"></div></section>');
+})();
+function mxBar(){const b=$('mxBar');if(!b)return;if(!mxOn()||G.done){b.hidden=true;return}const st=G.stage,w=G.wins||[0,0];
+  const mine=G.myD>=st?G.pg[st]:(G.lp||0),op=(G.opD>=st?G.opPg[st]:G.opLp)||0;
+  b.hidden=false;b.innerHTML='<div class="r"><span>'+(st+1)+'/'+MX_N+'판 · '+MX_NM[st]+'</span><span class="w">나 '+w[0]+' : '+w[1]+' '+esc(G.opNick||'상대')+'</span></div><div class="r"><span>나 <b>'+mine+'%</b></span><span>상대 <b>'+op+'%</b>'+(G.opD>=st?' ✓':'')+'</span></div><div class="t"><i id="mxT"></i></div>'}
+function mxTimer(ms){clearTimeout(G.mxTo);G.mxTo=setTimeout(()=>mxRoundEnd(null,true),ms);requestAnimationFrame(()=>{const i=$('mxT');if(!i)return;i.style.transition='none';i.style.width='100%';void i.offsetWidth;i.style.transition='width '+ms+'ms linear';i.style.width='0'})}
+function mxRoundEnd(pg,timeout){if(!mxOn())return;const st=G.stage;if(G.myD>=st)return;clearTimeout(G.mxTo);
+  if(pg==null)pg=G.lp||0;G.pg[st]=Math.round(pg);G.rt[st]=Math.round(Math.min(MX_MS[st],performance.now()-G.rt0));G.myD=st;
+  if(st===0&&FL){FL.over=1;try{flDraw()}catch(_){}}if(st===1&&XQ)XQ.done=1;if(st===2&&G.sd)G.sd.done=1;
+  try{timeout?sLose():pg>=100?sBig():sTap()}catch(_){}toast(pg>=100?'다 풀었어요!':timeout?'시간 끝':'이번 판 끝','var(--num)','',1);mxPub();mxBar();mxCheck()}
+function mxCheck(){if(!mxOn()||G.done)return;const st=G.stage;if(G.myD<st||G.opD<st||G.mxNx===st)return;G.mxNx=st;
+  const a=G.pg[st]||0,b=G.opPg[st]||0,ta=G.rt[st]||0,tb=G.opRt[st]||0;let r=0;if(a!==b)r=a>b?1:-1;else if(Math.abs(ta-tb)>=500)r=ta<tb?1:-1;
+  G.wins=G.wins||[0,0];if(r>0)G.wins[0]++;else if(r<0)G.wins[1]++;
+  const msg=r>0?'🎉 '+(st+1)+'판 승리!':r<0?esc(G.opNick||'상대')+' '+(st+1)+'판 승리':(st+1)+'판 무승부';
+  modal('<h2>'+msg+'</h2><p class="c">'+MX_NM[st]+' · 나 '+a+'% ('+(ta/1000).toFixed(1)+'초) : 상대 '+b+'% ('+(tb/1000).toFixed(1)+'초)</p><p class="c" style="font-family:var(--fd);font-size:26px">'+G.wins[0]+' : '+G.wins[1]+'</p>');mxBar();
+  setTimeout(()=>{if(!G||G.done)return;closeModal();const w=G.wins;if(w[0]>=2||w[1]>=2||st+1>=MX_N){G.me=w[0];G.op=w[1];if(w[0]===w[1])G.draw=1;$('mxBar').hidden=true;liveEnd(w[0]>w[1]);return}
+    G.stage++;nextPuzzle()},2200)}
+/* 판 시작 */
+function mxStart(){const st=G.stage;G.lp=0;G.rt0=performance.now();clearTimeout(G.mxTo);
+  if(st===0){G.fx=1;const r=_mxNp.call(this);clearTimeout(G.fxTo);G.rt0=performance.now();mxBar();mxTimer(MX_MS[0]);return r}
+  G.fxF=0;
+  if(st===1){XW_LV[4]=xwCfg(10);const m=mxSeed(()=>xwMake(4),hashStr(G.room+'#mx1'));if(!m){mxRoundEnd(0,false);return}
+    XQ=Object.assign(m,{L:4,f:{},sel:null,hint:0,t0:Date.now(),acc:0,done:0,mx:1});XQ.pool=XQ.blank.map(k=>({v:m.g[k].v,at:null})).sort((a,b)=>a.v-b.v);XQ.sel=XQ.blank[0];show('xw');xwDraw()}
+  if(st===2){const D={N:6,br:2,bc:3,bl:16},o=mxSeed(()=>skMake(D),hashStr(G.room+'#mx2'));G.sd={D,sol:o.sol,g:o.g.slice(),giv:o.g.map(v=>!!v),sel:-1,hp:3,done:0};show('mxs');mxSdDraw()}
+  closeModal();mxBar();mxTimer(MX_MS[st]);try{sTap()}catch(_){}}
+function mxSdDraw(){const S=G.sd,N=S.D.N;$('mxHp').textContent='♥'.repeat(S.hp)+'♡'.repeat(3-S.hp);const g=$('mxG');g.style.gridTemplateColumns='repeat('+N+',1fr)';
+  g.innerHTML=S.g.map((v,i)=>{const r=Math.floor(i/N),c=i%N;return'<button data-i="'+i+'" class="'+(S.giv[i]?'gv':v?'us':'')+(S.sel===i?' sel':'')+((Math.floor(r/S.D.br)+Math.floor(c/S.D.bc))%2?' alt':'')+'">'+(v||'')+'</button>'}).join('');
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i;if(S.giv[i]||S.g[i])return;S.sel=i;mxSdDraw()});
+  const k=$('mxK');if(!k.children.length){k.innerHTML=Array.from({length:N},(_,i)=>'<button data-n="'+(i+1)+'">'+(i+1)+'</button>').join('');k.querySelectorAll('button').forEach(b=>b.onclick=()=>mxSdPut(+b.dataset.n))}}
+function mxSdPut(n){const S=G.sd;if(!S||S.done||S.sel<0||S.g[S.sel])return;const i=S.sel;
+  if(S.sol[i]===n){S.g[i]=n;S.sel=S.g.findIndex((v,j)=>!v&&!S.giv[j]);try{sStep(3)}catch(_){}}
+  else{S.hp--;buzz(30);try{sLose()}catch(_){}const b=$('mxG').querySelector('[data-i="'+i+'"]');if(b){b.classList.add('bad');b.textContent=n}setTimeout(()=>{if(G&&G.sd===S)mxSdDraw()},350)}
+  const tot=S.giv.filter(x=>!x).length,ok=S.g.filter((v,j)=>v&&!S.giv[j]).length,pg=100*ok/tot;mxLive(pg);
+  if(ok===tot){mxSdDraw();mxRoundEnd(100,false);return}if(S.hp<=0){toast('하트를 다 썼어요','var(--hot)');mxRoundEnd(pg,false);return}if(S.sel>=0||S.g[i])mxSdDraw()}
+let _mxNp=null;
+(function(){
+  const _jr=joinRoom;joinRoom=async function(code,host,ranked){const r=await _jr.apply(this,arguments);if(G&&G.mode==='live'&&!ranked){Object.assign(G,{mx:1,rounds:MX_N,pg:[],rt:[],opPg:[],opRt:[],opD:-1,myD:-1,wins:[0,0],lp:0,opLp:0});mxPub()}return r};
+  _mxNp=nextPuzzle;nextPuzzle=function(){if(mxOn())return mxStart.call(this);return _mxNp.apply(this,arguments)};
+  /* 1판(별셈) 끝: 기존 다 채우기 대결 끝 처리 뒤 진행도로 */
+  const _re=fxRoundEnd;fxRoundEnd=function(timeout){if(!(mxOn()&&G.stage===0))return _re.apply(this,arguments);const st=0;if(G.myD>=st)return;clearTimeout(G.fxTo);G.fxFin=1;
+    const N=FL?FL.n*FL.n:16,cells=FL?FL.got.reduce((a,x)=>a+x.p.length,0):0;mxRoundEnd(100*cells/N,!!timeout)};
+  const _fc=fxCheck;fxCheck=function(){if(mxOn())return;return _fc.apply(this,arguments)};
+  const _fp=fxPub;fxPub=function(){if(mxOn()){if(G.stage===0&&FL&&!FL.over&&G.myD<0){const N=FL.n*FL.n,c=FL.got.reduce((a,x)=>a+x.p.length,0);mxLive(100*c/N)}return}return _fp.apply(this,arguments)};
+  const _fw=fxWait;fxWait=function(){if(mxOn())return;return _fw.apply(this,arguments)};
+  /* 2판(십자 셈) 진행·끝 */
+  const _xd=xwDraw;xwDraw=function(){const r=_xd.apply(this,arguments);try{if(XQ&&XQ.mx&&mxOn()&&!XQ.done){const ok=XQ.eqs.filter(e=>xwEqState(e)>0).length;mxLive(100*ok/XQ.eqs.length)}}catch(e){}return r};
+  const _xc=xwCheck;xwCheck=function(){if(XQ&&XQ.mx){if(!mxOn()||XQ.done)return;if(XQ.blank.every(k=>XQ.f[k]!=null)&&XQ.eqs.every(e=>xwEqState(e)>0)){mxRoundEnd(100,false)}else if(XQ.blank.every(k=>XQ.f[k]!=null))note('틀린 식이 빨갛게 보여요 · 칸을 다시 눌러 바꿔요');return}return _xc.apply(this,arguments)};
+  const xb=$('xwBack');if(xb){const o=xb.onclick;xb.onclick=e=>{if(XQ&&XQ.mx&&mxOn())return askQuit();return o&&o(e)}}
+  /* 상대 소식 */
+  const _op=onPeers;onPeers=function(){const r=_op.apply(this,arguments);try{if(mxOn()&&G.started&&!G.done){const op=opPeer();if(!op)return r;const s=String((op.presence||{}).mx||'');if(!s||s===G.opMx)return r;G.opMx=s;
+      const [a,b,d,lp]=s.split('|');G.opPg=a?a.split(',').map(Number):[];G.opRt=b?b.split(',').map(Number):[];const od=G.opD;G.opD=+d;G.opLp=+lp||0;const st=G.stage;
+      if(G.opD>=st&&od<st&&G.myD<st){if((G.opPg[st]||0)>=100){toast(esc(G.opNick||'상대')+'가 먼저 다 풀었어요!','var(--hot)','',1);mxRoundEnd(null,false);return r}toast(esc(G.opNick||'상대')+' 이번 판 끝!','var(--hot)','',1)}
+      mxBar();mxCheck()}}catch(e){}return r};
+  const _md=modal;modal=function(h){if(mxOn()&&/상대를 찾았어요/.test(h))h=String(h).replace(/<p class="c mut">[\s\S]*?<\/p>/,'<p class="c mut">3판 2승 · 같은 판을 누가 먼저 푸나!<br>1판 ✦ 별셈 · 2판 ✚ 십자 셈 · 3판 🃏 스도덱</p>');
+    if(mxOn()&&G.done&&/한판 승부 전적/.test(h))h=String(h).replace(/<span>(찾은 길|채운 칸 \(나 : 상대\))<\/span>/,'<span>이긴 판 (나 : 상대)</span>');return _md.call(this,h)};
+  const _fi=finish;finish=function(win){if(mxOn()){clearTimeout(G.mxTo);G.fxF=0;G.fxEnd=0;$('mxBar').hidden=true;G.score=(G.pg||[]).reduce((x,y)=>x+(+y||0),0)}return _fi.apply(this,arguments)};
+  const _gh=goHome;goHome=function(){try{if(G&&G.mxTo)clearTimeout(G.mxTo);$('mxBar').hidden=true;if(G&&G.sd)G.sd.done=1}catch(e){}return _gh.apply(this,arguments)};
+  const _sf=startFriend;startFriend=async function(){const r=await _sf.apply(this,arguments);try{const p=$('ovc').querySelector('p.c');if(p&&/5판 동안/.test(p.innerHTML))p.innerHTML='3판 2승! 같은 판을 누가 먼저 푸나 겨뤄요.<br>1판 <b>✦ 별셈</b> · 2판 <b>✚ 십자 셈</b> · 3판 <b>🃏 스도덱</b>'}catch(e){}return r};
+  try{$('fhFrT').textContent='3판 2승 · 별셈 · 십자 셈 · 스도덱'}catch(e){}
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
