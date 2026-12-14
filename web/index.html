@@ -7171,7 +7171,7 @@ function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]===
    2판 먼저 이기면 승리. 상대 진행은 상대가 바뀔 때만 화면 갱신, 판마다 setTimeout 1개 + CSS 막대(발열). 상대·나 모두 7.89 이상이어야 해요. */
 const MX_N=3,MX_POOL=['fl','xw','sd','tn','ns'],MX_T={fl:60000,xw:150000,sd:180000,tn:90000,ns:120000},MX_NMK={fl:'✦ 별셈',xw:'✚ 십자 셈',sd:'🃏 스도덱',tn:'✨ 별 짝꿍',ns:'🌀 디멘션 슬라이더'};
 /* 7.90 (젠다 12-14): 한판 승부 3게임은 날마다 바뀌어요 (한국 날짜, 모두 같은 3개). 5개 중 3개 조합 10가지를 차례로. 방장 날짜를 따라가요(자정 무렵 어긋남 방지) */
-const MX_COMBO=(()=>{const L=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)for(let c=b+1;c<5;c++)L.push([a,b,c]);const o=[0,9,3,6,1,8,4,2,7,5];return o.map(i=>L[i])})();
+const MX_COMBO=(()=>{const L=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)for(let c=b+1;c<5;c++)L.push([a,b,c]);const o=[0,5,6,2,9,1,4,8,3,7];return o.map(i=>L[i])})();
 function mxSet(day){const d=day==null?tgDay():day,c=MX_COMBO[((d%10)+10)%10],r=d%3;const k=c.map(i=>MX_POOL[i]);return k.slice(r).concat(k.slice(0,r))}
 function mxKey(st){return(G&&G.set||mxSet())[st==null?G.stage:st]}
 function mxMs(st){const k=mxKey(st);return k==='fl'?FX2(st).ms:MX_T[k]}
