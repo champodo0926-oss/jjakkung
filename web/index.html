@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.92"</script>
+<script>window.APP_VERSION="7.93"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7410,6 +7410,44 @@ maybeInter=function(mode,next){if(mode==='live'||hpDuel())return next();adGameEn
 (function(){const _l=bgLose;bgLose=function(t){if(AR&&!AR.done0&&String(t).indexOf('🏹 하트')===0&&$('arG')&&!AR.adc){AR.adc=1;const a=AR;a.done=1;hpOut({ad:0},()=>{a.done=0;a.hp=3;arDraw()},()=>{a.done0=1;_l.apply(this,['🏹 하트가 다 떨어졌어요','💡 힌트로 길을 먼저 찾아보세요',arStart])});return}return _l.apply(this,arguments)};
   const _o=skOver;skOver=function(){if(SK&&!SK.done&&SK.hp<=0&&!SK.adc){SK.adc=1;hpOut({ad:0},()=>{SK.hp=SK.mx||3;try{skDraw()}catch(_){}},()=>_o.apply(this,arguments));return}return _o.apply(this,arguments)}})();
 
+
+/* ===== 7.93 (젠다 12-14 "스도덱 싹 점검 + 힌트 필요한 게임엔 힌트 + 되돌리기 3번, 광고 보면 1번 더"):
+   고친 것: 🃏 스도덱 — 카드 고르기 창을 한 번 닫으면 그 뒤로 줄을 완성해도 카드가 안 나오던 오류(닫힌 창이 남아 있어서 막힘). 이제 줄·박스를 완성할 때마다 카드를 받아요.
+   새로: 스도덱 💡 힌트(스테이지마다 1번, 광고 보면 1번 더: 고른 빈칸, 없으면 가장 쉬운 칸을 채워 줘요).
+   되돌리기 통일: 🧩 별 조각 놓기 · 🏹 화살 별 빼내기 · ✨ 별 짝꿍 = 판마다 3번 + 다 쓰면 광고 보고 1번 더(판마다 한 번).
+   발열: 버튼·숫자만 바뀌고 타이머·반복 애니메이션 없음. ===== */
+function adMore(what,ok){const free=adsRemoved();
+  modal('<h2>'+what+' 다 썼어요</h2><p class="c" style="font-size:15px">'+(free?'한 번 더 쓸 수 있어요':'광고를 보면 이번 판에 한 번 더 쓸 수 있어요')+'</p><div class="row"><button class="btn pri" id="amY">'+(free?'1번 더 쓰기':'📺 광고 보고 1번 더')+'</button><button class="btn" id="amN">닫기</button></div>');
+  $('amN').onclick=closeModal;$('amY').onclick=()=>{const go=()=>{closeModal();ok()};if(free)return go();rewarded('more',r=>{if(r)go();else note('광고를 불러오지 못했어요')})}}
+/* 🃏 스도덱: 카드 창 막힘 고치기 */
+(function(){const _d=skDraft;skDraft=function(){const e=$('skDr');if(e&&$('ov').hidden)e.removeAttribute('id');return _d.apply(this,arguments)}})();
+/* 🃏 스도덱 힌트 */
+function skHintCell(){const N=SK.N,emp=SK.g.map((v,i)=>!v&&!SK.fog.has(i)?i:-1).filter(i=>i>=0);if(!emp.length)return -1;
+  if(SK.sel>=0&&emp.includes(SK.sel))return SK.sel;let best=-1,bc=99;
+  emp.forEach(i=>{const used=new Set(skPeers(i).map(k=>SK.g[k]).filter(v=>v));const c=N-used.size;if(c<bc){bc=c;best=i}});return best}
+function skHint(){if(!SK||SK.done)return;if(!(SK.hintN>0)){if(SK.hintAd){note('이번 스테이지 힌트를 다 썼어요');return}return adMore('💡 힌트를',()=>{SK.hintAd=1;SK.hintN=1;skHint()})}
+  const i=skHintCell();if(i<0){note('채울 빈칸이 없어요');return}SK.hintN--;SK.sel=i;const gp=skPlace(i,true);try{sStep(8)}catch(_){}skDraw();skFlash([i],'pop');skPop('💡 힌트!','#fde047');skAfter(gp);skCheck()}
+(function(){const _s=skStage;skStage=function(){const r=_s.apply(this,arguments);if(SK){SK.hintN=1;SK.hintAd=0}return r};
+  const _d=skDraw;skDraw=function(){const r=_d.apply(this,arguments);try{const h=document.querySelector('#bgpB .sk2hl');if(h&&SK){let b=$('skHintB');if(!b){h.insertAdjacentHTML('beforeend','<button id="skHintB" class="sk2hint"></button>');b=$('skHintB');b.onclick=skHint}
+      b.innerHTML='💡 힌트 <b>'+(SK.hintN>0?SK.hintN:SK.hintAd?0:'📺')+'</b>';b.disabled=!!SK.done}}catch(_){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>html body .sk2hl{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.sk2hint{border:1.5px solid #fbbf24;background:linear-gradient(180deg,#3b2f0b,#1f1906);color:#fde68a;border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:800}.sk2hint b{color:#fff;margin-left:2px}.sk2hint:disabled{opacity:.4}</style>')})();
+/* 🧩 별 조각 놓기: 되돌리기 3번 + 광고 1번 */
+(function(){const _s=bpStart;bpStart=function(){const r=_s.apply(this,arguments);if(BP){BP.undoN=3;BP.undoAd=0;bpDraw()}return r};
+  const _u=bpUndo;bpUndo=function(){if(!BP||!BP.stage||BP.busy||BP.done||!BP.h.length)return _u.apply(this,arguments);
+    if(!(BP.undoN>0)){if(BP.undoAd){note('이번 판 되돌리기를 다 썼어요');return}closeModal();return adMore('↶ 되돌리기를',()=>{BP.undoAd=1;BP.undoN=1;bpUndo()})}
+    BP.undoN--;const r=_u.apply(this,arguments);bpDraw();return r};
+  const _d=bpDraw;bpDraw=function(){const r=_d.apply(this,arguments);try{const u=$('bpU');if(u&&BP&&BP.stage){const n=BP.undoN==null?3:BP.undoN;u.textContent='↶ 되돌리기 '+(n>0?n:BP.undoAd?0:'📺');u.disabled=!BP.h.length||(n<=0&&BP.undoAd)}}catch(_){}return r}})();
+/* 🏹 화살 별 빼내기: 되돌리기 3번 + 광고 1번 (★ 구매 없음) */
+(function(){const _s=arStart;arStart=function(){const r=_s.apply(this,arguments);if(AR){AR.it={h:1,u:3,b:1};AR.uAd=0;arDraw()}return r};
+  const _i=arItem;arItem=function(k){if(k==='u'&&AR&&!AR.done&&AR.hist.length&&!(arIt().u>0)){if(AR.uAd){arMsg('이번 판 되돌리기를 다 썼어요');return}return adMore('↩ 되돌리기를',()=>{AR.uAd=1;arIt().u=1;arUse('u')})}return _i.apply(this,arguments)};
+  const _d=arDraw;arDraw=function(){const r=_d.apply(this,arguments);try{const b=document.querySelector('.aritb[data-k="u"] i');if(b&&AR&&!(arIt().u>0))b.textContent=AR.uAd?'0':'📺';const bb=document.querySelector('.aritb[data-k="u"]');if(bb)bb.onclick=()=>arItem('u')}catch(_){}return r}})();
+/* ✨ 별 짝꿍: 지우기 3번 + 광고 1번 */
+(function(){const _u=bjUndo;bjUndo=function(){if(BJ&&!BJ.done&&BJ.found.length&&!(BJ.undo>0)&&!BJ.mx){if(BJ.undoAd){note('이번 판 지우기를 다 썼어요');return}return adMore('✕ 지우기를',()=>{BJ.undoAd=1;BJ.undo=1;bjUndo()})}return _u.apply(this,arguments)};
+  const fix=()=>{try{const u=$('bjU');if(u&&BJ&&!BJ.mx){if(!(BJ.undo>0)){u.textContent='✕ 지우기 '+(BJ.undoAd?0:'📺');u.disabled=!BJ.found.length||BJ.done||!!BJ.undoAd}u.onclick=bjUndo}
+    const e=$('bjEU');if(e&&BJ&&!(BJ.undo>0)&&!BJ.undoAd){e.textContent='✕ 마지막 짝꿍 지우기 (📺)';e.onclick=bjUndo}}catch(_){}};
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);fix();return r};
+  const _k=bjStuck;bjStuck=function(){const r=_k.apply(this,arguments);fix();return r};
+  const _s=bjStart;bjStart=function(){const r=_s.apply(this,arguments);if(BJ)BJ.undoAd=0;fix();return r}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
