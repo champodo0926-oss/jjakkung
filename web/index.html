@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.87"</script>
+<script>window.APP_VERSION="7.88"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7143,6 +7143,27 @@ function gsMine(){const a=P.gsa||{},L=Object.keys(a).map(k=>({k,n:a[k][0],m:Math
       const rc=$('stRc');if(rc){if(A[0]==='fl'){rc.textContent='🎲 다른 두뇌 게임';rc.onclick=()=>{closeModal();bgOpen()}}else{const mn=stMain();rc.innerHTML=mn[0]+' 별셈 이어하기 · '+mn[1];rc.onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()}}}}catch(e){}return r};
   const _se=settings;settings=function(){const r=_se.apply(this,arguments);try{const o=$('ovc');if(o&&!$('gsVer')){o.insertAdjacentHTML('beforeend','<p id="gsVer" style="text-align:center;font-size:11px;color:var(--mute);margin:10px 0 0">버전 '+VER+'</p>');let n=0,t0=0;
       $('gsVer').onclick=()=>{const t=Date.now();if(t-t0>1500)n=0;t0=t;if(++n>=5){n=0;closeModal();gsAdmin()}}}}catch(e){}return r};
+})();
+
+/* ===== 7.88 (젠다 12-14 "도전·챕터를 다른 게임하고 같이 한 군데에"): 홈의 큰 도전/챕터 칸과 두뇌 게임 줄을 없애고,
+   "🎮 모든 게임" 한 목록(3칸 격자)에 ▦ 별셈 도전 · 📚 별셈 챕터 + 두뇌 게임들을 같이 넣어요. 두뇌 게임 화면 목록 맨 앞에도 별셈 2개. 정적 화면. */
+function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]==='ch');const L=[];
+  if(run)L.push(['run','▦','별셈 도전','#e64980',run[4],()=>{try{return typeof run[5]==='function'?run[5]():run[5]}catch(e){return''}}]);
+  if(ch)L.push(['ch','📚','별셈 챕터','#f08c00',ch[4],()=>{try{return typeof ch[5]==='function'?ch[5]():ch[5]}catch(e){return''}}]);
+  BG.filter(b=>!BG_OFF.includes(b[0])).forEach(b=>L.push([b[0],b[1],b[2],b[4],()=>bgPlay(b[0]),()=>{try{return b[6]()||''}catch(e){return''}}]));return L}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>html body .h18grid,html body .h21bg{display:none!important}'+
+  '#agBox{margin:4px 0 14px}#agBox h3{margin:0 0 8px;font-size:17px;font-family:var(--fd);font-weight:400}#agG{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}'+
+  '#agG button{border:0;border-radius:18px 18px 18px 6px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-weight:800;font-size:13.5px;line-height:1.15;box-shadow:0 3px 0 rgba(0,0,0,.18);position:relative;min-width:0}'+
+  '#agG .i{font-size:28px;line-height:1.1}#agG small{font-size:11px;font-weight:600;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#agG button.td::after{content:"오늘";position:absolute;top:5px;right:6px;font-size:10px;background:#ffd43b;color:#5a3d00;border-radius:8px;padding:1px 5px}</style>');
+  function draw(){const h=$('h18');if(!h)return;let b=$('agBox');if(!b){const gr=h.querySelector('.h18grid');(gr||h.lastChild).insertAdjacentHTML(gr?'beforebegin':'afterend','<div id="agBox"><h3>🎮 모든 게임</h3><div id="agG"></div></div>');b=$('agBox')}
+    const T=tgGame(0)[0],L=agList();$('agG').innerHTML=L.map(g=>'<button data-k="'+g[0]+'" class="'+(g[0]===T||(T==='fl'&&g[0]==='run')?'td':'')+'" style="background:'+g[3]+'"><span class="i">'+g[1]+'</span>'+g[2]+'<small>'+(g[5]()||'&nbsp;')+'</small></button>').join('');
+    $('agG').querySelectorAll('button').forEach((e,i)=>e.onclick=()=>{try{sTap()}catch(_){}L[i][4]()})}
+  try{draw()}catch(e){}
+  const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);try{draw()}catch(e){}return r};
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{draw()}catch(e){}return r};
+  const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);try{const L=$('bgList'),f=L&&L.querySelector('.bgt');if(L&&f&&!L.querySelector('[data-g="run"]')){const A=agList().slice(0,2);
+      f.insertAdjacentHTML('beforebegin',A.map((g,i)=>'<button class="bgt" data-g="'+g[0]+'" style="--c:'+g[3]+'"><span class="i">'+g[1]+'</span><b>'+g[2]+'</b><small>'+(i?'단계를 하나씩 깨는 별셈':'끝없이 이어지는 별셈')+'</small><em>'+(g[5]()||'')+'</em></button>').join(''));
+      A.forEach(g=>{const e=L.querySelector('[data-g="'+g[0]+'"]');if(e)e.onclick=()=>{try{sTap()}catch(_){}g[4]()}})}}catch(e){}return r};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
