@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.93"</script>
+<script>window.APP_VERSION="7.94"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7448,6 +7448,101 @@ function skHint(){if(!SK||SK.done)return;if(!(SK.hintN>0)){if(SK.hintAd){note('�
   const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);fix();return r};
   const _k=bjStuck;bjStuck=function(){const r=_k.apply(this,arguments);fix();return r};
   const _s=bjStart;bjStart=function(){const r=_s.apply(this,arguments);if(BJ)BJ.undoAd=0;fix();return r}})();
+
+/* ===== 7.94 (젠다 12-16 "디멘션 슬라이더가 너무 조잡해 → 클래식하게, 복잡하지 않게"): 🔢 숫자 밀기 (클래식).
+   포탈·웜홀·얼음·자석·보스·도구·상점을 모두 빼고 누구나 아는 숫자 밀기만 남겼어요. 디멘션 슬라이더 코드는 지우지 않고 그대로 둬요(CS_ON=false면 돌아가요).
+   단계: 1~10 3×3 · 11~30 4×4 · 31~ 5×5 (섞는 횟수가 늘어요). 이동 수로 ★1~3. 되돌리기 3번 + 광고 1번. 하트 없음(실수가 없는 게임).
+   조작: 숫자를 누르거나 판 위에서 손가락으로 밀기(빈칸과 같은 줄이면 여러 칸이 한 번에 밀려요).
+   발열: 타일이 0.12초 한 번 미끄러지고 멈춤. 타이머·반복 애니메이션 없음, 누를 때만 계산. ===== */
+const CS_ON=true;let CS=null;
+function csCfg(lv){return nsCfg(lv)}
+function csSolved(g){return g.every((v,i)=>i===g.length-1?v===0:v===i+1)}
+function csMove(i){const n=CS.n,g=CS.g,e=g.indexOf(0),r=Math.floor(i/n),c=i%n,er=Math.floor(e/n),ec=e%n;if(i===e||(r!==er&&c!==ec))return 0;
+  const st=r===er?(c<ec?-1:1):(r<er?-n:n);let k=e;while(k!==i){g[k]=g[k+st];k+=st}g[i]=0;return 1}
+function csStart(){const p=nsP();p.lv=p.lv||1;const lv=p.lv,c=csCfg(lv),n=c.n;
+  const g=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));CS={n,g,lv,k:c.k,m:0,done:0,hist:[],undo:3,undoAd:0};
+  let k=0,last=-1;while(k<c.k||csSolved(CS.g)){const e=CS.g.indexOf(0),nb=[e-n,e+n,e%n?e-1:-1,e%n<n-1?e+1:-1].filter(x=>x>=0&&x<n*n&&x!==last);const t=nb[Math.floor(Math.random()*nb.length)];last=e;csMove(t);k++}
+  CS.par=Math.min(c.k,n===3?30:n===4?90:200);
+  bgsScreen('🌌 그림 맞추기 · '+lv+'단계',csHow,()=>csStart());csLayout();if(!P.csHow){P.csHow=1;save();csHow()}}
+function csLayout(){$('bgpB').innerHTML='<div class="csw"><div class="cshd"><span><small>판</small><b>'+CS.n+'×'+CS.n+'</b></span><span><small>이동</small><b id="csM">0</b></span><span><small>★3 목표</small><b>'+CS.par+'번 안</b></span></div>'+
+  '<div class="csb" id="csB"></div><div class="csbt"><button class="btn" id="csU"></button></div><p class="c mut" style="font-size:13px;margin:8px 0 0">조각을 누르거나 손가락으로 밀어요 · 작은 숫자 1부터 차례로</p></div>';
+  const B=$('csB');B.style.setProperty('--n',CS.n);B.innerHTML=CS.g.map((v,i)=>v?'<button class="cst" data-v="'+v+'">'+v+'</button>':'').join('');
+  B.onclick=e=>{const t=e.target.closest('.cst');if(t)csTapV(+t.dataset.v)};
+  let sx=0,sy=0,sw=0;B.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=1},{passive:true});
+  B.addEventListener('pointerup',e=>{if(!sw)return;sw=0;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;B.__sw=1;setTimeout(()=>B.__sw=0,50);
+    const n=CS.n,ei=CS.g.indexOf(0),er=Math.floor(ei/n),ec=ei%n;let t=-1;if(Math.abs(dx)>Math.abs(dy)){t=dx>0?(ec>0?ei-1:-1):(ec<n-1?ei+1:-1)}else{t=dy>0?(er>0?ei-n:-1):(er<n-1?ei+n:-1)}if(t>=0)csTap(t)},{passive:true});
+  $('csU').onclick=csUndo;csDraw()}
+function csTapV(v){if(!CS||$('csB').__sw)return;csTap(CS.g.indexOf(v))}
+function csTap(i){if(!CS||CS.done)return;const prev=CS.g.slice();if(!csMove(i)){buzz(6);return}CS.hist.push(prev);if(CS.hist.length>50)CS.hist.shift();CS.m++;try{sStep(2+CS.m%6)}catch(_){}buzz(5);csDraw();
+  if(csSolved(CS.g)){CS.done=1;if(CS.mx){csMx(100);return}const p=nsP(),lv=CS.lv,st=CS.m<=CS.par?3:CS.m<=CS.par*2?2:1,kb='b'+CS.n;if(!p[kb]||CS.m<p[kb])p[kb]=CS.m;p.lv++;p.n++;try{sBig()}catch(_){}
+    setTimeout(()=>{csDraw(true);bgLvWin('🔢 다 맞췄어요! '+'★'.repeat(st)+'☆'.repeat(3-st),lv+'단계 · '+CS.m+'번 이동 (★3 목표 '+CS.par+'번)',st+(lv%5?0:2),()=>csStart())},260)}
+  else if(CS.mx)csMx()}
+function csUndo(){if(!CS||CS.done||!CS.hist.length)return;if(!(CS.undo>0)){if(CS.undoAd){note('이번 판 되돌리기를 다 썼어요');return}return adMore('↶ 되돌리기를',()=>{CS.undoAd=1;CS.undo=1;csUndo()})}
+  CS.undo--;CS.g=CS.hist.pop();CS.m++;try{sTap()}catch(_){}csDraw()}
+function csDraw(win){const B=$('csB');if(!B||!CS)return;const n=CS.n,sz=100/n;
+  CS.g.forEach((v,i)=>{if(!v)return;const t=B.querySelector('.cst[data-v="'+v+'"]');if(!t)return;t.style.transform='translate('+((i%n)*100)+'%,'+(Math.floor(i/n)*100)+'%)';t.classList.toggle('ok',v===i+1);t.classList.toggle('win',!!win)});
+  const m=$('csM');if(m)m.textContent=CS.m;const u=$('csU');if(u){u.textContent='↶ 되돌리기 '+(CS.undo>0?CS.undo:CS.undoAd?0:'📺');u.disabled=!CS.hist.length||CS.done||(!(CS.undo>0)&&CS.undoAd)}}
+function csHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;line-height:1.6">빈칸 옆의 숫자를 누르면 빈칸으로 미끄러져요. 빈칸과 같은 줄의 숫자를 누르면 여러 칸이 한 번에 밀려요. 손가락으로 밀어도 돼요.<br><b>1부터 차례로</b> 맞추고 빈칸이 오른쪽 아래에 오면 성공!<br>적게 움직일수록 ★가 많아요. 되돌리기는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){if(!CS_ON)return;
+  nsOpen=function(){csStart()};
+  for(const b of BG)if(b[0]==='ns'){b[1]='🔢';b[2]='숫자 밀기';b[3]='빈칸으로 숫자를 밀어 1부터 차례로';b[5]=()=>{csStart();try{lmSet('ns')}catch(_){}};b[6]=()=>(nsP().lv||1)+'단계'}
+  for(const m of MODES)if(m[0]==='ns'){m[1]='🔢';m[2]='숫자 밀기';m[5]=()=>(nsP().lv||1)+'단계'}
+  try{MX_NMK.ns='🔢 숫자 밀기'}catch(_){}
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+   '.csw{max-width:440px;margin:0 auto}.cshd{display:flex;justify-content:space-around;margin:2px 0 12px}.cshd span{display:flex;flex-direction:column;align-items:center;min-width:80px}.cshd small{font-size:12px;color:var(--mute)}.cshd b{font-family:var(--fd);font-size:22px;color:#3b3f5c}'+
+   '.csb{--n:3;position:relative;width:min(92vw,420px,calc(100vh - 330px));aspect-ratio:1;margin:0 auto;background:#e9e4d8;border-radius:18px;padding:8px;box-sizing:border-box;box-shadow:inset 0 2px 0 rgba(0,0,0,.06);touch-action:none}'+
+   '.csb::before{content:"";position:absolute;inset:8px;background:linear-gradient(90deg,transparent calc(100% - 1px),rgba(0,0,0,.04) 0) 0 0/calc(100%/var(--n)) 100%,linear-gradient(transparent calc(100% - 1px),rgba(0,0,0,.04) 0) 0 0/100% calc(100%/var(--n));border-radius:12px}'+
+   '.cst{position:absolute;left:8px;top:8px;width:calc((100% - 16px)/var(--n));height:calc((100% - 16px)/var(--n));padding:4px;box-sizing:border-box;border:0;background:none;transition:transform .12s ease-out;font:inherit}'+
+   '.cst::after{content:"";position:absolute;inset:4px;border-radius:14px;background:linear-gradient(180deg,#fffdf8,#f4efe4);box-shadow:0 4px 0 #cfc6b3,0 5px 8px rgba(80,60,20,.12);z-index:0}'+
+   '.cst{color:#2f3354;font-family:var(--fd);font-weight:800;font-size:calc(150px/var(--n))}.cst{display:flex;align-items:center;justify-content:center}.cst>*{position:relative}.cst{z-index:1}'+
+   '.cst span{position:relative}.cst.ok{color:#c77d00}.cst.ok::after{background:linear-gradient(180deg,#fffaf0,#fbeed2);box-shadow:0 4px 0 #e2c48b,0 5px 8px rgba(120,80,0,.12)}'+
+   '.cst.win::after{background:linear-gradient(180deg,#fff4cf,#ffe08a);box-shadow:0 4px 0 #d9a83a}.cst:active::after{transform:translateY(2px);box-shadow:0 2px 0 #cfc6b3}'+
+   '.csbt{display:flex;justify-content:center;margin:14px 0 0}.csbt .btn{min-width:150px}'+
+   '</style>');
+  /* 숫자 글자가 ::after 위에 오도록 */
+  const _d=csDraw;csDraw=function(w){const B=$('csB');if(B)B.querySelectorAll('.cst').forEach(t=>{if(!t.firstElementChild){const v=t.textContent;t.innerHTML='<span>'+v+'</span>'}});return _d(w)}})();
+/* 한판 승부: 숫자 밀기도 클래식으로 (같은 판, 맞춘 칸 % 로 비교) */
+function csMx(pg){if(!mxOn()||!CS)return;const n=CS.n;const ok=CS.g.filter((v,i)=>v&&v===i+1).length;const p=pg!=null?pg:Math.round(ok*100/(n*n-1));if(pg>=100){mxRoundEnd(100,false);return}G.lp=Math.min(99,p);try{mxPub();mxBar()}catch(_){}}
+(function(){if(!CS_ON)return;const _m=mxStart;mxStart=function(){try{if(mxOn()&&mxKey(G.stage)==='ns'){const st=G.stage,sd=hashStr(G.room+'#mx'+st+'ns');G.lp=0;G.rt0=performance.now();clearTimeout(G.mxTo);G.fxF=0;
+    const p=nsP(),lv0=p.lv;P.csHow=1;p.lv=5;try{mxSeed(()=>csStart(),sd)}finally{p.lv=lv0}CS.mx=1;CS.undo=99;try{$('bgpT').textContent='🌌 그림 맞추기 대결'}catch(_){}csDraw();
+    closeModal();mxBar();mxTimer(mxMs(st));try{sTap()}catch(_){}return}}catch(e){}return _m.apply(this,arguments)};
+  const _r=mxRoundEnd;mxRoundEnd=function(){const r=_r.apply(this,arguments);try{if(CS&&CS.mx&&G&&G.myD>=G.stage)CS.done=1}catch(_){}return r}})();
+
+/* 7.94 그림 맞추기 (젠다 카드 선택 "그림 맞추기 밀기"): 숫자 대신 밤하늘 그림 조각. 조각 구석에 작은 숫자(도움). 그림은 단계마다 바뀌어요(12가지 장면 × 색).
+   그림은 판을 시작할 때 SVG로 한 번만 그려요(사진 파일 없음). */
+const CS_SC=[['#1b1f4b','#5b3a8c','#ffd43b','양자리'],['#0b2a4a','#1c7c9c','#ffe066','물고기자리'],['#2b1a4a','#c2557a','#fff3bf','쌍둥이자리'],['#0d2b2b','#2f9e8f','#ffd8a8','게자리'],
+  ['#1a1a40','#4c6ef5','#fcc419','사자자리'],['#2d1b3d','#e8590c','#ffec99','처녀자리'],['#102a43','#7048e8','#ffe8cc','천칭자리'],['#1e1b3a','#d6336c','#fff9db','전갈자리'],
+  ['#0c2340','#1098ad','#ffd43b','궁수자리'],['#231942','#9c36b5','#fff4e6','염소자리'],['#14213d','#fb8500','#ffe066','물병자리'],['#1b263b','#2b8a3e','#fff3bf','북두칠성']];
+function csPic(lv){const S=CS_SC[(lv-1)%CS_SC.length],R=mul(hashStr('cspic'+lv)),W=300;let h='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+S[0]+'"/><stop offset="1" stop-color="'+S[1]+'"/></linearGradient><radialGradient id="m" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffdf0"/><stop offset="1" stop-color="'+S[2]+'"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/>';
+  for(let i=0;i<60;i++)h+='<circle cx="'+(R()*W).toFixed(1)+'" cy="'+(R()*210).toFixed(1)+'" r="'+(R()*1.4+.4).toFixed(1)+'" fill="#fff" opacity="'+(R()*.6+.3).toFixed(2)+'"/>';
+  const mx=40+R()*60,my=40+R()*40;h+='<circle cx="'+mx+'" cy="'+my+'" r="30" fill="url(#m)"/><circle cx="'+(mx+13)+'" cy="'+(my-8)+'" r="26" fill="'+S[0]+'" opacity=".9"/>';
+  const px=200+R()*60,py=60+R()*50;h+='<circle cx="'+px+'" cy="'+py+'" r="20" fill="'+S[1]+'" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="'+px+'" cy="'+py+'" rx="34" ry="8" fill="none" stroke="'+S[2]+'" stroke-width="3" transform="rotate(-20 '+px+' '+py+')"/>';
+  const pts=[];for(let i=0;i<7;i++)pts.push([60+R()*190,95+R()*100]);pts.sort((a,b)=>a[0]-b[0]);
+  h+='<polyline points="'+pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="'+S[2]+'" stroke-width="2" stroke-opacity=".75" stroke-dasharray="4 3"/>';
+  const sp=(x,y,r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return'<path d="'+d+'Z" fill="'+S[2]+'" stroke="#fff" stroke-width="1"/>'};
+  pts.forEach((p,i)=>h+=sp(p[0],p[1],i===3?13:7));
+  const hl=(y,c,o)=>{let d='M0 300 L0 '+y;for(let x=0;x<=300;x+=30)d+=' L'+x+' '+(y-R()*36).toFixed(1);return'<path d="'+d+' L300 300 Z" fill="'+c+'" opacity="'+o+'"/>'};
+  h+=hl(245,'#000',.35)+hl(268,S[0],1);
+  h+='<g transform="translate(232 250)">'+sp(0,0,16).replace('fill="'+S[2]+'"','fill="#ffd43b"')+'<circle cx="-5" cy="-1" r="1.8" fill="#333"/><circle cx="5" cy="-1" r="1.8" fill="#333"/></g>';
+  h+='<text x="150" y="292" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" opacity=".85">'+S[3]+'</text></svg>';
+  return'data:image/svg+xml;utf8,'+encodeURIComponent(h)}
+(function(){if(!CS_ON)return;
+  const _l=csLayout;csLayout=function(){_l();const B=$('csB');if(!B||!CS)return;const n=CS.n,pic=csPic(CS.lv);CS.pic=pic;B.classList.add('cspic');
+    B.querySelectorAll('.cst').forEach(t=>{const v=+t.dataset.v,s=v-1,c=s%n,r=Math.floor(s/n);t.innerHTML='<i style="background-image:url(\''+pic+'\');background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(n>1?c/(n-1)*100:0)+'% '+(n>1?r/(n-1)*100:0)+'%"></i><span>'+v+'</span>'});
+    const ex=document.createElement('div');ex.className='csmini';ex.innerHTML='<small>완성 그림</small><img alt="" src="'+pic+'">';B.parentNode.insertBefore(ex,B.nextSibling);
+    const W=$('csB').parentNode.querySelector('.cshd');if(W)W.insertAdjacentHTML('beforeend','')};
+  const _d=csDraw;csDraw=function(w){const r=_d(w);try{if(w&&CS&&CS.pic){const B=$('csB');if(B&&!B.querySelector('.csfull')){B.insertAdjacentHTML('beforeend','<img class="csfull" alt="" src="'+CS.pic+'">')}}}catch(_){}return r};
+  const _h=csHow;csHow=function(){modal('<h2>🌌 그림 맞추기 밀기</h2><p style="font-size:15.5px;line-height:1.6">밤하늘 그림이 조각으로 섞여 있어요. 빈칸 옆 조각을 누르면 빈칸으로 미끄러져요(같은 줄이면 여러 칸이 한 번에). 손가락으로 밀어도 돼요.<br>조각 구석의 <b>작은 숫자 1부터 차례로</b> 맞추면 그림이 완성돼요!<br>적게 움직일수록 ★가 많아요. 되돌리기는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+  for(const b of BG)if(b[0]==='ns'){b[1]='🌌';b[2]='그림 맞추기 밀기';b[3]='밤하늘 그림 조각을 밀어 완성하기'}
+  for(const m of MODES)if(m[0]==='ns'){m[1]='🌌';m[2]='그림 맞추기 밀기'}
+  try{MX_NMK.ns='🌌 그림 맞추기'}catch(_){}
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+   '.csb.cspic{background:#2a2d4a}.csb.cspic::before{display:none}.cspic .cst::after{display:none}.cspic .cst i{position:absolute;inset:2px;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.35)}'+
+   '.cspic .cst span{position:absolute;left:6px;top:4px;font-size:12px;line-height:1;padding:2px 5px;border-radius:7px;background:rgba(255,255,255,.88);color:#2f3354;font-family:var(--fd)}.cspic .cst.ok span{background:#ffd43b}'+
+   '.cspic .cst.win i{border-radius:0;box-shadow:none;inset:0}.cspic .cst.win span{display:none}.csfull{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:12px;animation:csin .5s ease-out 1 forwards;opacity:0;z-index:5}@keyframes csin{to{opacity:1}}'+
+   '.csmini{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0}.csmini small{color:var(--mute);font-size:12px}.csmini img{width:56px;height:56px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.2)}'+
+   '</style>');
+  const _w=bgLvWin;bgLvWin=function(t){if(typeof t==='string'&&t.indexOf('🔢 다 맞췄어요')===0)t=t.replace('🔢 다 맞췄어요!','🌌 그림 완성!');return _w.apply(this,[t].concat([].slice.call(arguments,1)))}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
