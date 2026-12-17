@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.99"</script>
+<script>window.APP_VERSION="8.00"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7649,4 +7649,35 @@ function ncP(){P.nc=P.nc||{lv:1,n:0};return P.nc}
 document.body.insertAdjacentHTML('beforeend','<style>html body .csb:not(.cspic) .cst span{position:relative;z-index:2;display:block}html body .csb:not(.cspic) .cst::after{z-index:0}</style>');
 (function(){const _l=csLayout;csLayout=function(){_l();try{if(CS&&CS.cls){const p=document.querySelector('.csw > p.mut');if(p)p.textContent='숫자를 누르거나 손가락으로 밀어요 · 1부터 차례로'}}catch(_){}}})();
 function ncHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;line-height:1.6">빈칸 옆의 숫자를 누르면 빈칸으로 미끄러져요. 같은 줄이면 여러 칸이 한 번에 밀려요. 손가락으로 밀어도 돼요.<br><b>1부터 차례로</b> 맞추고 빈칸이 오른쪽 아래에 오면 성공!<br>적게 움직일수록 ★가 많아요. 되돌리기는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
-(function(){const st=()=>{cs
+(function(){const st=()=>{csStart(1);if(!P.ncHow){P.ncHow=1;save();ncHow()}try{lmSet('nc')}catch(_){}};
+  if(!BG.find(b=>b[0]==='nc')){const i=BG.findIndex(b=>b[0]==='ns');BG.splice(i+1,0,['nc','🔢','숫자 밀기','빈칸으로 숫자를 밀어 1부터 차례로','#1c7ed6',st,()=>(ncP().lv||1)+'단계']);
+    MODES.push(['nc','🔢','숫자 밀기','#1c7ed6',()=>bgPlay('nc'),()=>(ncP().lv||1)+'단계'])}
+  try{GSN.nc='🔢 숫자 밀기'}catch(_){}
+  const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='nc'){BGON=1;BGK='nc';try{sTap()}catch(_){}return st()}return _gc.apply(this,arguments)};try{$('h18Co').onclick=goCont}catch(_){}
+  /* 처음 한 번만 안내: csStart 안의 그림 안내(P.csHow)가 뜨지 않게 */
+  const _cs=csStart;csStart=function(cls){if(cls){const h=P.csHow;P.csHow=1;const r=_cs.apply(this,arguments);P.csHow=h;return r}return _cs.apply(this,arguments)}})();
+
+/* ===== 8.00 (젠다 12-17 "십자 셈하고 숫자 밀기 빼줘"): ✚ 십자 셈(xw) · 🔢 숫자 밀기(nc) 숨김 (코드는 그대로, 스위치만).
+   한판 승부 후보 = 별셈 · 별 짝꿍 · 그림 맞추기 (3개라 매일 같은 3게임, 순서만 바뀜). 오늘의 별 = 별셈 → 별 짝꿍 → 화살 별 → 그림 맞추기. ===== */
+(function(){['xw','nc'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k);if(!AG_HIDE.includes(k))AG_HIDE.push(k)});
+  try{MX_POOL.length=0;['fl','tn','ns'].forEach(k=>MX_POOL.push(k));MX_COMBO.length=0;MX_COMBO.push([0,1,2])}catch(e){}
+  try{const i=DY_G.indexOf('xw');if(i>=0)DY_G.splice(i,1)}catch(e){}
+})();
+</script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
+.tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
+.tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
+.tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style><style>/* 7.44 (젠다): 별 스도쿠 흰 바탕 */
+#bgpB .sdg{background:#5f56b0!important;gap:3px!important;padding:3px!important;border-radius:14px!important;box-shadow:0 2px 0 rgba(60,50,120,.25)}
+#bgpB .sdg .sdb{background:#d8d2f0;gap:1px;padding:0;border-radius:0;box-shadow:none;overflow:hidden}
+#bgpB .sdg .sdb:nth-child(1){border-radius:11px 0 0 0}#bgpB .sdg .sdb:nth-child(3){border-radius:0 11px 0 0}#bgpB .sdg .sdb:nth-child(7){border-radius:0 0 0 11px}#bgpB .sdg .sdb:nth-child(9){border-radius:0 0 11px 0}
+#bgpB .sdg button{border-radius:0;background:#fff;color:#3b5bdb;font-size:21px;box-shadow:none}
+#bgpB .sdg button.gv{background:#fff;color:#2a2343}
+#bgpB .sdg button.us{background:#fff;color:#3b5bdb}
+#bgpB .sdg button.rel{background:#f1eeff}
+#bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
+#bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
+#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
+#bgpB .sdg button.sel.bad{color:#c92a2a}
+#bgpB .sdg .mm{color:#8a80b8}</style>
+
+</body></html>
