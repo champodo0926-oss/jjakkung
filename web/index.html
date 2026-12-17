@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.97"</script>
+<script>window.APP_VERSION="7.98"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7606,21 +7606,18 @@ const MAIN_K='tn',AG_HIDE=['ch'];
     L.querySelectorAll('.bgt').forEach(e=>{if(BG_OFF.includes(e.dataset.g)||AG_HIDE.includes(e.dataset.g))e.remove()})}catch(e){}return r}})();
 /* 처음 켜는 사람: 별셈 따라 하기 대신 메인 게임 별 짝꿍부터 (별 짝꿍 방법 안내가 처음 한 번 떠요) */
 (function(){const _ft=flTut;flTut=function(first){if(first){P.flTut=1;P.seen=1;P.guided=1;save();try{flGStop()}catch(_){}FL=null;try{goHome()}catch(_){}bgPlay(MAIN_K);return}return _ft.apply(this,arguments)}})();
-</script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
-.tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
-.tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
-.tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style><style>/* 7.44 (젠다): 별 스도쿠 흰 바탕 */
-#bgpB .sdg{background:#5f56b0!important;gap:3px!important;padding:3px!important;border-radius:14px!important;box-shadow:0 2px 0 rgba(60,50,120,.25)}
-#bgpB .sdg .sdb{background:#d8d2f0;gap:1px;padding:0;border-radius:0;box-shadow:none;overflow:hidden}
-#bgpB .sdg .sdb:nth-child(1){border-radius:11px 0 0 0}#bgpB .sdg .sdb:nth-child(3){border-radius:0 11px 0 0}#bgpB .sdg .sdb:nth-child(7){border-radius:0 0 0 11px}#bgpB .sdg .sdb:nth-child(9){border-radius:0 0 11px 0}
-#bgpB .sdg button{border-radius:0;background:#fff;color:#3b5bdb;font-size:21px;box-shadow:none}
-#bgpB .sdg button.gv{background:#fff;color:#2a2343}
-#bgpB .sdg button.us{background:#fff;color:#3b5bdb}
-#bgpB .sdg button.rel{background:#f1eeff}
-#bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
-#bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
-#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
-#bgpB .sdg button.sel.bad{color:#c92a2a}
-#bgpB .sdg .mm{color:#8a80b8}</style>
 
-</body></html>
+/* ===== 7.98 (젠다 12-17 "오늘의 별 매일 문제는 돌아가면서: 오늘은 별셈, 내일은 다른 문제, 모레는 또 다른 거"):
+   🌟 오늘의 별 = 날마다 다른 게임의 같은 문제(모든 사람 같은 판, 날짜 씨앗). 차례: ✦ 별셈 → ✨ 별 짝꿍 → ✚ 십자 셈 → 🏹 화살 별 → 🌌 그림 맞추기 → 다시 별셈…
+   다 풀면 그날 별(별 달력·연속 기록·별자리에 그대로 들어가요). 매일 문제는 단계를 올리지 않아요(내 단계 그대로). 지나간 날도 그날 게임으로 풀 수 있어요.
+   발열: 판 만들 때 한 번 계산, 타이머 없음. ===== */
+const DY_G=['fl','tn','xw','ar','ns'],DY_LV={tn:12,xw:10,ar:12,ns:12},DY_NM={fl:'✦ 별셈',tn:'✨ 별 짝꿍',xw:'✚ 십자 셈',ar:'🏹 화살 별 빼내기',ns:'🌌 그림 맞추기'};
+let DY=null;
+function dyIdx(k){const[y,m,d]=k.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)}
+function dyGame(k){const i=dyIdx(k||todayKey());return DY_G[((i%DY_G.length)+DY_G.length)%DY_G.length]}
+function dyLvP(g){return g==='tn'?bjP():g==='xw'?xwP():g==='ar'?arP():nsP()}
+function dyStart(k,late){const g=dyGame(k);if(g==='fl')return late?_dyPK(k):_dyPlay();
+  const p=dyLvP(g),lv0=p.lv||1;p.lv=DY_LV[g];P.bjHow=P.tnHow=P.xwHow=P.arHow=P.csHow=1;P.arObR=P.arObL=P.arObS=1;
+  try{mxSeed(()=>bgPlay(g),hashStr('dy'+k+g))}finally{p.lv=lv0}DY={k,g,late:!!late,lv0,t0:Date.now()};
+  try{const t=$('bgpT');if(t)t.textContent='🌟 오늘의 별 · '+DY_NM[g].slice(2)+(late?' ('+k.slice(5).replace('-','/')+')':'')}catch(_){}
+  setTimeout(()=>{try{if(!$('ov').hidden&&/방법|알겠�
