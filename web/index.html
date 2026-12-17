@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.01"</script>
+<script>window.APP_VERSION="8.02"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7679,6 +7679,165 @@ function ncHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;li
 
   document.body.insertAdjacentHTML('beforeend','<style>html body #tgCard,html body #stRc{display:none!important}</style>');
 })();
+
+/* ===== 8.02 (젠다 12-17 "별 짝꿍 하나로 대결 모드 · 미션 · 도감 등 다양한 요소" → "다 만들어줘"): ✨ 별 짝꿍 월드
+   놀이: ♾ 끝없이(기존 단계) · ⏱ 1분 타임어택 · 🌌 별자리 퍼즐 60판(★1~3) · 🤖 AI 대결(봇 5명) · 🤝 친구 대결(기존 한판 승부).
+   📋 매일 미션 3개 + 주간 미션 3개 · 🌠 이달의 별길 30칸(보상 ★ · 도감 카드 · 판 색) · 📖 별자리 도감 25장.
+   발열: 타임어택은 끝나는 시각에 setTimeout 하나 + 막대는 CSS 한 번 줄어듦(초 단위 다시 그리기 없음). AI 봇은 짝꿍 하나 찾을 때마다 setTimeout 한 번(3~6초 간격).
+   앱을 내리면 둘 다 멈추고, 화면을 나가면 지워요. 끝없는 애니메이션 없음. ===== */
+const WM_BOT=[['🐣','아기 별콩이',6500,6],['☄️','꼬마 혜성',5400,10],['🐰','달토끼',4500,14],['🦊','은하 여우',3800,20],['🌀','혼돈의 별',3100,26]];
+const WM_CH=[['🐏','양자리',3],['🦁','사자자리',8],['🦢','백조자리',13],['🦂','전갈자리',19],['🐻','큰곰자리',26]];
+const WM_SKIN=[['기본 금빛',''],['은하 보라','linear-gradient(180deg,#e5dbff 0%,#9775fa 60%,#7048e8 100%)'],['오로라 민트','linear-gradient(180deg,#c3fae8 0%,#38d9a9 60%,#0ca678 100%)'],['루비 빨강','linear-gradient(180deg,#ffe3e3 0%,#ff8787 60%,#e03131 100%)']];
+const WM_DEX=[].concat(
+  WM_CH.map((c,i)=>['pz'+i,c[0],c[1],'별자리 퍼즐 '+(i+1)+'장 12판 모두 풀기']),
+  WM_BOT.map((b,i)=>['ai'+i,b[0],b[1],'AI 대결에서 '+b[1]+' 이기기']),
+  [[10,'🌱','새싹 별'],[20,'🌙','초승달'],[30,'⭐','샛별'],[50,'🌟','큰 별'],[75,'💫','유성'],[100,'🌌','은하수']].map(a=>['lv'+a[0],a[1],a[2],'끝없이 '+a[0]+'단계 깨기']),
+  [[300,'⏱️','번개 손'],[600,'⚡','폭풍 손'],[1000,'🔥','초신성 손']].map(a=>['ta'+a[0],a[1],a[2],'타임어택 '+a[0]+'점 넘기']),
+  [['🎐','별빛 풍경'],['🧭','별 나침반'],['🔭','망원경'],['🪐','고리 행성'],['👑','별 왕관'],['🌠','소원 별']].map((a,i)=>['ss'+(i+1),a[0],a[1],'이달의 별길 '+((i+1)*5)+'칸']));
+const WM_MS=[['pair','짝꿍 {n}개 만들기',25],['tri','세 개 짝꿍 {n}번',6],['clear','끝없이 {n}단계 깨기',3],['all','판을 전부 ★로 {n}번',2],['ta','타임어택 {n}점 넘기',250],['ai','AI 대결 {n}번 이기기',1],['pz','별자리 퍼즐 {n}판 풀기',2],['play','아무 판 {n}판 끝내기',5]];
+let WM=null;
+function wmJ(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?a:b}
+function wmP(){const w=P.wm=P.wm||{};w.ta=w.ta||{best:0,n:0};w.pz=w.pz||{};w.ai=w.ai||{w:{},n:0};w.dex=w.dex||{};w.skin=w.skin||0;
+  const d=todayKey(),wk=wmWeek(),mo=d.slice(0,7);
+  if(!w.md||w.md.d!==d)w.md={d,ids:wmPick('d'+d,3),p:{},c:{}};
+  if(!w.mw||w.mw.w!==wk)w.mw={w:wk,ids:wmPick('w'+wk,3),p:{},c:{}};
+  if(!w.ss||w.ss.m!==mo)w.ss={m:mo,xp:0,got:0};return w}
+function wmWeek(){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
+function wmPick(s,k){const r=mul(hashStr('wm'+s)),a=WM_MS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
+function wmGoal(i,wk){const m=WM_MS[i];return m[0]==='ta'?(wk?600:m[2]):m[2]*(wk?(m[0]==='ai'?3:5):1)}
+function wmTxt(i,wk){return WM_MS[i][1].replace('{n}',wmGoal(i,wk))}
+function wmEv(type,n){try{const w=wmP();for(const [M,wk] of [[w.md,0],[w.mw,1]])for(const i of M.ids){if(WM_MS[i][0]!==type)continue;
+    const g=wmGoal(i,wk),old=M.p[i]||0;M.p[i]=type==='ta'?Math.max(old,n):old+(n||1);if(old<g&&M.p[i]>=g)toast('📋 미션 완료!','#2b8a3e',wmTxt(i,wk)+' · 받으러 가요',1)}save();wmHome()}catch(e){}}
+function wmXp(n){const w=wmP(),s=w.ss;s.xp+=n;let got=[];while(s.got<30&&s.xp>=(s.got+1)*25){s.got++;got.push(wmStep(s.got))}save();
+  if(got.length)setTimeout(()=>toast('🌠 별길 '+s.got+'칸!','#7048e8',got.join(' · ')),900)}
+function wmStep(i){if(i%5===0){const id='ss'+(i/5);const t=wmDex(id,1);if(i%10===0){const k=i/10;wmP().skinGot=Math.max(wmP().skinGot||0,k);return t+' · 판 색 「'+WM_SKIN[k][0]+'」'}return t}
+  const st=2+Math.floor(i/10);stGive(st);return '★'+st}
+function wmDex(id,quiet){const w=wmP();if(w.dex[id])return '';w.dex[id]=todayKey();save();const c=WM_DEX.find(x=>x[0]===id);if(!c)return '';
+  if(!quiet)setTimeout(()=>toast('📖 도감 카드 '+c[1]+' '+c[2],'#7048e8','새로 모았어요!'),1200);return '📖 '+c[1]+' '+c[2]}
+function wmClaim(wk,i){const w=wmP(),M=wk?w.mw:w.md;if(M.c[i]||(M.p[i]||0)<wmGoal(i,wk))return;M.c[i]=1;const st=wk?10:3;stGive(st);wmXp(wk?30:10);
+  let bonus='';if(!wk&&M.ids.every(j=>M.c[j])&&!M.all){M.all=1;stGive(5);bonus=' · 오늘 미션 다 했어요 ★+5'}save();toast('★ +'+st+bonus,'#f59f00','별길 +'+(wk?30:10),1);wmMission()}
+/* ---- 화면 ---- */
+function wmBar(v,g,col){return '<i class="wmb"><i style="width:'+Math.min(100,Math.round(100*v/g))+'%;background:'+(col||'#fab005')+'"></i></i>'}
+function wmMission(){const w=wmP();const row=(M,wk)=>M.ids.map(i=>{const g=wmGoal(i,wk),v=Math.min(g,M.p[i]||0),ok=v>=g;
+    return '<div class="wmmi'+(M.c[i]?' dn':'')+'"><span>'+wmTxt(i,wk)+'<small>'+v+' / '+g+'</small>'+wmBar(v,g,ok?'#40c057':'')+'</span>'+(M.c[i]?'<b>✓</b>':'<button class="btn'+(ok?' pri':'')+'" data-w="'+wk+'" data-i="'+i+'"'+(ok?'':' disabled')+'>'+(wk?'★10':'★3')+'</button>')+'</div>'}).join('');
+  modal('<h2>📋 미션</h2><p class="wmh">오늘의 미션 <small>· 3개 다 하면 ★5 더</small></p>'+row(w.md,0)+'<p class="wmh">이번 주 미션 <small>· 월요일에 새로 바뀌어요</small></p>'+row(w.mw,1)+'<div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  document.querySelectorAll('#ovc .wmmi button').forEach(b=>b.onclick=()=>wmClaim(+b.dataset.w,+b.dataset.i));$('wmX').onclick=()=>{closeModal();wmHome()}}
+function wmSeason(){const s=wmP().ss,mo=+s.m.slice(5);let h='';for(let i=1;i<=30;i++){const r=i%5===0?(()=>{const c=WM_DEX.find(x=>x[0]==='ss'+i/5);return c[1]+(i%10===0?'🎨':'')})():'★'+(2+Math.floor(i/10));
+    h+='<span class="wmsn'+(i<=s.got?' on':'')+(i===s.got+1?' nx':'')+'"><small>'+i+'</small>'+r+'</span>'}
+  const need=s.got<30?(s.got+1)*25-s.xp:0;
+  modal('<h2>🌠 '+mo+'월 별길</h2><p class="c mut" style="margin:-4px 0 8px">미션과 판을 끝낼 때마다 별길을 걸어요 · 매달 1일 새로 시작</p><div class="wmsbig">'+s.got+' / 30칸</div>'+wmBar(s.got*25+(s.got<30?25-need:0),750,'#7048e8')+
+    '<p class="c mut" style="font-size:13px;margin:6px 0">'+(s.got<30?'다음 칸까지 '+need+'점 · 판 끝내기 +2 · 오늘 미션 +10 · 주간 미션 +30 · AI 승리 +5':'이번 달 별길 완주! 🎉')+'</p><div class="wmsg">'+h+'</div>'+
+    '<p class="wmh">판 색 고르기 <small>· 별길 10·20·30칸 보상</small></p><div class="wmsk">'+WM_SKIN.map((k,i)=>'<button class="btn'+(wmP().skin===i?' pri':'')+'" data-k="'+i+'"'+(i>(wmP().skinGot||0)?' disabled':'')+'>'+(i>(wmP().skinGot||0)?'🔒 ':'')+k[0]+'</button>').join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  document.querySelectorAll('#ovc .wmsk button').forEach(b=>b.onclick=()=>{wmP().skin=+b.dataset.k;save();wmSkin();wmSeason()});$('wmX').onclick=()=>{closeModal();wmHome()}}
+function wmSkin(){const k=wmP().skin||0;document.body.classList.remove('bjsk1','bjsk2','bjsk3');if(k)document.body.classList.add('bjsk'+k)}
+function wmDexOpen(){const w=wmP(),n=WM_DEX.filter(c=>w.dex[c[0]]).length;
+  modal('<h2>📖 별자리 도감</h2><p class="c mut" style="margin:-4px 0 8px">'+n+' / '+WM_DEX.length+'장 모았어요 · 카드를 누르면 얻는 방법이 보여요</p><div class="wmdx">'+WM_DEX.map(c=>{const g=w.dex[c[0]];return '<button class="'+(g?'on':'')+'" data-h="'+(g?c[2]+' · '+g+' 모음':'🔒 '+c[3])+'"><i>'+(g?c[1]:'?')+'</i><small>'+(g?c[2]:'???')+'</small></button>'}).join('')+'</div><p class="c" id="wmDh" style="min-height:22px;font-size:14px"></p><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  document.querySelectorAll('#ovc .wmdx button').forEach(b=>b.onclick=()=>{$('wmDh').textContent=b.dataset.h});$('wmX').onclick=()=>{closeModal();wmHome()}}
+function wmPzOpen(){const w=wmP();let h='',open=true;
+  WM_CH.forEach((c,ci)=>{let t=0;let cells='';for(let i=0;i<12;i++){const k=ci*12+i,s=w.pz[k]||0;t+=s;const can=open;if(!s)open=false;
+      cells+='<button class="wmpz'+(s?' on':'')+'" data-k="'+k+'"'+(can?'':' disabled')+'><b>'+(i+1)+'</b><small>'+(s?'★'.repeat(s):can?'도전':'🔒')+'</small></button>'}
+    h+='<p class="wmh">'+c[0]+' '+(ci+1)+'장 · '+c[1]+' <small>★ '+t+' / 36</small></p><div class="wmpzg">'+cells+'</div>'});
+  modal('<h2>🌌 별자리 퍼즐</h2><p class="c mut" style="margin:-4px 0 8px">정해진 판을 전부 ★로! 지우기·힌트를 안 쓰면 ★3</p>'+h+'<div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  document.querySelectorAll('#ovc .wmpz').forEach(b=>b.onclick=()=>{closeModal();wmPlay('pz',+b.dataset.k)});$('wmX').onclick=()=>{closeModal();wmHome()}}
+function wmAiOpen(){const w=wmP();let open=true;
+  modal('<h2>🤖 AI 대결</h2><p class="c mut" style="margin:-4px 0 8px">같은 판으로 겨뤄요 · 상대보다 먼저 판을 전부 ★로!</p><div class="wmai">'+WM_BOT.map((b,i)=>{const can=open,won=w.ai.w[i];if(!won)open=false;
+      return '<button data-i="'+i+'"'+(can?'':' disabled')+'><i>'+b[0]+'</i><span><b>'+b[1]+'</b><small>'+['아주 느긋해요','조금 느려요','보통이에요','빨라요','아주 빨라요'][i]+' · '+(b[3]<=15?'4×4':'5×5')+'</small></span><em>'+(won?'✓ '+won+'승':can?'도전 ▶':'🔒')+'</em></button>'}).join('')+
+    '</div><div class="row"><button class="btn" id="wmF">🤝 친구와 한판 승부</button><button class="btn" id="wmX">닫기</button></div>');
+  document.querySelectorAll('#ovc .wmai button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('ai',+b.dataset.i)});
+  $('wmF').onclick=()=>{closeModal();show('home');tab('Rank')};$('wmX').onclick=()=>{closeModal();wmHome()}}
+/* ---- 판 시작 ---- */
+function wmStop(){if(!WM)return;clearTimeout(WM.tm);clearTimeout(WM.bt);WM.on=0}
+function wmPlay(md,arg){wmStop();const p=bjP(),lv0=p.lv;WM={md,arg,on:1,sc:0,boards:0,cells:0};let lv,seed,title;
+  if(md==='ta'){lv=9;title='⏱ 1분 타임어택';WM.rem=60000}
+  else if(md==='pz'){const ci=Math.floor(arg/12),i=arg%12;lv=WM_CH[ci][2]+Math.floor(i/2);seed=hashStr('pz'+arg);title='🌌 '+WM_CH[ci][1]+' '+(i+1)+'번'}
+  else{const b=WM_BOT[arg];lv=b[3];seed=hashStr('ai'+arg+'#'+Date.now());title='🤖 '+b[1]+wmJ(b[1],'과','와')+' 대결'}
+  WM.lv=lv;WM.seed=seed;WM.title=title;wmBoard();
+  if(md==='ta')wmTaGo();if(md==='ai')wmBotGo()}
+function wmBoard(){const p=bjP(),lv0=p.lv;p.lv=WM.md==='ta'?Math.min(30,WM.lv+WM.boards*3):WM.lv;P.bjHow=1;WM.busy=1;
+  try{WM.seed!=null?mxSeed(()=>bjStart(),WM.seed):bjStart()}finally{p.lv=lv0;WM.busy=0}
+  BJ.wm=WM.md;BJ.mx=1;try{const r=$('hpRow');if(r)r.remove()}catch(_){}
+  $('bgpT').textContent=WM.title;$('bgpR').onclick=()=>wmPlay(WM.md,WM.arg);$('bgpBack').onclick=()=>{wmStop();goHome()};
+  const top=document.querySelector('#bgpB .qchd');
+  if(WM.md==='ta'){top.insertAdjacentHTML('beforebegin','<div class="wmta"><i id="wmTaI"></i></div>');const s=$('bjSc');if(s)s.textContent=WM.sc}
+  if(WM.md==='ai'){const b=WM_BOT[WM.arg];top.insertAdjacentHTML('beforebegin','<div class="wmvs"><span>🙂 나</span>'+wmBar(0,1,'#fab005').replace('class="wmb"','class="wmb" id="wmMe"')+'<span>'+b[0]+' '+b[1]+'</span>'+wmBar(WM.cells,BJ.N*BJ.N,'#ff6b6b').replace('class="wmb"','class="wmb" id="wmBo"')+'</div>')}
+  try{const L=top.querySelector('span');if(L)L.innerHTML=(WM.md==='ta'?'판 '+(WM.boards+1):WM.md==='pz'?'퍼즐':'대결')+'<br><small class="mut">'+BJ.N+'×'+BJ.N+'</small>'}catch(_){}
+  wmSkin()}
+/* 타임어택 */
+function wmTaBar(){const b=$('wmTaI');if(!b)return;b.style.transition='none';b.style.width=(100*WM.rem/60000)+'%';void b.offsetWidth;b.style.transition='width '+WM.rem+'ms linear';b.style.width='0%'}
+function wmTaGo(){WM.end=Date.now()+WM.rem;clearTimeout(WM.tm);WM.tm=setTimeout(wmTaEnd,WM.rem);wmTaBar()}
+function wmTaPause(){if(!WM||!WM.on||WM.md!=='ta'||WM.paused)return;WM.rem=Math.max(0,WM.end-Date.now());clearTimeout(WM.tm);WM.paused=1;const b=$('wmTaI');if(b){b.style.transition='none';b.style.width=(100*WM.rem/60000)+'%'}}
+function wmTaEnd(){if(!WM||WM.md!=='ta'||!WM.on)return;wmStop();if(BJ)BJ.done=1;const w=wmP(),sc=WM.sc+(BJ?BJ.sc:0),nb=sc>w.ta.best;w.ta.best=Math.max(w.ta.best,sc);w.ta.n++;save();
+  const st=Math.min(5,Math.floor(sc/100));stGive(st);wmEv('ta',sc);wmEv('play',1);wmXp(2);[300,600,1000].forEach(v=>{if(sc>=v)wmDex('ta'+v)});try{adGameEnd()}catch(_){}try{sWin()}catch(_){}
+  setTimeout(()=>{modal('<h2>⏱ 시간 끝!</h2><div class="big">'+sc.toLocaleString()+'</div><div class="kv"><span>다 채운 판</span><b>'+WM.boards+'판</b><span>최고 점수</span><b>'+w.ta.best.toLocaleString()+(nb?' 🏆':'')+'</b><span>받은 ★</span><b>★'+st+'</b></div><div class="row"><button class="btn pri" id="wmA">다시 하기</button><button class="btn" id="wmH">🏠 홈</button></div>');
+    $('wmA').onclick=()=>{closeModal();wmPlay('ta')};$('wmH').onclick=()=>{closeModal();goHome()}},300)}
+function wmTaNext(full){WM.sc+=BJ.sc;if(full){WM.boards++;WM.rem=Math.min(60000,Math.max(0,WM.end-Date.now())+5000);toast('판 완성! +5초','#2b8a3e','',1)}else{WM.rem=Math.max(0,WM.end-Date.now());note('막혔어요 · 새 판!')}
+  if(WM.rem<=0)return wmTaEnd();wmBoard();wmTaGo()}
+/* AI 봇 */
+function wmBotGo(){clearTimeout(WM.bt);const b=WM_BOT[WM.arg],ms=b[2]*(.75+Math.random()*.5);WM.botAt=Date.now()+ms;WM.bt=setTimeout(wmBotStep,ms)}
+function wmBotStep(){if(!WM||!WM.on||WM.md!=='ai'||!BJ||BJ.done)return;const n=BJ.N*BJ.N;WM.cells=Math.min(n,WM.cells+(Math.random()<.35?3:2));
+  const e=$('wmBo');if(e)e.firstChild.style.width=Math.round(100*WM.cells/n)+'%';
+  if(WM.cells>=n)return wmAiEnd(false);wmBotGo()}
+function wmAiEnd(win){if(!WM||!WM.on)return;wmStop();if(BJ)BJ.done=1;const w=wmP(),b=WM_BOT[WM.arg];adGameEnd();
+  if(win){w.ai.w[WM.arg]=(w.ai.w[WM.arg]||0)+1;w.ai.n++;save();stGive(2);wmEv('ai',1);wmXp(5);wmDex('ai'+WM.arg);try{sWin()}catch(_){}}else{try{sLose()}catch(_){}}
+  wmEv('play',1);wmXp(2);const nx=win&&WM.arg<4;
+  setTimeout(()=>{modal('<div class="c" style="font-size:48px;line-height:1.1">'+(win?'🏆':b[0])+'</div><h2>'+(win?b[1]+wmJ(b[1],'을','를')+' 이겼어요!':b[1]+wmJ(b[1],'이','가')+' 먼저 끝냈어요')+'</h2><p class="c mut">'+(win?'★ +2 · 별길 +5'+(nx?' · 다음 상대 '+WM_BOT[WM.arg+1][1]+' 열림':''):'짝꿍을 더 빨리 찾아 봐요')+'</p><div class="row"><button class="btn pri" id="wmA">'+(nx?'다음 상대 ▶':'다시 대결')+'</button><button class="btn" id="wmL">상대 고르기</button><button class="btn" id="wmH">🏠 홈</button></div>');
+    $('wmA').onclick=()=>{closeModal();wmPlay('ai',nx?WM.arg+1:WM.arg)};$('wmL').onclick=()=>{closeModal();wmAiOpen()};$('wmH').onclick=()=>{closeModal();goHome()}},300)}
+/* 퍼즐 끝 / 막힘 */
+function wmPzEnd(){wmStop();BJ.done=1;const w=wmP(),k=WM.arg,used=(3-BJ.undo)+(BJ.hints||0),s=used===0?3:used<=2?2:1,old=w.pz[k]||0;w.pz[k]=Math.max(old,s);save();
+  const st=Math.max(0,s-old);if(st)stGive(st);if(!old)wmEv('pz',1);wmEv('play',1);wmXp(2);adGameEnd();
+  const ci=Math.floor(k/12);if([...Array(12)].every((_,i)=>w.pz[ci*12+i]))wmDex('pz'+ci);try{sWin()}catch(_){}
+  setTimeout(()=>{modal('<h2>🌌 퍼즐 완성!</h2><div class="c" style="font-size:40px;color:#fab005;letter-spacing:4px">'+'★'.repeat(s)+'<span style="color:#ddd">'+'★'.repeat(3-s)+'</span></div><p class="c mut">'+(s<3?'지우기·힌트를 덜 쓰면 ★3':'완벽해요!')+(st?' · ★ +'+st:'')+'</p><div class="row">'+(k<59?'<button class="btn pri" id="wmA">다음 퍼즐 ▶</button>':'')+'<button class="btn" id="wmL">퍼즐 목록</button><button class="btn" id="wmH">🏠 홈</button></div>');
+    if($('wmA'))$('wmA').onclick=()=>{closeModal();wmPlay('pz',k+1)};$('wmL').onclick=()=>{closeModal();wmPzOpen()};$('wmH').onclick=()=>{closeModal();goHome()}},300)}
+function wmStuck(){if(WM.md==='ta')return wmTaNext(false);
+  const can=BJ.undo>0&&BJ.found.length;try{buzz(40)}catch(_){}
+  modal('<h2>더 이을 짝꿍이 없어요</h2><p class="c mut">'+(can?'✕ 지우기로 마지막 짝꿍을 풀고 다시 해 봐요':'지우기를 다 썼어요')+'</p><div class="row">'+(can?'<button class="btn pri" id="wmU">✕ 지우기 ('+BJ.undo+')</button>':'')+'<button class="btn" id="wmR">처음부터</button>'+(WM.md==='ai'?'<button class="btn" id="wmG">포기</button>':'')+'</div>');
+  if($('wmU'))$('wmU').onclick=()=>{closeModal();bjUndo()};$('wmR').onclick=()=>{closeModal();if(WM.md==='ai'){WM.cells=0;const s=WM.seed;wmBoard();WM.seed=s}else wmBoard()};
+  if($('wmG'))$('wmG').onclick=()=>{closeModal();wmAiEnd(false)}}
+/* ---- 기존 함수에 연결 (맨 바깥 감싸기) ---- */
+(function(){
+  const _f=bjFinish;bjFinish=function(){if(BJ&&BJ.wm){if(BJ.done||!WM||!WM.on)return;const full=bjStars()>=BJ.N*BJ.N;wmEv('all',full?1:0);
+      if(BJ.wm==='ta')return wmTaNext(true);if(BJ.wm==='pz')return wmPzEnd();if(BJ.wm==='ai'){const e=$('wmMe');return wmAiEnd(true)}return}
+    if(BJ&&!BJ.mx&&!BJ.done){const lv=BJ.lv,full=bjStars()>=BJ.N*BJ.N;wmEv('clear',1);if(full)wmEv('all',1);wmEv('play',1);wmXp(2);[10,20,30,50,75,100].forEach(v=>{if(lv>=v)wmDex('lv'+v)})}
+    return _f.apply(this,arguments)};
+  const _s=bjStuck;bjStuck=function(){if(BJ&&BJ.wm){if(!BJ.done&&WM&&WM.on)wmStuck();return}
+    if(BJ&&!BJ.mx&&!BJ.done){wmEv('play',1);wmXp(1)}return _s.apply(this,arguments)};
+  const _x=bjFail;bjFail=function(){if(BJ&&BJ.wm){if(!BJ.done&&WM&&WM.on)wmStuck();return}return _x.apply(this,arguments)};
+  const _u=bjUp;bjUp=function(){const n0=BJ&&BJ.found?BJ.found.length:0;const r=_u.apply(this,arguments);try{if(BJ&&BJ.found&&BJ.found.length>n0&&!(BJ.mx&&!BJ.wm)){const L=BJ.found[BJ.found.length-1].length;wmEv('pair',1);if(L===3)wmEv('tri',1)}}catch(_){}return r};
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);try{if(BJ&&BJ.wm==='ai'){const e=$('wmMe');if(e)e.firstChild.style.width=Math.round(100*bjStars()/(BJ.N*BJ.N))+'%'}if(BJ&&BJ.wm==='ta'){const s=$('bjSc');if(s)s.textContent=(WM.sc+BJ.sc).toLocaleString()}}catch(_){}return r};
+  const _st=bjStart;bjStart=function(){if(WM&&WM.on&&!WM.busy){wmStop()}const r=_st.apply(this,arguments);try{if(!WM||!WM.on){$('bgpBack').onclick=()=>goHome()}}catch(_){}wmSkin();return r};
+  const _gh=goHome;goHome=function(){wmStop();const r=_gh.apply(this,arguments);try{wmHome()}catch(e){}return r};
+  const _bo=bgOpen;bgOpen=function(){wmStop();return goHome()};
+  const _mo=modal;modal=function(){const r=_mo.apply(this,arguments);try{document.querySelectorAll('#ovc button').forEach(b=>{if(/다른 두뇌 게임/.test(b.textContent)){if([...document.querySelectorAll('#ovc button')].some(x=>x!==b&&/홈/.test(x.textContent)))b.remove();else{b.textContent='🏠 홈';b.onclick=()=>{closeModal();goHome()}}}})}catch(_){}return r};
+  document.addEventListener('visibilitychange',()=>{if(!WM||!WM.on)return;if(document.hidden){if(WM.md==='ta')wmTaPause();if(WM.md==='ai'){clearTimeout(WM.bt);WM.botLeft=Math.max(500,WM.botAt-Date.now())}}
+    else{if(WM.md==='ta'&&WM.paused){WM.paused=0;wmTaGo()}if(WM.md==='ai'&&WM.botLeft){WM.botAt=Date.now()+WM.botLeft;WM.bt=setTimeout(wmBotStep,WM.botLeft);WM.botLeft=0}}});
+})();
+/* ---- 홈 ---- */
+function wmHome(){const h=$('h18');if(!h)return;let box=$('wmBox');const mc=$('mainCard');
+  if(!box){if(!mc)return;mc.insertAdjacentHTML('afterend','<div id="wmBox"></div>');box=$('wmBox')}
+  const w=wmP(),md=w.md,dn=md.ids.filter(i=>(md.p[i]||0)>=wmGoal(i,0)).length,cl=md.ids.filter(i=>md.c[i]).length,can=md.ids.some(i=>!md.c[i]&&(md.p[i]||0)>=wmGoal(i,0)),
+    pz=Object.keys(w.pz).length,ai=Object.keys(w.ai.w).length,dx=WM_DEX.filter(c=>w.dex[c[0]]).length,s=w.ss;
+  box.innerHTML='<div class="wmgrid"><button id="wmT1"><i>⏱</i><b>1분 타임어택</b><small>최고 '+w.ta.best.toLocaleString()+'점</small></button><button id="wmT2"><i>🌌</i><b>별자리 퍼즐</b><small>'+pz+' / 60판</small></button><button id="wmT3"><i>🤖</i><b>AI 대결</b><small>'+ai+' / 5명 이김</small></button><button id="wmT4"><i>🤝</i><b>친구 대결</b><small>한판 승부</small></button></div>'+
+    '<button class="wmcard" id="wmM"><i>📋</i><span><b>오늘의 미션 '+cl+' / 3</b><small>'+(can?'🎁 받을 보상이 있어요!':md.ids.map(i=>wmTxt(i,0)).slice(0,2).join(' · '))+'</small>'+wmBar(dn,3,'#40c057')+'</span><em>'+(can?'🎁':'▶')+'</em></button>'+
+    '<div class="wmrow"><button class="wmcard" id="wmS"><i>🌠</i><span><b>'+(+s.m.slice(5))+'월 별길 '+s.got+'/30</b>'+wmBar(s.xp,750,'#7048e8')+'</span></button><button class="wmcard" id="wmD"><i>📖</i><span><b>도감 '+dx+'/'+WM_DEX.length+'</b>'+wmBar(dx,WM_DEX.length,'#f06595')+'</span></button></div>';
+  $('wmT1').onclick=()=>wmPlay('ta');$('wmT2').onclick=wmPzOpen;$('wmT3').onclick=wmAiOpen;$('wmT4').onclick=()=>tab('Rank');$('wmM').onclick=wmMission;$('wmS').onclick=wmSeason;$('wmD').onclick=wmDexOpen}
+(function(){document.body.insertAdjacentHTML('beforeend','<style>'+
+  '#wmBox{margin:0 0 10px}.wmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.wmgrid button{border:0;border-radius:18px;padding:12px 10px;background:#fff;box-shadow:0 3px 0 #d9d0f5;text-align:left;font-family:inherit;color:#2b2257;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center}'+
+  '.wmgrid i{grid-row:span 2;font-style:normal;font-size:26px;width:40px;height:40px;border-radius:12px;background:#f3f0ff;display:flex;align-items:center;justify-content:center}.wmgrid b{font-size:15px}.wmgrid small{font-size:12px;color:#8a80b0}'+
+  '.wmcard{width:100%;border:0;border-radius:18px;padding:11px 12px;background:#fff;box-shadow:0 3px 0 #d9d0f5;display:flex;align-items:center;gap:10px;text-align:left;font-family:inherit;color:#2b2257;margin:0 0 8px}.wmcard>i{font-style:normal;font-size:24px}.wmcard>span{flex:1;min-width:0}.wmcard b{display:block;font-size:15px}.wmcard small{display:block;font-size:12px;color:#8a80b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wmcard em{font-style:normal;color:#f59f00;font-size:18px}'+
+  '.wmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wmrow .wmcard{margin:0}'+
+  'i.wmb{display:block;height:7px;border-radius:5px;background:#ece8fb;overflow:hidden;margin-top:5px}i.wmb>i{display:block;height:100%;border-radius:5px}'+
+  '.wmh{font-weight:800;margin:12px 0 6px;font-size:15px}.wmh small{font-weight:400;color:#8a80b0;font-size:12px}'+
+  '.wmmi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#f7f5ff;margin:0 0 6px}.wmmi>span{flex:1;font-size:14px}.wmmi small{float:right;color:#8a80b0;font-size:12px}.wmmi .btn{min-width:64px;padding:8px 6px;margin:0}.wmmi.dn{opacity:.55}.wmmi>b{color:#2b8a3e;font-size:20px;min-width:64px;text-align:center}'+
+  '.wmsbig{text-align:center;font-size:28px;font-weight:800;color:#7048e8}.wmsg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0}.wmsn{border-radius:10px;background:#f1f0f5;color:#aaa;text-align:center;padding:4px 0;font-size:13px;line-height:1.2}.wmsn small{display:block;font-size:10px}.wmsn.on{background:#e5dbff;color:#5f3dc4}.wmsn.nx{outline:2px solid #7048e8}'+
+  '.wmsk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wmsk .btn{margin:0;font-size:14px;padding:9px 4px}'+
+  '.wmdx{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.wmdx button{border:0;border-radius:12px;background:#ecebf2;padding:6px 0;font-family:inherit}.wmdx button i{display:block;font-style:normal;font-size:24px;color:#bbb}.wmdx button small{display:block;font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden}.wmdx button.on{background:linear-gradient(180deg,#fff9db,#ffe066);box-shadow:0 2px 0 #f0a500}.wmdx button.on small{color:#7a4b00}'+
+  '.wmpzg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.wmpz{border:0;border-radius:10px;background:#fff;box-shadow:0 2px 0 #d9d0f5;padding:5px 0;font-family:inherit;color:#2b2257}.wmpz b{display:block;font-size:15px}.wmpz small{display:block;font-size:9.5px;color:#f59f00}.wmpz.on{background:#fff9db}.wmpz:disabled{opacity:.45}'+
+  '.wmai{display:flex;flex-direction:column;gap:6px}.wmai button{border:0;border-radius:14px;background:#f7f5ff;padding:9px 10px;display:flex;align-items:center;gap:10px;text-align:left;font-family:inherit;color:#2b2257}.wmai i{font-style:normal;font-size:28px}.wmai span{flex:1}.wmai b{display:block}.wmai small{font-size:12px;color:#8a80b0}.wmai em{font-style:normal;color:#7048e8;font-weight:800;font-size:13px}.wmai button:disabled{opacity:.45}'+
+  '.wmta{height:10px;border-radius:6px;background:#ece8fb;overflow:hidden;margin:0 0 8px}.wmta i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff922b,#fab005);border-radius:6px}'+
+  '.wmvs{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;font-size:13px;font-weight:700;margin:0 0 8px}.wmvs i.wmb{margin:0;height:9px}'+
+  'html body #agBox{display:none!important}'+
+  WM_SKIN.slice(1).map((k,i)=>'html body.bjsk'+(i+1)+' .bjg span.st{background:'+k[1]+'!important;box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 1px 0 #fff6!important}html body.bjsk'+(i+1)+' .bjg span.st em{color:#fff!important}').join('')+
+  '</style>');try{wmP();wmSkin();wmHome()}catch(e){}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
