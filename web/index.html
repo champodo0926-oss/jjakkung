@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="7.98"</script>
+<script>window.APP_VERSION="7.99"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7459,11 +7459,11 @@ function csCfg(lv){return nsCfg(lv)}
 function csSolved(g){return g.every((v,i)=>i===g.length-1?v===0:v===i+1)}
 function csMove(i){const n=CS.n,g=CS.g,e=g.indexOf(0),r=Math.floor(i/n),c=i%n,er=Math.floor(e/n),ec=e%n;if(i===e||(r!==er&&c!==ec))return 0;
   const st=r===er?(c<ec?-1:1):(r<er?-n:n);let k=e;while(k!==i){g[k]=g[k+st];k+=st}g[i]=0;return 1}
-function csStart(){const p=nsP();p.lv=p.lv||1;const lv=p.lv,c=csCfg(lv),n=c.n;
-  const g=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));CS={n,g,lv,k:c.k,m:0,done:0,hist:[],undo:3,undoAd:0};
+function csStart(cls){if(cls===undefined)cls=0;const p=cls?ncP():nsP();p.lv=p.lv||1;const lv=p.lv,c=csCfg(lv),n=c.n;
+  const g=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));CS={n,g,lv,k:c.k,m:0,done:0,hist:[],undo:3,undoAd:0,cls:!!cls};
   let k=0,last=-1;while(k<c.k||csSolved(CS.g)){const e=CS.g.indexOf(0),nb=[e-n,e+n,e%n?e-1:-1,e%n<n-1?e+1:-1].filter(x=>x>=0&&x<n*n&&x!==last);const t=nb[Math.floor(Math.random()*nb.length)];last=e;csMove(t);k++}
   CS.par=Math.min(c.k,n===3?30:n===4?90:200);
-  bgsScreen('🌌 그림 맞추기 · '+lv+'단계',csHow,()=>csStart());csLayout();if(!P.csHow){P.csHow=1;save();csHow()}}
+  bgsScreen((cls?'🔢 숫자 밀기 · ':'🌌 그림 맞추기 · ')+lv+'단계',()=>CS&&CS.cls?ncHow():csHow(),()=>csStart(cls));csLayout();if(!P.csHow){P.csHow=1;save();csHow()}}
 function csLayout(){$('bgpB').innerHTML='<div class="csw"><div class="cshd"><span><small>판</small><b>'+CS.n+'×'+CS.n+'</b></span><span><small>이동</small><b id="csM">0</b></span><span><small>★3 목표</small><b>'+CS.par+'번 안</b></span></div>'+
   '<div class="csb" id="csB"></div><div class="csbt"><button class="btn" id="csU"></button></div><p class="c mut" style="font-size:13px;margin:8px 0 0">조각을 누르거나 손가락으로 밀어요 · 작은 숫자 1부터 차례로</p></div>';
   const B=$('csB');B.style.setProperty('--n',CS.n);B.innerHTML=CS.g.map((v,i)=>v?'<button class="cst" data-v="'+v+'">'+v+'</button>':'').join('');
@@ -7474,7 +7474,7 @@ function csLayout(){$('bgpB').innerHTML='<div class="csw"><div class="cshd"><spa
   $('csU').onclick=csUndo;csDraw()}
 function csTapV(v){if(!CS||$('csB').__sw)return;csTap(CS.g.indexOf(v))}
 function csTap(i){if(!CS||CS.done)return;const prev=CS.g.slice();if(!csMove(i)){buzz(6);return}CS.hist.push(prev);if(CS.hist.length>50)CS.hist.shift();CS.m++;try{sStep(2+CS.m%6)}catch(_){}buzz(5);csDraw();
-  if(csSolved(CS.g)){CS.done=1;if(CS.mx){csMx(100);return}const p=nsP(),lv=CS.lv,st=CS.m<=CS.par?3:CS.m<=CS.par*2?2:1,kb='b'+CS.n;if(!p[kb]||CS.m<p[kb])p[kb]=CS.m;p.lv++;p.n++;try{sBig()}catch(_){}
+  if(csSolved(CS.g)){CS.done=1;if(CS.mx){csMx(100);return}const p=CS.cls?ncP():nsP(),lv=CS.lv,st=CS.m<=CS.par?3:CS.m<=CS.par*2?2:1,kb='b'+CS.n;if(!p[kb]||CS.m<p[kb])p[kb]=CS.m;p.lv++;p.n++;try{sBig()}catch(_){}
     setTimeout(()=>{csDraw(true);bgLvWin('🔢 다 맞췄어요! '+'★'.repeat(st)+'☆'.repeat(3-st),lv+'단계 · '+CS.m+'번 이동 (★3 목표 '+CS.par+'번)',st+(lv%5?0:2),()=>csStart())},260)}
   else if(CS.mx)csMx()}
 function csUndo(){if(!CS||CS.done||!CS.hist.length)return;if(!(CS.undo>0)){if(CS.undoAd){note('이번 판 되돌리기를 다 썼어요');return}return adMore('↶ 되돌리기를',()=>{CS.undoAd=1;CS.undo=1;csUndo()})}
@@ -7527,7 +7527,7 @@ function csPic(lv){const S=CS_SC[(lv-1)%CS_SC.length],R=mul(hashStr('cspic'+lv))
   h+='<text x="150" y="292" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" opacity=".85">'+S[3]+'</text></svg>';
   return'data:image/svg+xml;utf8,'+encodeURIComponent(h)}
 (function(){if(!CS_ON)return;
-  const _l=csLayout;csLayout=function(){_l();const B=$('csB');if(!B||!CS)return;const n=CS.n,pic=csPic(CS.lv);CS.pic=pic;B.classList.add('cspic');
+  const _l=csLayout;csLayout=function(){_l();const B=$('csB');if(!B||!CS||CS.cls)return;const n=CS.n,pic=csPic(CS.lv);CS.pic=pic;B.classList.add('cspic');
     B.querySelectorAll('.cst').forEach(t=>{const v=+t.dataset.v,s=v-1,c=s%n,r=Math.floor(s/n);t.innerHTML='<i style="background-image:url(\''+pic+'\');background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(n>1?c/(n-1)*100:0)+'% '+(n>1?r/(n-1)*100:0)+'%"></i><span>'+v+'</span>'});
     const ex=document.createElement('div');ex.className='csmini';ex.innerHTML='<small>완성 그림</small><img alt="" src="'+pic+'">';B.parentNode.insertBefore(ex,B.nextSibling);
     const W=$('csB').parentNode.querySelector('.cshd');if(W)W.insertAdjacentHTML('beforeend','')};
@@ -7542,7 +7542,7 @@ function csPic(lv){const S=CS_SC[(lv-1)%CS_SC.length],R=mul(hashStr('cspic'+lv))
    '.cspic .cst.win i{border-radius:0;box-shadow:none;inset:0}.cspic .cst.win span{display:none}.csfull{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:12px;animation:csin .5s ease-out 1 forwards;opacity:0;z-index:5}@keyframes csin{to{opacity:1}}'+
    '.csmini{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0}.csmini small{color:var(--mute);font-size:12px}.csmini img{width:56px;height:56px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.2)}'+
    '</style>');
-  const _w=bgLvWin;bgLvWin=function(t){if(typeof t==='string'&&t.indexOf('🔢 다 맞췄어요')===0)t=t.replace('🔢 다 맞췄어요!','🌌 그림 완성!');return _w.apply(this,[t].concat([].slice.call(arguments,1)))}})();
+  const _w=bgLvWin;bgLvWin=function(t){if(typeof t==='string'&&t.indexOf('🔢 다 맞췄어요')===0&&!(CS&&CS.cls))t=t.replace('🔢 다 맞췄어요!','🌌 그림 완성!');return _w.apply(this,[t].concat([].slice.call(arguments,1)))}})();
 
 /* 7.95 (젠다 12-16 "번호는 빼고, 딱 봐도 어느 그림인지 아는 그림으로 · 꼭 별자리 말고"): 그림 맞추기 = 번호 없는 진짜 그림 퍼즐.
    큰 그림 12장(판 전체를 채우는 굵은 그림이라 조각끼리 이어지는 게 잘 보여요). 단계마다 차례로 바뀌어요. 정적 SVG, 판 시작 때 한 번만 만들어요. */
@@ -7561,9 +7561,9 @@ const CS_PICS=[
 ['⭐ 별콩이','<rect width="300" height="300" fill="#4c3d99"/><g fill="#fff" opacity=".8"><circle cx="30" cy="30" r="3"/><circle cx="270" cy="40" r="2"/><circle cx="40" cy="270" r="2"/><circle cx="280" cy="260" r="3"/><circle cx="150" cy="20" r="2"/></g><path d="M150 18 L186 110 L284 112 L206 172 L236 268 L150 212 L64 268 L94 172 L16 112 L114 110 Z" fill="#ffd43b" stroke="#f08c00" stroke-width="7" stroke-linejoin="round"/><ellipse cx="118" cy="150" rx="12" ry="18" fill="#212529"/><ellipse cx="182" cy="150" rx="12" ry="18" fill="#212529"/><circle cx="122" cy="143" r="5" fill="#fff"/><circle cx="186" cy="143" r="5" fill="#fff"/><path d="M128 182 q22 22 44 0" stroke="#212529" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="95" cy="178" r="12" fill="#ff8787" opacity=".8"/><circle cx="205" cy="178" r="12" fill="#ff8787" opacity=".8"/><path d="M110 60 q-20 -20 -10 -40" stroke="#fff" stroke-width="5" fill="none" opacity=".6"/>']];
 function csPic2(lv){const p=CS_PICS[(lv-1)%CS_PICS.length];return{nm:p[0],src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">'+p[1]+'</svg>')}}
 (function(){if(!CS_ON)return;csPic=function(lv){return csPic2(lv).src};
-  const _l=csLayout;csLayout=function(){_l();try{const m=document.querySelector('.csmini small');if(m)m.textContent='완성 그림 · '+csPic2(CS.lv).nm;const p=document.querySelector('.csw > p.mut');if(p)p.textContent='조각을 누르거나 손가락으로 밀어요 · 오른쪽 아래가 빈칸이 되게'}catch(_){}};
+  const _l=csLayout;csLayout=function(){_l();if(CS&&CS.cls)return;try{const m=document.querySelector('.csmini small');if(m)m.textContent='완성 그림 · '+csPic2(CS.lv).nm;const p=document.querySelector('.csw > p.mut');if(p)p.textContent='조각을 누르거나 손가락으로 밀어요 · 오른쪽 아래가 빈칸이 되게'}catch(_){}};
   csHow=function(){modal('<h2>🌌 그림 맞추기 밀기</h2><p style="font-size:15.5px;line-height:1.6">그림이 조각으로 섞여 있어요. 빈칸 옆 조각을 누르면 빈칸으로 미끄러져요(같은 줄이면 여러 칸이 한 번에). 손가락으로 밀어도 돼요.<br>아래 <b>완성 그림</b>을 보면서 조각을 제자리로! <b>오른쪽 아래 칸</b>이 빈칸으로 남으면 완성이에요.<br>적게 움직일수록 ★가 많아요. 되돌리기는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
-  const _w=bgLvWin;bgLvWin=function(t){if(typeof t==='string'&&/^(🌌 그림 완성!|🔢 다 맞췄어요!)/.test(t)&&CS)t=t.replace(/^(🌌 그림 완성!|🔢 다 맞췄어요!)/,csPic2(CS.lv).nm.split(' ')[0]+' '+csPic2(CS.lv).nm.split(' ').slice(1).join(' ')+' 완성!');return _w.apply(this,[t].concat([].slice.call(arguments,1)))};
+  const _w=bgLvWin;bgLvWin=function(t){if(typeof t==='string'&&/^(🌌 그림 완성!|🔢 다 맞췄어요!)/.test(t)&&CS&&!CS.cls)t=t.replace(/^(🌌 그림 완성!|🔢 다 맞췄어요!)/,csPic2(CS.lv).nm.split(' ')[0]+' '+csPic2(CS.lv).nm.split(' ').slice(1).join(' ')+' 완성!');return _w.apply(this,[t].concat([].slice.call(arguments,1)))};
   document.body.insertAdjacentHTML('beforeend','<style>html body .cspic .cst span{display:none}html body .cspic .cst i{inset:1.5px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.3)}html body .csb.cspic{background:#3b3f5c}html body .csmini img{width:72px;height:72px}</style>')})();
 
 /* ===== 7.96 (젠다 12-16 "더 이상 놓을 곳이 없어지면 끝난 거지"): ✨ 별 짝꿍 — 더 이을 짝꿍이 없으면 바로 게임 끝.
@@ -7620,4 +7620,33 @@ function dyStart(k,late){const g=dyGame(k);if(g==='fl')return late?_dyPK(k):_dyP
   const p=dyLvP(g),lv0=p.lv||1;p.lv=DY_LV[g];P.bjHow=P.tnHow=P.xwHow=P.arHow=P.csHow=1;P.arObR=P.arObL=P.arObS=1;
   try{mxSeed(()=>bgPlay(g),hashStr('dy'+k+g))}finally{p.lv=lv0}DY={k,g,late:!!late,lv0,t0:Date.now()};
   try{const t=$('bgpT');if(t)t.textContent='🌟 오늘의 별 · '+DY_NM[g].slice(2)+(late?' ('+k.slice(5).replace('-','/')+')':'')}catch(_){}
-  setTimeout(()=>{try{if(!$('ov').hidden&&/방법|알겠�
+  setTimeout(()=>{try{if(!$('ov').hidden&&/방법|알겠어요/.test($('ovc').innerText))return;note('🌟 오늘의 별: 모두 같은 문제예요. 다 풀면 오늘 별!')}catch(_){}},400)}
+const _dyPlay=dyPlay,_dyPK=dyPlayKey;
+dyPlay=function(){return dyStart(todayKey(),false)};
+dyPlayKey=function(k){return dyStart(k,k!==todayKey())};
+(function(){const _w=bgLvWin;bgLvWin=function(t,sub,st,next,again){if(DY){const D=DY;DY=null;try{const p=dyLvP(D.g);p.lv=D.lv0}catch(_){}
+      const s=Math.max(1,Math.min(3,st|0||1)),first=!fdP().d[D.k];if(first){fdP().d[D.k]={t:Date.now()-D.t0,m:0,s:3,g:D.g};if(D.late)fdP().d[D.k].late=1}save();
+      try{cmDay()}catch(_){}const r=_w.call(this,'🌟 오늘의 별 '+(first?'땄어요!':'다시 풀었어요'),DY_NM[D.g]+' · '+(D.late?D.k+' 문제':'내일은 '+DY_NM[dyGame(dyNext())]),first?3:1,()=>goHome(),again);try{h17Upd()}catch(_){}setTimeout(()=>{const b=$('lwN');if(b)b.textContent='🏠 홈으로'},420);return r}
+    return _w.apply(this,arguments)};
+  const _gh=goHome;goHome=function(){DY=null;return _gh.apply(this,arguments)};
+  const _bo=bgOpen;bgOpen=function(){DY=null;return _bo.apply(this,arguments)};
+  const _bp=bgPlay;bgPlay=function(){DY=null;return _bp.apply(this,arguments)};
+  const _o=dyOpen;dyOpen=function(){const k=todayKey(),dn=fdP().d[k],g=dyGame(k);if(g==='fl'&&!(dn&&dn.g))return _o.apply(this,arguments);
+    if(dn){modal('<h2>✓ 오늘 별 땄어요</h2><p class="c" style="font-size:15px">오늘 문제: '+DY_NM[dn.g||g]+'<br>내일은 <b>'+DY_NM[dyGame(dyNext())]+'</b> 문제예요</p><div class="row"><button class="btn pri" id="byN">좋아요</button></div>');$('byN').onclick=closeModal;return}
+    dyStart(k,false)};
+  function dyNext(){const t=new Date(Date.now()+864e5);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+  window.dyNext=dyNext;
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const k=todayKey(),dn=fdP().d[k],d=dyDate(k),g=dyGame(k);$('h18Dt').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 · '+DY_NM[g];
+      if(!dn)$('h18Go').innerHTML='⭐ 오늘의 별 따기 <small>'+DY_NM[g]+'</small>'}catch(e){}return r};
+  try{h17Upd()}catch(e){}})();
+(function(){const _l=bgLose;bgLose=function(t,sub,again){if(DY){const D=DY;return _l.call(this,t,sub,()=>dyStart(D.k,D.late))}return _l.apply(this,arguments)};
+  const _s=dyStart;dyStart=function(k,late){const r=_s.apply(this,arguments);try{if(DY){const re=()=>{try{sTap()}catch(_){}dyStart(k,late)};if($('bgpR'))$('bgpR').onclick=re;if($('xwNewB')&&DY.g==='xw')$('xwNewB').onclick=re}}catch(_){}return r}})();
+
+/* ===== 7.99 (젠다 12-17 "숫자 밀기 클래식, 숨겨놨던 거 하나 추가해줘"): 🔢 숫자 밀기(클래식)를 따로 다시 넣어요. 그림 맞추기 밀기는 그대로.
+   같은 엔진(CS)을 쓰고 그림 대신 크림색 숫자 타일. 단계는 따로(P.nc): 1~10 3×3 · 11~30 4×4 · 31~ 5×5. ★ 이동 수 · 되돌리기 3번 + 광고 1번 · 하트 없음.
+   발열: 타일 한 번 미끄러지고 멈춤, 타이머 없음. ===== */
+function ncP(){P.nc=P.nc||{lv:1,n:0};return P.nc}
+document.body.insertAdjacentHTML('beforeend','<style>html body .csb:not(.cspic) .cst span{position:relative;z-index:2;display:block}html body .csb:not(.cspic) .cst::after{z-index:0}</style>');
+(function(){const _l=csLayout;csLayout=function(){_l();try{if(CS&&CS.cls){const p=document.querySelector('.csw > p.mut');if(p)p.textContent='숫자를 누르거나 손가락으로 밀어요 · 1부터 차례로'}}catch(_){}}})();
+function ncHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;line-height:1.6">빈칸 옆의 숫자를 누르면 빈칸으로 미끄러져요. 같은 줄이면 여러 칸이 한 번에 밀려요. 손가락으로 밀어도 돼요.<br><b>1부터 차례로</b> 맞추고 빈칸이 오른쪽 아래에 오면 성공!<br>적게 움직일수록 ★가 많아요. 되돌리기는 판마다 3번.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
+(function(){const st=()=>{cs
