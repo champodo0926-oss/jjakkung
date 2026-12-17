@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.00"</script>
+<script>window.APP_VERSION="8.01"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7662,6 +7662,22 @@ function ncHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;li
 (function(){['xw','nc'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k);if(!AG_HIDE.includes(k))AG_HIDE.push(k)});
   try{MX_POOL.length=0;['fl','tn','ns'].forEach(k=>MX_POOL.push(k));MX_COMBO.length=0;MX_COMBO.push([0,1,2])}catch(e){}
   try{const i=DY_G.indexOf('xw');if(i>=0)DY_G.splice(i,1)}catch(e){}
+})();
+
+/* ===== 8.01 (젠다 12-17 "여기서 멈춰버렸어 · 별 짝꿍 하나만 가자"):
+   ① 멈춤 원인: 26단계 목표 20은 5×5에서 판을 만들 수 없었어요(2칸 짝꿍은 최대 9+9=18, 3칸으로만 25칸은 못 채움) → 판 만들기가 실패해서 다음 단계로 못 넘어갔어요.
+      목표를 5×5에서 만들 수 있는 값(최대 17)으로 바꾸고, 혹시 또 실패하면 목표를 낮춰 다시 만들어요. 렉(발열) 문제는 아니었어요.
+   ② 별 짝꿍만 보이게: 별셈 도전 · 그림 맞추기 · 화살 별 숨김(코드는 그대로). 오늘의 별 · 한판 승부도 별 짝꿍으로. ===== */
+(function(){
+  const _c=bjCfg;bjCfg=function(lv){const c=_c(lv);if(c.N===5&&c.T>17){c.T=17;c.tri=.6}return c};
+  const _m=bjMake;bjMake=function(lv){try{const r=_m(lv);if(r&&r.g)return r}catch(e){}
+    const _cc=bjCfg;for(const T of[15,12,10]){bjCfg=function(l){const c=_cc(l);c.T=T;c.tri=Math.min(c.tri,.5);return c};try{const r=_m(lv);bjCfg=_cc;if(r&&r.g)return r}catch(e){}bjCfg=_cc}
+    return _m(1)};
+  ['fl','run','ns','ar','xw','nc'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k);if(!AG_HIDE.includes(k))AG_HIDE.push(k)});
+  try{DY_G.length=0;DY_G.push('tn')}catch(e){}
+  try{MX_POOL.length=0;MX_POOL.push('tn');MX_COMBO.length=0;MX_COMBO.push([0,0,0])}catch(e){}
+
+  document.body.insertAdjacentHTML('beforeend','<style>html body #tgCard,html body #stRc{display:none!important}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
