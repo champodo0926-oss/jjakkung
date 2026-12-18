@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.02"</script>
+<script>window.APP_VERSION="8.03"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7838,6 +7838,86 @@ function wmHome(){const h=$('h18');if(!h)return;let box=$('wmBox');const mc=$('m
   'html body #agBox{display:none!important}'+
   WM_SKIN.slice(1).map((k,i)=>'html body.bjsk'+(i+1)+' .bjg span.st{background:'+k[1]+'!important;box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 1px 0 #fff6!important}html body.bjsk'+(i+1)+' .bjg span.st em{color:#fff!important}').join('')+
   '</style>');try{wmP();wmSkin();wmHome()}catch(e){}})();
+
+/* ===== 8.03 (젠다 12-18 "유니티 말고 지금 앱을 고급스럽게"): ✨ 별 짝꿍 다듬기
+   ① 이모지 → 직접 그린 그림(SVG): 메인·모드 아이콘, AI 상대 5명(별 얼굴 캐릭터), 도감 카드 25장(카드마다 다른 별자리 그림).
+   ② 글꼴·색 통일: 제목은 둥근 글꼴(--fd), 글자색 남색 #2b2257 · 보조 #8a80b0 · 강조 보라 #7048e8 · 금빛 #f5b300.
+   ③ 짝꿍을 맞추면 그 자리에서 작은 별 8개가 한 번 튀고 사라져요(0.6초). 판을 다 채우면 금빛이 판을 한 번 쓸고 지나가요.
+   ④ 진동: 짝꿍 15ms(그대로) · 세 개 짝꿍 [12,30,18] · 판 완성 [20,40,30]. 소리: 터치·짝꿍 소리(펠트 피아노)는 그대로, 세 개 짝꿍·미션·도감 카드에만 작은 종소리.
+   ⑤ 화면·창이 열릴 때 한 번만 살짝 떠오르는 움직임(0.22초).
+   발열: 모든 움직임 1번만(반복 없음), transform/opacity만 사용, 별 조각은 0.7초 뒤 지움. 가만히 있을 때 계산 0. ===== */
+const WI={
+  g:(id,a,b)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>',
+  star:(cx,cy,R,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;d+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return d+'Z'}};
+let wiN=0;
+function wiSvg(inner,bg){const id='wg'+(wiN++);return '<svg class="wi" viewBox="0 0 48 48" aria-hidden="true"><defs>'+WI.g(id,bg[0],bg[1])+'</defs><rect x="1" y="1" width="46" height="46" rx="14" fill="url(#'+id+')"/><rect x="1" y="1" width="46" height="23" rx="14" fill="#fff" opacity=".14"/>'+inner+'</svg>'}
+function wiIcon(k){const W='#fff',st='stroke="'+W+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  switch(k){
+  case'main':return wiSvg('<path d="'+WI.star(24,25,15,6.6)+'" fill="#ffe066" stroke="#f08c00" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="24" r="1.8" fill="#5c3c00"/><circle cx="28" cy="24" r="1.8" fill="#5c3c00"/><path d="M21 28.5q3 2.6 6 0" stroke="#5c3c00" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="'+WI.star(38,10,4,1.7)+'" fill="#fff"/>',['#22b8cf','#5f3dc4']);
+  case'ta':return wiSvg('<circle cx="24" cy="26" r="13" '+st+'/><path d="M24 19v7l5 3" '+st+'/><path d="M20 9h8" '+st+'/>',['#ffa94d','#f76707']);
+  case'pz':return wiSvg('<path d="M12 33L19 20L28 26L36 13" stroke="#fff" stroke-width="2" stroke-dasharray="1 3.2" stroke-linecap="round" fill="none"/>'+[[12,33],[19,20],[28,26],[36,13]].map(([x,y],i)=>'<path d="'+WI.star(x,y,i===3?5:3.8,i===3?2.1:1.6)+'" fill="#ffe066"/>').join(''),['#4c6ef5','#3b2a8c']);
+  case'ai':return wiSvg('<rect x="12" y="15" width="24" height="20" rx="7" fill="#fff"/><circle cx="19.5" cy="25" r="2.6" fill="#7048e8"/><circle cx="28.5" cy="25" r="2.6" fill="#7048e8"/><path d="M24 15v-5" '+st+'/><circle cx="24" cy="9" r="2.4" fill="#ffe066"/>',['#9775fa','#6741d9']);
+  case'fr':return wiSvg('<path d="'+WI.star(17,24,9,4)+'" fill="#ffe066"/><path d="'+WI.star(31,24,9,4)+'" fill="#fff"/>',['#20c997','#0b7285']);
+  case'ms':return wiSvg('<rect x="13" y="11" width="22" height="28" rx="5" fill="#fff"/><path d="M18 21l3 3 6-6" stroke="#2f9e44" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 31h12" stroke="#c5bfe0" stroke-width="3" stroke-linecap="round"/>',['#51cf66','#2b8a3e']);
+  case'ss':return wiSvg('<path d="M8 38Q20 30 30 18" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/><path d="'+WI.star(32,16,8,3.5)+'" fill="#ffe066"/>',['#845ef7','#3b2a8c']);
+  case'dx':return wiSvg('<path d="M10 14q7-3 14 1v24q-7-4-14-1z" fill="#fff"/><path d="M38 14q-7-3-14 1v24q7-4 14-1z" fill="#ffe3ec"/><path d="'+WI.star(17,25,3.6,1.6)+'" fill="#f06595"/>',['#f783ac','#c2255c'])}}
+/* AI 상대: 별 얼굴 캐릭터 */
+function wiBot(i){const C=[['#ffe066','#fab005'],['#ffc078','#fd7e14'],['#f1f3f5','#adb5bd'],['#ffa94d','#e8590c'],['#b197fc','#6741d9']][i],id='wb'+(wiN++);
+  const ex=[ '<circle cx="24" cy="7" r="3" fill="#ff8787"/>',
+    '<path d="M6 30Q2 22 8 14" stroke="#ffd8a8" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    '<ellipse cx="18" cy="6" rx="3" ry="7" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1.5"/><ellipse cx="30" cy="6" rx="3" ry="7" fill="#f1f3f5" stroke="#adb5bd" stroke-width="1.5"/>',
+    '<path d="M13 15L15 4L21 12Z" fill="#e8590c"/><path d="M35 15L33 4L27 12Z" fill="#e8590c"/>',
+    '<path d="M36 8q4 4 0 8" stroke="#d0bfff" stroke-width="2.4" fill="none" stroke-linecap="round"/>'][i];
+  const eye=i===4?'<path d="M19 24.5a2.2 2.2 0 1 1 1 2" stroke="#2b2257" stroke-width="1.6" fill="none"/><path d="M28 24.5a2.2 2.2 0 1 1 1 2" stroke="#2b2257" stroke-width="1.6" fill="none"/>':'<circle cx="20" cy="25" r="'+(i?1.9:2.3)+'" fill="#2b2257"/><circle cx="28" cy="25" r="'+(i?1.9:2.3)+'" fill="#2b2257"/>'+(i===3?'<path d="M17 21.5l5 1.5M31 21.5l-5 1.5" stroke="#2b2257" stroke-width="1.5" stroke-linecap="round"/>':'');
+  return '<svg class="wi" viewBox="0 0 48 48" aria-hidden="true"><defs>'+WI.g(id,C[0],C[1])+'</defs>'+ex+'<path d="'+WI.star(24,27,20,9.5)+'" fill="url(#'+id+')" stroke="rgba(0,0,0,.18)" stroke-width="1.4" stroke-linejoin="round"/>'+eye+'<circle cx="16.5" cy="29" r="2" fill="#ff8787" opacity=".55"/><circle cx="31.5" cy="29" r="2" fill="#ff8787" opacity=".55"/><path d="M21.5 30q2.5 2 5 0" stroke="#2b2257" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>'}
+/* 도감 카드: 카드마다 다른 별자리 */
+function wiCard(id,on){const r=mul(hashStr('dx'+id)),n=4+Math.floor(r()*3),pts=[];for(let k=0;k<n;k++)pts.push([8+r()*32,9+r()*30]);pts.sort((a,b)=>a[0]-b[0]);const gid='wc'+(wiN++);
+  const ln=pts.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  return '<svg class="wi" viewBox="0 0 48 48" aria-hidden="true"><defs>'+WI.g(gid,on?'#3b2a8c':'#d9d6e3',on?'#1b1340':'#c3bfd1')+'</defs><rect x="1" y="1" width="46" height="46" rx="10" fill="url(#'+gid+')"/>'+(on?'<circle cx="38" cy="10" r=".9" fill="#fff" opacity=".6"/><circle cx="9" cy="40" r=".8" fill="#fff" opacity=".5"/>':'')+
+    '<path d="'+ln+'" stroke="'+(on?'#ffe066':'#fff')+'" stroke-width="1.2" fill="none" opacity="'+(on?.7:.9)+'"/>'+pts.map((p,k)=>'<path d="'+WI.star(p[0],p[1],k===n-1?3.6:2.6,k===n-1?1.5:1.1)+'" fill="'+(on?'#ffe066':'#fff')+'"/>').join('')+'</svg>'}
+(function(){
+  /* 아이콘 문자열 바꾸기 (화면에 쓰는 곳은 모두 innerHTML) */
+  WM_BOT.forEach((b,i)=>b[0]=wiBot(i));WM_DEX.forEach(c=>{c.svg1=wiCard(c[0],1);c.svg0=wiCard(c[0],0);c[1]=c.svg1});
+  const fixHome=()=>{try{const set=(q,k)=>{const e=document.querySelector(q);if(e)e.innerHTML=wiIcon(k)};set('#mainCard .i','main');set('#wmT1 i','ta');set('#wmT2 i','pz');set('#wmT3 i','ai');set('#wmT4 i','fr');set('#wmM>i','ms');set('#wmS>i','ss');set('#wmD>i','dx');set('#stGo .i','main')}catch(_){}};
+  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);fixHome();return r};
+  const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);fixHome();return r};
+  const _dx=wmDexOpen;wmDexOpen=function(){const r=_dx.apply(this,arguments);const w=wmP();document.querySelectorAll('#ovc .wmdx button').forEach((b,k)=>{const c=WM_DEX[k];if(c)b.querySelector('i').innerHTML=w.dex[c[0]]?c.svg1:c.svg0});return r};
+  const _pz=wmPzOpen;wmPzOpen=function(){const r=_pz.apply(this,arguments);document.querySelectorAll('#ovc .wmh').forEach((h,ci)=>{const c=WM_DEX.find(x=>x[0]==='pz'+ci);if(c&&WM_CH[ci])h.innerHTML=h.innerHTML.replace(WM_CH[ci][0],'<span class="wmhi">'+c.svg1+'</span>')});return r};
+  const _ms=wmMission;wmMission=function(){const r=_ms.apply(this,arguments);try{$('ovc').querySelector('h2').innerHTML='<span class="wmhi">'+wiIcon('ms')+'</span> 미션'}catch(_){}return r};
+  const _ss=wmSeason;wmSeason=function(){const r=_ss.apply(this,arguments);try{const h=$('ovc').querySelector('h2');h.innerHTML=h.innerHTML.replace('🌠','<span class="wmhi">'+wiIcon('ss')+'</span>')}catch(_){}return r};
+  const _ai=wmAiOpen;wmAiOpen=function(){const r=_ai.apply(this,arguments);try{const h=$('ovc').querySelector('h2');h.innerHTML=h.innerHTML.replace('🤖','<span class="wmhi">'+wiIcon('ai')+'</span>')}catch(_){}return r};
+  const _dxo=wmDexOpen;wmDexOpen=function(){const r=_dxo.apply(this,arguments);try{const h=$('ovc').querySelector('h2');h.innerHTML=h.innerHTML.replace('📖','<span class="wmhi">'+wiIcon('dx')+'</span>')}catch(_){}return r};
+  /* 소리: 작은 종 (터치·짝꿍 소리는 그대로) */
+  window.sChime=(hi)=>{try{play([[1318.5,0],[1567.98,.06]].concat(hi?[[2093,.12]]:[]).map(([f,at])=>({f,at,p:BELL,v:.028,w:.7})))}catch(_){}};
+  /* 반짝 별 조각 */
+  function spark(cs,big){try{const B=$('bjB'),S=$('bjS');if(!B||!S)return;const N=BJ.N,u=BJ.cs,br=B.getBoundingClientRect(),sr=S.getBoundingClientRect();
+      let x=0,y=0;cs.forEach(i=>{x+=(i%N+.5)*u;y+=(Math.floor(i/N)+.5)*u});x=x/cs.length+sr.left-br.left;y=y/cs.length+sr.top-br.top;
+      const n=big?10:8,d=document.createElement('div');d.className='bjsp';d.style.left=x+'px';d.style.top=y+'px';
+      let h='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n+.3,R=(big?.9:.7)*u;h+='<i style="--x:'+(Math.cos(a)*R).toFixed(0)+'px;--y:'+(Math.sin(a)*R).toFixed(0)+'px;--d:'+(k%2?60:0)+'ms"></i>'}
+      d.innerHTML=h;B.appendChild(d);setTimeout(()=>d.remove(),750)}catch(_){}}
+  const _u=bjUp;bjUp=function(){const n0=BJ&&BJ.found?BJ.found.length:0;const r=_u.apply(this,arguments);
+    try{if(BJ&&BJ.found&&BJ.found.length>n0){const cs=BJ.found[BJ.found.length-1];spark(cs,cs.length===3);if(cs.length===3){buzz([12,30,18]);sChime(0)}}}catch(_){}return r};
+  /* 판 완성: 금빛 한 번 */
+  const _c=bjCheck;bjCheck=function(){try{if(BJ&&bjStars()>=BJ.N*BJ.N){const B=$('bjB');if(B){B.classList.remove('bjdone');void B.offsetWidth;B.classList.add('bjdone')}buzz([20,40,30])}}catch(_){}return _c.apply(this,arguments)};
+  /* 미션 완료 · 도감 카드 종소리 */
+  const _t=toast;toast=function(t){const r=_t.apply(this,arguments);try{if(typeof t==='string'&&/미션 완료|도감 카드|별길 \d+칸/.test(t))sChime(1)}catch(_){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+    'svg.wi{width:1em;height:1em;display:block}'+
+    '#mainCard .i{background:none!important;font-size:68px!important}#mainCard .i svg.wi{filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}'+
+    '.wmgrid i,.wmcard>i{background:none!important;font-size:40px!important;width:40px!important;height:40px!important}.wmcard>i{font-size:38px!important}'+
+    '.wmai i{font-size:44px!important}.wmhi{display:inline-block;vertical-align:-5px;font-size:28px}.wmhi svg.wi{display:inline-block}.wmh .wmhi{font-size:22px;vertical-align:-5px}'+
+    '.wmdx button i{font-size:44px!important;display:flex!important;justify-content:center}.wmdx button{padding:5px 0 4px!important}'+
+    '#wmBox,.wmgrid button,.wmcard,.wmai button,.wmmi{color:#2b2257}.wmgrid b,.wmcard b,.wmai b,.wmh,.wmsbig,#ovc h2{font-family:var(--fd);font-weight:400!important}.wmgrid b,.wmcard b{font-size:16.5px}.wmgrid small,.wmcard small,.wmai small,.wmmi small{color:#8a80b0}'+
+    '.wmgrid button,.wmcard{box-shadow:0 3px 0 #ddd5f7,0 6px 14px rgba(80,60,160,.06)}.wmgrid button:active,.wmcard:active,#mainCard:active{transform:translateY(2px);box-shadow:0 1px 0 #ddd5f7}'+
+    '.bjsp{position:absolute;width:0;height:0;pointer-events:none;z-index:5}.bjsp i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#ffd43b;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:0;animation:bjspk .6s ease-out var(--d) 1 both}'+
+    '@keyframes bjspk{0%{opacity:1;transform:translate(0,0) scale(.4)}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(70deg)}}'+
+    '#bjB{position:relative;overflow:hidden}#bjB.bjdone::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,236,153,.75) 50%,transparent 70%);transform:translateX(-110%);animation:bjsw .9s ease-out 1 forwards}'+
+    '@keyframes bjsw{to{transform:translateX(110%)}}'+
+    '.scr:not([hidden]){animation:wmScr .22s ease-out 1}@keyframes wmScr{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}'+
+    '#ov:not([hidden]) #ovc{animation:wmPop .22s ease-out 1}@keyframes wmPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}'+
+    '</style>');
+  try{wmHome()}catch(_){}
+})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
