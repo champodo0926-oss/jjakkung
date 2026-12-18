@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.15"</script>
+<script>window.APP_VERSION="8.16"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8027,7 +8027,7 @@ function kkIdle(){clearTimeout(KK.idle);if(!kkOn()||!BJ||BJ.done||!$('kkGame'))r
 const KK_PR=[['happy','좋아요! 짝꿍 찾았어요'],['wink','잘하고 있어요 😉'],['smile','반짝! 계속 가요'],['proud','눈이 정말 좋아요!'],['love','멋져요 💛']];
 (function(){
   const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{if(kkOn()&&$('bgpB')&&!$('kkGame')){const h=document.querySelector('#bgpB .hfbt');(h||$('bgpB').lastChild).insertAdjacentHTML('afterend','<div id="kkGame" class="kk kkg"><span class="kkf"></span><p class="kkb"></p></div>');
-      $('kkGame').onclick=()=>{const T=[['think','합이 <b>'+BJ.T+'</b>이 되는 같은 줄 숫자 2~3개를 이어요'],['smile','사이가 빈칸이면 떨어진 숫자도 이어져요!'],['wink','막힐 것 같으면 <b>✕ 지우기</b>로 되돌릴 수 있어요'],['proud','세 개 짝꿍은 점수가 2배예요!']];KK.ti=((KK.ti||0)+1)%T.length;kkG(T[KK.ti][0],T[KK.ti][1],1)};
+      $('kkGame').onclick=()=>{const T=[['think','합이 <b>'+BJ.T+'</b>이 되는 숫자 2~3개를 이어요'],['smile','빈칸으로 이어지면 떨어진 숫자도 짝꿍! 톡톡 눌러도 돼요'],['wink','막힐 것 같으면 <b>✕ 지우기</b>로 되돌릴 수 있어요'],['proud','세 개 짝꿍은 점수가 2배예요!']];KK.ti=((KK.ti||0)+1)%T.length;kkG(T[KK.ti][0],T[KK.ti][1],1)};
       const md=BJ.wm;kkG(md==='ta'?'excited':md==='ai'?'proud':'smile',md==='ta'?'1분 동안 최대한 많이! 판을 다 채우면 +5초예요':md==='ai'?'상대보다 먼저 다 채워요. 할 수 있어요!':md==='pz'?'지우기·힌트 없이 풀면 ★3이에요. 천천히 해요':'합 <b>'+BJ.T+'</b> 만들기! 가장자리부터 찾아 봐요',1);KK.warn='';kkIdle()}}catch(e){}return r};
   const _u=bjUp;bjUp=function(){let cs=null,s=0,bad=0,n0=0;try{if(BJ&&BJ.sel){cs=BJ.sel.cs.slice();s=bjSum(cs);bad=cs.some(i=>BJ.used[i]);n0=BJ.found.length}}catch(_){}
     const r=_u.apply(this,arguments);
@@ -8384,6 +8384,45 @@ function lqEnd(){wmStop();const R=LQ.res,ws=LQ_W.reduce((a,b)=>a+b,0),avg=R.redu
       const row=h.nextElementSibling;if(row&&row.classList.contains('row')){const box=document.createElement('div');box.className='dxfoot';h.parentNode.insertBefore(box,h);box.appendChild(h);box.appendChild(row)}}catch(e){}return r};
   document.body.insertAdjacentHTML('beforeend','<style>.dxfoot{position:sticky;bottom:-16px;background:#fff;padding:8px 0 4px;margin-top:6px;border-top:1px solid #eee;z-index:3}.dxh{min-height:44px;font-size:15.5px!important;line-height:1.45;color:#3b2f73;text-align:center;margin:0 0 6px}.dxh small{color:#8a80b0;font-size:13px}.wmdx button.sel{outline:3px solid #7048e8;outline-offset:1px}</style>');
 })();
+
+/* ===== 8.16 (젠다 12-18 "같은 줄에 없어도, 막혀 있지 않으면 되게 · 하나씩 눌러서도 고르게"):
+   ① 두 숫자 사이에 빈칸(사라진 칸)만 지나서 가로·세로로 꺾어 갈 수 있는 길이 있으면 짝꿍. 바로 옆이어도 되고, 다른 숫자에 막히면 안 돼요.
+      3개 짝꿍은 1→2, 2→3이 각각 이렇게 이어지면 돼요. 판 만들기·힌트·막힘 판정·대결 모두 bjAll 하나를 써요.
+   ② 고르기: 손가락으로 쭉 그어도 되고, 숫자를 하나씩 톡톡 눌러도 돼요. 합이 목표가 되면 바로 짝꿍, 넘으면 빨갛게 취소.
+      고른 숫자를 다시 누르면 거기서부터 취소. 발열: 길 찾기는 누를 때·판 만들 때만(25칸 BFS). ===== */
+function bjReach(i,N,used){const out=[],seen=new Uint8Array(N*N);seen[i]=1;const q=[i];
+  while(q.length){const a=q.shift(),r=Math.floor(a/N),c=a%N;for(const[dr,dc]of[[0,1],[1,0],[0,-1],[-1,0]]){const rr=r+dr,cc=c+dc;if(rr<0||rr>=N||cc<0||cc>=N)continue;const b=rr*N+cc;if(seen[b])continue;seen[b]=1;
+      if(used&&used[b]){if(!(BJ&&BJ.holes&&BJ.holes.includes(b)&&false))q.push(b)}else out.push(b)}}return out}
+function bjLink(a,b){if(!BJ)return false;return bjReach(a,BJ.N,BJ.used).includes(b)}
+(function(){
+  bjAll=function(g,N,T,used){const o=[],r=BJR,sz=r?r.sz:[2,3],R={};const reach=i=>R[i]||(R[i]=bjReach(i,N,used));
+    for(let a=0;a<N*N;a++){if(used&&used[a])continue;for(const b of reach(a)){if(b<=a&&!sz.includes(3))continue;const s2=g[a]+g[b];
+        if(s2===T&&b>a&&sz.includes(2))o.push([a,b]);
+        if(sz.includes(3)&&s2<T)for(const c of reach(b)){if(c===a)continue;if(g[c]+s2!==T)continue;if(c<a)continue;o.push([a,b,c])}}}
+    const seen={};return o.filter(cs=>{const k=cs.slice().sort((x,y)=>x-y).join();if(seen[k])return false;seen[k]=1;return true})};
+  bjBand=function(cs,col,cls){const N=BJ.N,u=BJ.cs,pts=cs.map(i=>((i%N+.5)*u).toFixed(1)+','+((Math.floor(i/N)+.5)*u).toFixed(1)).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(u*.72).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round"'+(cls?' class="'+cls+'"':'')+'/>'};
+  const mx=()=>Math.max(...((BJ&&BJ.r&&BJ.r.sz)||[2,3]));
+  const clear=()=>{BJ.sel=null;const t=$('tnSum');if(t){t.textContent='';t.className='tsbig'}const g=$('bjCur');if(g)g.innerHTML='';try{const sp=$('bjG').children;for(const e of sp)e.classList.remove('dn')}catch(_){}};
+  const add=i=>{const s=BJ.sel;if(s.cs.includes(i))return false;if(s.cs.length>=mx())return false;if(!bjLink(s.cs[s.cs.length-1],i))return false;s.cs.push(i);bjShow();try{sStep(Math.min(8,s.cs.length))}catch(_){}return true};
+  bjDown=function(e){if(!BJ||BJ.done)return;const[r,c]=bjCell(e);if(r<0||c<0||r>=BJ.N||c>=BJ.N)return;const i=r*BJ.N+c;if(BJ.used[i])return;e.preventDefault();try{$('bjG').setPointerCapture(e.pointerId)}catch(_){}
+    BJ.drag=1;const s=BJ.sel;
+    if(s&&s.cs.includes(i)){const k=s.cs.indexOf(i);s.cs=s.cs.slice(0,k);if(!s.cs.length){clear();return}bjShow();return}
+    if(s&&s.cs.length&&add(i))return;
+    BJ.sel={r,c,cs:[i]};bjShow();try{sTap()}catch(_){}};
+  bjMove=function(e){if(!BJ||!BJ.sel||!BJ.drag)return;const[r,c]=bjCell(e);if(r<0||c<0||r>=BJ.N||c>=BJ.N)return;const i=r*BJ.N+c;if(BJ.used[i])return;
+    const R=$('bjG').getBoundingClientRect(),u=BJ.cs,cx=R.left+(c+.5)*u,cy=R.top+(r+.5)*u;if(Math.hypot(e.clientX-cx,e.clientY-cy)>u*.42)return;add(i)};
+  const _up=bjUp;bjUp=function(){if(!BJ)return;BJ.drag=0;const s=BJ.sel;if(!s)return;const sum=bjSum(s.cs);
+    if(sum<BJ.T&&s.cs.length<mx())return;
+    if(sum<BJ.T&&s.cs.length>=mx()){BJ.sel.cs=s.cs.slice();}
+    return _up.apply(this,arguments)};
+  const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{const R=BJ.r;const ru=document.querySelector('#bgpB p.c.mut');if(R&&ru)ru.innerHTML='숫자 <b>'+(R.sz.length>1?'2~3개':R.sz[0]+'개')+'</b> · 빈칸으로 이어지면 떨어져도 OK · 톡톡 눌러도 돼요'}catch(e){}return r};
+  bjHow=function(){modal('<h2>✨ 별 짝꿍</h2><p style="font-size:16px;line-height:1.65">숫자 <b>2개나 3개</b>를 더해서 <b style="color:var(--num)">목표 수</b>를 만들어요. 맞춘 칸은 별가루와 함께 사라져요.<br><br><b>이어지는 숫자만 짝꿍이 돼요.</b> 바로 옆이거나, <b>빈칸만 지나서</b> 가로·세로로 (꺾어서라도) 갈 수 있으면 이어져요. 다른 숫자에 막혀 있으면 안 돼요.<br><br>손가락으로 쭉 그어도 되고, <b>하나씩 톡톡 눌러도</b> 돼요. 고른 숫자를 다시 누르면 취소돼요.<br><br>• 판을 <b>다 비우면 통과!</b> 남은 숫자가 짝을 잃으면 실패예요<br>• 2개 +10점, 3개 +20점 · 지우기 3번 · 힌트 3번</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal};
+})();
+
+/* 8.16 (젠다 "자동 합계가 없어야 생각을 하게 돼요"): 고르는 동안 지금까지의 합은 어느 모드에서도 안 보여요. 머릿속으로 계산. */
+(function(){const _sh=bjShow;bjShow=function(){const r=_sh.apply(this,arguments);try{const t=$('tnSum');if(t){t.textContent='';t.className='tsbig'}
+  const cs=BJ.sel?BJ.sel.cs:[];$('bjCur').innerHTML=cs.length>1?bjBand(cs,'#ffe066','bjc'):''}catch(e){}return r}})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
