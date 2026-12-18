@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.03"</script>
+<script>window.APP_VERSION="8.04"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7917,6 +7917,21 @@ function wiCard(id,on){const r=mul(hashStr('dx'+id)),n=4+Math.floor(r()*3),pts=[
     '#ov:not([hidden]) #ovc{animation:wmPop .22s ease-out 1}@keyframes wmPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}'+
     '</style>');
   try{wmHome()}catch(_){}
+})();
+
+/* ===== 8.04 (젠다 12-18 "내가 유료로 만들어 넣었던 배경음악 다시 넣어줘"): 🎵 배경음악 다시 켜요
+   젠다님 곡 4개(겨울밤 퍼즐 · 크리스마스 멜로디 · 크리스마스 풀이 · 별빛 산책) 모두 무료, 기본곡 = 별빛 산책. ⚙ 설정에서 켬/끔 + 곡 고르기(돌아가며 포함).
+   발열: 휴대폰 자체 음악 재생기(MediaPlayer)로 틀어서 화면 계산 없음. 앱을 내리면 바로 멈추고, 다시 열면 이어서 나와요. ===== */
+(function(){P.bgm=P.bgmOff?0:1;if(P.bgmPick==null||P.bgmPick<-1||P.bgmPick>3||P.bgmPick===-1&&!P.bgmRot)P.bgmPick=3;
+  const _o=owns;owns=function(k){if(typeof k==='string'&&k.slice(0,2)==='m:')return true;return _o.apply(this,arguments)};
+  bgmPickIdx=function(){if(P.bgmPick>=0&&P.bgmPick<BGM.length)return P.bgmPick;if(bgmIdx<0){P.bgmTurn=((P.bgmTurn||0)+1)%BGM.length;save();bgmIdx=P.bgmTurn}return bgmIdx};
+  const NM=[[3,'별빛 산책'],[0,'겨울밤 퍼즐'],[1,'크리스마스 멜로디'],[2,'크리스마스 풀이'],[-1,'돌아가며']];
+  const _se=settings;settings=function(){const r=_se.apply(this,arguments);try{const o=$('ovc');if(o&&!$('sBgm2')){const rows=[...o.querySelectorAll('.sr')],after=rows.find(b=>/효과음/.test(b.textContent))||rows[0];
+      const cur=(NM.find(x=>x[0]===P.bgmPick)||NM[0])[1];
+      const h='<button class="sr" id="sBgm2"><span>🎵 배경음악</span><span class="r">'+(P.bgm?'켬':'끔')+'</span></button><button class="sr" id="sBgm3"><span>🎶 곡</span><span class="r">'+cur+' ›</span></button>';
+      if(after)after.insertAdjacentHTML('afterend',h);else o.insertAdjacentHTML('afterbegin',h);
+      $('sBgm2').onclick=()=>{P.bgm=P.bgm?0:1;P.bgmOff=P.bgm?0:1;save();P.bgm?bgmPlay():bgmStop();settings()};
+      $('sBgm3').onclick=()=>{const i=NM.findIndex(x=>x[0]===P.bgmPick),n=NM[(i+1)%NM.length];P.bgmPick=n[0];P.bgmRot=n[0]===-1?1:0;bgmIdx=-1;save();bgmStop();if(P.bgm)bgmPlay();settings()}}}catch(e){}return r};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
