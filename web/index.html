@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.18"</script>
+<script>window.APP_VERSION="8.19"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8462,9 +8462,9 @@ function spSolve(g,N,T,used,ice,bh,cm,budget){const memo=new Set();let nodes=0;c
   const _mk=bjMake;bjMake=function(lv){const P0=BJR;let B=null;
     for(let t=0;t<12;t++){_mk.apply(this,arguments);B=BJ;const N=B.N,n=N*N,free=[...Array(n).keys()].filter(i=>!B.used[i]);
       B.ice=null;B.bh=-1;B.cm=-1;const R=Math.random;
-      if(lv>=8&&t<10){B.cm=free[Math.floor(R()*free.length)]}
-      if(lv>=14&&t<10){const c=free.filter(i=>i!==B.cm);B.bh=c[Math.floor(R()*c.length)];B.g[B.bh]=0}
-      if(lv>=20&&t<10){B.ice=new Uint8Array(n);const c=free.filter(i=>i!==B.cm&&i!==B.bh).sort(()=>R()-.5);for(let k=0;k<(lv>=32?2:1);k++)B.ice[c[k]]=1}
+      if(lv>=10&&t<10){B.cm=free[Math.floor(R()*free.length)]}
+      if(lv>=20&&t<10){const c=free.filter(i=>i!==B.cm);B.bh=c[Math.floor(R()*c.length)];B.g[B.bh]=0}
+      if(lv>=30&&t<10){B.ice=new Uint8Array(n);const nb=i=>{const r=Math.floor(i/N),q=i%N;return (r>0)+(r<N-1)+(q>0)+(q<N-1)};const c=free.filter(i=>i!==B.cm&&i!==B.bh).map(i=>[i,nb(i)+R()*1.5]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);for(let k=0;k<(lv>=45?2:1);k++)B.ice[c[k]]=1}
       const sol=spSolve(B.g,N,B.T,B.used.slice(),B.ice,B.bh,B.cm,4000);if(!sol)continue;
       if(lv>=7&&t<10){let trap=0;SPX={g:B.g,ice:B.ice,bh:B.bh,cm:B.cm};const L=bjAll(B.g,N,B.T,B.used);SPX=null;
         for(const cs of L.slice(0,14)){const s=spApply(N,B.used,B.ice,B.cm,cs);if(!spSolve(B.g,N,B.T,s.u,s.ic,B.bh,B.cm,1500)){trap++;break}}if(!trap)continue}
@@ -8523,10 +8523,10 @@ const BJ_GD=[
  ['wink','고르는 방법','손가락으로 <b>쭉 그어도</b> 되고, 숫자를 <b>하나씩 톡톡</b> 눌러도 돼요.<br>고른 숫자를 <b>다시 누르면 취소</b>돼요.<br>지금까지의 합은 <b>안 보여요.</b> 머릿속으로 더해 봐요!',()=>gdMini([[2,'',5],['','',''],[3,'','']],[0,2,6],'2 → 5 → 3 = 10 ✓ 3개도 OK (빈칸 길로 이어지면 돼요)')],
  ['proud','정답이 있는 판이에요','모든 판에는 <b>숫자를 다 비울 수 있는 순서가 꼭 있어요.</b> 운이 아니라 생각으로 깨는 퍼즐이에요.<br>하지만 <b>아무 짝이나 먼저 잡으면</b> 짝을 잃은 숫자가 남아 <b>막힐 수 있어요</b> (함정!).<br><b>팁:</b> 짝이 하나뿐인 숫자, 구석에 있는 숫자부터 먼저 맞춰요.',()=>'<p class="gdc" style="color:#5c5480">예시: 목표 합 12</p>'+gdMini([[6,8,4],[2,1,3]],[1,2],'함정! 8 + 4를 먼저 잡으면 남은 6·2·1·3으로는 12를 못 만들어요 ✕',1)+gdMini([[6,8,4],[2,1,3]],[1,4,5],'정답: 8 + 1 + 3 = 12 ✓ 그다음 6 + 4 + 2 = 12 ✓ 다 비워요!')],
  ['excited','판 아래 숨은 별자리','숫자가 사라질수록 판 밑에 숨어 있던 <b>별자리</b>가 드러나요.<br>판을 다 비우면 별자리가 <b>금빛으로 완성!</b><br>같은 별자리를 <b>5번 완성</b>하면 도감 카드를 받아요 (12개).',()=>'<div class="gdsky"><svg viewBox="0 0 200 90"><polyline points="20,60 55,30 95,45 130,20 175,40" fill="none" stroke="#ffe066" stroke-width="3"/>'+[[20,60],[55,30],[95,45],[130,20],[175,40]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#ffe066"/>').join('')+'<text x="100" y="82" text-anchor="middle" fill="#d0bfff" font-size="13" font-weight="700">카시오페아자리 완성!</text></svg></div>'],
- ['surprise','☄️ 혜성 칸 (8단계부터)','주황 테두리에 <b>☄</b> 표시가 있는 숫자예요.<br>혜성을 넣어서 짝꿍을 맞추면 <b>그 가로줄의 숫자가 모두</b> 한꺼번에 사라져요.<br><b>잘 쓰는 법:</b> 짝을 찾기 어려운 숫자가 그 줄에 있을 때 쓰면 한 번에 정리돼요. 반대로 꼭 필요한 짝이 그 줄에 있으면 <b>그 짝부터 먼저</b> 맞추고 혜성을 써요.',()=>gdMini([[2,'C4',6,9],[8,'',1,3]],[1,2],'4 + 6 = 10 ✓ → 윗줄 2와 9도 함께 사라져요!')],
- ['happy','🕳 블랙홀 칸 (14단계부터)','까만 구멍 모양 칸이에요. <b>아무 숫자나</b> 될 수 있어요 (1~9).<br>다른 숫자와 이으면 목표 합에 <b>모자란 만큼</b>을 채워 줘요.<br><b>잘 쓰는 법:</b> 짝이 없어 곤란한 숫자를 구해 줄 때 쓰도록 <b>아껴 두세요.</b>',()=>gdMini([[5,'B'],[8,2]],[0,1],'목표 12 → 5 + 🕳 = 12 (🕳가 7이 돼요) ✓')],
- ['worry','🧊 얼음별 칸 (20단계부터)','파란 얼음에 갇힌 숫자예요. <b>처음엔 고를 수 없어요.</b><br><b>바로 옆</b>(위·아래·왼쪽·오른쪽)에서 짝꿍을 맞추면 얼음이 깨져요.<br>얼음이 깨지면 그다음부터 보통 숫자처럼 맞출 수 있어요. 그래서 <b>두 번</b> 맞춰야 해요.<br><b>잘 쓰는 법:</b> 얼음 바로 옆 숫자부터 맞춰요. 32단계부터는 얼음이 2개예요.',()=>gdMini([[3,'I6',4],[7,'',2]],[0,3],'3 + 7 = 10 ✓ → 옆의 얼음이 깨져서 6을 고를 수 있어요')],
- ['smile','버튼 사용법','<b>✕ 지우기</b> (3번): 마지막으로 맞춘 짝꿍을 되돌려요. 혜성과 얼음까지 원래대로 돌아와요.<br><b>💡 힌트</b> (3번): 정답 순서의 <b>다음 한 수</b>를 보여 줘요.<br>더 이을 짝꿍이 없으면 판이 끝나요. 막힐 것 같으면 지우기로 되돌려 봐요!',()=>''] ];
+ ['surprise','☄️ 혜성 칸 (10단계부터)','주황 테두리에 <b>☄</b> 표시가 있는 숫자예요.<br>혜성을 넣어서 짝꿍을 맞추면 <b>그 가로줄의 숫자가 모두</b> 한꺼번에 사라져요.<br><b>잘 쓰는 법:</b> 짝을 찾기 어려운 숫자가 그 줄에 있을 때 쓰면 한 번에 정리돼요. 반대로 꼭 필요한 짝이 그 줄에 있으면 <b>그 짝부터 먼저</b> 맞추고 혜성을 써요.',()=>gdMini([[2,'C4',6,9],[8,'',1,3]],[1,2],'4 + 6 = 10 ✓ → 윗줄 2와 9도 함께 사라져요!')],
+ ['happy','🕳 블랙홀 칸 (20단계부터)','까만 구멍 모양 칸이에요. <b>아무 숫자나</b> 될 수 있어요 (1~9).<br>다른 숫자와 이으면 목표 합에 <b>모자란 만큼</b>을 채워 줘요.<br><b>잘 쓰는 법:</b> 짝이 없어 곤란한 숫자를 구해 줄 때 쓰도록 <b>아껴 두세요.</b>',()=>gdMini([[5,'B'],[8,2]],[0,1],'목표 12 → 5 + 🕳 = 12 (🕳가 7이 돼요) ✓')],
+ ['worry','🧊 얼음별 칸 (30단계부터)','파란 얼음에 갇힌 숫자예요. <b>처음엔 고를 수 없어요.</b><br><b>바로 옆</b>(위·아래·왼쪽·오른쪽)에서 짝꿍을 맞추면 얼음이 깨져요.<br>얼음이 깨지면 그다음부터 보통 숫자처럼 맞출 수 있어요. 그래서 <b>두 번</b> 맞춰야 해요.<br><b>잘 쓰는 법:</b> 얼음 바로 옆 숫자부터 맞춰요. 45단계부터는 얼음이 2개예요.',()=>gdMini([[3,'I6',4],[7,'',2]],[0,3],'3 + 7 = 10 ✓ → 옆의 얼음이 깨져서 6을 고를 수 있어요')],
+ ['smile','도움 아이템 4가지','<b>✕ 지우기</b> (판마다 3번): 마지막으로 맞춘 짝꿍을 되돌려요. 혜성과 얼음까지 원래대로 돌아와요.<br><b>💡 힌트</b> (3번): 정답 순서의 <b>다음 한 수</b>를 보여 줘요.<br><b>🔀 섞기</b> (1번): 남은 숫자의 자리를 섞어요. <b>꼭 다 비울 수 있는 모양</b>으로만 섞여요.<br><b>🔨 망치</b> (1번): 누른 칸의 <b>얼음을 바로 깨거나</b>, 숫자 하나를 없애요.<br>다 쓰면 <b>★10</b>이나 <b>광고</b>로 1개 더 받아요.<br>🌟 <b>막혀도 바로 끝나지 않아요!</b> 판마다 한 번, 별콩이가 막히기 전으로 공짜로 되돌려 줘요.',()=>gdMini([['I6',3,''],[5,'',7]],[0],'🔨 망치로 얼음을 톡! → 6을 바로 고를 수 있어요')] ];
 function bjGuide(i,only,intro){const pages=only||BJ_GD.map((_,k)=>k);let k=Math.max(0,pages.indexOf(i));
   const draw=()=>{const g=BJ_GD[pages[k]],last=k>=pages.length-1;let face='';try{face=kkFace(g[0])}catch(e){}
     modal('<div class="gdw"><div class="gdk"><span class="gdf">'+face+'</span><div class="gdb">'+(intro&&k===0?'<small>'+intro+'</small>':'')+'<b>'+g[1]+'</b></div></div><p class="gdt">'+g[2]+'</p>'+g[3]()+
@@ -8545,6 +8545,61 @@ function bjGuide(i,only,intro){const pages=only||BJ_GD.map((_,k)=>k);let k=Math.
    '.gdm i.ic{background:linear-gradient(160deg,#e7f5ff,#a5d8ff);color:#1971c2;box-shadow:inset 0 0 0 3px #74c0fc}.gdm i.b{background:radial-gradient(circle,#000 0 30%,#3b1f6b 55%,#5f3dc4 100%)}.gdm i.b s{width:40%;height:40%;border-radius:50%;background:radial-gradient(circle,#000 40%,#7048e8 70%,transparent 72%)}.gdm i.b.hi{box-shadow:0 0 0 3px #fab005}'+
    '.gdc{text-align:center;font-size:15px;color:#2b8a3e;font-weight:700;margin:2px 0 8px}.gdc.bad{color:#e03131}.gdsky{background:linear-gradient(160deg,#2b2257,#4b3a9e);border-radius:14px;padding:6px;max-width:260px;margin:4px auto 8px}'+
    '.gddot{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.gddot i{width:8px;height:8px;border-radius:50%;background:#d0bfff}.gddot i.on{background:#7048e8;width:20px;border-radius:4px}</style>');
+})();
+
+/* ===== 8.19 (젠다 12-18 "3판 다 실패, 너무 어려운 거 아니야?" + "방해 요소가 있으면 도움 아이템도"):
+   난이도: 같은 숫자 몰림 제한(4×4 최대 4개, 5×5 최대 6개) · 판을 만들 때 '생각하는 사람' 흉내로 8번 풀어 보고 성공률이 단계 기준
+   (1~6단계 90% · 7~19 72% · 20~34 62% · 35~ 52%) 이상인 판만 내요(함정은 그대로 있지만 덜 가혹하게) · 특별 칸은 10단계마다 하나씩(혜성 10, 블랙홀 20, 얼음 30, 얼음 2개 45).
+   막혔을 때: 판마다 한 번 공짜 '막히기 전으로 되돌리기'(다시 풀 수 있는 곳까지 짝꿍을 되돌려요).
+   도움 아이템: 🔀 섞기(남은 숫자 자리 섞기, 다 비울 수 있는 모양만) · 🔨 망치(얼음 깨기 또는 숫자 하나 없애기, 다 비울 수 있을 때만) — 판마다 1개 공짜, 이후 ★10 또는 광고.
+   발열: 성공률 검사·섞기 검사는 판을 만들 때와 버튼을 누를 때 한 번만. 가만히 있을 때 계산 0. ===== */
+function bjSimRate(B,k){let ok=0;const save=SPX;try{for(let j=0;j<k;j++){let u=B.used.slice(),ic=B.ice?B.ice.slice():null,cm=B.cm,st=0,win=1;
+      while(!u.every(x=>x)){SPX={g:B.g,ice:ic,bh:B.bh,cm};const L=bjAll(B.g,B.N,B.T,u);if(!L.length||++st>60){win=0;break}
+        const cnt={};L.forEach(c=>c.forEach(i=>cnt[i]=(cnt[i]||0)+1));const sc=c=>Math.min(...c.map(i=>cnt[i]));const m=Math.min(...L.map(sc));const C=L.filter(c=>sc(c)===m);const cs=C[Math.floor(Math.random()*C.length)];
+        const s=spApply(B.N,u,ic,cm,cs);if(cm>=0&&cs.includes(cm))cm=-1;u=s.u;ic=s.ic}ok+=win}}finally{SPX=save}return ok/k}
+function bjSolvableNow(){if(!BJ)return false;return !!spSolve(BJ.g,BJ.N,BJ.T,BJ.used.slice(),BJ.ice,BJ.bh,BJ.cm,2500)}
+(function(){
+  const _mk=bjMake;bjMake=function(lv){const thr=lv<7?.9:lv<20?.72:lv<35?.62:.52;let best=null;
+    for(let t=0;t<6;t++){const B=_mk.apply(this,arguments);if(!B||!B.g)return B;const cap=B.N<=4?4:6,c={};B.g.forEach((v,i)=>{if(!B.used[i]&&i!==B.bh)c[v]=(c[v]||0)+1});
+      const ms=Math.max(0,...Object.values(c)),rate=bjSimRate(B,B.N>4?6:8),sc=rate-(ms>cap?.6:0);if(!best||sc>best.sc)best={B,sc};if(ms<=cap&&rate>=thr)break}
+    BJ=best.B;return BJ};
+  const itemOK=()=>BJ&&!BJ.mx&&BJ.wm!=='ai'&&BJ.wm!=='lq';
+  /* 막히면 한 번 공짜로 되돌리기 */
+  const _sk=bjStuck;bjStuck=function(){if(!(BJ&&!BJ.done&&itemOK()&&BJ.wm!=='ta'&&!BJ.resc&&BJ.found.length&&bjStars()<BJ.N*BJ.N))return _sk.apply(this,arguments);
+    BJ.resc=1;try{buzz(40)}catch(_){}let face='';try{face=kkFace('worry')}catch(_){}
+    modal('<div class="gdw"><div class="gdk"><span class="gdf">'+face+'</span><div class="gdb"><b>앗, 막혔어요!</b></div></div><p class="gdt">괜찮아요. 이번 판은 <b>한 번 공짜로</b> 막히기 전으로 되돌려 줄게요.<br>짝이 하나뿐인 숫자부터 다시 생각해 봐요!</p><div class="row"><button class="btn pri" id="bjRs">↩ 되돌리고 다시 하기</button><button class="btn" id="bjRq">그만하기</button></div></div>');
+    $('bjRs').onclick=()=>{closeModal();let k=0;while(BJ.found.length&&k<20){k++;BJ.undo=(BJ.undo|0)+1;const u0=BJ.undo;bjUndo();if(BJ.undo===u0)BJ.undo--;if(bjSolvableNow())break}
+      try{kkG('think','되돌렸어요! 이번엔 <b>짝이 하나뿐인 숫자</b>부터 맞춰 봐요',1)}catch(_){}try{toast('↩ 막히기 전으로 되돌렸어요','#7048e8','',0)}catch(_){}};
+    $('bjRq').onclick=()=>{closeModal();_sk.call(this)}};
+  /* 아이템 */
+  const IT={s:['🔀','섞기'],m:['🔨','망치']};
+  const paint=()=>{try{if(!BJ||!$('bjU'))return;const row=$('bjU').parentNode;if(!itemOK()){['bjIs','bjIm'].forEach(id=>{const b=$(id);if(b)b.hidden=true});row.classList.remove('bj4');return}
+      row.classList.add('bj4');for(const k of ['s','m']){const id=k==='s'?'bjIs':'bjIm';let b=$(id);if(!b){b=document.createElement('button');b.className='btn';b.id=id;row.appendChild(b);b.onclick=()=>bjItem(k)}
+        b.hidden=false;const n=BJ.it?BJ.it[k]:0;b.textContent=IT[k][0]+' '+IT[k][1]+' '+(n>0?n:'+');b.disabled=!!BJ.done;b.classList.toggle('on',k==='m'&&!!BJ.ham)}}catch(e){}};
+  window.bjItem=function(k){if(!BJ||BJ.done||!itemOK())return;if(k==='m'&&BJ.ham){BJ.ham=0;paint();note('망치를 내려놨어요');return}
+    if(k==='s'&&bjStars()>=BJ.N*BJ.N)return;
+    if(!(BJ.it[k]>0)){const c=P.coins|0,nm=IT[k][0]+' '+IT[k][1];
+      modal('<h2>'+nm+' 1개 더</h2><p style="font-size:16px">이번 판 무료 '+IT[k][1]+'를 다 썼어요.</p><div class="row" style="flex-direction:column;gap:8px"><button class="btn pri" id="biAd">📺 광고 보고 1개 받기</button><button class="btn" id="biSt"'+(c<10?' disabled':'')+'>★10으로 사기 (내 ★ '+c+')</button><button class="btn" id="biNo">닫기</button></div>');
+      $('biNo').onclick=closeModal;$('biSt').onclick=()=>{if((P.coins|0)<10)return;P.coins-=10;save();closeModal();BJ.it[k]++;bjItem(k)};
+      $('biAd').onclick=()=>{closeModal();const go=()=>{BJ.it[k]++;bjItem(k)};if(adsRemoved())return go();rewarded('bj_'+k,ok=>{if(ok)go();else note('광고를 불러오지 못했어요')})};return}
+    if(k==='m'){BJ.ham=1;BJ.sel=null;paint();note('🔨 깰 칸을 눌러요 · 얼음은 깨지고, 숫자는 사라져요');try{kkG('wink','얼음별이나 <b>짝이 없는 숫자</b>를 톡 눌러요',1)}catch(_){}return}
+    /* 섞기: 특별 칸(혜성·블랙홀·얼음)은 제자리, 나머지 숫자 자리만 섞어요 */
+    const N=BJ.N,F=[];for(let i=0;i<N*N;i++)if(!BJ.used[i]&&i!==BJ.bh&&i!==BJ.cm&&!(BJ.ice&&BJ.ice[i]))F.push(i);
+    if(F.length<2){note('섞을 숫자가 없어요');return}const g0=BJ.g.slice(),vals=F.map(i=>g0[i]);let done=0;
+    for(let t=0;t<40&&!done;t++){const v=vals.slice().sort(()=>Math.random()-.5);if(v.every((x,j)=>x===vals[j]))continue;F.forEach((i,j)=>BJ.g[i]=v[j]);
+      if(spSolve(BJ.g,N,BJ.T,BJ.used.slice(),BJ.ice,BJ.bh,BJ.cm,1500)){done=1;break}}
+    if(!done){BJ.g=g0;note('지금은 섞어도 다 비울 수 있는 모양이 없어요. ✕ 지우기를 써 봐요');return}
+    BJ.it[k]--;BJ.sel=null;const sp=$('bjG').children;F.forEach(i=>{const e=sp[i];if(e){e.textContent=BJ.g[i];e.classList.remove('shf');void e.offsetWidth;e.classList.add('shf')}});
+    try{sTap()}catch(_){}try{buzz(20)}catch(_){}bjDraw();paint();toast('🔀 숫자를 섞었어요','#7048e8','다 비울 수 있는 모양이에요',0)};
+  const _dn=bjDown;bjDown=function(e){if(BJ&&BJ.ham&&!BJ.done){try{e.preventDefault()}catch(_){}const[r,c]=bjCell(e),N=BJ.N;if(r<0||c<0||r>=N||c>=N)return;const i=r*N+c;if(BJ.used[i])return;
+      if(BJ.ice&&BJ.ice[i]){BJ.ice[i]=0;BJ.ham=0;BJ.it.m--;try{toast('🔨 얼음이 깨졌어요!','#1c7ed6','이제 고를 수 있어요',0)}catch(_){}try{buzz([20,30])}catch(_){}const el=$('bjG').children[i];if(el)el.classList.remove('spice');bjDraw();paint();return}
+      const u=BJ.used.slice();u[i]=1;if(!spSolve(BJ.g,N,BJ.T,u,BJ.ice,BJ.bh,i===BJ.cm?-1:BJ.cm,2000)){note('이 숫자를 없애면 판을 다 비울 수 없어요. 다른 칸을 골라 봐요');return}
+      BJ.used[i]=1;if(i===BJ.cm)BJ.cm=-1;BJ.ham=0;BJ.it.m--;try{buzz([20,30])}catch(_){}try{sTap()}catch(_){}bjDraw([i]);paint();bjCheck();return}
+    return _dn.apply(this,arguments)};
+  const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{if(BJ){BJ.it={s:1,m:1};BJ.ham=0;BJ.resc=0}}catch(_){}paint();return r};
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);paint();return r};
+  document.body.insertAdjacentHTML('beforeend','<style>.hfbt.bj4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 4px 0}.hfbt.bj4 .btn{min-width:0;padding:11px 2px;font-size:15.5px;white-space:nowrap;margin:0}.hfbt.bj4 .btn.on{background:#ffe066;box-shadow:0 0 0 3px #fab005}'+
+    '#bjG>span.shf{animation:bjShf .35s ease-out 1}@keyframes bjShf{0%{transform:scale(.6);opacity:.3}100%{transform:scale(1);opacity:1}}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
