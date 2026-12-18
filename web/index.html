@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.05"</script>
+<script>window.APP_VERSION="8.06"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8059,21 +8059,15 @@ function kkShop(tab){tab=tab||'pk';let h='';
     '</style>');
   try{wmHome()}catch(e){}
 })();
-</script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
-.tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
-.tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
-.tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style><style>/* 7.44 (젠다): 별 스도쿠 흰 바탕 */
-#bgpB .sdg{background:#5f56b0!important;gap:3px!important;padding:3px!important;border-radius:14px!important;box-shadow:0 2px 0 rgba(60,50,120,.25)}
-#bgpB .sdg .sdb{background:#d8d2f0;gap:1px;padding:0;border-radius:0;box-shadow:none;overflow:hidden}
-#bgpB .sdg .sdb:nth-child(1){border-radius:11px 0 0 0}#bgpB .sdg .sdb:nth-child(3){border-radius:0 11px 0 0}#bgpB .sdg .sdb:nth-child(7){border-radius:0 0 0 11px}#bgpB .sdg .sdb:nth-child(9){border-radius:0 0 11px 0}
-#bgpB .sdg button{border-radius:0;background:#fff;color:#3b5bdb;font-size:21px;box-shadow:none}
-#bgpB .sdg button.gv{background:#fff;color:#2a2343}
-#bgpB .sdg button.us{background:#fff;color:#3b5bdb}
-#bgpB .sdg button.rel{background:#f1eeff}
-#bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
-#bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
-#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
-#bgpB .sdg button.sel.bad{color:#c92a2a}
-#bgpB .sdg .mm{color:#8a80b8}</style>
 
-</body></html>
+/* ===== 8.06 (젠다 12-18 "합 숫자 크게 · 처음엔 대각선 빼기 · 2개/3개/섞기 판 · 등급별 방 골라 하기 · 별가루 · 응원 문구 · 엄지척"):
+   ① 위쪽 "합 12" 숫자를 크게(40px).
+   ② 단계 규칙(끝없이): 1~12 2개·가로세로 → 13~18 3개·가로세로 → 19~24 섞기·가로세로 → 25~30 2개+대각선 → 31~36 3개+대각선 → 37~ 섞기+대각선.
+      3개만 판은 칸 수가 3으로 안 나눠져서 빈칸 1개(어두운 칸, 이미 끝난 칸)를 둬요.
+   ③ 🏠 등급별 방 6개: 새싹·풀잎·달빛·별빛·은하·고수. 방마다 규칙이 고정이고 판이 오를수록 헷갈리는 숫자가 늘어요. 단계 모드는 그대로.
+   ④ 짝꿍을 맞추면 별가루가 크게 날리고, 그 자리에 응원 문구(좋아요!/Good!/Nice!…)가 한 번 떠요. 판을 끝내면 👍 엄지척 + 칭찬 문구.
+   발열: 모두 1번만 움직이고 사라짐(1.4초 뒤 지움). 판 만들기는 2~10ms. ===== */
+const BJ_RM=[['sprout','새싹방','2개 · 가로세로',{N:4,sz:[2],dg:0,T:[10]},'#69db7c'],['leaf','풀잎방','2개 · 대각선도',{N:4,sz:[2],dg:1,T:[10,12]},'#38d9a9'],['moon','달빛방','3개 · 가로세로',{N:4,sz:[3],dg:0,T:[12,15],h:1},'#ffd43b'],
+  ['star','별빛방','2~3개 섞기 · 가로세로',{N:5,sz:[2,3],dg:0,T:[12,15]},'#ffa94d'],['galaxy','은하방','2~3개 · 대각선도',{N:5,sz:[2,3],dg:1,T:[12,15,14,16]},'#9775fa'],['master','고수방','3개 · 대각선도 · 큰 합',{N:5,sz:[3],dg:1,T:[15,17,18,16],h:1},'#f06595']];
+function bjRule(lv){let r;
+  if(lv<=6)r={N:4,sz:[2],dg:0,T:[10],dec:lv<=3?0:.4};else if
