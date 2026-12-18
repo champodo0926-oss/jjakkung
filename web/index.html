@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.16"</script>
+<script>window.APP_VERSION="8.17"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8423,6 +8423,94 @@ function bjLink(a,b){if(!BJ)return false;return bjReach(a,BJ.N,BJ.used).includes
 /* 8.16 (젠다 "자동 합계가 없어야 생각을 하게 돼요"): 고르는 동안 지금까지의 합은 어느 모드에서도 안 보여요. 머릿속으로 계산. */
 (function(){const _sh=bjShow;bjShow=function(){const r=_sh.apply(this,arguments);try{const t=$('tnSum');if(t){t.textContent='';t.className='tsbig'}
   const cs=BJ.sel?BJ.sel.cs:[];$('bjCur').innerHTML=cs.length>1?bjBand(cs,'#ffe066','bjc'):''}catch(e){}return r}})();
+
+/* ===== 8.17 (젠다 12-18 "넘버 매치를 따라 한 느낌 없게, 나만의 차별화 1·2·3 다 넣어"):
+   ① 판 아래 숨은 별자리: 숫자가 사라질수록 밑에 숨은 별자리가 드러나고, 다 비우면 반짝 완성(한 번). 같은 별자리를 5번 완성하면 도감 카드.
+   ② 정답이 있는 판: 줄 추가·운 없음. 판마다 다 비울 수 있는 길이 반드시 있고(검사기로 확인), 7단계부터는 잘못 고르면 막히는 함정이 꼭 있어요.
+   ③ 특별한 별 칸(단계마다 하나씩 등장): ☄️ 혜성(8단계~, 맞추면 그 가로줄 숫자가 모두 사라짐) · 🕳 블랙홀(14단계~, 아무 숫자나 됨)
+      · 🧊 얼음별(20단계~, 처음엔 못 고름. 바로 옆에서 짝꿍을 맞추면 얼음이 깨지고 그다음에 맞춰요 = 두 번).
+   발열: 검사기는 판을 만들 때 한 번만(시간 제한 있음), 별자리는 정지된 그림, 완성 반짝임 한 번. ===== */
+const BJ_CON=[['북두칠성',7],['카시오페아',5],['오리온',7],['백조',6],['사자',7],['전갈',8],['쌍둥이',6],['거문고',5],['독수리',5],['큰곰',8],['작은곰',6],['페가수스',7]];
+let SPX=null;/* 검사기·생성 중에 쓰는 얼음/블랙홀 상태 */
+function spCtx(g){if(SPX&&SPX.g===g)return SPX;if(BJ&&BJ.g===g)return {ice:BJ.ice||null,bh:BJ.bh==null?-1:BJ.bh,cm:BJ.cm==null?-1:BJ.cm};return {ice:null,bh:-1,cm:-1}}
+bjReach=function(i,N,used,ice){const out=[],seen=new Uint8Array(N*N);seen[i]=1;const q=[i];
+  while(q.length){const a=q.shift(),r=Math.floor(a/N),c=a%N;for(const[dr,dc]of[[0,1],[1,0],[0,-1],[-1,0]]){const rr=r+dr,cc=c+dc;if(rr<0||rr>=N||cc<0||cc>=N)continue;const b=rr*N+cc;if(seen[b])continue;seen[b]=1;
+      if(used&&used[b])q.push(b);else if(!(ice&&ice[b]))out.push(b)}}return out};
+bjLink=function(a,b){if(!BJ)return false;return bjReach(a,BJ.N,BJ.used,BJ.ice).includes(b)};
+function spSumOK(g,cs,T,bh){if(bh>=0&&cs.includes(bh)){const s=cs.reduce((a,i)=>i===bh?a:a+g[i],0),v=T-s;return v>=1&&v<=9}return cs.reduce((a,i)=>a+g[i],0)===T}
+bjSum=function(cs){if(!BJ)return 0;const bh=BJ.bh==null?-1:BJ.bh;if(bh>=0&&cs.includes(bh)){if(cs.length<2)return 0;const s=cs.reduce((a,i)=>i===bh?a:a+BJ.g[i],0),v=T_=BJ.T-s;return v>=1&&v<=9?BJ.T:s+99}return cs.reduce((a,i)=>a+BJ.g[i],0)};
+var T_=0;
+bjAll=function(g,N,T,used){const x=spCtx(g),ice=x.ice,bh=x.bh,o=[],r=BJR,sz=r?r.sz:[2,3],R={};const reach=i=>R[i]||(R[i]=bjReach(i,N,used,ice));const v=i=>i===bh?0:g[i];
+  for(let a=0;a<N*N;a++){if(used&&used[a])continue;if(ice&&ice[a])continue;for(const b of reach(a)){
+      if(sz.includes(2)&&b>a&&spSumOK(g,[a,b],T,bh))o.push([a,b]);
+      if(sz.includes(3)&&(v(a)+v(b)<T||a===bh||b===bh))for(const c of reach(b)){if(c===a||c<a)continue;if(spSumOK(g,[a,b,c],T,bh)&&!(a===bh&&false))o.push([a,b,c])}}}
+  const seen={};return o.filter(cs=>{const k=cs.slice().sort((p,q)=>p-q).join();if(seen[k])return false;seen[k]=1;return true})};
+/* 한 수 두기: 고른 칸 사라짐 → 혜성이면 그 가로줄 전부 사라짐 → 고른 칸 바로 옆 얼음은 깨짐 */
+function spApply(N,used,ice,cm,cs){const u=used.slice(),ic=ice?ice.slice():null;cs.forEach(i=>u[i]=1);
+  if(cm>=0&&cs.includes(cm)){const r=Math.floor(cm/N);for(let c=0;c<N;c++)u[r*N+c]=1}
+  if(ic)cs.forEach(i=>{const r=Math.floor(i/N),c=i%N;for(const[dr,dc]of[[0,1],[1,0],[0,-1],[-1,0]]){const rr=r+dr,cc=c+dc;if(rr<0||rr>=N||cc<0||cc>=N)continue;ic[rr*N+cc]=0}});
+  return {u,ic}}
+/* 검사기: 다 비울 수 있는 순서를 찾아요(없으면 null). 시간 제한 budget 노드 */
+function spSolve(g,N,T,used,ice,bh,cm,budget){const memo=new Set();let nodes=0;const save=SPX;
+  const rec=(u,ic)=>{if(u.every(x=>x))return [];if(++nodes>budget)return null;const k=u.join('')+(ic?ic.join(''):'');if(memo.has(k))return null;memo.add(k);
+    SPX={g,ice:ic,bh,cm};const L=bjAll(g,N,T,u);if(!L.length)return null;
+    const cnt={};L.forEach(cs=>cs.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+    L.sort((a,b)=>Math.min(...a.map(i=>cnt[i]))-Math.min(...b.map(i=>cnt[i]))||(b.includes(cm)?1:0)-(a.includes(cm)?1:0));
+    for(const cs of L){const s=spApply(N,u,ic,cm,cs);const r=rec(s.u,s.ic);if(r){r.unshift(cs);return r}}return null};
+  try{return rec(used.slice(),ice?ice.slice():null)}finally{SPX=save}}
+(function(){
+  const _mk=bjMake;bjMake=function(lv){const P0=BJR;let B=null;
+    for(let t=0;t<12;t++){_mk.apply(this,arguments);B=BJ;const N=B.N,n=N*N,free=[...Array(n).keys()].filter(i=>!B.used[i]);
+      B.ice=null;B.bh=-1;B.cm=-1;const R=Math.random;
+      if(lv>=8&&t<10){B.cm=free[Math.floor(R()*free.length)]}
+      if(lv>=14&&t<10){const c=free.filter(i=>i!==B.cm);B.bh=c[Math.floor(R()*c.length)];B.g[B.bh]=0}
+      if(lv>=20&&t<10){B.ice=new Uint8Array(n);const c=free.filter(i=>i!==B.cm&&i!==B.bh).sort(()=>R()-.5);for(let k=0;k<(lv>=32?2:1);k++)B.ice[c[k]]=1}
+      const sol=spSolve(B.g,N,B.T,B.used.slice(),B.ice,B.bh,B.cm,4000);if(!sol)continue;
+      if(lv>=7&&t<10){let trap=0;SPX={g:B.g,ice:B.ice,bh:B.bh,cm:B.cm};const L=bjAll(B.g,N,B.T,B.used);SPX=null;
+        for(const cs of L.slice(0,14)){const s=spApply(N,B.used,B.ice,B.cm,cs);if(!spSolve(B.g,N,B.T,s.u,s.ic,B.bh,B.cm,1500)){trap++;break}}if(!trap)continue}
+      B.sol=sol;break}
+    B.con=Math.floor(Math.random()*BJ_CON.length);B.hist=[];return B};
+  /* 혜성·얼음 효과는 짝꿍이 맞은 바로 뒤, 판 검사 전에 */
+  const _up=bjUp;bjUp=function(){if(BJ&&BJ.sel&&!BJ.done)BJ.snap={u:BJ.used.slice(),ic:BJ.ice?BJ.ice.slice():null,n:BJ.found.length,cm:BJ.cm};return _up.apply(this,arguments)};
+  const _ck=bjCheck;bjCheck=function(){try{if(BJ&&BJ.snap&&BJ.found.length===BJ.snap.n+1){const sn=BJ.snap;BJ.snap=null;BJ.hist.push(sn);const cs=BJ.found[BJ.found.length-1],N=BJ.N;
+      const s=spApply(N,BJ.used,BJ.ice,BJ.cm,cs);const extra=[];s.u.forEach((x,i)=>{if(x&&!BJ.used[i])extra.push(i)});BJ.used=s.u;
+      const cracked=BJ.ice?[...BJ.ice.keys()].filter(i=>BJ.ice[i]&&!s.ic[i]):[];BJ.ice=s.ic;
+      if(extra.length){BJ.sc+=extra.filter(i=>!(BJ.holes||[]).includes(i)).length*5;try{toast('☄️ 혜성! 가로줄이 사라졌어요','#f76707','',0)}catch(_){}try{buzz([20,30,40])}catch(_){}BJ.cm=-1}
+      if(cracked.length){try{toast('🧊 얼음이 깨졌어요!','#1c7ed6','이제 고를 수 있어요',0)}catch(_){}}
+      bjDraw(cs.concat(extra))}}catch(e){}return _ck.apply(this,arguments)};
+  const _un=bjUndo;bjUndo=function(){const h=BJ&&BJ.hist&&BJ.found.length&&BJ.undo>0&&!BJ.done?BJ.hist.pop():null;const r=_un.apply(this,arguments);try{if(h&&BJ){BJ.used=h.u;BJ.ice=h.ic;BJ.cm=h.cm;const sp=$('bjG').children;for(let i=0;i<sp.length;i++){if(!BJ.used[i]&&sp[i].classList.contains('st')){sp[i].className='';sp[i].textContent=BJ.g[i]}}bjDraw()}}catch(e){}return r};
+  /* 힌트: 검사기가 찾은 정답 길의 첫 수 */
+  const _bb=bjBest;bjBest=function(){try{if(BJ){const s=spSolve(BJ.g,BJ.N,BJ.T,BJ.used.slice(),BJ.ice,BJ.bh,BJ.cm,3000);if(s&&s.length)return {first:s[0],tot:BJ.N*BJ.N}}}catch(e){}return _bb.apply(this,arguments)};
+  /* 얼음은 못 골라요 */
+  const _dn=bjDown;bjDown=function(e){try{if(BJ&&BJ.ice&&!BJ.done){const[r,c]=bjCell(e);const i=r*BJ.N+c;if(r>=0&&c>=0&&r<BJ.N&&c<BJ.N&&BJ.ice[i]&&!BJ.used[i]){note('🧊 얼음별은 바로 옆에서 짝꿍을 맞추면 깨져요');try{kkG('think','얼음별 <b>바로 옆</b>에서 짝꿍을 맞춰 봐요',1)}catch(_){}return}}}catch(_){}return _dn.apply(this,arguments)};
+  /* 그리기: 특별 칸 모양 + 숨은 별자리 */
+  const deco=()=>{try{if(!BJ||!$('bjG'))return;const sp=$('bjG').children;for(let i=0;i<sp.length;i++){const e=sp[i];if(BJ.used[i])continue;
+        e.classList.toggle('spice',!!(BJ.ice&&BJ.ice[i]));e.classList.toggle('spcm',i===BJ.cm);e.classList.toggle('spbh',i===BJ.bh);
+        if(i===BJ.bh&&!e.querySelector('.bhq'))e.innerHTML='<i class="bhq"></i>';if(i===BJ.cm&&!e.querySelector('.cmq'))e.insertAdjacentHTML('beforeend','<i class="cmq">☄</i>')}}catch(e){}};
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);deco();try{if(BJ&&bjStars()>=BJ.N*BJ.N){const c=$('bjCon');if(c&&!c.classList.contains('done'))c.classList.add('done')}}catch(e){}return r};
+  function conSvg(){const N=BJ.N,u=BJ.cs,wh=u*N,c=BJ_CON[BJ.con],rr=mul(hashStr('con'+BJ.con+'#'+N));const cells=[...Array(N*N).keys()].sort(()=>rr()-.5).slice(0,c[1]);
+    const pts=cells.map(i=>[(i%N+.5)*u+(rr()-.5)*u*.3,(Math.floor(i/N)+.5)*u+(rr()-.5)*u*.3]);const path=[pts[0]];const left=pts.slice(1);
+    while(left.length){const l=path[path.length-1];let k=0,b=1e9;left.forEach((p,j)=>{const d=Math.hypot(p[0]-l[0],p[1]-l[1]);if(d<b){b=d;k=j}});path.push(left.splice(k,1)[0])}
+    return '<polyline class="cl" points="'+path.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'"/>'+path.map((p,j)=>'<circle class="cs" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(u*(j%3?.07:.1)).toFixed(1)+'"/>').join('')+
+      '<text class="cn" x="'+(wh/2)+'" y="'+(wh-8)+'" text-anchor="middle">'+c[0]+'자리</text>'}
+  const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{const S=$('bjS');if(S&&BJ&&BJ.con!=null){const wh=BJ.cs*BJ.N;S.insertAdjacentHTML('beforebegin','<svg class="lws bjcon" id="bjCon" viewBox="0 0 '+wh+' '+wh+'" style="width:'+wh+'px;height:'+wh+'px">'+conSvg()+'</svg>')}
+      deco();spIntro()}catch(e){}return r};
+  function spIntro(){const seen=P.spSeen=P.spSeen||{};const L=[];if(BJ.cm>=0&&!seen.cm)L.push(['cm','☄️ 새 규칙: 혜성','혜성 칸을 짝꿍에 넣어 맞추면 <b>그 가로줄의 숫자가 모두</b> 사라져요.<br>언제 쓰느냐가 중요해요. 필요한 짝까지 지워질 수 있어요!']);
+    if(BJ.bh>=0&&!seen.bh)L.push(['bh','🕳 새 규칙: 블랙홀','블랙홀은 <b>아무 숫자나</b> 될 수 있어요.<br>다른 숫자와 이어서 목표 합에 모자란 만큼을 채워 줘요 (1~9).']);
+    if(BJ.ice&&!seen.ice)L.push(['ice','🧊 새 규칙: 얼음별','얼음별은 처음엔 고를 수 없어요.<br><b>바로 옆 칸</b>에서 짝꿍을 맞추면 얼음이 깨지고, 그다음에 짝꿍으로 맞춰요.']);
+    if(!L.length)return;const x=L[0];seen[x[0]]=1;save();setTimeout(()=>{try{modal('<h2>'+x[1]+'</h2><p class="c" style="font-size:16.5px;line-height:1.6">'+x[2]+'</p><div class="row"><button class="btn pri" id="spOk">알겠어요</button></div>');$('spOk').onclick=closeModal}catch(e){}},500)}
+  /* 다 비우면 별자리 완성 → 같은 별자리 5번이면 도감 */
+  const _f=bjFinish;bjFinish=function(){try{if(BJ&&!BJ.done&&BJ.con!=null&&bjStars()>=BJ.N*BJ.N){const w=wmP();w.con=w.con||{};const k=BJ.con;w.con[k]=(w.con[k]||0)+1;save();
+      const c=$('bjCon');if(c)c.classList.add('done');try{toast('🌌 '+BJ_CON[k][0]+'자리 완성!','#5f3dc4',w.con[k]<5?'도감 카드까지 '+(5-w.con[k])+'번 더':'',0)}catch(_){}}}catch(e){}return _f.apply(this,arguments)};
+  BJ_CON.forEach((c,i)=>{const id='con'+i,card=[id,'',c[0]+'자리','숨은 별자리 '+c[0]+'자리를 판을 다 비워서 5번 완성하기'];card.svg1=wiCard(id,1);card.svg0=wiCard(id,0);card[1]=card.svg1;WM_DEX.push(card)});
+  const _dc=dexCk;dexCk=function(){const o=_dc.apply(this,arguments)||[];try{const w=wmP();BJ_CON.forEach((c,i)=>{if(((w.con||{})[i]||0)>=5){const r=wmDex('con'+i);if(r)o.push(r)}})}catch(e){}return o};
+  document.body.insertAdjacentHTML('beforeend','<style>#bjB .bjcon{z-index:0;pointer-events:none}.bjcon .cl{fill:none;stroke:#b197fc;stroke-width:2;stroke-dasharray:4 5;opacity:.55}.bjcon .cs{fill:#ffe066}.bjcon .cn{fill:#d0bfff;font-size:13px;font-weight:700;opacity:.0}'+
+    '.bjcon.done .cl{stroke:#ffe066;stroke-dasharray:none;opacity:1;animation:conGlow 1.2s ease-out 1}.bjcon.done .cn{opacity:1;animation:conGlow 1.2s ease-out 1}.bjcon.done .cs{animation:conStar 1.2s ease-out 1}'+
+    '@keyframes conGlow{0%{opacity:0}100%{opacity:1}}@keyframes conStar{0%{transform:scale(1)}50%{transform:scale(1.8)}100%{transform:scale(1)}}.bjcon .cs{transform-box:fill-box;transform-origin:center}'+
+    '#bjG>span.spice{background:linear-gradient(160deg,#e7f5ff,#a5d8ff)!important;box-shadow:inset 0 0 0 3px #74c0fc!important;color:#1971c2!important;position:relative}#bjG>span.spice::after{content:"🧊";position:absolute;right:4%;top:2%;font-size:.36em}'+
+    '#bjG>span.spcm{position:relative;box-shadow:inset 0 0 0 3px #ff922b!important}#bjG>span .cmq{position:absolute;right:5%;top:0;font-style:normal;font-size:.55em;color:#f76707}'+
+    '#bjG>span.spbh{background:radial-gradient(circle,#000 0 30%,#3b1f6b 55%,#5f3dc4 100%)!important;box-shadow:inset 0 0 0 3px #9775fa!important}#bjG>span .bhq{display:block;width:46%;height:46%;border-radius:50%;margin:auto;background:radial-gradient(circle,#000 40%,#7048e8 70%,transparent 72%)}#bjG>span.spbh{display:flex;align-items:center;justify-content:center}</style>');
+})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
