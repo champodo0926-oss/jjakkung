@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.04"</script>
+<script>window.APP_VERSION="8.05"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7932,6 +7932,132 @@ function wiCard(id,on){const r=mul(hashStr('dx'+id)),n=4+Math.floor(r()*3),pts=[
       if(after)after.insertAdjacentHTML('afterend',h);else o.insertAdjacentHTML('afterbegin',h);
       $('sBgm2').onclick=()=>{P.bgm=P.bgm?0:1;P.bgmOff=P.bgm?0:1;save();P.bgm?bgmPlay():bgmStop();settings()};
       $('sBgm3').onclick=()=>{const i=NM.findIndex(x=>x[0]===P.bgmPick),n=NM[(i+1)%NM.length];P.bgmPick=n[0];P.bgmRot=n[0]===-1?1:0;bgmIdx=-1;save();bgmStop();if(P.bgm)bgmPlay();settings()}}}catch(e){}return r};
+})();
+
+/* ===== 8.05 (젠다 12-18 "별콩이 도우미 다시 · 여러 표정 · 반겨주기 · 오늘 뭐 할지 조언 · 별 짝꿍 별 여러 가지 · 별 캐릭터 ★로 사기"):
+   🌟 별콩이 도우미: 홈 맨 위에서 반겨 주고(시간·오랜만 인사) 오늘 할 거리를 골라 줘요(미션·타임어택·퍼즐·AI·별길). 누르면 다음 말.
+     게임 중에는 판 아래에서 말해요: 시작 안내, 칭찬, 세 개 짝꿍에 깜짝, 합이 틀리면 얼마인지, 다 채우기 어려워지면 지우기 권하기, 15초 멈추면 살펴볼 줄 알려 주기.
+     표정 11가지(웃음·기쁨·신남·하트·윙크·뿌듯·생각·깜짝·걱정·슬픔·졸림) 그대로.
+   ⭐ 별 모양: ★로 바뀌는 칸의 별이 짝꿍마다 다른 모양(기본 4가지). 별 모양 팩 5가지를 ★로 사요.
+   🐰 별 친구: 도우미를 바꿀 수 있는 별 캐릭터 6명(표정 11가지 그림). ★로 사요. ⭐ 별 상점에서.
+   발열: 별콩이는 말할 때 한 번 톡 튀고 멈춤. "멈춤 15초" 알림은 setTimeout 하나(손대면 다시 시작, 화면 나가거나 앱 내리면 지움). ===== */
+const KK_FR=[['kong','별콩이',0],['moon','달토끼 별',500,['#f8f9fa','#adb5bd']],['fox','여우 별',600,['#ffc078','#e8590c']],['comet','혜성 별',700,['#ffe066','#f08c00']],['magic','마법사 별',900,['#d0bfff','#7048e8']],['ice','얼음 별',900,['#c5f6fa','#15aabf']],['heart','하트 별',1200,['#ffc9e3','#e64980']]];
+const KK_PK=[['base','기본 별',0,['s5','r5','s4','s6']],['heart','하트 별 팩',400,['heart','s5','heart','r5']],['night','달밤 팩',500,['moon','s4','comet','s5']],['snow','눈꽃 팩',600,['snow','s6','s8','s4']],['flower','꽃별 팩',700,['flower','r5','flower','s4']],['gem','보석 팩',900,['gem','s8','gem','s6']]];
+function kkOwn(k){return !!(UNLOCK()||(P.own2&&P.own2[k]))}
+/* 별 모양 그림 */
+function kkShape(t,col){const S=WI.star,c=col||'#fff',sk='stroke="rgba(120,70,0,.35)" stroke-width="1.6" stroke-linejoin="round"';let d='';
+  switch(t){case's5':d='<path d="'+S(24,25,19,8)+'" fill="'+c+'" '+sk+'/>';break;
+  case'r5':d='<path d="'+S(24,25,16,8.5)+'" fill="'+c+'" stroke="'+c+'" stroke-width="6" stroke-linejoin="round"/>';break;
+  case's4':d='<path d="M24 4Q27 21 44 24Q27 27 24 44Q21 27 4 24Q21 21 24 4Z" fill="'+c+'" '+sk+'/>';break;
+  case's6':{let p='';for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6,q=i%2?10:19;p+=(i?'L':'M')+(24+q*Math.cos(a)).toFixed(1)+' '+(24+q*Math.sin(a)).toFixed(1)}d='<path d="'+p+'Z" fill="'+c+'" '+sk+'/>';break}
+  case's8':{let p='';for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,q=i%2?9:19;p+=(i?'L':'M')+(24+q*Math.cos(a)).toFixed(1)+' '+(24+q*Math.sin(a)).toFixed(1)}d='<path d="'+p+'Z" fill="'+c+'" '+sk+'/>';break}
+  case'heart':d='<path d="M24 41C10 31 5 23 5 16a9 9 0 0 1 19-4a9 9 0 0 1 19 4c0 7-5 15-19 25Z" fill="'+(col?c:'#fff0f6')+'" '+sk+'/><path d="'+S(24,22,6,2.6)+'" fill="#f783ac"/>';break;
+  case'moon':d='<path d="M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6Z" fill="'+c+'" '+sk+'/><path d="'+S(34,17,5,2.2)+'" fill="'+c+'" '+sk+'/>';break;
+  case'comet':d='<path d="M6 40L24 26" stroke="'+c+'" stroke-width="5" stroke-linecap="round" opacity=".6"/><path d="M10 44L26 30" stroke="'+c+'" stroke-width="3" stroke-linecap="round" opacity=".4"/><path d="'+S(30,19,14,6)+'" fill="'+c+'" '+sk+'/>';break;
+  case'snow':d='<g stroke="'+c+'" stroke-width="3.6" stroke-linecap="round">'+[0,60,120].map(a=>'<path d="M24 5V43" transform="rotate('+a+' 24 24)"/><path d="M19 10L24 14L29 10M19 38L24 34L29 38" fill="none" transform="rotate('+a+' 24 24)"/>').join('')+'</g>';break;
+  case'flower':d=[0,72,144,216,288].map(a=>'<ellipse cx="24" cy="12.5" rx="7" ry="10" fill="'+c+'" '+sk+' transform="rotate('+a+' 24 24)"/>').join('')+'<circle cx="24" cy="24" r="6" fill="#ffd43b"/>';break;
+  case'gem':d='<path d="M12 8H36L44 19L24 43L4 19Z" fill="'+c+'" '+sk+'/><path d="M4 19H44M17 8L14 19L24 43L34 19L31 8" stroke="rgba(120,70,0,.3)" stroke-width="1.4" fill="none"/>';break}
+  return '<svg class="kks" viewBox="0 0 48 48" aria-hidden="true">'+d+'</svg>'}
+/* 별 친구 얼굴 (표정 11가지) */
+function kkFriend(id,ex){const f=KK_FR.find(x=>x[0]===id)||KK_FR[1],C=f[3],gid='kf'+(wiN++),ink='#2b2257';
+  const acc={moon:'<ellipse cx="18" cy="7" rx="3.4" ry="8" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5"/><ellipse cx="30" cy="7" rx="3.4" ry="8" fill="#f8f9fa" stroke="#adb5bd" stroke-width="1.5"/><ellipse cx="18" cy="8" rx="1.4" ry="5" fill="#ffc9c9"/><ellipse cx="30" cy="8" rx="1.4" ry="5" fill="#ffc9c9"/>',
+    fox:'<path d="M12 16L14 3L22 12Z" fill="#e8590c"/><path d="M36 16L34 3L26 12Z" fill="#e8590c"/><path d="M14 13L15 7L19 11Z" fill="#fff4e6"/><path d="M34 13L33 7L29 11Z" fill="#fff4e6"/>',
+    comet:'<path d="M5 34Q0 22 7 12" stroke="#ffd8a8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M9 38Q6 30 9 24" stroke="#fff3bf" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    magic:'<path d="M24 0L33 15H15Z" fill="#5f3dc4"/><ellipse cx="24" cy="15" rx="12" ry="3" fill="#5f3dc4"/><path d="'+WI.star(24,7,3,1.3)+'" fill="#ffe066"/>',
+    ice:'<g stroke="#e3fafc" stroke-width="2" stroke-linecap="round"><path d="M24 2V12M19 7H29M20.5 3.5L27.5 10.5M27.5 3.5L20.5 10.5"/></g>',
+    heart:'<path d="M24 12C19 8.5 17 6.5 17 4.5a3.5 3.5 0 0 1 7-1a3.5 3.5 0 0 1 7 1c0 2-2 4-7 7.5Z" fill="#f06595"/>'}[id]||'';
+  const E={smile:['d','smile'],happy:['arc','grin'],excited:['big','grin'],love:['heart','grin'],wink:['wink','smile'],proud:['arc','smirk'],think:['up','small'],surprise:['o','o'],worry:['d','wave','worry'],sad:['d','down','sad'],sleepy:['line','small']}[ex]||['d','smile'];
+  const eye=(x)=>{switch(E[0]){case'arc':return '<path d="M'+(x-2.6)+' 26q2.6-3 5.2 0" stroke="'+ink+'" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+    case'big':return '<circle cx="'+x+'" cy="25" r="2.9" fill="'+ink+'"/><circle cx="'+(x+1)+'" cy="24" r="1" fill="#fff"/>';
+    case'heart':return '<path d="M'+x+' 28c-3-2-3.6-3.2-3.6-4.3a1.8 1.8 0 0 1 3.6-.5a1.8 1.8 0 0 1 3.6 .5c0 1.1-.6 2.3-3.6 4.3Z" fill="#f03e3e"/>';
+    case'wink':return x<24?'<path d="M'+(x-2.6)+' 25.5h5.2" stroke="'+ink+'" stroke-width="1.9" stroke-linecap="round"/>':'<circle cx="'+x+'" cy="25" r="2.1" fill="'+ink+'"/>';
+    case'up':return '<circle cx="'+(x+.8)+'" cy="23.5" r="2" fill="'+ink+'"/>';case'o':return '<circle cx="'+x+'" cy="25" r="3" fill="#fff" stroke="'+ink+'" stroke-width="1.6"/><circle cx="'+x+'" cy="25" r="1.3" fill="'+ink+'"/>';
+    case'line':return '<path d="M'+(x-2.6)+' 26h5.2" stroke="'+ink+'" stroke-width="1.9" stroke-linecap="round"/>';default:return '<circle cx="'+x+'" cy="25" r="2.1" fill="'+ink+'"/>'}};
+  const mouth={smile:'<path d="M21.5 30q2.5 2.2 5 0" stroke="'+ink+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>',grin:'<path d="M20.5 29.5h7q-.6 4-3.5 4t-3.5-4Z" fill="#c92a2a"/>',smirk:'<path d="M21 30.5q3 1.6 6-1" stroke="'+ink+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    small:'<circle cx="24" cy="31" r="1.2" fill="'+ink+'"/>',o:'<ellipse cx="24" cy="31.5" rx="2" ry="2.6" fill="#c92a2a"/>',wave:'<path d="M20.5 31.5q1.2-1.4 2.4 0t2.4 0t2.4 0" stroke="'+ink+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>',down:'<path d="M21.5 32q2.5-2.2 5 0" stroke="'+ink+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>'}[E[1]];
+  const brow=E[2]==='worry'||E[2]==='sad'?'<path d="M17 21.5l4.5-1.2M31 21.5l-4.5-1.2" stroke="'+ink+'" stroke-width="1.4" stroke-linecap="round"/>':'';
+  const tear=E[2]==='sad'?'<path d="M29.5 28q1.4 2.2 0 3.4q-1.4-1.2 0-3.4Z" fill="#74c0fc"/>':'',zz=ex==='sleepy'?'<text x="34" y="14" font-size="7" fill="#7048e8" font-weight="700">z</text>':'';
+  return '<svg class="kkfs" viewBox="0 0 48 48" aria-hidden="true"><defs>'+WI.g(gid,C[0],C[1])+'</defs>'+acc+'<path d="'+WI.star(24,27,20,9.5)+'" fill="url(#'+gid+')" stroke="rgba(0,0,0,.18)" stroke-width="1.4" stroke-linejoin="round"/>'+eye(20)+eye(28)+brow+'<circle cx="16.5" cy="29.5" r="2" fill="#ff8787" opacity=".5"/><circle cx="31.5" cy="29.5" r="2" fill="#ff8787" opacity=".5"/>'+mouth+tear+zz+'</svg>'}
+function kkChr(){const c=P.kkChr||'kong';return c!=='kong'&&kkOwn('cf:'+c)?c:'kong'}
+function kkFace(ex){const c=kkChr();if(c==='kong'){try{return kongHtml(ex,kongLook(),P.cd.acc)}catch(e){return kkFriend('comet',ex)}}return kkFriend(c,ex)}
+function kkName(){return (KK_FR.find(x=>x[0]===kkChr())||KK_FR[0])[1]}
+let KK={last:0,idle:0,warn:''};
+function kkOn(){return !P.kkOff}
+function kkSay(where,ex,txt,force){if(!kkOn())return;const now=Date.now();if(!force&&now-KK.last<1100)return;KK.last=now;
+  const w=$(where);if(!w)return;const f=w.querySelector('.kkf'),b=w.querySelector('.kkb');if(f){f.innerHTML=kkFace(ex);f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop')}if(b){b.innerHTML=txt;b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}}
+/* ---- 홈: 반겨 주기 + 오늘 조언 ---- */
+function kkAdvice(){const w=wmP(),L=[],md=w.md,p=bjP();
+  const can=md.ids.some(i=>!md.c[i]&&(md.p[i]||0)>=wmGoal(i,0));if(can)L.push(['excited','미션 보상이 기다려요! 🎁 <b>오늘의 미션</b>을 눌러 받아요']);
+  const left=md.ids.filter(i=>(md.p[i]||0)<wmGoal(i,0));if(left.length)L.push(['think','오늘 미션: <b>'+wmTxt(left[0],0)+'</b> ('+(md.p[left[0]]||0)+'/'+wmGoal(left[0],0)+') 같이 해 볼까요?']);
+  const nb=WM_BOT.findIndex((b,i)=>!w.ai.w[i]),pzN=[...Array(60).keys()].find(k=>!w.pz[k]),s=w.ss;
+  const day=['ta','pz','ai','run','ta','pz','ai'][new Date().getDay()];
+  const rec={ta:['proud','오늘은 <b>⏱ 1분 타임어택</b> 어때요? '+(w.ta.best?'최고 '+w.ta.best+'점을 넘어 봐요!':'첫 기록을 남겨 봐요!')],
+    pz:['smile',pzN!=null?'<b>🌌 별자리 퍼즐 '+(pzN+1)+'번</b>이 기다려요. 차분하게 ★3 노려 봐요':'별자리 퍼즐을 다 풀었어요! ★3이 아닌 판을 다시 해 볼까요?'],
+    ai:['wink',nb>=0?'<b>🤖 '+WM_BOT[nb][1]+'</b>'+wmJ(WM_BOT[nb][1],'이','가')+' 도전을 기다려요. 이길 수 있어요!':'AI 친구들을 다 이겼어요! 친구와 한판 승부는 어때요?'],
+    run:['happy','<b>✨ 별 짝꿍 '+(p.lv||1)+'단계</b>에서 기다리고 있어요. 한 판 할까요?']}[day];L.push(rec);
+  if(s.got<30)L.push(['smile','이번 달 <b>별길 '+s.got+'칸</b>! 다음 보상까지 '+((s.got+1)*25-s.xp)+'점이에요']);
+  const dx=WM_DEX.filter(c=>w.dex[c[0]]).length;L.push(['love','도감 카드 <b>'+dx+' / '+WM_DEX.length+'장</b> 모았어요. 다 모으면 멋질 거예요']);
+  L.push(['think','팁: 큰 숫자 옆에는 작은 숫자가 짝꿍이에요. 판 <b>가장자리</b>부터 채우면 덜 막혀요']);
+  L.push(['proud','<b>⭐ 별 상점</b>에서 새 별 모양이나 별 친구를 살 수 있어요 (가진 별 ★'+(P.coins||0)+')']);return L}
+function kkGreet(){const h=new Date().getHours(),t=todayKey(),last=P.kkLast,nm=P.name||P.nick||'';let d=0;
+  if(last&&last!==t){d=Math.round((new Date(t)-new Date(last))/864e5)}P.kkLast=t;save();
+  if(d>=2)return ['love','보고 싶었어요! <b>'+d+'일</b> 만이에요 '+(nm?nm+'님':'')+' 💛'];
+  return h<5?['sleepy','늦은 밤이네요. 한 판만 하고 푹 자요 🌙']:h<11?['happy','좋은 아침이에요! '+(nm?nm+'님, ':'')+'오늘도 반짝여 봐요 ☀️']:h<17?['excited','반가워요! '+(nm?nm+'님 ':'')+'오늘도 별 짝꿍 해요 ✨']:h<22?['smile','오늘 하루 어땠어요? 별 몇 개 따고 쉬어요 🌆']:['sleepy','밤이 깊었어요. 가볍게 한 판 어때요? 🌙']}
+let kkHi=0,kkI=0;
+function kkHome(talk){if(!kkOn()){const e=$('kkHome');if(e)e.remove();return}const mc=$('mainCard');if(!mc)return;let e=$('kkHome');
+  if(!e){mc.insertAdjacentHTML('beforebegin','<div id="kkHome" class="kk kkh"><span class="kkf"></span><p class="kkb"></p></div>');e=$('kkHome');e.onclick=()=>{const L=kkAdvice();kkI=(kkI+1)%L.length;kkSay('kkHome',L[kkI][0],L[kkI][1],1)}}
+  if(!talk&&e.querySelector('.kkb').innerHTML)return;if(Date.now()-(KK.hm||0)<1500&&e.querySelector('.kkb').innerHTML)return;KK.hm=Date.now();
+  const L=kkAdvice();let m;if(!kkHi){kkHi=1;const g=kkGreet();m=[g[0],g[1]+'<br><small>'+L[0][1]+'</small>']}else{kkI=(kkI+1)%L.length;m=L[kkI]}kkSay('kkHome',m[0],m[1],1)}
+/* ---- 게임 중 ---- */
+function kkG(ex,t,force){kkSay('kkGame',ex,t,force)}
+function kkIdle(){clearTimeout(KK.idle);if(!kkOn()||!BJ||BJ.done||!$('kkGame'))return;KK.idle=setTimeout(()=>{try{if(!BJ||BJ.done||!$('kkGame')||document.hidden)return;const b=bjBest();
+    if(b.first){const r=Math.floor(b.first[0]/BJ.N)+1,c=b.first[0]%BJ.N+1;kkG('think','음… <b>'+r+'번째 줄 '+c+'번째 칸</b> 근처를 살펴볼까요? 합 '+BJ.T+'을 찾아요',1)}}catch(e){}},15000)}
+const KK_PR=[['happy','좋아요! 짝꿍 찾았어요'],['wink','잘하고 있어요 😉'],['smile','반짝! 계속 가요'],['proud','눈이 정말 좋아요!'],['love','멋져요 💛']];
+(function(){
+  const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{if(kkOn()&&$('bgpB')&&!$('kkGame')){const h=document.querySelector('#bgpB .hfbt');(h||$('bgpB').lastChild).insertAdjacentHTML('afterend','<div id="kkGame" class="kk kkg"><span class="kkf"></span><p class="kkb"></p></div>');
+      $('kkGame').onclick=()=>{const T=[['think','합이 <b>'+BJ.T+'</b>이 되는 이웃한 숫자 2~3개를 한 줄로 그어요'],['smile','대각선도 돼요! 비스듬히도 살펴봐요'],['wink','막힐 것 같으면 <b>✕ 지우기</b>로 되돌릴 수 있어요'],['proud','세 개 짝꿍은 점수가 2배예요!']];KK.ti=((KK.ti||0)+1)%T.length;kkG(T[KK.ti][0],T[KK.ti][1],1)};
+      const md=BJ.wm;kkG(md==='ta'?'excited':md==='ai'?'proud':'smile',md==='ta'?'1분 동안 최대한 많이! 판을 다 채우면 +5초예요':md==='ai'?'상대보다 먼저 다 채워요. 할 수 있어요!':md==='pz'?'지우기·힌트 없이 풀면 ★3이에요. 천천히 해요':'합 <b>'+BJ.T+'</b> 만들기! 가장자리부터 찾아 봐요',1);KK.warn='';kkIdle()}}catch(e){}return r};
+  const _u=bjUp;bjUp=function(){let cs=null,s=0,bad=0,n0=0;try{if(BJ&&BJ.sel){cs=BJ.sel.cs.slice();s=bjSum(cs);bad=cs.some(i=>BJ.used[i]);n0=BJ.found.length}}catch(_){}
+    const r=_u.apply(this,arguments);
+    try{if(cs&&cs.length>=2&&BJ&&!BJ.done){if(BJ.found.length>n0){const L=cs.length;
+          if(L===3)kkG('surprise','우와, <b>세 개 짝꿍</b>! 점수 2배예요 ✨',1);else if(BJ.found.length%3===1){const p=KK_PR[BJ.found.length%KK_PR.length];kkG(p[0],p[1])}
+          if(bjStars()<BJ.N*BJ.N){const b=bjBest();if(bjStars()+b.tot<BJ.N*BJ.N){const k=BJ.found.length+'';if(KK.warn!==k){KK.warn=k;kkG('worry','앗, 이대로면 다 채우기 어려워요. <b>✕ 지우기</b>로 하나 되돌려 볼까요?',1)}}}}
+        else if(bad)kkG('worry','★ 칸은 다시 쓸 수 없어요',1);else if(s!==BJ.T)kkG(s>BJ.T?'surprise':'think','합이 <b>'+s+'</b>이에요. '+BJ.T+(s>BJ.T?'보다 커요!':'까지 '+(BJ.T-s)+' 모자라요'),1)}
+      kkIdle()}catch(e){}return r};
+  const _c=bjCheck;bjCheck=function(){const r=_c.apply(this,arguments);try{if(BJ&&bjStars()>=BJ.N*BJ.N){kkG('love','판을 전부 ★로! 정말 대단해요 💛',1);clearTimeout(KK.idle)}else if(BJ&&BJ.done){kkG('sad','더 이을 짝꿍이 없어요… 다음엔 할 수 있어요',1);clearTimeout(KK.idle)}}catch(e){}return r};
+  const _un=bjUndo;bjUndo=function(){const r=_un.apply(this,arguments);try{kkG('smile','좋아요, 다른 길을 찾아봐요',1);kkIdle()}catch(e){}return r};
+  const _gh=goHome;goHome=function(){clearTimeout(KK.idle);const r=_gh.apply(this,arguments);try{kkHome(1)}catch(e){}return r};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(KK.idle);else if($('kkGame')&&!$('bgp').hidden)kkIdle()});
+  /* 별 모양: 짝꿍마다 다른 별 */
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);try{if(!BJ||!$('bjG'))return r;const pk=KK_PK.find(x=>x[0]===P.kkPk&&kkOwn('sp:'+x[0]))||KK_PK[0],sp=$('bjG').children;
+      BJ.found.forEach((cs,k)=>{const t=pk[3][k%pk[3].length];cs.forEach(i=>{const el=sp[i];if(!el||!el.classList.contains('st'))return;const ic=el.querySelector('i');if(ic&&ic.dataset.t!==t){ic.dataset.t=t;ic.innerHTML=kkShape(t)}})})}catch(e){}return r};
+})();
+/* ---- ⭐ 별 상점 ---- */
+function kkShop(tab){tab=tab||'pk';let h='';
+  if(tab==='pk')h=KK_PK.map(p=>{const k='sp:'+p[0],own=!p[2]||kkOwn(k),use=(P.kkPk||'base')===p[0]&&own;return '<button class="kkit'+(use?' on':'')+'" data-k="'+p[0]+'"><span class="kkpv">'+p[3].map(t=>kkShape(t,'#f7c234')).join('')+'</span><b>'+p[1]+'</b><small>'+(use?'쓰는 중 ✓':own?'쓰기':'★'+p[2])+'</small></button>'}).join('');
+  else h=KK_FR.map(f=>{const own=!f[2]||kkOwn('cf:'+f[0]),use=kkChr()===f[0];return '<button class="kkit'+(use?' on':'')+'" data-k="'+f[0]+'"><span class="kkfv">'+(f[0]==='kong'?'<span class="kkf">'+kongHtml('happy',kongLook(),P.cd.acc)+'</span>':kkFriend(f[0],'happy'))+'</span><b>'+f[1]+'</b><small>'+(use?'도우미 ✓':own?'도우미로':'★'+f[2])+'</small></button>'}).join('');
+  modal('<h2><span class="wmhi">'+wiIcon('main')+'</span> 별 상점</h2><p class="c mut" style="margin:-4px 0 8px">가진 별 <b style="color:#f08c00">★'+(P.coins||0)+'</b></p><div class="kktab"><button class="'+(tab==='pk'?'on':'')+'" id="kkT1">별 모양</button><button class="'+(tab==='fr'?'on':'')+'" id="kkT2">별 친구</button></div><p class="c mut" style="font-size:13px;margin:6px 0">'+(tab==='pk'?'★로 바뀌는 칸의 별 모양이 짝꿍마다 달라져요':'게임에서 말 걸어 주는 도우미를 골라요 · 표정 11가지')+'</p><div class="kkgr">'+h+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  $('kkT1').onclick=()=>kkShop('pk');$('kkT2').onclick=()=>kkShop('fr');$('wmX').onclick=()=>{closeModal();goHome()};
+  document.querySelectorAll('#ovc .kkit').forEach(b=>b.onclick=()=>{const id=b.dataset.k,it=(tab==='pk'?KK_PK:KK_FR).find(x=>x[0]===id),key=(tab==='pk'?'sp:':'cf:')+id,has=!it[2]||kkOwn(key);
+    const use=()=>{if(tab==='pk')P.kkPk=id;else P.kkChr=id;save();try{sTap()}catch(_){}kkShop(tab)};
+    if(has)return use();if((P.coins||0)<it[2]){note('★'+(it[2]-(P.coins||0))+'개 더 모으면 살 수 있어요');return}
+    if(b.dataset.ask!=='1'){b.dataset.ask='1';b.querySelector('small').textContent='★'+it[2]+' 사기? 한 번 더 ✓';return}
+    P.coins-=it[2];own(key);save();try{sBig()}catch(_){}toast(it[1]+' 샀어요!','#f08c00','',1);use()})}
+(function(){
+  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const b=$('wmBox');if(b&&!$('kkSh')){b.insertAdjacentHTML('beforeend','<button class="wmcard" id="kkSh" style="margin-top:8px"><i>'+kkShape('s5','#f7c234').replace('class="kks"','class="wi"')+'</i><span><b>별 상점</b><small>별 모양 팩 · 별 친구 도우미 · 가진 별 ★'+(P.coins||0)+'</small></span><em>▶</em></button>');$('kkSh').onclick=()=>kkShop('pk')}}catch(e){}try{kkHome()}catch(e){}return r};
+  const _se=settings;settings=function(){const r=_se.apply(this,arguments);try{const o=$('ovc');if(o&&!$('sKk')){const a=$('sBgm3')||o.querySelector('.sr');const h='<button class="sr" id="sKk"><span>🌟 '+kkName()+' 도우미</span><span class="r">'+(kkOn()?'켬':'끔')+'</span></button>';a?a.insertAdjacentHTML('afterend',h):o.insertAdjacentHTML('afterbegin',h);
+      $('sKk').onclick=()=>{P.kkOff=kkOn()?1:0;save();settings();try{kkHome()}catch(_){}}}}catch(e){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>'+
+    '.kk{display:flex;align-items:center;gap:10px}.kkf{position:relative;flex:none;width:64px;height:64px;display:block}.kkf svg{width:100%;height:100%;display:block}.kkf.hop{animation:kkhop .45s ease-out 1}@keyframes kkhop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-8px) scale(1.06,.96)}70%{transform:translateY(1px) scale(.98,1.03)}100%{transform:none}}'+
+    '.kkb{position:relative;flex:1;margin:0;background:#fff;border-radius:16px;padding:9px 12px;font-size:14px;line-height:1.45;color:#2b2257;box-shadow:0 2px 0 #ddd5f7}.kkb::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#fff;border-left:0}.kkb small{display:block;color:#8a80b0;font-size:12.5px;margin-top:3px}.kkb b{color:#7048e8}'+
+    '.kkb.in{animation:kkin .25s ease-out 1}@keyframes kkin{from{opacity:.2;transform:translateX(-6px)}to{opacity:1;transform:none}}'+
+    '.kkh{margin:0 0 10px;cursor:pointer}.kkh .kkf{width:72px;height:72px}.kkg{margin:10px 4px 0;cursor:pointer}.kkg .kkf{width:56px;height:56px}.kkg .kkb{font-size:13.5px;background:#f7f5ff}.kkg .kkb::before{border-right-color:#f7f5ff}'+
+    '.bjg span.st i svg.kks{width:1.05em;height:1.05em;display:block;filter:drop-shadow(0 2px 0 rgba(160,100,0,.35))}html body .bjg span.st i{text-shadow:none!important;display:flex;align-items:center;justify-content:center}'+
+    '.kktab{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kktab button{border:0;border-radius:12px;padding:9px;font-family:var(--fd);font-size:16px;background:#f1effa;color:#8a80b0}.kktab button.on{background:#7048e8;color:#fff}'+
+    '.kkgr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;max-height:52vh;overflow:auto;padding:2px}.kkit{border:0;border-radius:14px;background:#f7f5ff;padding:8px 4px;font-family:inherit;color:#2b2257;display:flex;flex-direction:column;align-items:center;gap:2px}.kkit.on{background:#fff9db;box-shadow:0 0 0 2px #fab005 inset}.kkit b{font-size:13px}.kkit small{font-size:11.5px;color:#f08c00;font-weight:700}'+
+    '.kkpv{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:52px;height:52px;background:#3b2a8c;border-radius:10px;padding:4px;box-sizing:border-box}.kkpv svg{width:100%;height:100%}.kkfv{width:56px;height:56px;display:block;position:relative}.kkfv svg,.kkfv .kkf{width:56px;height:56px}'+
+    '</style>');
+  try{wmHome()}catch(e){}
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
