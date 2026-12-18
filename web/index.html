@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.10"</script>
+<script>window.APP_VERSION="8.11"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7694,6 +7694,18 @@ const WM_DEX=[].concat(
   [[10,'🌱','새싹 별'],[20,'🌙','초승달'],[30,'⭐','샛별'],[50,'🌟','큰 별'],[75,'💫','유성'],[100,'🌌','은하수']].map(a=>['lv'+a[0],a[1],a[2],'끝없이 '+a[0]+'단계 깨기']),
   [[300,'⏱️','번개 손'],[600,'⚡','폭풍 손'],[1000,'🔥','초신성 손']].map(a=>['ta'+a[0],a[1],a[2],'타임어택 '+a[0]+'점 넘기']),
   [['🎐','별빛 풍경'],['🧭','별 나침반'],['🔭','망원경'],['🪐','고리 행성'],['👑','별 왕관'],['🌠','소원 별']].map((a,i)=>['ss'+(i+1),a[0],a[1],'이달의 별길 '+((i+1)*5)+'칸']));
+/* 8.11 (젠다 12-18 "도감을 더 많이"): 25장 → 61장. 그림은 wiCard가 카드 id로 저마다 다른 별자리를 그려요. */
+WM_DEX.push(...[].concat(
+  [[150,'🌍','지구별'],[200,'☀️','태양']].map(a=>['lv'+a[0],a[1],a[2],'끝없이 '+a[0]+'단계 깨기']),
+  [[1500,'🌋','블랙홀 손']].map(a=>['ta'+a[0],a[1],a[2],'타임어택 '+a[0]+'점 넘기']),
+  [[1000,'🥉','동메달 별'],[3000,'🥈','은메달 별'],[5000,'🥇','금메달 별'],[10000,'🏅','만 점 별'],[20000,'🎖️','이만 점 별'],[50000,'🏆','오만 점 별'],[100000,'💎','십만 점 별']].map(a=>['sc'+a[0],a[1],a[2],'점수 모드 '+a[0].toLocaleString()+'점 넘기']),
+  [[5,'🔥','콤보 불꽃'],[10,'🎆','콤보 폭죽']].map(a=>['cb'+a[0],a[1],a[2],'점수 모드에서 콤보 ×'+a[0]+' 만들기']),
+  [['🌱','새싹'],['🍃','풀잎'],['🌙','달빛'],['✨','별빛'],['🌌','은하'],['👑','고수']].flatMap((a,i)=>[['rm'+i+'_10',a[0],a[1]+' 수호별','등급별 방 '+a[1]+'방 10판 오르기'],['rm'+i+'_30',a[0],a[1]+' 왕별','등급별 방 '+a[1]+'방 30판 오르기']]),
+  [[100,'🤝','짝꿍 친구'],[500,'💞','짝꿍 단짝'],[1000,'💝','짝꿍 천 개'],[3000,'💖','짝꿍 대장']].map(a=>['pr'+a[0],a[1],a[2],'짝꿍 모두 '+a[0].toLocaleString()+'개 만들기']),
+  [[50,'🔺','세모 별'],[200,'🔱','삼지창 별']].map(a=>['tr'+a[0],a[1],a[2],'세 개 짝꿍 모두 '+a[0]+'번']),
+  [[3,'📅','사흘 별'],[7,'🗓️','일주일 별'],[30,'🌕','한 달 별'],[100,'🎉','백 일 별']].map(a=>['dy'+a[0],a[1],a[2],'별 짝꿍 '+a[0]+'일 하기']),
+  [[1,'🤜','첫 승리 별'],[10,'🥊','대결왕 별']].map(a=>['fw'+a[0],a[1],a[2],'친구와 한판 승부 '+a[0]+'번 이기기']),
+  [[10,'📋','부지런 별'],[50,'🗂️','성실 별']].map(a=>['ms'+a[0],a[1],a[2],'미션 모두 '+a[0]+'개 받기'])));
 const WM_MS=[['pair','짝꿍 {n}개 만들기',25],['tri','세 개 짝꿍 {n}번',6],['clear','끝없이 {n}단계 깨기',3],['all','판을 전부 ★로 {n}번',2],['ta','타임어택 {n}점 넘기',250],['ai','별콩이와 대결 {n}번 이기기',1],['pz','별자리 퍼즐 {n}판 풀기',2],['play','아무 판 {n}판 끝내기',5]];
 let WM=null;
 function wmJ(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?a:b}
@@ -8224,6 +8236,23 @@ function scEnd(){wmStop();const s=WM.md==='rm'?scBestRec():scP(),sc=WM.sc,nb=sc>
     '.rmch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rmch i{font-style:normal;font-size:16px;font-weight:800;background:#fff;color:#2b2257;border-radius:10px;padding:4px 9px}'+
     '</style>');
   try{BJ_RM.forEach(r=>{})}catch(e){}})();
+
+/* 8.11 도감 카드 모으기 조건 검사: 일이 생길 때(짝꿍·판 끝·점수 끝·홈 열기)만 확인해요. 타이머 없음(발열). */
+function dexCk(){try{const w=wmP(),t=w.tot=w.tot||{};const out=[];const g=(id)=>{const r=wmDex(id);if(r)out.push(r)};
+  [1000,3000,5000,10000,20000,50000,100000].forEach(v=>{if((scP().best||0)>=v)g('sc'+v)});
+  [5,10].forEach(v=>{if((t.cb||0)>=v)g('cb'+v)});
+  BJ_RM.forEach((r,i)=>{const q=rmP()[r[0]];if(q.lv>10)g('rm'+i+'_10');if(q.lv>30)g('rm'+i+'_30')});
+  [100,500,1000,3000].forEach(v=>{if((t.pair||0)>=v)g('pr'+v)});[50,200].forEach(v=>{if((t.tri||0)>=v)g('tr'+v)});
+  [3,7,30,100].forEach(v=>{if((t.days||0)>=v)g('dy'+v)});[1,10].forEach(v=>{if(((P.fr&&P.fr.w)||0)>=v)g('fw'+v)});[10,50].forEach(v=>{if((t.ms||0)>=v)g('ms'+v)});
+  const L=bjP().lv-1;[150,200].forEach(v=>{if(L>=v)g('lv'+v)});if((w.ta.best||0)>=1500)g('ta1500');return out}catch(e){return[]}}
+(function(){
+  const _e=wmEv;wmEv=function(type,n){const r=_e.apply(this,arguments);try{if(type==='pair'||type==='tri'){const t=wmP().tot=wmP().tot||{};t[type]=(t[type]||0)+(n||1);if(t[type]%50===0||t[type]===100)dexCk()}}catch(e){}return r};
+  const _c=wmClaim;wmClaim=function(){const w=wmP(),b=JSON.stringify([w.md&&w.md.c,w.mw&&w.mw.c]);const r=_c.apply(this,arguments);try{if(JSON.stringify([w.md&&w.md.c,w.mw&&w.mw.c])!==b){const t=w.tot=w.tot||{};t.ms=(t.ms||0)+1;dexCk()}}catch(e){}return r};
+  const _h=wmHome;wmHome=function(){try{const t=wmP().tot=wmP().tot||{},d=todayKey();if(t.lastD!==d){t.lastD=d;t.days=(t.days||0)+1;save()}dexCk()}catch(e){}return _h.apply(this,arguments)};
+  const _se=scEnd;scEnd=function(){try{const t=wmP().tot=wmP().tot||{};if(WM&&WM.maxC)t.cb=Math.max(t.cb||0,WM.maxC)}catch(e){}const r=_se.apply(this,arguments);dexCk();return r};
+  const _u=bjUp;bjUp=function(){const r=_u.apply(this,arguments);try{if(WM&&(WM.md==='sc'||WM.md==='rm')&&WM.combo){WM.maxC=Math.max(WM.maxC||0,WM.combo);const t=wmP().tot=wmP().tot||{};if(WM.combo>(t.cb||0)){t.cb=WM.combo;if(WM.combo===5||WM.combo===10)dexCk()}}}catch(e){}return r};
+  const _f=bjFinish;bjFinish=function(){const r=_f.apply(this,arguments);try{if(BJ&&(BJ.wm==='rm'))setTimeout(dexCk,1500)}catch(e){}return r};
+})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
@@ -8237,4 +8266,8 @@ function scEnd(){wmStop();const s=WM.md==='rm'?scBestRec():scP(),sc=WM.sc,nb=sc>
 #bgpB .sdg button.rel{background:#f1eeff}
 #bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
 #bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
-#bgpB .sdg button.sel{
+#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
+#bgpB .sdg button.sel.bad{color:#c92a2a}
+#bgpB .sdg .mm{color:#8a80b8}</style>
+
+</body></html>
