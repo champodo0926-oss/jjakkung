@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.12"</script>
+<script>window.APP_VERSION="8.13"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8293,6 +8293,14 @@ function lqEnd(){wmStop();const R=LQ.res,ws=LQ_W.reduce((a,b)=>a+b,0),avg=R.redu
   const lqIcon='<svg class="wi" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#1c7ed6"/><rect x="1" y="1" width="46" height="23" rx="14" fill="#fff" opacity=".2"/><path d="M10 32A14 14 0 0 1 38 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><path d="M10 32A14 14 0 0 1 31 20" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round"/><path d="M24 32L31 21" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="32" r="3.5" fill="#fff"/></svg>';
   const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const a=$('rmC');if(a&&!$('lqC')){a.insertAdjacentHTML('afterend','<button class="wmcard" id="lqC"><i>'+lqIcon+'</i><span><b>별빛 지수 도전</b><small>5판으로 재는 내 실력 · 하루 3번</small></span><em class="scbest">🔆 '+(lqP().best||'-')+'</em></button>');$('lqC').onclick=lqOpen}else if($('lqC'))$('lqC').querySelector('em').textContent='🔆 '+(lqP().best||'-')}catch(e){}return r};
   try{wmHome()}catch(e){}
+})();
+
+/* ===== 8.13 (젠다 12-18 "맞춘 거는 없어지게"): 맞춘 짝꿍 칸은 ★로 남지 않고 별가루와 함께 톡 사라져요. 자리는 빈칸(아래로 안 떨어짐). 판이 다 비면 축하.
+   모든 모드 공통(CSS만 바꿈). 사라지는 움직임은 0.45초 한 번만 하고 멈춰요(발열). 지우기를 쓰면 숫자가 다시 나타나요. ===== */
+(function(){
+  document.body.insertAdjacentHTML('beforeend','<style>@keyframes bjVan{0%{transform:scale(1);opacity:1}35%{transform:scale(1.15);opacity:1}100%{transform:scale(.2);opacity:0}}'+
+    '#bjG>.st{opacity:0;pointer-events:none}#bjG>.st.pop{animation:bjVan .45s ease-in 1 forwards}#bjS .bjf{display:none}</style>');
+  const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);try{const pp=$('bjPass');if(pp&&BJ&&bjStars()>=BJ.N*BJ.N-(BJ.holes?BJ.holes.length:0))pp.innerHTML='🌟 판을 다 비웠어요!'}catch(e){}return r};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
