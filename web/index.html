@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.09"</script>
+<script>window.APP_VERSION="8.10"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -3529,16 +3529,16 @@ hMe=function(){let rk='';try{const i=rkIdx(rkPts());rk=RK_MEDAL(i)+' '+rkName(i)
   try{h17Upd()}catch(e){}try{if(curTab==='Day')hDay();if(curTab==='Me')hMe()}catch(e){}})();
 
 
-/* ===== 7.18 (젠다 12-12): 🧠 두뇌 게임 모음. 일시 정지의 "다른 게임"은 "🧠 두뇌 게임"으로, 두뇌 게임이 끝나면 "다른 두뇌 게임" 버튼.
-   새 두뇌 게임 3개: 🔢 숫자 콕콕(섞인 1~20을 차례로 빨리 누르기) · 🟪 별 밀기 판(줄을 밀어 가로줄 색 맞추기) · 🎲 별 주사위(2×2 입체, 여섯 면 색 맞추기).
+/* ===== 7.18 (젠다 12-12): 🧠 미니 게임 모음. 일시 정지의 "다른 게임"은 "🧠 미니 게임"으로, 미니 게임이 끝나면 "다른 미니 게임" 버튼.
+   새 미니 게임 3개: 🔢 숫자 콕콕(섞인 1~20을 차례로 빨리 누르기) · 🟪 별 밀기 판(줄을 밀어 가로줄 색 맞추기) · 🎲 별 주사위(2×2 입체, 여섯 면 색 맞추기).
    발열: 숫자 콕콕은 하는 동안만 1초 타이머(끝·나가기·앱 내리면 멈춤). 밀기 판·주사위는 타이머·애니메이션 없음, 누르거나 끌 때만 다시 그려요 ===== */
 let BGON=0;
-function bgBtn(){return '<button class="btn" id="bgMore">🧠 다른 두뇌 게임</button>'}
+function bgBtn(){return '<button class="btn" id="bgMore">🧠 다른 미니 게임</button>'}
 function bgBind(){const b=$('bgMore');if(b)b.onclick=()=>{closeModal();FL=null;try{taStop()}catch(_){}bgOpen()}}
 const _md718=modal;modal=function(h){const r=_md718.apply(this,arguments);try{if(BGON&&/<h2>/.test(h)&&!/id="lwB"/.test(h)&&/(다 맞혔어요|시간 끝|새 기록|IQ 도전 결과|IQ 새 기록|다 맞췄어요|끝까지 눌렀어요)/.test(h)){const row=$('ovc').querySelector('.row');if(row&&!$('bgMore')){row.insertAdjacentHTML('beforeend',bgBtn());bgBind()}}}catch(e){}return r};
 /* 일시 정지 메뉴 */
-const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🧠 두뇌 게임</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
-/* ---- 두뇌 게임 화면 ---- */
+const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🧠 미니 게임</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
+/* ---- 미니 게임 화면 ---- */
 const BG=[['xw','✚','십자 셈','가로세로 식의 빈칸에 숫자 조각','#2f9e44',()=>{xwNew();if(!P.xwHow){P.xwHow=1;save();xwHow()}},()=>{const n=xwP().w.reduce((a,b)=>a+b,0);return n?n+'판':''}],
   ['sn','🔢','숫자 콕콕','섞인 숫자를 1부터 차례로 빨리','#d6336c',()=>snOpen(),()=>{const b=snP().b20;return b?'최고 '+(b/1000).toFixed(1)+'초':''}],
   ['sl','🟪','별 밀기 판','줄을 밀어 가로줄 색 맞추기','#7048e8',()=>slOpen(),()=>{const b=slP().b3;return b?'최소 '+b+'번':''}],
@@ -3548,7 +3548,7 @@ const BG=[['xw','✚','십자 셈','가로세로 식의 빈칸에 숫자 조각'
   ['iq','🧠','IQ 도전','5판 · 하루 3번','#5f3dc4',()=>iq2Open(),()=>P.iq?'IQ '+P.iq:'']];
 function bgOpen(){BGON=0;try{closeModal()}catch(_){}show('bgs');$('bgList').innerHTML=BG.map(g=>'<button class="bgt" data-g="'+g[0]+'" style="--c:'+g[4]+'"><span class="i">'+g[1]+'</span><b>'+g[2]+'</b><small>'+g[3]+'</small><em>'+g[6]()+'</em></button>').join('');
   document.querySelectorAll('#bgList .bgt').forEach(b=>b.onclick=()=>{const g=BG.find(x=>x[0]===b.dataset.g);try{sTap()}catch(_){}BGON=1;lmSet(g[0]==='sn'||g[0]==='sl'||g[0]==='cb'?g[0]:P.lm&&P.lm.m||'run');g[5]()})}
-/* ---- 공용 화면 (새 두뇌 게임 3개) ---- */
+/* ---- 공용 화면 (새 미니 게임 3개) ---- */
 function bgsScreen(title,how,redo){show('bgp');$('bgpT').textContent=title;$('bgpQ').onclick=how;$('bgpR').onclick=redo;$('bgpB').innerHTML=''}
 /* ---- 🔢 숫자 콕콕 ---- */
 function snP(){P.sn=P.sn||{b20:0,b30:0,n:0};return P.sn}
@@ -3607,7 +3607,7 @@ function slUp(){const d=SL&&SL.d;if(!d)return;SL.d=null;if(!d.ax||!d.els)return;
   setTimeout(()=>{if(mv){slMove(SL.g,n,d.ax,d.ax==='r'?d.r:d.c,mv);SL.m++;try{sStep(1+SL.m%6)}catch(_){}buzz(8)}SL.anim=0;slDraw();slCheck()},150)}
 function slCheck(){if(!slDone(SL.g,SL.n))return;SL.done=1;const p=slP(),k='b'+SL.n,nb=!p[k]||SL.m<p[k];if(nb)p[k]=SL.m;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(SL.n===3?1:2));save();try{sBig()}catch(_){}
   const bd=$('slBd');if(bd)bd.classList.add('win');
-  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+SL.m+'번</div><div class="kv"><span>'+SL.n+'×'+SL.n+' 최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="slA">새 판</button><button class="btn" id="slB2">🧠 다른 두뇌 게임</button></div>');$('slA').onclick=()=>{closeModal();slStart(SL.n)};$('slB2').onclick=()=>{closeModal();bgOpen()}},650)}
+  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+SL.m+'번</div><div class="kv"><span>'+SL.n+'×'+SL.n+' 최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="slA">새 판</button><button class="btn" id="slB2">🧠 다른 미니 게임</button></div>');$('slA').onclick=()=>{closeModal();slStart(SL.n)};$('slB2').onclick=()=>{closeModal();bgOpen()}},650)}
 /* ---- 🎲 별 주사위 (2×2 입체) ---- */
 function cbP(){P.cb=P.cb||{b:0,n:0};return P.cb}
 const CB_C=['#fab005','#e9ecef','#e64980','#7950f2','#1098ad','#2f9e44'];/* 위 · 아래 · 앞 · 뒤 · 오른쪽 · 왼쪽 */
@@ -3640,15 +3640,15 @@ function cbCheck(){if(!cbSolved())return;CB.done=1;const p=cbP(),nb=!p.b||CB.m<p
    
    '.cbw{perspective:700px;display:flex;align-items:center;justify-content:center;touch-action:none;margin-top:6px}.cb{position:relative;transform-style:preserve-3d}.cbf{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;box-sizing:border-box;background:#1b1f4b;border-radius:10px;backface-visibility:hidden}.cbf span{border-radius:8px;display:flex;align-items:center;justify-content:center}.cbf svg{width:70%;height:70%}'+
    '.cbbt{display:flex;justify-content:center;gap:10px;margin-top:10px}.cbbt div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 8px}.cbbt small{font-size:12px;color:var(--mute)}.cbbt .btn{min-width:56px;padding:8px 6px;font-size:20px}</style>');
-  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="bgs" hidden><div class="rvtop"><button id="bgsBack" aria-label="홈">‹</button><h3>🧠 두뇌 게임</h3><span></span></div><div class="bghero" style="background:'+SKY_BG+'"><b>오늘은 어떤 머리를 써 볼까요?</b><p>생각하는 게임 모음 · 다 하면 언제든 여기로 돌아와요</p></div><div id="bgList"></div></section>'+
-    '<section class="scr" id="bgp" hidden><div class="rvtop"><button id="bgpBack" aria-label="두뇌 게임">‹</button><h3 id="bgpT"></h3><button id="bgpR" aria-label="새 판">↻</button><button id="bgpQ" aria-label="방법">?</button></div><div id="bgpB"></div></section>');
+  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="bgs" hidden><div class="rvtop"><button id="bgsBack" aria-label="홈">‹</button><h3>🧠 미니 게임</h3><span></span></div><div class="bghero" style="background:'+SKY_BG+'"><b>오늘은 어떤 머리를 써 볼까요?</b><p>생각하는 게임 모음 · 다 하면 언제든 여기로 돌아와요</p></div><div id="bgList"></div></section>'+
+    '<section class="scr" id="bgp" hidden><div class="rvtop"><button id="bgpBack" aria-label="미니 게임">‹</button><h3 id="bgpT"></h3><button id="bgpR" aria-label="새 판">↻</button><button id="bgpQ" aria-label="방법">?</button></div><div id="bgpB"></div></section>');
   $('bgsBack').onclick=()=>goHome();$('bgpBack').onclick=()=>{snStop();bgOpen()};
   $('xwBack').onclick=()=>{const b=BGON;XQ=null;b?bgOpen():goHome()};$('rvBack').onclick=()=>{const b=BGON;RV=null;b?bgOpen():goHome()};
   const _ab=window.__appBack;window.__appBack=function(){if($('ov').hidden){if(!$('bgp').hidden){snStop();bgOpen();return true}if(!$('bgs').hidden){goHome();return true}if(BGON&&(!$('xw').hidden||!$('rv').hidden)){XQ=null;RV=null;bgOpen();return true}}return _ab()};
   const _gh=goHome;goHome=function(){snStop();BGON=0;return _gh.apply(this,arguments)};
-  /* 메인 타일: 도전 · 챕터 · 🧠 두뇌 게임 */
+  /* 메인 타일: 도전 · 챕터 · 🧠 미니 게임 */
   ['xw','iq','ta','rv'].forEach(k=>{const e=$('h18m_'+k);if(e)e.style.display='none'});
-  const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>두뇌 게임<small>'+BG.length+'가지</small></button>');
+  const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>미니 게임<small>'+BG.length+'가지</small></button>');
   $('h18m_bg').onclick=()=>{try{sTap()}catch(_){}bgOpen()};
   MODES.push(['sn','🔢','숫자 콕콕','#d6336c',()=>snOpen(),()=>BG.find(x=>x[0]==='sn')[6]()||'1부터 차례로'],['sl','🟪','별 밀기 판','#7048e8',()=>slOpen(),()=>BG.find(x=>x[0]==='sl')[6]()||'줄 밀기'],['cb','🎲','별 주사위','#1971c2',()=>cbStart(),()=>BG.find(x=>x[0]==='cb')[6]()||'여섯 면 맞추기']);
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='sn'||m==='sl'||m==='cb'){BGON=1;try{sTap()}catch(_){}return m==='sn'?snOpen():m==='sl'?slOpen():cbStart()}if(['xw','ta','rv','iq'].includes(m))BGON=1;return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
@@ -3725,15 +3725,15 @@ function cbNet(){const el=$('cbNet');if(!el||!CB.st)return;const N=CB.N||2,u=N==
       cbDraw()}return r}})();
 document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify-content:center;margin:2px 0 2px;color:var(--mut,#888)}#bgp .cbw{min-height:200px}</style>');
 
-/* ===== 7.21 (젠다 12-12): 구성 다듬기 + 새 두뇌 게임 🧩 별 조각 놓기.
-   홈: 별셈(도전·챕터)이 주인공 → 큰 타일 2개, 두뇌 게임은 아래 작은 줄 하나 + 오늘의 두뇌 게임 추천(처음 끝내면 ★+2).
-   두뇌 게임 ★도 같은 별(랭킹·꾸미기)로 모여요.
+/* ===== 7.21 (젠다 12-12): 구성 다듬기 + 새 미니 게임 🧩 별 조각 놓기.
+   홈: 별셈(도전·챕터)이 주인공 → 큰 타일 2개, 미니 게임은 아래 작은 줄 하나 + 오늘의 미니 게임 추천(처음 끝내면 ★+2).
+   미니 게임 ★도 같은 별(랭킹·꾸미기)로 모여요.
    별 조각 놓기: 8×8 밤하늘 판에 조각 3개를 끌어다 놓고, 가로·세로 줄이 꽉 차면 별이 한 번 반짝이며 사라져요. 연속으로 지우면 콤보.
    발열: 타이머·반복 없음. 끌 때 칸이 바뀔 때만 다시 그림, 지울 때 0.45초 효과 한 번. 가만히 있으면 계산 0 ===== */
 let BGK=null;
 function bgRec(){const k=BG[hashStr('bg'+todayKey())%BG.length];return k}
 function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar','sd','mt','qc','od','mm','ck'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
-(function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 두뇌 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
+(function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 미니 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
 /* ---- 🧩 별 조각 놓기 ---- */
 const BP_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];
 const BP_S=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
@@ -3792,9 +3792,9 @@ function bpHow(){modal('<h2>🧩 별 조각 놓기</h2><p style="font-size:15.5p
   const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);const rec=bgRec()[0],done=P.bgr===todayKey();
     document.querySelectorAll('#bgList .bgt').forEach(b=>{b.onclick=()=>bgPlay(b.dataset.g);if(b.dataset.g===rec&&!done)b.classList.add('bgrec')});
     const h=document.querySelector('#bgs .bghero p');if(h)h.textContent='여기서 모은 ★도 별셈 랭킹·꾸미기 별로 모여요';return r};
-  /* 홈: 도전·챕터 크게, 두뇌 게임은 작은 줄 */
+  /* 홈: 도전·챕터 크게, 미니 게임은 작은 줄 */
   const t=$('h18m_bg');if(t)t.remove();const gr=document.querySelector('.h18grid');
-  if(gr){gr.classList.add('two');gr.insertAdjacentHTML('afterend','<div class="h21bg"><button id="h21All"><span class="i">🧠</span>두뇌 게임</button><button id="h21Rec"><span class="i" id="h21RI"></span><span><small>오늘의 두뇌 게임</small><b id="h21RT"></b></span><em id="h21RE"></em></button></div>');
+  if(gr){gr.classList.add('two');gr.insertAdjacentHTML('afterend','<div class="h21bg"><button id="h21All"><span class="i">🧠</span>미니 게임</button><button id="h21Rec"><span class="i" id="h21RI"></span><span><small>오늘의 미니 게임</small><b id="h21RT"></b></span><em id="h21RE"></em></button></div>');
     $('h21All').onclick=()=>{try{sTap()}catch(_){}bgOpen()};$('h21Rec').onclick=()=>bgPlay(bgRec()[0])}
   const up=()=>{try{const g=bgRec();$('h21RI').textContent=g[1];$('h21RT').textContent=g[2];$('h21RE').textContent=P.bgr===todayKey()?'✓ 완료':'★+2'}catch(_){}};
   const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);up();return r};up();
@@ -3828,10 +3828,10 @@ function nsHow(){modal('<h2>🔟 숫자 밀기</h2><p style="font-size:15.5px;li
   const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='ns'){BGON=1;BGK='ns';try{sTap()}catch(_){}return nsOpen()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['ns1','🔟','숫자 밀기 첫 성공','숫자 밀기 1번 맞추기',1,()=>nsP().n,10]);
 })();
-/* ---- 7.21 (젠다): 두뇌 게임 3개 더 — 🧪 별가루 병 · 🔩 별 나사 풀기 · 🏹 화살 별 빼내기. 모두 누를 때만 다시 그림, 효과는 한 번(0.12~0.4초), 타이머 없음 ---- */
+/* ---- 7.21 (젠다): 미니 게임 3개 더 — 🧪 별가루 병 · 🔩 별 나사 풀기 · 🏹 화살 별 빼내기. 모두 누를 때만 다시 그림, 효과는 한 번(0.12~0.4초), 타이머 없음 ---- */
 function bgLvWin(t,sub,st,next,again){stPend=stLine(stGive(st));P.games=(P.games||0)+1;try{cmDay()}catch(_){}save();try{sWin()}catch(_){}BGON=1;
-  setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lwN">다음 단계 ▶</button><button class="btn" id="lwB">🧠 다른 두뇌 게임</button></div>');$('lwN').onclick=()=>{closeModal();next()};$('lwB').onclick=()=>{closeModal();bgOpen()}},350)}
-function bgLose(t,sub,again){try{sStep(1)}catch(_){}buzz(60);BGON=1;setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lsA">다시 하기</button><button class="btn" id="lsB">🧠 다른 두뇌 게임</button></div>');$('lsA').onclick=()=>{closeModal();again()};$('lsB').onclick=()=>{closeModal();bgOpen()}},300)}
+  setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lwN">다음 단계 ▶</button><button class="btn" id="lwB">🧠 다른 미니 게임</button></div>');$('lwN').onclick=()=>{closeModal();next()};$('lwB').onclick=()=>{closeModal();bgOpen()}},350)}
+function bgLose(t,sub,again){try{sStep(1)}catch(_){}buzz(60);BGON=1;setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lsA">다시 하기</button><button class="btn" id="lsB">🧠 다른 미니 게임</button></div>');$('lsA').onclick=()=>{closeModal();again()};$('lsB').onclick=()=>{closeModal();bgOpen()}},300)}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ===== 🧪 별가루 병 ===== */
 /* 7.29 별가루 병: 유리병 · 별가루 층 · 기울여 붓기(한 번) · 화면 맞춤 */
@@ -3944,7 +3944,7 @@ function arHow(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15
 })();
 
 /* ===== 7.22 (젠다 12-12): 📊 나의 두뇌 리포트. 게임 기록으로 5개 영역(수 감각·공간 지각·논리·집중력·순발력) 점수를 내고
-   별 모양 그래프(멈춘 그림) + 지난주와 비교 + 가장 자신 있는 영역 / 더 연습해 볼 영역 + 추천 게임. 오늘의 두뇌 게임도 연습할 영역에서 골라요.
+   별 모양 그래프(멈춘 그림) + 지난주와 비교 + 가장 자신 있는 영역 / 더 연습해 볼 영역 + 추천 게임. 오늘의 미니 게임도 연습할 영역에서 골라요.
    건강·효과 주장 문구 없음(재미로 보는 게임 기록 지표). 발열: 기록은 게임이 끝날 때 한 줄 저장, 그래프는 열 때 한 번만 그림. 애니메이션·타이머 없음 ===== */
 const BR_A=[['num','수 감각','🔢',['main','xw','rv','iq']],['spa','공간 지각','🧊',['cb','bp','ns','sl']],['log','논리','🧩',['wb','sc','ar']],['foc','집중력','🎯',['sn']],['spd','순발력','⚡',['ta']]];
 const brCl=v=>Math.max(5,Math.min(100,Math.round(v)));
@@ -3979,7 +3979,7 @@ function brSvg(S){const W=300,cx=150,cy=150,R=100,pt=(i,r)=>{const a=-Math.PI/2+
 function brOpen(){const S=brStat(),has=S.filter(a=>a.v!=null),best=has.slice().sort((a,b)=>b.v-a.v)[0],weak=brWeak(S),wg=brPick(weak),G=BG.find(x=>x[0]===wg);
   const bar=a=>'<div class="brrow"><span>'+a.ic+' '+a.nm+'</span><i><b style="width:'+(a.v||0)+'%"></b></i><em>'+(a.v==null?'-':a.v)+'</em><small class="'+(a.d>0?'up':a.d<0?'dn':'')+'">'+(a.d==null?'':a.d>0?'▲'+a.d:a.d<0?'▼'+(-a.d):'－')+'</small></div>';
   modal('<div class="brm"><h2>📊 나의 두뇌 리포트</h2><div class="brsky" style="background:'+SKY_BG+'">'+brSvg(S)+'</div>'+
-    (best?'<p class="brtx">⭐ 가장 자신 있는 영역은 <b>'+best.nm+'</b>이에요.</p>':'<p class="brtx">두뇌 게임을 하면 영역별 점수가 쌓여요.</p>')+
+    (best?'<p class="brtx">⭐ 가장 자신 있는 영역은 <b>'+best.nm+'</b>이에요.</p>':'<p class="brtx">미니 게임을 하면 영역별 점수가 쌓여요.</p>')+
     '<p class="brtx">🌱 '+(weak.v==null?'아직 기록이 없는 영역은 <b>'+weak.nm+'</b>이에요. 한번 해 볼까요?':'더 연습해 볼 영역은 <b>'+weak.nm+'</b>이에요.')+'</p>'+
     (G?'<button class="btn pri wide" id="brGo">'+G[1]+' '+G[2]+' 하러 가기 ('+weak.nm+')</button>':'')+
     '<div class="brbars">'+S.map(bar).join('')+'</div><p class="mut" style="font-size:11.5px;margin:6px 0 0;line-height:1.45">최근 30일 게임 기록(최근 10판)으로 계산한 재미용 점수예요. ▲▼는 지난주와 비교한 변화예요.</p>'+
@@ -4047,18 +4047,18 @@ function ptOpen(welcome){ptMark();const p=ptP(),k=todayKey(),M=ptMonth(),s=ptStr
   try{if(curTab==='Me')hMe()}catch(e){}
   /* 리포트에 플레이 시간 한 줄 */
   const _bo=brOpen;brOpen=function(){const r=_bo.apply(this,arguments);try{const M=ptMonth(),h=document.querySelector('.brm .brbars');if(h)h.insertAdjacentHTML('beforebegin','<button class="brcard" id="ptBr"><span class="i">📅</span><span><b>'+ptStreak()+'일 연속 접속</b><small>오늘 '+ptFmt(ptP().d[todayKey()]||0)+' · 이번 달 '+ptFmt(M.ms)+' 플레이</small></span><span class="go">▶</span></button>');$('ptBr').onclick=()=>ptOpen()}catch(e){}return r};
-  /* 홈 오늘의 두뇌 게임 줄에 내일 미리보기 */
-  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const e=$('h21RE');if(e&&!$('h21Tm')){const B=ptTomorrow();e.insertAdjacentHTML('afterend','')}const B=ptTomorrow(),sm=document.querySelector('#h21Rec small');if(sm)sm.textContent='오늘의 두뇌 게임 · 내일은 '+B[2]}catch(e){}return r};try{h17Upd()}catch(e){}
+  /* 홈 오늘의 미니 게임 줄에 내일 미리보기 */
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const e=$('h21RE');if(e&&!$('h21Tm')){const B=ptTomorrow();e.insertAdjacentHTML('afterend','')}const B=ptTomorrow(),sm=document.querySelector('#h21Rec small');if(sm)sm.textContent='오늘의 미니 게임 · 내일은 '+B[2]}catch(e){}return r};try{h17Upd()}catch(e){}
   /* 하루 첫 접속 때 한 번 */
 })();
-/* 7.23 (젠다): 앱을 켜면 바로 게임 화면 대신 고르는 화면. 별셈이 가장 크게, 두뇌 게임은 작게. 별셈 2판마다 결과에 "쉬어가기" 권유.
+/* 7.23 (젠다): 앱을 켜면 바로 게임 화면 대신 고르는 화면. 별셈이 가장 크게, 미니 게임은 작게. 별셈 2판마다 결과에 "쉬어가기" 권유.
    발열: 화면 한 번 그림, 타이머·애니메이션 없음 */
 function stMain(){const m=P.lm&&P.lm.m;if(m==='ch'){const[c,l]=chNext();return['📚','챕터 '+c+'-'+l,()=>chPlay(c,l)]}return['▦','도전 · '+(flP().best?'최고 '+flFmt(flP().best):'끝없는 판'),()=>{lmSet('run');show('fill');flStart()}]}
 function startOpen(){ptMark();const p=ptP(),k=todayKey(),first=p.w!==k,M=ptMonth(),A=bgRec(),mn=stMain(),done=P.bgr===k;p.w=k;save();
   modal('<div class="stm"><h2>🌙 '+(first?'오늘도 왔군요!':'다시 왔군요!')+'</h2>'+
     '<button class="ptst" id="stPt"><div><b>'+ptStreak()+'일</b><small>연속 접속</small></div><div><b>'+ptFmt(p.d[k]||0)+'</b><small>오늘 플레이</small></div><div><b>'+ptFmt(M.ms)+'</b><small>이번 달</small></div></button>'+
     '<button class="stbig" id="stGo" style="background:'+SKY_BG+'"><span class="i">'+mn[0]+'</span><span><small>별셈 이어하기</small><b>'+mn[1]+'</b></span><em>▶</em></button>'+
-    '<div class="stsm"><button id="stBg">🧠 두뇌 게임</button><button id="stRc">'+A[1]+' 오늘의 추천 · '+A[2]+'<em>'+(done?' ✓':' ★+2')+'</em></button></div>'+
+    '<div class="stsm"><button id="stBg">🧠 미니 게임</button><button id="stRc">'+A[1]+' 오늘의 추천 · '+A[2]+'<em>'+(done?' ✓':' ★+2')+'</em></button></div>'+
     '<button class="sthome" id="stH">홈 둘러보기</button></div>');
   $('stGo').onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()};$('stBg').onclick=()=>{closeModal();bgOpen()};$('stRc').onclick=()=>{closeModal();bgPlay(A[0])};$('stH').onclick=closeModal;$('stPt').onclick=()=>ptOpen()}
 let MAINR=0;
@@ -4067,13 +4067,13 @@ let MAINR=0;
   '.nudge{margin-top:12px;border:1px dashed var(--line);border-radius:16px;padding:10px;text-align:center;font-size:14px}.nudge div{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.nudge button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 10px;font-size:13.5px;color:var(--fg)}</style>');
   /* 별셈 결과 2판마다 쉬어가기 권유 */
   const _m=modal;modal=function(h){const r=_m.apply(this,arguments);try{if(!BGON&&FL&&FL.over&&(!FL.mode||FL.mode==='ch'||FL.mode==='dy')&&/<h2>/.test(h)&&!/그만할까요/.test(h)&&!FL.ndg){FL.ndg=1;MAINR++;
-      if(MAINR%2===0){const A=bgRec(),row=$('ovc').querySelector('.row');if(row){row.insertAdjacentHTML('afterend','<div class="nudge">☕ 별셈 '+MAINR+'판 했어요. 쉬어가기로 두뇌 게임 한 판 어때요?<div><button id="ndR">'+A[1]+' '+A[2]+'</button><button id="ndB">🧠 두뇌 게임</button></div></div>');
+      if(MAINR%2===0){const A=bgRec(),row=$('ovc').querySelector('.row');if(row){row.insertAdjacentHTML('afterend','<div class="nudge">☕ 별셈 '+MAINR+'판 했어요. 쉬어가기로 미니 게임 한 판 어때요?<div><button id="ndR">'+A[1]+' '+A[2]+'</button><button id="ndB">🧠 미니 게임</button></div></div>');
         $('ndR').onclick=()=>{closeModal();FL=null;bgPlay(A[0])};$('ndB').onclick=()=>{closeModal();FL=null;bgOpen()}}}}}catch(e){}return r};
   /* 켤 때: 처음 하는 사람은 그대로 방법 안내, 아니면 고르는 화면 */
   if(P.flTut){try{flGStop()}catch(_){}FL=null;goHome();setTimeout(()=>{try{if($('ov').hidden)startOpen()}catch(e){}},300)}
 })();
 
-/* ===== 7.24 (젠다 12-12): 두뇌 게임 화면을 리포트와 같은 5개 영역으로 묶어 보여줘요 (수 감각·공간 지각·논리·집중력·순발력 게임).
+/* ===== 7.24 (젠다 12-12): 미니 게임 화면을 리포트와 같은 5개 영역으로 묶어 보여줘요 (수 감각·공간 지각·논리·집중력·순발력 게임).
    발열: 화면을 열 때 한 번 정리, 타이머·애니메이션 없음 ===== */
 (function(){document.body.insertAdjacentHTML('beforeend','<style>#bgList.grp{display:block}.bgsec{margin:14px 0 4px}.bgsec h4{display:flex;align-items:baseline;gap:6px;margin:0 2px 8px;font-family:var(--fd);font-weight:400;font-size:18px}.bgsec h4 small{margin-left:auto;font-family:inherit;font-size:12.5px;color:var(--mute)}.bgsec h4 small b{color:#f59f00}.bgsec .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>');
   const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);try{const L=$('bgList'),S=brStat();const els={};L.querySelectorAll('.bgt').forEach(e=>els[e.dataset.g]=e);
@@ -4083,10 +4083,10 @@ let MAINR=0;
     const rest=Object.values(els);if(rest.length){const sec=document.createElement('div');sec.className='bgsec';sec.innerHTML='<h4>✨ 그 밖의 게임</h4><div class="g"></div>';rest.forEach(e=>sec.querySelector('.g').appendChild(e));box.appendChild(sec)}
     L.innerHTML='';L.appendChild(box);L.classList.add('grp')}catch(e){}return r}})();
 
-/* 7.25 (젠다): 두뇌 게임 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
+/* 7.25 (젠다): 미니 게임 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
 document.body.insertAdjacentHTML('beforeend','<style>#bgs,#bgp,#xw,#rv{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}#bgs>*,#bgp>*{flex-shrink:0}.card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}</style>');
 
-/* ===== 7.26 (젠다 12-12): 두뇌 게임 ⭐ 별 스도쿠 (논리). 9×9, 답이 하나뿐인 판(만들 때 확인), 쉬움·보통·어려움, 메모, 힌트 3번, 실수 표시.
+/* ===== 7.26 (젠다 12-12): 미니 게임 ⭐ 별 스도쿠 (논리). 9×9, 답이 하나뿐인 판(만들 때 확인), 쉬움·보통·어려움, 메모, 힌트 3번, 실수 표시.
    발열: 판은 시작할 때 한 번 만듦(수십 ms), 누를 때만 다시 그림, 타이머 없음(시작·끝 시각만) ===== */
 let SD=null;
 function sdP(){P.sd=P.sd||{w:[0,0,0],b:[0,0,0]};return P.sd}
@@ -4140,7 +4140,7 @@ function sdHow(){modal('<h2>⭐ 별 스도쿠</h2><p style="font-size:15.5px;lin
   ACH.push(['sd1','⭐','첫 스도쿠','별 스도쿠 1판',1,()=>{const w=sdP().w;return w[0]+w[1]+w[2]},10],['sd3','⭐','어려운 스도쿠','별 스도쿠 어려움 1판',1,()=>sdP().w[2],30]);
 })();
 
-/* ===== 7.27 (젠다 12-12): 두뇌 게임 정리 — "퍼즐 종합 비타민". 영역마다 2~3개만.
+/* ===== 7.27 (젠다 12-12): 미니 게임 정리 — "퍼즐 종합 비타민". 영역마다 2~3개만.
    숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요): 🟪 별 밀기 판, 🔩 별 나사 풀기.
    새 게임: 🃏 별 짝 찾기(집중력) · ⚡ 번개 비교(순발력).
    발열: 짝 찾기는 누를 때만 그림 + 뒤집기 0.25초 한 번. 번개 비교는 30초 동안 CSS 막대 한 번 + 끝 setTimeout 하나, 앱 내리면 멈춤 ===== */
@@ -4291,7 +4291,7 @@ document.body.insertAdjacentHTML('beforeend','<style>.wbinfo{display:flex;justif
 document.body.insertAdjacentHTML('beforeend','<style>.slgoal{text-align:center;font-size:15px;margin:4px 0 0}.slgoal b{color:var(--num)}.slgoal small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.slbd{margin:12px auto 0;padding:10px;border-radius:24px 24px 24px 8px;width:max-content;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 rgba(30,20,70,.2)}.slin{position:relative;overflow:hidden;border-radius:16px;background:rgba(5,8,30,.35);touch-action:none;user-select:none;-webkit-user-select:none}.slt{position:absolute;left:0;top:0;padding:4px;box-sizing:border-box;will-change:auto}.slt i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:16px 16px 16px 6px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 80%,#000) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2)}.slt svg{width:50%;height:50%}.slt path{fill:rgba(255,255,255,.93);stroke:rgba(0,0,0,.12);stroke-width:.6}.slt.ok i{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2),inset 0 0 0 2.5px #ffe066}.slt.mv{z-index:3}.slt.mv i{filter:brightness(1.08)}.slbd.win .slt i{animation:slwin .6s ease-out 1}@keyframes slwin{40%{transform:scale(1.07)}}.slinfo{display:flex;justify-content:center;gap:12px;margin-top:14px}.slinfo span{display:flex;flex-direction:column;align-items:center;min-width:96px;padding:8px 12px;border-radius:16px 16px 16px 6px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mute)}.slinfo b{font-family:var(--fd);font-weight:400;font-size:22px;color:var(--num)}</style>');
 document.body.insertAdjacentHTML('beforeend','<style>#xw{gap:10px}#xwLv{display:inline-block!important;margin:0 auto;padding:3px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px}#xwB{position:relative;margin:4px auto 0!important;padding:0!important;box-sizing:border-box!important;border-radius:22px 22px 22px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 rgba(30,20,70,.2);flex-shrink:0}#xwB .xc{border-radius:10px 10px 10px 4px;line-height:1;font-weight:400}#xwB .xc.n{background:linear-gradient(180deg,#fff,#eceaf6);color:#2e2245;box-shadow:inset 0 -3px 0 rgba(46,34,69,.12)}#xwB .xc.o,#xwB .xc.\\=,#xwB .xc[class~="="]{background:transparent!important;box-shadow:none!important;color:#c9bfff}#xwB .xc.bl{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,212,59,.55);color:#ffe066}#xwB .xc.bl.fill{background:linear-gradient(180deg,#fff9db,#ffe066);color:#7a5200;box-shadow:inset 0 -3px 0 rgba(122,82,0,.18)}#xwB .xc.sel{box-shadow:inset 0 0 0 3px #ffd43b,0 0 0 3px rgba(255,212,59,.28)!important}#xwB .xc.good.n,#xwB .xc.good.bl.fill{background:linear-gradient(180deg,#ebfbee,#c3fae8);color:#1b6e3a}#xwB .xc.bad{background:#ffe3e3!important;color:#e03131!important}#xwPool{display:block!important;margin:6px auto 0!important;width:min(100%,420px);box-sizing:border-box;padding:10px 12px 12px;border-radius:20px 20px 20px 6px;background:var(--panel);border:1px solid var(--line)}.xwph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:13px}.xwph span{font-family:var(--fd);font-size:15px}.xwph small{color:var(--mute)}.xwpc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}#xwPool .xt{min-width:0;height:50px;font-size:21px;border-radius:14px 14px 14px 5px;box-shadow:inset 0 -3px 0 rgba(122,82,0,.16)}#xwPool .xt.used{opacity:.22;box-shadow:none}#xw .rvrow{display:flex;justify-content:center}#xwH{min-width:140px}</style>');
 
-/* ===== 7.29 (젠다 12-12): IQ 도전 · 3분 타임어택은 두뇌 게임 목록에서 숨기고(코드 그대로), 새 게임 2개.
+/* ===== 7.29 (젠다 12-12): IQ 도전 · 3분 타임어택은 미니 게임 목록에서 숨기고(코드 그대로), 새 게임 2개.
    🔟 열 모아 별 (수 감각, 드래그로 네모를 그려 합 10) · ⭐ 별 잡기 (순발력, 튀어나온 별 빨리 누르기).
    발열: 둘 다 판이 진행될 때만 CSS 막대 한 번 + setTimeout 몇 개(끝나면 0개), 그리기는 손가락 움직일 때만, 앱 내리면 멈춤 ===== */
 /* ---- 🔟 열 모아 별 ---- */
@@ -4323,7 +4323,7 @@ function tnUp(){if(!TN||!TN.sel)return;const[s,n]=tnSum(),[a,b,c,d]=tnRect();TN.
   TN.sc+=n;$('tnS').textContent=TN.sc;try{sStep(Math.min(8,1+n))}catch(_){}buzz(n>2?18:10);if(n>=4)try{note(n+'개 한꺼번에! 멋져요')}catch(_){}
   if(!tnAny())setTimeout(()=>tnEnd(1),450)}
 function tnEnd(clear){if(!TN||TN.done)return;tnStop();TN.done=1;const p=tnP(),nb=TN.sc>p.b;if(nb)p.b=TN.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(TN.sc/20)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
-  modal('<h2>'+(nb?'✨ 새 최고 기록!':clear?'✨ 더 묶을 게 없어요':'✨ 시간 끝')+'</h2><div class="big">별 '+TN.sc+'개</div><div class="kv"><span>최고 기록</span><b>'+p.b+'개</b><span>남은 숫자</span><b>'+TN.g.filter(v=>v).length+'개</b></div><div class="row"><button class="btn pri" id="tnA">다시 하기</button><button class="btn" id="tnB">🧠 다른 두뇌 게임</button></div>');$('tnA').onclick=()=>{closeModal();tnStart()};$('tnB').onclick=()=>{closeModal();bgOpen()}}
+  modal('<h2>'+(nb?'✨ 새 최고 기록!':clear?'✨ 더 묶을 게 없어요':'✨ 시간 끝')+'</h2><div class="big">별 '+TN.sc+'개</div><div class="kv"><span>최고 기록</span><b>'+p.b+'개</b><span>남은 숫자</span><b>'+TN.g.filter(v=>v).length+'개</b></div><div class="row"><button class="btn pri" id="tnA">다시 하기</button><button class="btn" id="tnB">🧠 다른 미니 게임</button></div>');$('tnA').onclick=()=>{closeModal();tnStart()};$('tnB').onclick=()=>{closeModal();bgOpen()}}
 /* ---- ⭐ 별 잡기 ---- */
 const WK_MS=30000;let WK=null;
 function wkP(){P.wk=P.wk||{b:0,n:0};return P.wk}
@@ -4350,12 +4350,12 @@ function wkTap(i){if(!WK||WK.done)return;if(!WK.T){if($('wkGo'))wkRun();return}c
 function wkStop(){if(!WK)return;if(WK.T){clearTimeout(WK.T);WK.T=0;WK.left=Math.max(0,WK.left-(performance.now()-WK.t0));const b=$('wkBar');if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}
   clearTimeout(WK.sp);WK.sp=0;WK.h.forEach((h,i)=>{clearTimeout(h.to);h.t=null;const e=wkEl(i);if(e)e.className='wkh'})}
 function wkEnd(){if(!WK||WK.done)return;WK.T=0;wkStop();WK.done=1;const p=wkP(),nb=WK.sc>p.b;if(nb)p.b=WK.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(WK.sc/8)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
-  modal('<h2>'+(nb?'⭐ 새 최고 기록!':'⭐ 시간 끝')+'</h2><div class="big">'+WK.sc+'점</div><div class="kv"><span>잡은 별</span><b>'+WK.cnt+'개</b><span>놓친 별</span><b>'+WK.miss+'개</b><span>최고 기록</span><b>'+p.b+'점</b></div><div class="row"><button class="btn pri" id="wkA">다시 하기</button><button class="btn" id="wkB">🧠 다른 두뇌 게임</button></div>');$('wkA').onclick=()=>{closeModal();wkStart()};$('wkB').onclick=()=>{closeModal();bgOpen()}}
+  modal('<h2>'+(nb?'⭐ 새 최고 기록!':'⭐ 시간 끝')+'</h2><div class="big">'+WK.sc+'점</div><div class="kv"><span>잡은 별</span><b>'+WK.cnt+'개</b><span>놓친 별</span><b>'+WK.miss+'개</b><span>최고 기록</span><b>'+p.b+'점</b></div><div class="row"><button class="btn pri" id="wkA">다시 하기</button><button class="btn" id="wkB">🧠 다른 미니 게임</button></div>');$('wkA').onclick=()=>{closeModal();wkStart()};$('wkB').onclick=()=>{closeModal();bgOpen()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try{
   if(TN&&TN.T&&!TN.done){tnStop();const B=$('bgpB');if(B&&!$('tnGo')){B.insertAdjacentHTML('beforeend','<div class="row tngo" style="justify-content:center;margin-top:12px"><button class="btn pri" id="tnGo">▶ 계속하기</button></div>');$('tnGo').onclick=tnRun}}
   if(WK&&WK.T&&!WK.done){wkStop();const B=$('bgpB');if(B&&!$('wkGo')){B.insertAdjacentHTML('beforeend','<div class="row wkgo" style="justify-content:center;margin-top:12px"><button class="btn pri" id="wkGo">▶ 계속하기</button></div>');$('wkGo').onclick=wkRun}}}catch(e){}});
 (function(){
-  /* 두뇌 게임 목록에서 숨기기 (코드는 그대로) */
+  /* 미니 게임 목록에서 숨기기 (코드는 그대로) */
   ['iq','ta'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
   for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
   for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
@@ -4810,7 +4810,7 @@ const _hf3S=hf3Scene;hf3Scene=function(k,R){if(k<8)return _hf3S(k,R);const j=(v,
 /* 7.33: 게임 화면 안의 z-index(나사 100 등)가 안내창(.ov z30) 위로 올라오지 않게 화면마다 쌓임 범위를 가둠 */
 document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</style>');
 
-/* ===== 7.34 (젠다 12-12): 두뇌 게임 정리. 영역별 묶음 없이 한 목록. 숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요):
+/* ===== 7.34 (젠다 12-12): 미니 게임 정리. 영역별 묶음 없이 한 목록. 숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요):
    별 잡기·색 글자·번개 비교·다른 별 찾기·숫자 기억·숫자 콕콕·별 짝 찾기·별 나사 풀기·별 밀기 판·별 주사위·거꾸로 셈 (+ 7.29의 IQ·타임어택) ===== */
 (function(){['wk','ck','qc','od','mm','sn','mt','sc','sl','cb','rv'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
   for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
@@ -4888,7 +4888,7 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN_STAGE&&TS)return 50+Math.min(45,TS.lv*1.5)-(3-TS.hint)*6;return _bs(g)};
   for(const a of ACH)if(a[0]==='tn1'){a[3]='열 모아 별 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
 })();
-/* ===== 7.39 (젠다 12-12): 남은 두뇌 게임 시간제한 없이 끝없는 단계로.
+/* ===== 7.39 (젠다 12-12): 남은 미니 게임 시간제한 없이 끝없는 단계로.
    별 조각 놓기 · 숫자 밀기 · 십자 셈 · 별 스도쿠 → 단계 모드 (판은 정답에서 만들거나 섞어서 만들어 항상 풀 수 있음).
    별가루 병 · 화살 별 빼내기 · 틀린 그림 찾기 · 열 모아 별 = 이미 단계 모드 (그대로).
    발열: 타이머 없음, 누를 때만 다시 그림. ===== */
@@ -5045,7 +5045,7 @@ async function jwRun(pre,moved){let combo=0,first=true;while(JW){const pl=jwPlan
   if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin(JW.num?'💫 합을 다 만들었어요!':'💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번'+(JW.num?' · 점수 '+(JW.sc||0).toLocaleString():''),lv%5?1:3,jwStart);return}
   if(JW.mv<=0){JW.busy=1;jwHud();setTimeout(jwLose,350);return}
   if(!jwHasMove()){jwShuffle();note(JW.num?'합을 만들 곳이 없어서 숫자를 섞었어요':'바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
-function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 두뇌 게임</button></div>');
+function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 미니 게임</button></div>');
   if(!JW.extra)$('jwX').onclick=()=>{closeModal();JW.extra=1;JW.mv+=5;JW.busy=0;jwHud()};$('jwR').onclick=()=>{closeModal();jwStart()};$('jwO').onclick=()=>{closeModal();bgOpen()}}
 function jwHint(){if(!JW||JW.busy||JW.done||!JW.hint)return;const m=jwHasMove();if(!m)return;JW.hint--;const B=$('jwB');m.forEach(i=>B.children[i].classList.add('hn'));try{sTap()}catch(_){}jwHud();setTimeout(()=>{document.querySelectorAll('#jwB .hn').forEach(x=>x.classList.remove('hn'))},1500)}
 function jwHow(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15.5px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요.<br>위에 있는 <b>목표</b>를 이동 횟수 안에 다 채우면 다음 단계! 시간제한은 없어요.<br><br>4개 맞추면 <b>별똥별</b>(한 줄 지우기), ㄱ·T자는 <b>초신성</b>(주변 3×3), 5개는 <b>은하</b>(바꾼 색 모두 지우기).<br>☁️ 먹구름은 그 칸이나 바로 옆에서 보석을 터뜨리면 한 겹씩 걷혀요. 🔒 자물쇠 보석은 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
@@ -5578,7 +5578,7 @@ function jmBurst(j,big,bl,pts){const L=$('jmFx');if(!L||!JM)return;const N=JM.c.
   add(big?'jmst big':'jmst',j,'<svg viewBox="0 0 40 40"><path d="'+stD(20,21,17,.45)+'"/></svg><em>+'+pts+'</em>');bl.forEach(k=>add('jmbl',k))}
 function jmCombo(k){const L=$('jmFx');if(!L)return;const e=document.createElement('b');e.className='jncb';e.innerHTML='연속 ★ <i>×'+k+'</i>';L.appendChild(e);setTimeout(()=>e.remove(),750)}
 function jmLose(why){if(!JM)return;try{sStep(1)}catch(_){}const jam=why.indexOf('막혔')>=0,free=adsRemoved();
-  modal('<h2>💫 '+why+'</h2><p class="c">★ '+JM.stars+' / '+JM.c.K+' · 조금만 더 하면 돼요!</p><div class="row">'+(JM.extra?'':'<button class="btn pri" id="jmX">'+(free?'':'▶ ')+(jam?'숫자 4개 치우고 계속':'+5번 더 하기')+'</button>')+'<button class="btn'+(JM.extra?' pri':'')+'" id="jmR">↻ 다시 하기</button><button class="btn" id="jmO">🧠 다른 두뇌 게임</button></div>');
+  modal('<h2>💫 '+why+'</h2><p class="c">★ '+JM.stars+' / '+JM.c.K+' · 조금만 더 하면 돼요!</p><div class="row">'+(JM.extra?'':'<button class="btn pri" id="jmX">'+(free?'':'▶ ')+(jam?'숫자 4개 치우고 계속':'+5번 더 하기')+'</button>')+'<button class="btn'+(JM.extra?' pri':'')+'" id="jmR">↻ 다시 하기</button><button class="btn" id="jmO">🧠 다른 미니 게임</button></div>');
   if(!JM.extra)$('jmX').onclick=()=>{const go=()=>{closeModal();if(!JM)return;JM.extra=1;if(jam){const f=[];JM.v.forEach((x,i)=>{if(x)f.push(i)});shuf(f).slice(0,4).forEach(i=>{JM.v[i]=0;JM.p[i]=0})}else JM.mv+=5;if(JM.mv<=0)JM.mv=3;JM.busy=0;jmDraw()};if(free)return go();rewarded('jm',ok=>ok?go():(closeModal(),note('광고를 불러오지 못했어요'),jmLose(why)))};
   $('jmR').onclick=()=>{closeModal();jmStart()};$('jmO').onclick=()=>{closeModal();bgOpen()}}
 function jmHint(){if(!JM||JM.busy||JM.done||!JM.hint)return;const N=JM.c.N,T=JM.c.T;let best=null,bs=-1;
@@ -6187,7 +6187,7 @@ function skShop(bonus){const it=[['hp1','💗','하트 회복','하트 1개 채�
     document.querySelectorAll('.skit').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.j];if(!x[5]()||SK.coin<x[4])return;SK.coin-=x[4];x[6]();if(x[0].startsWith('rl_'))it.splice(+b.dataset.j,1);try{sStep(7)}catch(_){}skSave();draw()});
     $('skNx').onclick=()=>{closeModal();skSave();skStage()}};draw()}
 function skOver(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=SK.score;p.best=Math.max(p.best||0,sc);p.run=null;save();const got=stGive(Math.max(1,cleared));skDraw();
-  setTimeout(()=>{modal('<div class="skdr"><h2 style="color:#fb7185">💔 게임 오버</h2><p class="c" style="font-size:15px;color:#e5e7eb">스테이지 <b>'+SK.st+'</b>까지 왔어요 · 점수 <b style="color:#7dd3fc">'+sc+'</b><br>최고 점수 '+p.best+' · 최고 스테이지 '+(p.bestSt||0)+'<br><b style="color:#fbbf24">★ +'+got+'</b> 받았어요</p><div class="row"><button class="btn pri" id="skA">다시 도전</button><button class="btn" id="skB2">🧠 다른 두뇌 게임</button></div></div>');$('skA').onclick=()=>{closeModal();skNewRun()};$('skB2').onclick=()=>{closeModal();bgOpen()}},600)}
+  setTimeout(()=>{modal('<div class="skdr"><h2 style="color:#fb7185">💔 게임 오버</h2><p class="c" style="font-size:15px;color:#e5e7eb">스테이지 <b>'+SK.st+'</b>까지 왔어요 · 점수 <b style="color:#7dd3fc">'+sc+'</b><br>최고 점수 '+p.best+' · 최고 스테이지 '+(p.bestSt||0)+'<br><b style="color:#fbbf24">★ +'+got+'</b> 받았어요</p><div class="row"><button class="btn pri" id="skA">다시 도전</button><button class="btn" id="skB2">🧠 다른 미니 게임</button></div></div>');$('skA').onclick=()=>{closeModal();skNewRun()};$('skB2').onclick=()=>{closeModal();bgOpen()}},600)}
 function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-height:1.6">스도쿠 + 카드 도전이에요. 줄·세로줄·박스마다 숫자가 한 번씩 들어가요.<br>💗 하트 3개로 시작해요. <b>틀리면 하트 −1</b>, 0이 되면 끝이에요.<br>맞히면 점수와 ★ 코인! <b>연속으로 맞히면 콤보 배율</b>이 올라가요.<br><b>줄이나 박스를 완성하면 카드 3장 중 1장</b>을 가져요. 카드는 눌러서 바로 써요. (투시경, 방어막, 줄 스캔…)<br>판을 다 채우면 <b>상점</b>에서 하트·유물·카드를 사요.<br>스테이지 1은 4×4, 2는 6×6, 3부터 9×9. 안개 ☁️, 잠긴 숫자 🔒, 폭탄 칸 💣이 나와요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){document.body.insertAdjacentHTML('beforeend','<style>'+
   '.skw{background:#0b0f19;color:#e5e7eb;margin:0 -6px;padding:7px 7px 10px;box-sizing:border-box;border-radius:18px}.skw>*{box-sizing:border-box;max-width:430px;margin-left:auto;margin-right:auto}'+
@@ -6411,7 +6411,7 @@ skOver=function(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=S
    '<div class="sk2sec">사용된 덱 & 유물<small>(FINAL DECK & RELICS)</small></div><div class="sk2fd">'+(deck.map(k=>skCardHtml(k,'mini','disabled')).join('')||'<span style="color:#64748b;font-size:12px">카드 없음</span>')+'<i></i>'+rl.map(k=>'<span class="sk2ri">'+SK_RL[k][0]+'</span>').join('')+'</div>'+
    '<div class="sk2sec">플레이어 랭크 경험치<small>(RANK EXP)</small></div><div class="sk2xp"><span>Lv.'+lv1+'</span><div><i style="width:'+(xp/2)+'%"></i></div><span>Lv.'+(lv1+1)+'</span></div><p class="sk2gain">+'+gain+' EXP · <b>★ '+got+'</b> 받았어요</p>'+
    (unl.length?'<div class="sk2unl"><span>'+SK_CARDS[unl[0]][0]+'</span><div><b>새로운 카드 해금! ['+unl.map(k=>SK_CARDS[k][1]).join(', ')+']</b><small>(Unlocked New Card)</small></div></div>':(SK_UNL&&Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)?'<p class="sk2gain" style="color:#94a3b8">Lv.'+(lv1+1)+'이 되면 새 카드 ['+SK_CARDS[Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)][1]+'] 해금</p>':''))+
-   '<button class="sk2big2 gold" id="skA">🔄 다시 도전하기<small>(TRY AGAIN)</small></button><button class="sk2big2" id="skB2">🧠 다른 두뇌 게임<small>(MAIN MENU)</small></button></div>';
+   '<button class="sk2big2 gold" id="skA">🔄 다시 도전하기<small>(TRY AGAIN)</small></button><button class="sk2big2" id="skB2">🧠 다른 미니 게임<small>(MAIN MENU)</small></button></div>';
    $('skA').onclick=()=>skNewRun();$('skB2').onclick=()=>bgOpen();try{sStep(1)}catch(_){}},700)};
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '.sk2bw{width:min(100%,calc(100vh - 445px))}.sk2:has(.sk2boss) .sk2bw{width:min(100%,calc(100vh - 495px))}.sk2cd{height:68px}.sk2emp{height:68px}.sk2hand{padding:5px}.sk2cd .sk2art{font-size:24px}.sk2keys button{height:35px}'+
@@ -7095,7 +7095,7 @@ arStarSvg=function(d){const c=AR_B[d];let p='';for(let k=0;k<10;k++){const a=-Ma
 })();
 
 /* ===== 7.87 (젠다 12-14 "메인 게임이 따로 없이 매일 돌아가면서 + 어떤 게임을 많이 하는지 통계"):
-   1) 오늘의 게임: 별셈 + 두뇌 게임(숨긴 것 제외)이 날짜마다 차례로 돌아가요(모든 사람 같은 게임, 한국 날짜 기준). 홈 맨 위 큰 카드 + 시작 창 큰 버튼 = 오늘의 게임.
+   1) 오늘의 게임: 별셈 + 미니 게임(숨긴 것 제외)이 날짜마다 차례로 돌아가요(모든 사람 같은 게임, 한국 날짜 기준). 홈 맨 위 큰 카드 + 시작 창 큰 버튼 = 오늘의 게임.
       다른 게임은 언제든 그대로 할 수 있어요. 오늘의 게임 첫 ★ +2 (기존 오늘의 추천 보너스 그대로).
    2) 게임별 통계: 손가락이 닿을 때만 계산(타이머 없음). 2분 넘게 쉬면 시간에 안 넣고, 다른 게임으로 바뀌거나 2분 쉬면 "판(세션)" +1.
       이번 달 값은 기존 랭킹 문서(seasons/{달}/p/{uid}.gs = {게임:[판,분,날]})에 같이 올라가요 → 서버 규칙 변경 없음, 닉네임 없이 합계만 봐요.
@@ -7140,13 +7140,13 @@ function gsMine(){const a=P.gsa||{},L=Object.keys(a).map(k=>({k,n:a[k][0],m:Math
   try{card()}catch(e){}
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);try{card()}catch(e){}return r};
   const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);try{const A=tgGame(0),B=tgGame(1),g=$('stGo');if(g){g.innerHTML='<span class="i">'+A[1]+'</span><span><small>🌟 오늘의 게임 · 내일은 '+B[2]+'</small><b>'+A[2]+'</b></span><em>▶</em>';g.onclick=()=>{closeModal();bgPlay(A[0])}}
-      const rc=$('stRc');if(rc){if(A[0]==='fl'){rc.textContent='🎲 다른 두뇌 게임';rc.onclick=()=>{closeModal();bgOpen()}}else{const mn=stMain();rc.innerHTML=mn[0]+' 별셈 이어하기 · '+mn[1];rc.onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()}}}}catch(e){}return r};
+      const rc=$('stRc');if(rc){if(A[0]==='fl'){rc.textContent='🎲 다른 미니 게임';rc.onclick=()=>{closeModal();bgOpen()}}else{const mn=stMain();rc.innerHTML=mn[0]+' 별셈 이어하기 · '+mn[1];rc.onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()}}}}catch(e){}return r};
   const _se=settings;settings=function(){const r=_se.apply(this,arguments);try{const o=$('ovc');if(o&&!$('gsVer')){o.insertAdjacentHTML('beforeend','<p id="gsVer" style="text-align:center;font-size:11px;color:var(--mute);margin:10px 0 0">버전 '+VER+'</p>');let n=0,t0=0;
       $('gsVer').onclick=()=>{const t=Date.now();if(t-t0>1500)n=0;t0=t;if(++n>=5){n=0;closeModal();gsAdmin()}}}}catch(e){}return r};
 })();
 
-/* ===== 7.88 (젠다 12-14 "도전·챕터를 다른 게임하고 같이 한 군데에"): 홈의 큰 도전/챕터 칸과 두뇌 게임 줄을 없애고,
-   "🎮 모든 게임" 한 목록(3칸 격자)에 ▦ 별셈 도전 · 📚 별셈 챕터 + 두뇌 게임들을 같이 넣어요. 두뇌 게임 화면 목록 맨 앞에도 별셈 2개. 정적 화면. */
+/* ===== 7.88 (젠다 12-14 "도전·챕터를 다른 게임하고 같이 한 군데에"): 홈의 큰 도전/챕터 칸과 미니 게임 줄을 없애고,
+   "🎮 모든 게임" 한 목록(3칸 격자)에 ▦ 별셈 도전 · 📚 별셈 챕터 + 미니 게임들을 같이 넣어요. 미니 게임 화면 목록 맨 앞에도 별셈 2개. 정적 화면. */
 function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]==='ch');const L=[];
   if(run)L.push(['run','▦','별셈 도전','#e64980',run[4],()=>{try{return typeof run[5]==='function'?run[5]():run[5]}catch(e){return''}}]);
   if(ch)L.push(['ch','📚','별셈 챕터','#f08c00',ch[4],()=>{try{return typeof ch[5]==='function'?ch[5]():ch[5]}catch(e){return''}}]);
@@ -7572,7 +7572,7 @@ function csPic2(lv){const p=CS_PICS[(lv-1)%CS_PICS.length];return{nm:p[0],src:'d
 (function(){const _s=bjStuck;bjStuck=function(){if(!BJ||BJ.mx||BJ.done)return _s.apply(this,arguments);
   const f=bjStars(),n=BJ.N*BJ.N;if(f>=n)return bjFinish();BJ.done=1;const p=bjP(),nb=BJ.sc>(p.best||0);p.best=Math.max(p.best||0,BJ.sc);p.n++;save();
   try{const e=$('bjEnd');if(e)e.hidden=true;const u=$('bjU');if(u)u.parentNode.hidden=true}catch(_){}try{sLose()}catch(_){}buzz(50);try{adGameEnd()}catch(_){}BGON=1;
-  setTimeout(()=>{modal('<h2>✨ 더 이을 짝꿍이 없어요</h2><p class="c mut" style="margin:-4px 0 6px">게임 끝!</p><div class="big">'+BJ.sc.toLocaleString()+'</div><div class="kv"><span>★로 바꾼 칸</span><b>'+f+' / '+n+'칸</b><span>최고 점수</span><b>'+(p.best||0).toLocaleString()+(nb?' 🏆':'')+'</b><span>단계</span><b>'+BJ.lv+'단계 (다 채우면 통과)</b></div><div class="row"><button class="btn pri" id="bjRA">다시 하기</button><button class="btn" id="bjRB">🧠 다른 두뇌 게임</button></div>');
+  setTimeout(()=>{modal('<h2>✨ 더 이을 짝꿍이 없어요</h2><p class="c mut" style="margin:-4px 0 6px">게임 끝!</p><div class="big">'+BJ.sc.toLocaleString()+'</div><div class="kv"><span>★로 바꾼 칸</span><b>'+f+' / '+n+'칸</b><span>최고 점수</span><b>'+(p.best||0).toLocaleString()+(nb?' 🏆':'')+'</b><span>단계</span><b>'+BJ.lv+'단계 (다 채우면 통과)</b></div><div class="row"><button class="btn pri" id="bjRA">다시 하기</button><button class="btn" id="bjRB">🧠 다른 미니 게임</button></div>');
     $('bjRA').onclick=()=>{closeModal();bjStart()};$('bjRB').onclick=()=>{closeModal();bgOpen()}},350)}})();
 
 /* ===== 7.97 (젠다 12-16 "짝꿍을 메인으로 · 별 합체 · 스도덱 · 마법의 별 · 별 챕터 · 별 조각 놓기 일단 빼자"):
@@ -7681,7 +7681,7 @@ function ncHow(){modal('<h2>🔢 숫자 밀기</h2><p style="font-size:15.5px;li
 })();
 
 /* ===== 8.02 (젠다 12-17 "별 짝꿍 하나로 대결 모드 · 미션 · 도감 등 다양한 요소" → "다 만들어줘"): ✨ 별 짝꿍 월드
-   놀이: ♾ 끝없이(기존 단계) · ⏱ 1분 타임어택 · 🌌 별자리 퍼즐 60판(★1~3) · 🤖 AI 대결(봇 5명) · 🤝 친구 대결(기존 한판 승부).
+   놀이: ♾ 끝없이(기존 단계) · ⏱ 1분 타임어택 · 🌌 별자리 퍼즐 60판(★1~3) · 🌟 별콩이와 대결(봇 5명) · 🤝 친구 대결(기존 한판 승부).
    📋 매일 미션 3개 + 주간 미션 3개 · 🌠 이달의 별길 30칸(보상 ★ · 도감 카드 · 판 색) · 📖 별자리 도감 25장.
    발열: 타임어택은 끝나는 시각에 setTimeout 하나 + 막대는 CSS 한 번 줄어듦(초 단위 다시 그리기 없음). AI 봇은 짝꿍 하나 찾을 때마다 setTimeout 한 번(3~6초 간격).
    앱을 내리면 둘 다 멈추고, 화면을 나가면 지워요. 끝없는 애니메이션 없음. ===== */
@@ -7690,11 +7690,11 @@ const WM_CH=[['🐏','양자리',3],['🦁','사자자리',8],['🦢','백조자
 const WM_SKIN=[['기본 금빛',''],['은하 보라','linear-gradient(180deg,#e5dbff 0%,#9775fa 60%,#7048e8 100%)'],['오로라 민트','linear-gradient(180deg,#c3fae8 0%,#38d9a9 60%,#0ca678 100%)'],['루비 빨강','linear-gradient(180deg,#ffe3e3 0%,#ff8787 60%,#e03131 100%)']];
 const WM_DEX=[].concat(
   WM_CH.map((c,i)=>['pz'+i,c[0],c[1],'별자리 퍼즐 '+(i+1)+'장 12판 모두 풀기']),
-  WM_BOT.map((b,i)=>['ai'+i,b[0],b[1],'AI 대결에서 '+b[1]+' 이기기']),
+  WM_BOT.map((b,i)=>['ai'+i,b[0],b[1],'별콩이와 대결에서 '+b[1]+' 이기기']),
   [[10,'🌱','새싹 별'],[20,'🌙','초승달'],[30,'⭐','샛별'],[50,'🌟','큰 별'],[75,'💫','유성'],[100,'🌌','은하수']].map(a=>['lv'+a[0],a[1],a[2],'끝없이 '+a[0]+'단계 깨기']),
   [[300,'⏱️','번개 손'],[600,'⚡','폭풍 손'],[1000,'🔥','초신성 손']].map(a=>['ta'+a[0],a[1],a[2],'타임어택 '+a[0]+'점 넘기']),
   [['🎐','별빛 풍경'],['🧭','별 나침반'],['🔭','망원경'],['🪐','고리 행성'],['👑','별 왕관'],['🌠','소원 별']].map((a,i)=>['ss'+(i+1),a[0],a[1],'이달의 별길 '+((i+1)*5)+'칸']));
-const WM_MS=[['pair','짝꿍 {n}개 만들기',25],['tri','세 개 짝꿍 {n}번',6],['clear','끝없이 {n}단계 깨기',3],['all','판을 전부 ★로 {n}번',2],['ta','타임어택 {n}점 넘기',250],['ai','AI 대결 {n}번 이기기',1],['pz','별자리 퍼즐 {n}판 풀기',2],['play','아무 판 {n}판 끝내기',5]];
+const WM_MS=[['pair','짝꿍 {n}개 만들기',25],['tri','세 개 짝꿍 {n}번',6],['clear','끝없이 {n}단계 깨기',3],['all','판을 전부 ★로 {n}번',2],['ta','타임어택 {n}점 넘기',250],['ai','별콩이와 대결 {n}번 이기기',1],['pz','별자리 퍼즐 {n}판 풀기',2],['play','아무 판 {n}판 끝내기',5]];
 let WM=null;
 function wmJ(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?a:b}
 function wmP(){const w=P.wm=P.wm||{};w.ta=w.ta||{best:0,n:0};w.pz=w.pz||{};w.ai=w.ai||{w:{},n:0};w.dex=w.dex||{};w.skin=w.skin||0;
@@ -7726,7 +7726,7 @@ function wmSeason(){const s=wmP().ss,mo=+s.m.slice(5);let h='';for(let i=1;i<=30
     h+='<span class="wmsn'+(i<=s.got?' on':'')+(i===s.got+1?' nx':'')+'"><small>'+i+'</small>'+r+'</span>'}
   const need=s.got<30?(s.got+1)*25-s.xp:0;
   modal('<h2>🌠 '+mo+'월 별길</h2><p class="c mut" style="margin:-4px 0 8px">미션과 판을 끝낼 때마다 별길을 걸어요 · 매달 1일 새로 시작</p><div class="wmsbig">'+s.got+' / 30칸</div>'+wmBar(s.got*25+(s.got<30?25-need:0),750,'#7048e8')+
-    '<p class="c mut" style="font-size:13px;margin:6px 0">'+(s.got<30?'다음 칸까지 '+need+'점 · 판 끝내기 +2 · 오늘 미션 +10 · 주간 미션 +30 · AI 승리 +5':'이번 달 별길 완주! 🎉')+'</p><div class="wmsg">'+h+'</div>'+
+    '<p class="c mut" style="font-size:13px;margin:6px 0">'+(s.got<30?'다음 칸까지 '+need+'점 · 판 끝내기 +2 · 오늘 미션 +10 · 주간 미션 +30 · 별콩이 대결 승리 +5':'이번 달 별길 완주! 🎉')+'</p><div class="wmsg">'+h+'</div>'+
     '<p class="wmh">판 색 고르기 <small>· 별길 10·20·30칸 보상</small></p><div class="wmsk">'+WM_SKIN.map((k,i)=>'<button class="btn'+(wmP().skin===i?' pri':'')+'" data-k="'+i+'"'+(i>(wmP().skinGot||0)?' disabled':'')+'>'+(i>(wmP().skinGot||0)?'🔒 ':'')+k[0]+'</button>').join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
   document.querySelectorAll('#ovc .wmsk button').forEach(b=>b.onclick=()=>{wmP().skin=+b.dataset.k;save();wmSkin();wmSeason()});$('wmX').onclick=()=>{closeModal();wmHome()}}
 function wmSkin(){const k=wmP().skin||0;document.body.classList.remove('bjsk1','bjsk2','bjsk3');if(k)document.body.classList.add('bjsk'+k)}
@@ -7740,7 +7740,7 @@ function wmPzOpen(){const w=wmP();let h='',open=true;
   modal('<h2>🌌 별자리 퍼즐</h2><p class="c mut" style="margin:-4px 0 8px">정해진 판을 전부 ★로! 지우기·힌트를 안 쓰면 ★3</p>'+h+'<div class="row"><button class="btn" id="wmX">닫기</button></div>');
   document.querySelectorAll('#ovc .wmpz').forEach(b=>b.onclick=()=>{closeModal();wmPlay('pz',+b.dataset.k)});$('wmX').onclick=()=>{closeModal();wmHome()}}
 function wmAiOpen(){const w=wmP();let open=true;
-  modal('<h2>🤖 AI 대결</h2><p class="c mut" style="margin:-4px 0 8px">같은 판으로 겨뤄요 · 상대보다 먼저 판을 전부 ★로!</p><div class="wmai">'+WM_BOT.map((b,i)=>{const can=open,won=w.ai.w[i];if(!won)open=false;
+  modal('<h2>🌟 별콩이와 대결</h2><p class="c mut" style="margin:-4px 0 8px">같은 판으로 겨뤄요 · 상대보다 먼저 판을 전부 ★로!</p><div class="wmai">'+WM_BOT.map((b,i)=>{const can=open,won=w.ai.w[i];if(!won)open=false;
       return '<button data-i="'+i+'"'+(can?'':' disabled')+'><i>'+b[0]+'</i><span><b>'+b[1]+'</b><small>'+['아주 느긋해요','조금 느려요','보통이에요','빨라요','아주 빨라요'][i]+' · '+(b[3]<=15?'4×4':'5×5')+'</small></span><em>'+(won?'✓ '+won+'승':can?'도전 ▶':'🔒')+'</em></button>'}).join('')+
     '</div><div class="row"><button class="btn" id="wmF">🤝 친구와 한판 승부</button><button class="btn" id="wmX">닫기</button></div>');
   document.querySelectorAll('#ovc .wmai button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('ai',+b.dataset.i)});
@@ -7807,7 +7807,7 @@ function wmStuck(){if(WM.md==='ta')return wmTaNext(false);
   const _st=bjStart;bjStart=function(){if(WM&&WM.on&&!WM.busy){wmStop()}const r=_st.apply(this,arguments);try{if(!WM||!WM.on){$('bgpBack').onclick=()=>goHome()}}catch(_){}wmSkin();return r};
   const _gh=goHome;goHome=function(){wmStop();const r=_gh.apply(this,arguments);try{wmHome()}catch(e){}return r};
   const _bo=bgOpen;bgOpen=function(){wmStop();return goHome()};
-  const _mo=modal;modal=function(){const r=_mo.apply(this,arguments);try{document.querySelectorAll('#ovc button').forEach(b=>{if(/다른 두뇌 게임/.test(b.textContent)){if([...document.querySelectorAll('#ovc button')].some(x=>x!==b&&/홈/.test(x.textContent)))b.remove();else{b.textContent='🏠 홈';b.onclick=()=>{closeModal();goHome()}}}})}catch(_){}return r};
+  const _mo=modal;modal=function(){const r=_mo.apply(this,arguments);try{document.querySelectorAll('#ovc button').forEach(b=>{if(/다른 미니 게임/.test(b.textContent)){if([...document.querySelectorAll('#ovc button')].some(x=>x!==b&&/홈/.test(x.textContent)))b.remove();else{b.textContent='🏠 홈';b.onclick=()=>{closeModal();goHome()}}}})}catch(_){}return r};
   document.addEventListener('visibilitychange',()=>{if(!WM||!WM.on)return;if(document.hidden){if(WM.md==='ta')wmTaPause();if(WM.md==='ai'){clearTimeout(WM.bt);WM.botLeft=Math.max(500,WM.botAt-Date.now())}}
     else{if(WM.md==='ta'&&WM.paused){WM.paused=0;wmTaGo()}if(WM.md==='ai'&&WM.botLeft){WM.botAt=Date.now()+WM.botLeft;WM.bt=setTimeout(wmBotStep,WM.botLeft);WM.botLeft=0}}});
 })();
@@ -7816,7 +7816,7 @@ function wmHome(){const h=$('h18');if(!h)return;let box=$('wmBox');const mc=$('m
   if(!box){if(!mc)return;mc.insertAdjacentHTML('afterend','<div id="wmBox"></div>');box=$('wmBox')}
   const w=wmP(),md=w.md,dn=md.ids.filter(i=>(md.p[i]||0)>=wmGoal(i,0)).length,cl=md.ids.filter(i=>md.c[i]).length,can=md.ids.some(i=>!md.c[i]&&(md.p[i]||0)>=wmGoal(i,0)),
     pz=Object.keys(w.pz).length,ai=Object.keys(w.ai.w).length,dx=WM_DEX.filter(c=>w.dex[c[0]]).length,s=w.ss;
-  box.innerHTML='<div class="wmgrid"><button id="wmT1"><i>⏱</i><b>1분 타임어택</b><small>최고 '+w.ta.best.toLocaleString()+'점</small></button><button id="wmT2"><i>🌌</i><b>별자리 퍼즐</b><small>'+pz+' / 60판</small></button><button id="wmT3"><i>🤖</i><b>AI 대결</b><small>'+ai+' / 5명 이김</small></button><button id="wmT4"><i>🤝</i><b>친구 대결</b><small>한판 승부</small></button></div>'+
+  box.innerHTML='<div class="wmgrid"><button id="wmT1"><i>⏱</i><b>1분 타임어택</b><small>최고 '+w.ta.best.toLocaleString()+'점</small></button><button id="wmT2"><i>🌌</i><b>별자리 퍼즐</b><small>'+pz+' / 60판</small></button><button id="wmT3"><i>🌟</i><b>별콩이와 대결</b><small>'+ai+' / 5명 이김</small></button><button id="wmT4"><i>🤝</i><b>친구 대결</b><small>한판 승부</small></button></div>'+
     '<button class="wmcard" id="wmM"><i>📋</i><span><b>오늘의 미션 '+cl+' / 3</b><small>'+(can?'🎁 받을 보상이 있어요!':md.ids.map(i=>wmTxt(i,0)).slice(0,2).join(' · '))+'</small>'+wmBar(dn,3,'#40c057')+'</span><em>'+(can?'🎁':'▶')+'</em></button>'+
     '<div class="wmrow"><button class="wmcard" id="wmS"><i>🌠</i><span><b>'+(+s.m.slice(5))+'월 별길 '+s.got+'/30</b>'+wmBar(s.xp,750,'#7048e8')+'</span></button><button class="wmcard" id="wmD"><i>📖</i><span><b>도감 '+dx+'/'+WM_DEX.length+'</b>'+wmBar(dx,WM_DEX.length,'#f06595')+'</span></button></div>';
   $('wmT1').onclick=()=>wmPlay('ta');$('wmT2').onclick=wmPzOpen;$('wmT3').onclick=wmAiOpen;$('wmT4').onclick=()=>tab('Rank');$('wmM').onclick=wmMission;$('wmS').onclick=wmSeason;$('wmD').onclick=wmDexOpen}
@@ -7878,7 +7878,7 @@ function wiCard(id,on){const r=mul(hashStr('dx'+id)),n=4+Math.floor(r()*3),pts=[
 (function(){
   /* 아이콘 문자열 바꾸기 (화면에 쓰는 곳은 모두 innerHTML) */
   WM_BOT.forEach((b,i)=>b[0]=wiBot(i));WM_DEX.forEach(c=>{c.svg1=wiCard(c[0],1);c.svg0=wiCard(c[0],0);c[1]=c.svg1});
-  const fixHome=()=>{try{const set=(q,k)=>{const e=document.querySelector(q);if(e)e.innerHTML=wiIcon(k)};set('#mainCard .i','main');set('#wmT1 i','ta');set('#wmT2 i','pz');set('#wmT3 i','ai');set('#wmT4 i','fr');set('#wmM>i','ms');set('#wmS>i','ss');set('#wmD>i','dx');set('#stGo .i','main')}catch(_){}};
+  const fixHome=()=>{try{const set=(q,k)=>{const e=document.querySelector(q);if(e)e.innerHTML=wiIcon(k)};set('#mainCard .i','main');set('#wmT1 i','ta');set('#wmT2 i','pz');(()=>{const e=document.querySelector('#wmT3 i');if(e)e.innerHTML=wiBot(0)})();set('#wmT4 i','fr');set('#wmM>i','ms');set('#wmS>i','ss');set('#wmD>i','dx');set('#stGo .i','main')}catch(_){}};
   const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);fixHome();return r};
   const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);fixHome();return r};
   const _dx=wmDexOpen;wmDexOpen=function(){const r=_dx.apply(this,arguments);const w=wmP();document.querySelectorAll('#ovc .wmdx button').forEach((b,k)=>{const c=WM_DEX[k];if(c)b.querySelector('i').innerHTML=w.dex[c[0]]?c.svg1:c.svg0});return r};
@@ -7993,7 +7993,7 @@ function kkAdvice(){const w=wmP(),L=[],md=w.md,p=bjP();
   const day=['ta','pz','ai','run','ta','pz','ai'][new Date().getDay()];
   const rec={ta:['proud','오늘은 <b>⏱ 1분 타임어택</b> 어때요? '+(w.ta.best?'최고 '+w.ta.best+'점을 넘어 봐요!':'첫 기록을 남겨 봐요!')],
     pz:['smile',pzN!=null?'<b>🌌 별자리 퍼즐 '+(pzN+1)+'번</b>이 기다려요. 차분하게 ★3 노려 봐요':'별자리 퍼즐을 다 풀었어요! ★3이 아닌 판을 다시 해 볼까요?'],
-    ai:['wink',nb>=0?'<b>🤖 '+WM_BOT[nb][1]+'</b>'+wmJ(WM_BOT[nb][1],'이','가')+' 도전을 기다려요. 이길 수 있어요!':'AI 친구들을 다 이겼어요! 친구와 한판 승부는 어때요?'],
+    ai:['wink',nb>=0?'<b>🤖 '+WM_BOT[nb][1]+'</b>'+wmJ(WM_BOT[nb][1],'이','가')+' 도전을 기다려요. 이길 수 있어요!':'별콩이 친구들을 다 이겼어요! 친구와 한판 승부는 어때요?'],
     run:['happy','<b>✨ 별 짝꿍 '+(p.lv||1)+'단계</b>에서 기다리고 있어요. 한 판 할까요?']}[day];L.push(rec);
   if(s.got<30)L.push(['smile','이번 달 <b>별길 '+s.got+'칸</b>! 다음 보상까지 '+((s.got+1)*25-s.xp)+'점이에요']);
   const dx=WM_DEX.filter(c=>w.dex[c[0]]).length;L.push(['love','도감 카드 <b>'+dx+' / '+WM_DEX.length+'장</b> 모았어요. 다 모으면 멋질 거예요']);
@@ -8237,8 +8237,4 @@ function scEnd(){wmStop();const s=WM.md==='rm'?scBestRec():scP(),sc=WM.sc,nb=sc>
 #bgpB .sdg button.rel{background:#f1eeff}
 #bgpB .sdg button.same{background:#ddd5ff;box-shadow:none}
 #bgpB .sdg button.bad{color:#e03131;background:#fff0f0}
-#bgpB .sdg button.sel{background:#ffe066;color:#5a3d00}
-#bgpB .sdg button.sel.bad{color:#c92a2a}
-#bgpB .sdg .mm{color:#8a80b8}</style>
-
-</body></html>
+#bgpB .sdg button.sel{
