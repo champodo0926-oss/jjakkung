@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.29"</script>
+<script>window.APP_VERSION="8.30"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8881,7 +8881,19 @@ function svRunEnd(){const p=svP(),r=p.run||0;if(r>(p.best||0))p.best=r;const mo=
   const _w=svWin;svWin=function(){const S=SV;if(S&&!S.done&&S.md==='main'&&!(S.o&&S.o.onWin)){const p=svP(),left=Math.max(0,S.lim-S.mv),bonus=100+30*left;p.run=(p.run||0)+bonus;save();svScUpd();S.bonus=bonus}
     return _w.apply(this,arguments)};
   const _lw=bgLvWin;bgLvWin=function(t,sub,st,next,again){try{if(SV&&SV.md==='main'&&SV.bonus&&next===svStart){sub=sub+'<br>점수 +'+SV.bonus.toLocaleString()+' · 합계 <b>'+(svP().run||0).toLocaleString()+'</b>';SV.bonus=0}}catch(e){}return _lw.call(this,t,sub,st,next,again)};
-  document.body.insertAdjacentHTML('beforeend','<style>.svhp span{color:#fab005!important}.svhp i{color:#fab005!important;opacity:.75}.svhp{font-size:28px!important}#bgpB .svsc{margin-bottom:0}</style>');
+  document.body.insertAdjacentHTML('beforeend','<style>.svb .svbon{top:auto;bottom:8%}.svhp span{color:#fab005!important}.svhp i{color:#fab005!important;opacity:.75}.svhp{font-size:28px!important}#bgpB .svsc{margin-bottom:0}</style>');
+})();
+
+/* ===== 8.30 (젠다 12-19 "판을 깨면 바로 다음 판으로, 흐름이 안 깨지게"): 메인 단계 판을 비우면 결과 창 없이 짧은 축하(1.3초) 뒤 바로 다음 단계.
+   ★·점수·밤하늘 별은 그대로 받아요. 실패해서 끝났을 때만 창(광고로 이어 하기 · 처음부터 · 홈). 오늘의 별은 기록 때문에 결과 창 유지. 발열: setTimeout 한 번. ===== */
+var SV_AUTO=true;
+(function(){if(!SV_AUTO)return;let auto=null;
+  const _lw=bgLvWin;bgLvWin=function(t,sub,st,next,again){if(SV&&SV.md==='main'&&next===svStart&&!DY){const S=SV,bonus=S.bonus||0;auto={S};const r=_lw.apply(this,arguments);
+      try{stPend=''}catch(_){}
+      try{const B=$('svB');if(B&&bonus){const d=document.createElement('div');d.className='sccombo svbon';d.innerHTML='판 클리어 <small>+'+bonus.toLocaleString()+'</small>';B.appendChild(d);setTimeout(()=>d.remove(),1400)}}catch(_){}
+      setTimeout(()=>{auto=null;if(SV===S&&!$('bgp').hidden&&$('ov').hidden)svStart()},1500);return r}
+    return _lw.apply(this,arguments)};
+  const _m=modal;modal=function(h){if(auto&&typeof h==='string'&&h.indexOf('id="lwN"')>=0){try{stPend=''}catch(_){}const r=_m.apply(this,arguments);try{closeModal()}catch(_){}return r}return _m.apply(this,arguments)};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
