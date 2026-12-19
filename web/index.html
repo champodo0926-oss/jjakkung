@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.32"</script>
+<script>window.APP_VERSION="8.33"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8683,7 +8683,7 @@ function svPairs(T,op){const o=[];for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){if(
 const SV_ONM={'+':['합','🧊 밀어서 짝꿍'],'-':['차','− 차 짝꿍'],'×':['곱','× 곱 짝꿍'],'x':['목표','🌈 섞어 짝꿍']};
 function svP(){const k=SV_MODE==='-'?'svs':SV_MODE==='×'?'svm':SV_MODE==='x'?'svx':'sv';return P[k]=P[k]||{lv:1,n:0,s3:0}}
 /* 8.28 (젠다 12-19 "남은 이동 통일 · 엉킨 걸 생각하며 푸는 느낌"): 이동은 4×4 10번 · 5×5 15번으로 고정. 판은 최소 이동 수(tp)와 '생각 없이 맞추면 성공하는 비율'(gs)을 목표로 골라요. */
-function svCfg(lv){const c=svCfg0(lv),op=SV_MODE;c.op=op;if(op==='-')c.T=lv<=8?[2,3,4][lv%3]:[1,2,3,4,5,6,7,3,5][lv%9];else if(op==='×'){const L=lv<=8?[6,8,12]:lv<=15?[12,18,24,16,20]:[12,18,24,16,20,36,28,30,40,42,48,54,56,72,63];c.T=L[lv%L.length]}else if(op==='x'){const L=[6,8,5,7,12,4,9,10,16,18,14,15];c.T=L[lv%L.length];if(lv<=10){c.N=3;c.k=lv<=3?2:3;c.tp=lv<=3?3:lv<=6?4:5;c.gs=lv<=3?1:.7}else{c.N=4;c.k=lv<=20?4:lv<=35?5:6;c.tp=lv<=20?6:lv<=35?7:8;c.gs=lv<=20?.6:.45}}return c}
+function svCfg(lv){const c=svCfg0(lv),op=SV_MODE;c.op=op;if(op==='-')c.T=lv<=8?[2,3,4][lv%3]:[1,2,3,4,5,6,7,3,5][lv%9];else if(op==='×'){const L=lv<=8?[6,8,12]:[12,18,24,16,36,8,6,24,12];c.T=L[lv%L.length];if(lv>3){c.k=Math.min(c.N<5?7:11,c.k+1);c.tp=c.tp+1}}else if(op==='x'){const L=[6,8,5,7,12,4,9,10,16,18,14,15];c.T=L[lv%L.length];if(lv<=10){c.N=3;c.k=lv<=3?2:3;c.tp=lv<=3?3:lv<=6?4:5;c.gs=lv<=3?1:.7}else{c.N=4;c.k=lv<=20?4:lv<=35?5:6;c.tp=lv<=20?6:lv<=35?7:8;c.gs=lv<=20?.6:.45}}return c}
 function svCfg0(lv){if(lv<=30)return {N:4,k:lv<=3?3:lv<=8?4:lv<=15?5:6,T:lv<=8?10:[10,11,12,13,14,15][lv%6],tp:lv<=3?4:lv<=8?5:lv<=15?6:lv<=25?7:8,gs:lv<=3?1:lv<=8?.85:lv<=15?.7:lv<=25?.55:.45};
   return {N:5,k:lv<=40?8:lv<=55?9:10,T:[11,12,13,14,15,12][lv%6],tp:lv<=40?10:lv<=55?11:lv<=80?12:13,gs:lv<=40?.6:lv<=55?.5:.4}}
 function svBud(N){return N<5?10:15}
