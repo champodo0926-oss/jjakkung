@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.23"</script>
+<script>window.APP_VERSION="8.24"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8667,6 +8667,82 @@ function skyOpen(){const x=skyP(),cur=x.k%BJ_CON.length;let g='';BJ_CON.forEach(
       const C=[];for(let t=0;t<80;t++){const v=vals.slice().sort(()=>Math.random()-.5),g=B.g.slice();F.forEach((i,j)=>g[i]=v[j]);SPX={g,ice:B.ice,bh:B.bh,cm:B.cm};const n0=bjAll(g,N,B.T,B.used).length;SPX=null;if(n0)C.push({g,sc:Math.abs(n0-Math.max(1,cap-1))+(n0>cap?2:0)})}
       C.sort((a,b)=>a.sc-b.sc);for(const c of C.slice(0,12)){const sol=spSolve(c.g,N,B.T,B.used.slice(),B.ice,B.bh,B.cm,2000);if(sol){best={g:c.g,sol};break}}
       if(best){B.g=best.g;B.sol=best.sol;B.plant=null}}catch(e){SPX=null}BJ=B;return B};
+})();
+
+/* ===== 8.24 (젠다 12-19 "터치해서 없애는 건 많으니, 밀어서 옮겨 가로·세로로 걸리는 거 없이 이어지면 없어지게" → 만들어줘):
+   🧊 밀어서 짝꿍 (새 모드, 홈 카드). 숫자를 손가락으로 밀면 그 방향으로 막힐 때까지 쭉 미끄러져요(빈칸 여러 칸도 한 번에).
+   멈춘 숫자와 가로·세로로 사이에 아무것도 없이 마주 보는 숫자의 합이 목표면 둘 다 사라져요. 판을 다 비우면 통과.
+   판은 검사기(A* 탐색)가 꼭 풀리는지 확인하고 최소 이동 수(목표)를 구해요. 이동 수로 ★1~3. 되돌리기 3번(+광고 1번) · 힌트 3번.
+   자동 합계 없음. 발열: 미끄럼 0.15초·사라짐 0.35초 한 번씩, 검사기는 판을 만들 때와 힌트·막힘 확인 때만. 가만히 있을 때 계산 0. ===== */
+const SV_D=[[-1,0],[0,1],[1,0],[0,-1]],SV_AR=['↑','→','↓','←'];
+let SV=null;
+function svP(){return P.sv=P.sv||{lv:1,n:0,s3:0}}
+function svCfg(lv){const N=lv<16?4:5,k=lv<=3?2:lv<=8?3:lv<=15?4:lv<=25?5:lv<=40?6:7,T=lv<=8?10:[10,11,12,13,14,15][lv%6];return {N,k,T}}
+function svSlide(g,N,i,d){let r=Math.floor(i/N),c=i%N,mv=0;const[dr,dc]=SV_D[d];for(;;){const a=r+dr,b=c+dc;if(a<0||b<0||a>=N||b>=N||g[a*N+b])break;r=a;c=b;mv=1}return mv?r*N+c:-1}
+function svLos(g,N,j){const o=[],r0=Math.floor(j/N),c0=j%N;for(const[dr,dc]of SV_D){let r=r0+dr,c=c0+dc;while(r>=0&&c>=0&&r<N&&c<N){if(g[r*N+c]){o.push(r*N+c);break}r+=dr;c+=dc}}return o}
+function svMove(g,N,T,i,d){const j=svSlide(g,N,i,d);if(j<0)return null;const h=g.slice();h[j]=h[i];h[i]=0;let m=-1;for(const k of svLos(h,N,j))if(h[k]+h[j]===T){m=k;break}if(m>=0){h[j]=0;h[m]=0}return {g:h,j,m}}
+function svLeft(g){let n=0;for(const v of g)if(v)n++;return n}
+/* 검사기: f = 이동 수 + w × 남은 짝 수. w=1이면 최소 이동 수(A*). 반환 {path} | {dead:1} | null(시간 초과) */
+function svSolve(g0,N,T,cap,w){w=w||1;const key=g=>g.join(','),seen=new Map(),B=[];let nodes=0,lo=0;const push=(f,x)=>{(B[f]=B[f]||[]).push(x);if(f<lo)lo=f};
+  const p0=svLeft(g0)/2;push(Math.ceil(p0*w),{g:g0,d:0,path:[]});seen.set(key(g0),0);
+  while(true){while(lo<B.length&&!(B[lo]&&B[lo].length))lo++;if(lo>=B.length)return {dead:1};const x=B[lo].pop();if(!svLeft(x.g))return {path:x.path};if(++nodes>cap)return null;
+    for(let i=0;i<N*N;i++){if(!x.g[i])continue;for(let d=0;d<4;d++){const r=svMove(x.g,N,T,i,d);if(!r)continue;const k=key(r.g),dd=x.d+1;if(seen.has(k)&&seen.get(k)<=dd)continue;seen.set(k,dd);push(dd+Math.ceil(svLeft(r.g)/2*w),{g:r.g,d:dd,path:x.path.concat([[i,d]])})}}}}
+function svMake(lv){const c=svCfg(lv),N=c.N,n=N*N;let best=null;
+  for(let t=0;t<(N<5?150:50);t++){const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(c.T-a<1||c.T-a>9);vals.push(a,c.T-a)}vals.sort(()=>Math.random()-.5);let fail=0;
+    for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>g[k]+v===c.T))C.push(i);if(!C.length){fail=1;break}g[C[Math.floor(Math.random()*C.length)]]=v}if(fail)continue;
+    let r=svSolve(g,N,c.T,c.k<=4?30000:15000,1);if(!r)r=svSolve(g,N,c.T,15000,3);if(!r||!r.path)continue;const par=r.path.length,need=c.k+Math.min(4,Math.floor(lv/6));
+    let inst=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,c.T,i,d);if(q&&q.m>=0)inst++}const sc=Math.abs(par-need)*2+Math.max(0,inst-1);if(!best||sc<best.sc)best={g,par,sol:r.path,sc};if(sc<=1&&par>=need-1)break}
+  return Object.assign({lv,g:best.g,par:best.par,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0},c)}
+function svStart(){const p=svP();try{const x=svMake(p.lv);SV=x}catch(e){SV=svMake(1)}const S=SV;S.id=S.g.map((v,i)=>v?i+1:0);
+  bgsScreen('🧊 밀어서 짝꿍 · '+S.lv+'단계',svHow,()=>svStart());
+  $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+S.lv+'단계<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">합&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">이동<br><b id="svM">0</b><small class="mut"> / '+S.par+'</small></span></div>'+
+    '<p class="svtip">숫자를 손가락으로 <b>밀어요</b> · 막힐 때까지 쭉 미끄러져요</p><div class="svb" id="svB"></div>'+
+    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button><button class="btn" id="svH">💡 힌트 3</button></div>';
+  const B=$('svB');let st=null;
+  B.onpointerdown=e=>{if(!SV||SV.done)return;const R=B.getBoundingClientRect(),u=R.width/SV.N,r=Math.floor((e.clientY-R.top)/u),c=Math.floor((e.clientX-R.left)/u);if(r<0||c<0||r>=SV.N||c>=SV.N)return;st={x:e.clientX,y:e.clientY,i:r*SV.N+c};try{B.setPointerCapture(e.pointerId)}catch(_){}};
+  B.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);const i=st.i;st=null;svGo(i,d)};
+  B.onpointerup=B.onpointercancel=()=>{if(st&&SV&&SV.g[st.i])svMsg('숫자를 <b>위·아래·왼쪽·오른쪽</b>으로 쭉 밀어 봐요');st=null};
+  $('svU').onclick=svUndo;$('svH').onclick=svHint;svDraw(1);
+  if(!P.svHow){P.svHow=1;save();setTimeout(svHow,300)}}
+function svMsg(h){try{kkG('think',h,1)}catch(_){try{note(h.replace(/<[^>]+>/g,''))}catch(__){}}}
+function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N;
+  if(full){B.innerHTML='<div class="svgrid" style="grid-template-columns:repeat('+N+',1fr)">'+'<i></i>'.repeat(N*N)+'</div><div class="svlay" id="svL"></div>';}
+  const have={};B.querySelectorAll('.svt2').forEach(e=>have[e.dataset.id]=e);
+  S.id.forEach((id,i)=>{if(!id)return;let e=have[id];if(!e){e=document.createElement('div');e.className='svt2';e.dataset.id=id;e.innerHTML='<b>'+S.g[i]+'</b>';e.style.width=e.style.height=u+'%';$('svL').appendChild(e)}delete have[id];e.style.left=(i%N)*u+'%';e.style.top=Math.floor(i/N)*u+'%';e.classList.remove('hint');e.querySelector('b').className='n'+S.g[i]});
+  for(const k in have)if(!have[k].classList.contains('van'))have[k].remove();
+  $('svM').textContent=S.mv;const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);H.textContent='💡 힌트 '+S.hint;H.disabled=!S.hint||S.done}
+function svGo(i,d){const S=SV;if(!S||S.done||!S.g[i])return;const r=svMove(S.g,S.N,S.T,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
+  S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv});const id=S.id.slice();id[r.j]=id[i];id[i]=0;S.mv++;try{sTap()}catch(_){}
+  let gone=[];if(r.m>=0){gone=[id[r.j],id[r.m]];id[r.j]=0;id[r.m]=0}
+  const prevG=S.g;S.g=r.g;S.id=id;
+  /* 미끄럼: 움직인 타일만 자리를 옮기고, 짝꿍이면 멈춘 뒤 함께 사라짐 */
+  const B=$('svB'),N=S.N,u=100/N,el=B.querySelector('.svt2[data-id="'+S.hist[S.hist.length-1].id[i]+'"]');if(el){el.style.left=(r.j%N)*u+'%';el.style.top=Math.floor(r.j/N)*u+'%'}
+  if(gone.length){setTimeout(()=>{gone.forEach(g=>{const e=B.querySelector('.svt2[data-id="'+g+'"]');if(e){e.classList.add('van');setTimeout(()=>e.remove(),380)}});try{sStep(8)}catch(_){}try{buzz([15,25])}catch(_){}try{bjPopAt&&0}catch(_){}
+      const left=svLeft(S.g);if(!left)svWin();else{const L=['좋아요!','짝꿍!','Nice!','반짝!','멋져요!'];note(L[S.mv%L.length])}},170)}
+  svDraw(0);
+  if(!gone.length&&svLeft(S.g)){const ck=svSolve(S.g,N,S.T,4000,2);if(ck&&ck.dead){S.deadMsg=1;svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>나 <b>↻ 다시 하기</b>를 써 봐요')}}}
+function svUndo(){const S=SV;if(!S||S.done||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.undoAd=1;S.undo=1;svUndo()})}
+  const h=S.hist.pop();S.g=h.g;S.id=h.id;S.mv=h.mv;S.undo--;try{sTap()}catch(_){}$('svB').querySelectorAll('.svt2').forEach(e=>e.remove());svDraw(0)}
+function svHint(){const S=SV;if(!S||S.done||!S.hint)return;let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
+  if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);
+  const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.add('hint');e.setAttribute('data-ar',SV_AR[d])}svMsg('💡 빛나는 숫자를 <b>'+['위','오른쪽','아래','왼쪽'][d]+'</b>로 밀어 봐요')}
+function svWin(){const S=SV;if(!S||S.done)return;S.done=1;const p=svP(),st=S.mv<=S.par?3:S.mv<=S.par+3?2:1;p.lv++;p.n++;if(st===3)p.s3=(p.s3||0)+1;save();
+  let sky='';try{const k=skyAdd();sky=' · 🌌 '+BJ_CON[k.k][0]+'자리 별 '+k.s+'/'+k.n}catch(_){}try{bjThumb()}catch(_){}
+  setTimeout(()=>bgLvWin('🧊 판을 다 비웠어요! '+'★'.repeat(st),S.lv+'단계 · 이동 '+S.mv+'번 (목표 '+S.par+'번)'+sky,st,svStart),350)}
+function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class="gdt">숫자를 손가락으로 <b>위·아래·왼쪽·오른쪽</b>으로 밀어요.<br>숫자는 <b>다른 숫자나 벽에 막힐 때까지 쭉</b> 미끄러져요.<br>멈춘 곳에서 가로·세로로 <b>사이에 아무것도 없이 마주 보는 숫자</b>와 더해서 <b class="gn">목표 합</b>이 되면 둘 다 사라져요.<br>판을 <b>다 비우면 통과!</b> 적게 움직일수록 ★가 많아요.</p>'+
+  gdMini([[3,'','',''],['','','',7]],[0],'목표 10 → 3을 아래로 밀면 쭉 미끄러져 7과 마주 봐요')+gdMini([['','','',''],[3,'','',7]],[4,7],'3 + 7 = 10 ✓ 둘 다 사라져요!')+
+  '<p class="gdt"><b>팁:</b> 원하는 자리에서 멈추게 하려면 <b>다른 숫자를 벽처럼</b> 써요. 되돌리기 3번, 힌트 3번이 있어요.</p><div class="row"><button class="btn pri" id="svOk">알겠어요!</button></div></div>');$('svOk').onclick=closeModal}
+(function(){
+  const _hm=wmHome;wmHome=function(){const r=_hm.apply(this,arguments);try{const a=$('rmC');if(a&&!$('svC')){a.insertAdjacentHTML('beforebegin','<button class="wmcard svcard" id="svC"><i class="svi">🧊</i><span><b>밀어서 짝꿍 <em class="svnew">NEW</em></b><small>숫자를 밀어서 짝꿍과 마주 보게 해요 · '+svP().lv+'단계</small></span><em>▶</em></button>');$('svC').onclick=()=>{try{sTap()}catch(_){}BGON=1;svStart()}}
+      else if($('svC'))$('svC').querySelector('small').textContent='숫자를 밀어서 짝꿍과 마주 보게 해요 · '+svP().lv+'단계'}catch(e){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>.svhd .svt{font-family:var(--fd);font-size:42px;color:var(--num);display:flex;align-items:baseline;gap:4px}.svhd .svt small{font-family:inherit;font-size:15px;color:var(--mute)}'+
+   '.svtip{text-align:center;font-size:15px;color:#6c63a8;margin:2px 0 8px}.svb{position:relative;width:min(92vw,400px);aspect-ratio:1;margin:0 auto;border-radius:22px;background:linear-gradient(160deg,#2b2257,#4b3a9e);box-shadow:0 0 0 3px #f3d27a,0 6px 0 #1d1640;touch-action:none;padding:0;overflow:hidden}'+
+   '.svgrid{position:absolute;inset:6px;display:grid;gap:0}.svgrid i{margin:5px;border-radius:14px;background:rgba(20,10,60,.35);box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}'+
+   '.svt2{position:absolute;padding:5px;box-sizing:border-box;transition:left .15s ease-out,top .15s ease-out}.svlay{position:absolute;inset:6px}.svt2 b{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(180deg,#fff,#f1ecff);box-shadow:0 5px 0 #b9ace8;font:400 clamp(30px,9vw,46px) var(--fd);color:#4c3bc2}'+
+   '.svt2 b.n1,.svt2 b.n6{color:#0c8599}.svt2 b.n2,.svt2 b.n7{color:#e8590c}.svt2 b.n3,.svt2 b.n8{color:#5c940d}.svt2 b.n4,.svt2 b.n9{color:#ae3ec9}.svt2 b.n5{color:#1c7ed6}'+
+   '.svt2.van{animation:svVan .36s ease-out 1 both}@keyframes svVan{0%{transform:scale(1)}40%{transform:scale(1.18);filter:brightness(1.3)}100%{transform:scale(.2);opacity:0}}'+
+   '.svt2.bump{animation:svBump .2s ease-out 1}@keyframes svBump{50%{transform:scale(.92)}}.svt2.hint b{background:#ffe066;box-shadow:0 0 0 4px #fab005,0 5px 0 #e8a400}.svt2.hint::after{content:attr(data-ar);position:absolute;right:2px;top:-2px;font:700 22px var(--fd);color:#fab005;text-shadow:0 1px 0 #fff}'+
+   '.svcard .svi{font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#d0ebff,#74c0fc);border-radius:14px}.svnew{font-style:normal;font-size:11px;background:#fa5252;color:#fff;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
