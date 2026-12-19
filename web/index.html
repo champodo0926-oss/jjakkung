@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.21"</script>
+<script>window.APP_VERSION="8.22"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8602,6 +8602,59 @@ function bjSolvableNow(){if(!BJ)return false;return !!spSolve(BJ.g,BJ.N,BJ.T,BJ.
   const _d=bjDraw;bjDraw=function(){const r=_d.apply(this,arguments);paint();return r};
   document.body.insertAdjacentHTML('beforeend','<style>.hfbt.bj4{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 4px 0}.hfbt.bj4 .btn{min-width:0;padding:11px 2px;font-size:15.5px;white-space:nowrap;margin:0}.hfbt.bj4 .btn.on{background:#ffe066;box-shadow:0 0 0 3px #fab005}'+
     '#bjG>span.shf{animation:bjShf .35s ease-out 1}@keyframes bjShf{0%{transform:scale(.6);opacity:.3}100%{transform:scale(1);opacity:1}}</style>');
+})();
+
+/* ===== 8.22 (젠다 12-19 "블록 블라스트처럼 본질은 그대로, 다른 요소로 차별화" → 둘 다): 
+   ① 손맛: 연속 짝꿍(틀리거나 지우기 전까지) → 콤보 소리가 한 칸씩 올라가고 "연속 ×N" + 보너스 점수(+5씩), 별가루 커짐.
+      남은 숫자가 마지막 짝꿍뿐이면 "마지막 짝꿍!", 판을 비우면 금빛 물결 한 번 + 지우기·힌트 안 쓰면 PERFECT.
+   ② 나의 밤하늘: 판을 다 비울 때마다 밤하늘의 별이 하나씩 켜져요. 별자리 12개(별 77개)를 차례로 완성(판 아래 숨은 별자리 = 지금 켜는 별자리).
+      별자리 하나 완성 = ★5 + 도감 카드. 홈 카드 "🌌 나의 밤하늘"에서 지도를 봐요.
+   발열: 모든 효과는 한 번만(0.4~1초) 움직이고 멈춰요. 지도는 열 때만 그려요. 가만히 있을 때 계산 0. ===== */
+var SKYPEND=null;
+function skyP(){const x=P.sky=P.sky||{k:0,s:0,lit:0,done:[],loop:0};return x}
+const SKY_N=BJ_CON.reduce((a,c)=>a+c[1],0);
+function skyPts(k){const c=BJ_CON[k],rr=mul(hashStr('sky'+k));const pts=[];for(let j=0;j<c[1];j++)pts.push([12+rr()*76,14+rr()*62]);
+  const path=[pts[0]],left=pts.slice(1);while(left.length){const l=path[path.length-1];let b=0,d=1e9;left.forEach((p,j)=>{const q=Math.hypot(p[0]-l[0],p[1]-l[1]);if(q<d){d=q;b=j}});path.push(left.splice(b,1)[0])}return path}
+function skyOne(k,lit,big){const pts=skyPts(k),full=lit>=pts.length,W=big?100:100;let h='<svg viewBox="0 0 100 100" class="skc'+(full?' full':'')+'">';
+  if(lit>1)h+='<polyline points="'+pts.slice(0,lit).map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" class="ln"/>';
+  pts.forEach((p,j)=>{h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(j<lit?(j%3?3.2:4.2):2.2)+'" class="'+(j<lit?'on':'off')+(j===lit-1&&big?' new':'')+'"/>'});
+  return h+'<text x="50" y="94" text-anchor="middle">'+BJ_CON[k][0]+'</text></svg>'}
+function skyAdd(){const x=skyP(),k=x.k%BJ_CON.length,c=BJ_CON[k];x.s++;x.lit++;let done=0;if(x.s>=c[1]){done=1;if(!x.done.includes(k))x.done.push(k);x.k++;x.s=0;if(x.k%BJ_CON.length===0)x.loop++;try{stGive(5)}catch(_){}}save();return {k,s:done?c[1]:x.s,n:c[1],done}}
+function skyOpen(){const x=skyP(),cur=x.k%BJ_CON.length;let g='';BJ_CON.forEach((c,k)=>{const lit=x.done.includes(k)&&k!==cur?c[1]:(k===cur?x.s:(x.done.includes(k)?c[1]:0));g+='<div class="skg'+(k===cur?' cur':'')+'">'+skyOne(k,lit)+'</div>'});
+  modal('<h2>🌌 나의 밤하늘</h2><p class="c" style="font-size:16px;margin:-2px 0 8px">판을 다 비울 때마다 별이 하나씩 켜져요<br><b style="color:#7048e8">'+BJ_CON[cur][0]+'자리</b> '+x.s+' / '+BJ_CON[cur][1]+' · 완성한 별자리 '+x.done.length+' / 12'+(x.loop?' · '+x.loop+'바퀴':'')+'</p><div class="skmap">'+g+'</div><p class="c mut" style="font-size:14px;margin:8px 0">별자리 하나를 완성하면 ★5와 도감 카드를 받아요</p><div class="row"><button class="btn pri" id="skX">닫기</button></div>');$('skX').onclick=closeModal}
+(function(){
+  const okMode=()=>BJ&&!BJ.mx&&BJ.wm!=='ai'&&BJ.wm!=='lq'&&BJ.wm!=='ta';
+  /* ③ 난이도 목표에 가까운 판 */
+  const _mk=bjMake;bjMake=function(lv){const B=_mk.apply(this,arguments);try{if(B&&!B.mx)B.con=skyP().k%BJ_CON.length}catch(_){}return B};
+  /* ① 연속 짝꿍 */
+  const _u=bjUp;bjUp=function(){const on=okMode()&&BJ.sel&&!BJ.done&&BJ.wm!=='sc'&&BJ.wm!=='rm',n0=on?BJ.found.length:0,len=on?BJ.sel.cs.length:0;const r=_u.apply(this,arguments);
+    try{if(on&&BJ){if(BJ.found.length>n0){BJ.stk=(BJ.stk||0)+1;const k=BJ.stk;if(k>=2){const bon=5*(k-1);BJ.sc+=bon;const B=$('bjB');if(B){const d=document.createElement('div');B.querySelectorAll('.bjcheer').forEach(e=>e.remove());d.className='sccombo bjstk';d.innerHTML='연속 ×'+k+'<small>+'+bon+'</small>';B.appendChild(d);setTimeout(()=>d.remove(),1000)}
+          setTimeout(()=>{try{play([{f:FELT[7]*Math.pow(2,Math.min(12,(k-1)*2)/12),p:SOFT,v:.07,w:.45,lp:2400}])}catch(_){}},90);try{buzz(10+Math.min(30,k*4))}catch(_){}}
+          const left=BJ.used.filter(x=>!x).length;if(left>0&&left<=3&&!BJ.done&&!BJ.lastShown){const L=bjAll(BJ.g,BJ.N,BJ.T,BJ.used);if(L.some(c=>c.length===left)){BJ.lastShown=1;setTimeout(()=>{try{const B=$('bjB');if(B&&BJ&&!BJ.done){const d=document.createElement('div');d.className='sccombo bjlast';d.textContent='마지막 짝꿍!';B.appendChild(d);setTimeout(()=>d.remove(),1100)}}catch(_){}},420)}}}
+        else if(len>=2)BJ.stk=0}}catch(e){}return r};
+  const _un=bjUndo;bjUndo=function(){if(BJ){BJ.stk=0;BJ.usedHelp=1}return _un.apply(this,arguments)};
+  const _h=bjHint;bjHint=function(){if(BJ)BJ.usedHelp=1;return _h.apply(this,arguments)};
+  /* ② 판을 비우면: 금빛 물결 + 밤하늘 별 하나 */
+  const _f=bjFinish;bjFinish=function(){let sk=null,pf=0;try{if(okMode()&&!BJ.done&&bjStars()>=BJ.N*BJ.N){sk=skyAdd();pf=!BJ.usedHelp&&!BJ.resc;const B=$('bjB');if(B){const w=document.createElement('div');w.className='bjwave';B.appendChild(w);setTimeout(()=>w.remove(),1000)}}}catch(e){}
+    const r=_f.apply(this,arguments);
+    if(sk){const main=!BJ.wm;setTimeout(()=>{try{const o=document.querySelector('#ovc');const html='<div class="skyPop">'+(pf?'<div class="skyPf">✨ PERFECT ✨<small>지우기·힌트 없이 다 비웠어요</small></div>':'')+'<div class="skyRow">'+skyOne(sk.k,sk.s,1)+'<span><b>🌌 '+BJ_CON[sk.k][0]+'자리</b>'+(sk.done?'<em>완성! ★5 + 도감 카드</em>':'별 '+sk.s+' / '+sk.n+' 켜졌어요')+'</span></div></div>';
+        if(main){SKYPEND=html;setTimeout(()=>{SKYPEND=null},3000)}else toast(sk.done?'🌌 '+BJ_CON[sk.k][0]+'자리 완성! ★5':'🌌 '+BJ_CON[sk.k][0]+'자리 별 '+sk.s+'/'+sk.n,'#5f3dc4',pf?'PERFECT!':'',0)}catch(e){}},main?0:200)}
+    return r};
+  const _md=modal;modal=function(h){if(SKYPEND&&typeof h==='string'&&h.indexOf('</h2>')>0&&h.indexOf('lwN')>0){if(h.indexOf('skyPop')<0)h=h.replace('</h2>','</h2>'+SKYPEND)}return _md.call(this,h)};
+  const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);if(BJ){BJ.stk=0;BJ.usedHelp=0;BJ.lastShown=0}return r};
+  /* 도감: 밤하늘에서 완성해도 카드 */
+  try{WM_DEX.forEach(c=>{if(/^con\d+$/.test(c[0])){const k=+c[0].slice(3);c[3]='나의 밤하늘에서 '+BJ_CON[k][0]+'자리 완성하기 (판을 다 비울 때마다 별 하나)'}})}catch(e){}
+  const _dc=dexCk;dexCk=function(){const o=_dc.apply(this,arguments)||[];try{skyP().done.forEach(k=>{const r=wmDex('con'+k);if(r)o.push(r)})}catch(e){}return o};
+  /* 홈 카드 */
+  const _hm=wmHome;wmHome=function(){const r=_hm.apply(this,arguments);try{const x=skyP(),t='🌌 '+x.done.length+'/12';const a=$('lqC')||$('rmC');if(a&&!$('skyC')){a.insertAdjacentHTML('afterend','<button class="wmcard" id="skyC"><i class="skyi">🌌</i><span><b>나의 밤하늘</b><small>판을 비울 때마다 별이 켜져요 · 지금 '+BJ_CON[x.k%12][0]+'자리</small></span><em class="scbest">'+t+'</em></button>');$('skyC').onclick=skyOpen}else if($('skyC'))$('skyC').querySelector('em').textContent=t}catch(e){}return r};
+  document.body.insertAdjacentHTML('beforeend','<style>.skmap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:radial-gradient(ellipse at 30% 20%,#3b2f8f,#14103a 70%);border-radius:16px;padding:8px}'+
+   '.skg{border-radius:10px}.skg.cur{box-shadow:0 0 0 2px #ffe066}.skc{width:100%;display:block}.skc .ln{fill:none;stroke:#ffe066;stroke-width:1.6;opacity:.85}.skc circle.off{fill:#6c63a8}.skc circle.on{fill:#ffe066}.skc text{fill:#9d94d6;font-size:11px;font-weight:700}.skc.full text{fill:#ffe066}'+
+   '.skc circle.new{animation:skNew .9s ease-out 1;transform-box:fill-box;transform-origin:center}@keyframes skNew{0%{transform:scale(2.6);opacity:.2}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}'+
+   '.skyPop{margin:4px 0 8px}.skyRow{display:flex;align-items:center;gap:10px;background:radial-gradient(ellipse at 30% 20%,#3b2f8f,#14103a 75%);border-radius:14px;padding:6px 12px}.skyRow svg{width:88px;flex:0 0 88px}.skyRow span{color:#e5dbff;font-size:16px;line-height:1.4}.skyRow b{display:block;color:#fff;font-size:18px}.skyRow em{font-style:normal;color:#ffe066;font-weight:700}'+
+   '.skyPf{text-align:center;font-family:var(--fd);font-size:28px;color:#f08c00;margin:0 0 6px;animation:skyPfA .7s ease-out 1 both}@keyframes skyPfA{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}.skyPf small{display:block;font-family:inherit;font-size:14px;color:#868e96}'+
+   '.bjstk{top:10%!important;font-size:30px!important;text-shadow:0 3px 0 #7048e8,2px 0 0 #7048e8,-2px 0 0 #7048e8,0 -2px 0 #7048e8!important}.bjlast{top:42%!important;font-size:30px!important}'+
+   '.bjwave{position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:inherit;background:radial-gradient(circle,rgba(255,224,102,0) 30%,rgba(255,224,102,.75) 45%,rgba(255,224,102,0) 60%);background-size:100% 100%;animation:bjWave .9s ease-out 1 both}@keyframes bjWave{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}'+
+   '#skyC .skyi{font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3b2f8f,#14103a);border-radius:14px}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
