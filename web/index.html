@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.37"</script>
+<script>window.APP_VERSION="8.38"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8770,7 +8770,7 @@ function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class=
   '<p class="gdt"><b>팁:</b> 원하는 자리에서 멈추게 하려면 <b>다른 숫자를 벽처럼</b> 써요. 되돌리기 3번, 힌트 3번이 있어요.</p><div class="row"><button class="btn pri" id="svOk">알겠어요!</button></div></div>');$('svOk').onclick=closeModal}
 (function(){
   const _hm=wmHome;wmHome=function(){const r=_hm.apply(this,arguments);try{const a=$('rmC');if(a&&!$('svC')){a.insertAdjacentHTML('beforebegin','<button class="wmcard svcard" id="svC"><i class="svi">🧊</i><span><b>밀어서 짝꿍 <em class="svnew">NEW</em></b><small>숫자를 밀어서 짝꿍과 마주 보게 해요 · '+svP().lv+'단계</small></span><em>▶</em></button>');$('svC').onclick=()=>{try{sTap()}catch(_){}BGON=1;svStart()}}
-      else if($('svC'))$('svC').querySelector('small').textContent='숫자를 밀어서 짝꿍과 마주 보게 해요 · '+svP().lv+'단계'}catch(e){}return r};
+      else if($('svC'))$('svC').querySelector('small').textContent='숫자를 밀어 짝꿍 만들기 · '+svP().lv+'단계'}catch(e){}return r};
   document.body.insertAdjacentHTML('beforeend','<style>.svhd .svt{font-family:var(--fd);font-size:42px;color:var(--num);display:flex;align-items:baseline;gap:4px}.svhd .svt small{font-family:inherit;font-size:15px;color:var(--mute)}'+
    '.svtip{text-align:center;font-size:15.5px;color:#6c63a8;margin:2px 0 8px}.svhp{text-align:center;font-size:24px;letter-spacing:4px;margin:-2px 0 0;line-height:1}.svhp span{color:#fa5252}.svhp i{color:#ddd;font-style:normal}#svM.low{color:#fa5252}.svb{position:relative;width:min(92vw,400px);aspect-ratio:1;margin:0 auto;border-radius:22px;background:linear-gradient(160deg,#2b2257,#4b3a9e);box-shadow:0 0 0 3px #f3d27a,0 6px 0 #1d1640;touch-action:none;padding:0;overflow:hidden}'+
    '.svgrid{position:absolute;inset:6px;display:grid;gap:0}.svgrid i{margin:5px;border-radius:14px;background:rgba(20,10,60,.35);box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}'+
@@ -8794,7 +8794,7 @@ var SV_MAIN=true;
   const _lp=dyLvP;dyLvP=function(g){return g==='tn'?svP():_lp(g)};
   try{DY_NM.tn='🧊 밀어서 짝꿍'}catch(e){}
   const _ds=dyStart;dyStart=function(){const r=_ds.apply(this,arguments);try{const t=$('bgpT');if(t)t.textContent=t.textContent.replace(/\s+/g,' ')}catch(_){}return r};
-  const fix=()=>{try{const c=$('mainCard');if(c){const d=c.querySelector('span.d');if(d)d.textContent=svP().lv+'단계 · 밀어서 짝꿍과 마주 보게'}const g=$('stGo');if(g){const sm=g.querySelector('small');if(sm)sm.textContent='⭐ 메인 게임 · '+svP().lv+'단계'}}catch(e){}};
+  const fix=()=>{try{const c=$('mainCard');if(c){const d=c.querySelector('span.d');if(d)d.textContent=svP().lv+'단계 · 숫자를 밀어 짝꿍 만들기'}const g=$('stGo');if(g){const sm=g.querySelector('small');if(sm)sm.textContent='⭐ 메인 게임 · '+svP().lv+'단계'}}catch(e){}};
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);fix();return r};
   const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);fix();return r};
   const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);fix();return r};
@@ -8934,6 +8934,68 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   const _p=wmTaPause;wmTaPause=function(){clearInterval(si);si=0;return _p.apply(this,arguments)};
   const _s=wmStop;wmStop=function(){clearInterval(si);si=0;return _s.apply(this,arguments)};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB .tsleft small{font-size:16px;margin-left:2px}html body #bgpB .qchd .tsleft.talow b,html body #bgpB .qchd .tsleft.talow{color:#fa5252}</style>')})();
+
+/* ===== 8.38 (젠다 "아직 안 바뀐 곳 싹 점검"): 옛 규칙(탭·하트·세 개 짝꿍·4초 콤보·별셈) 글자와 기록을 밀어서 짝꿍 기준으로 정리. 타이머 없음(발열). */
+(function(){if(typeof SV_ALL==='undefined'||!SV_ALL)return;
+  /* 미션: 세 개 짝꿍·끝없이·전부 ★ → 밀어서 짝꿍 기준 */
+  try{WM_MS.forEach(m=>{if(m[0]==='tri'){m[1]='차·곱·섞어 짝꿍 {n}판 깨기';m[2]=2}if(m[0]==='clear')m[1]='짝꿍 {n}단계 깨기';if(m[0]==='all'){m[1]='★3으로 {n}판 깨기';m[2]=2}})}catch(e){}
+  const _ev=wmEv;wmEv=function(type,n){try{if(type==='all'&&SV&&SV.par&&!(SV.mv<=SV.par))return}catch(_){}return _ev.apply(this,arguments)};
+  /* 도감 글자 */
+  try{WM_DEX.forEach(c=>{let m;
+    if((m=/^lv(\d+)h$/.exec(c[0])))c[3]='🧊 밀어서 짝꿍 '+m[1]+'단계 깨기';
+    if((m=/^cb(\d+)h$/.exec(c[0])))c[3]='점수 모드에서 연속 짝꿍 ×'+m[1]+' 만들기 (밀 때마다 짝꿍을 계속 맞추기)';
+    if(c[0]==='tr200h')c[3]='차·곱·섞어 짝꿍 판 모두 50번 깨기';
+    if(c[0]==='tr600h')c[3]='차·곱·섞어 짝꿍 판 모두 200번 깨기';
+    if(/^pf\d+$/.test(c[0]))c[3]=c[3].replace('지우기·힌트','되돌리기·힌트');
+    if(/^pz\d+s$/.test(c[0]))c[3]=c[3].replace(' (지우기·힌트 없이)','');
+    if(/^dy\d+h$/.test(c[0]))c[3]=c[3].replace('별 짝꿍을','짝꿍 게임을')})}catch(e){}
+  const _dc=dexCk;dexCk=function(){const o=_dc.apply(this,arguments)||[];try{const w=wmP(),t=w.tot||{},g=id=>{const r=wmDex(id);if(r)o.push(r)};
+    const lv=((P.sv&&P.sv.lv)||1)-1;[20,40,60,100,150,200,250,300].forEach(v=>{if(lv>=v)g('lv'+v+'h')});
+    if((t.opw||0)>=50)g('tr200h');if((t.opw||0)>=200)g('tr600h')}catch(e){}return o};
+  /* 판을 깼을 때: 차·곱·섞어 횟수, 되돌리기·힌트 없이 25단계+ */
+  const _w=svWin;svWin=function(){const S=SV;let info=null;try{if(S&&!S.done)info={op:SV_MODE,main:!(S.o&&S.o.onWin),lv:S.lv,clean:S.undo>=3&&!S.undoAd&&S.hint>=3}}catch(_){}
+    const r=_w.apply(this,arguments);
+    try{if(info&&info.main){const t=wmP().tot=wmP().tot||{};if(info.op!=='+'){t.opw=(t.opw||0)+1;wmEv('tri',1)}if(info.op==='+'&&info.lv>=25&&info.clean)t.pf=(t.pf||0)+1;save();setTimeout(()=>{try{dexCk()}catch(_){}},1700)}}catch(_){}return r};
+  /* 홈 별콩이 말: 옛 탭 규칙 팁·🤖 정리 */
+  const _ka=kkAdvice;kkAdvice=function(){const L=_ka.apply(this,arguments);try{L.forEach(x=>{
+    x[1]=x[1].replace('<b>🤖 ','<b>');
+    if(/큰 숫자 옆에는/.test(x[1]))x[1]='팁: 숫자는 막힐 때까지 쭉 미끄러져요. 다른 숫자를 <b>벽</b>처럼 써서 원하는 곳에 멈춰요';
+    if(/✨ 별 짝꿍 \d+단계/.test(x[1])){SV_MODE='+';x[1]='<b>🧊 밀어서 짝꿍 '+svP().lv+'단계</b>에서 기다리고 있어요. 한 판 할까요?'}})}catch(e){}return L};
+  /* 이어서 하기 = 마지막으로 한 짝꿍 모드 */
+  const _ss=svStart;svStart=function(){try{P.svLast=SV_MODE;save()}catch(_){}return _ss.apply(this,arguments)};
+  const coDraw=()=>{try{const op=P.svLast||'+',sv=SV_MODE;SV_MODE=op;const lv=svP().lv;SV_MODE=sv;
+    const ic={'+':'🧊','-':'−','×':'×','x':'🌈'}[op]||'🧊';$('h18CoI').textContent=ic;$('h18CoI').style.background='#7048e8';$('h18CoI').style.color='#fff';
+    $('h18CoT').textContent=SV_ONM[op][1].replace(/^\S+ /,'');$('h18CoS').textContent=lv+'단계'}catch(e){}};
+  const _gc=goCont;goCont=function(){try{const op=P.svLast||'+';if(op==='+'){SV_MODE='+';try{sTap()}catch(_){}BGON=1;return svStart()}return svOpStart(op)}catch(e){return _gc.apply(this,arguments)}};try{$('h18Co').onclick=goCont}catch(_){}
+  /* 친구 대결 안내 한 줄 */
+  const frT=()=>{try{const e=$('fhFrT');if(e&&/밀어서 짝꿍 · 🧊 밀어서 짝꿍/.test(e.textContent))e.textContent='🧊 밀어서 짝꿍 · 3판 2승제'}catch(_){}};
+  /* 내 기록 (설정 · 내 별자리) */
+  const recT=()=>{const g=k=>P[k]||{lv:1},w=wmP(),t=w.tot||{},f=P.fr||{},T=(v,l)=>'<div class="h18t"><b>'+v+'</b><small>'+l+'</small></div>';let sc=0,lq=0,dx=0;try{sc=scP().best||0}catch(_){}try{lq=lqP().best||0}catch(_){}try{dx=WM_DEX.filter(c=>w.dex[c[0]]).length}catch(_){}
+    return T(g('sv').lv,'🧊 합 짝꿍 단계')+T((g('sv').best||0).toLocaleString(),'👑 합 짝꿍 최고 점수')+T(g('sv').s3||0,'★3 판')+T(g('svs').lv,'− 차 짝꿍 단계')+T(g('svm').lv,'× 곱 짝꿍 단계')+T(g('svx').lv,'🌈 섞어 짝꿍 단계')+
+      T(sc.toLocaleString(),'🏆 점수 모드 최고')+T((w.ta&&w.ta.best)||0,'⏱ 3분 타임어택')+T(lq||'-','🔆 별빛 지수')+T((f.w||0)+'승 '+(f.l||0)+'패','👥 친구 대결')+T((t.pair||0).toLocaleString(),'만든 짝꿍')+T(dx+'/'+WM_DEX.length,'📖 도감')};
+  window.svRecOpen=function(){modal('<h2>내 기록</h2><div class="h18ts svrec">'+recT()+'</div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>')};
+  const _st=settings;settings=function(){const r=_st.apply(this,arguments);try{const b=$('sRec');if(b)b.onclick=svRecOpen}catch(_){}return r};
+  const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const e=$('h16Me');if(!e)return r;const sp=e.querySelector('.h18me .nm span');if(sp)sp.remove();
+    e.querySelectorAll('.h18seg,.h18ts,.sec,#h16Ach').forEach(x=>x.remove());
+    const top=e.querySelector('.h18me');if(top)top.insertAdjacentHTML('afterend','<div class="sec">내 기록</div><div class="h18ts svrec">'+recT()+'</div><button class="mode" id="h16Dx"><span class="ic" style="background:#7048e8;color:#fff">📖</span><span class="tx"><b>도감</b><span>모은 카드와 얻는 방법</span></span><span class="rt">›</span></button>');
+    $('h16Dx').onclick=()=>{try{$('wmD').click()}catch(_){try{wmDexOpen()}catch(__){}}}}catch(e){}return r};
+  /* 게임 방법 */
+  howTo=function(){const R=[['+','🧊','밀어서 짝꿍','숫자를 밀어 더해서 목표 만들기'],['-','−','차 짝꿍','큰 수 − 작은 수'],['×','×','곱 짝꿍','구구단 곱하기'],['x','🌈','섞어 짝꿍','+ − × 기호를 골라서']];
+    modal('<h2>게임 방법</h2><div class="lb">'+R.map(a=>'<button class="mode" data-o="'+a[0]+'"><span class="ic" style="background:#7048e8;color:#fff">'+a[1]+'</span><span class="tx"><b>'+a[2]+'</b><span>'+a[3]+'</span></span><span class="rt">›</span></button>').join('')+
+      '<button class="mode" id="htMn"><span class="ic" style="background:#f59f00;color:#fff">📖</span><span class="tx"><b>메뉴 안내</b><span>홈 화면 카드 설명</span></span><span class="rt">›</span></button></div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>');
+    document.querySelectorAll('#ovc .mode[data-o]').forEach(b=>b.onclick=()=>{const sv=SV_MODE;SV_MODE=b.dataset.o;try{svHow()}catch(_){}SV_MODE=sv});
+    $('htMn').onclick=()=>modal('<h2>메뉴 안내</h2><div class="lb" style="text-align:left;font-size:18px;line-height:1.6">'+
+      '<p><b>⭐ 밀어서 짝꿍</b> 메인 게임. 단계가 계속 이어져요. 별 3개를 다 쓰면 끝나요.</p><p><b>− 차 · × 곱 · 🌈 섞어</b> 다른 계산으로 하는 짝꿍. 단계는 따로 쌓여요.</p>'+
+      '<p><b>🏆 점수 모드</b> 판이 끝없이 나와요. 연속 짝꿍으로 고득점!</p><p><b>등급별 방</b> 새싹방부터 고수방까지 골라서 해요. 방마다 최고 점수가 있어요.</p>'+
+      '<p><b>🔆 별빛 지수 도전</b> 5판으로 재는 재미 점수. 하루 3번.</p><p><b>🌌 나의 밤하늘</b> 판을 비울 때마다 별자리에 별이 켜져요.</p>'+
+      '<p><b>⏱ 3분 타임어택 · 별자리 퍼즐 · 별콩이와 대결 · 친구 대결</b> 다양하게 겨뤄요.</p><p><b>📋 미션 · 별길 · 📖 도감</b> 하면 할수록 보상이 쌓여요.</p><p><b>⭐ 오늘의 별</b> 날마다 합·차·곱이 바뀌는 하루 한 판.</p></div><div class="row"><button class="btn" onclick="howTo()">◀ 뒤로</button><button class="btn" onclick="closeModal()">닫기</button></div>')};
+  /* 아래 탭 이름: 별셈 → 홈 */
+  const tabN=()=>{try{const b=document.querySelector('#tabs button[data-t="Play"]');if(b&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.textContent='홈'}catch(_){}};
+  const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);coDraw();frT();tabN();return r};
+  const _tb=tab;tab=function(){const r=_tb.apply(this,arguments);coDraw();frT();tabN();return r};
+  setTimeout(()=>{coDraw();frT();tabN()},0);
+  document.body.insertAdjacentHTML('beforeend','<style>html body #brMe,html body #brHub{display:none!important}html body .svrec{grid-template-columns:repeat(3,1fr)!important}html body .svrec .h18t b{font-size:22px}html body .svrec .h18t small{font-size:14px}</style>');
+})();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
 html body #bgpB #svOps button.on{background:linear-gradient(#ffd75e,#ffb627)!important;border-color:#e59a00!important;color:#5a3300!important;box-shadow:0 4px 0 #c97f00!important;transform:translateY(-2px)}</style><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
