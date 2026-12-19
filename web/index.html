@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.40"</script>
+<script>window.APP_VERSION="8.41"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7417,7 +7417,7 @@ maybeInter=function(mode,next){if(mode==='live'||hpDuel())return next();adGameEn
    되돌리기 통일: 🧩 별 조각 놓기 · 🏹 화살 별 빼내기 · ✨ 별 짝꿍 = 판마다 3번 + 다 쓰면 광고 보고 1번 더(판마다 한 번).
    발열: 버튼·숫자만 바뀌고 타이머·반복 애니메이션 없음. ===== */
 function adMore(what,ok){const free=adsRemoved();
-  modal('<h2>'+what+' 다 썼어요</h2><p class="c" style="font-size:15px">'+(free?'한 번 더 쓸 수 있어요':'광고를 보면 이번 판에 한 번 더 쓸 수 있어요')+'</p><div class="row"><button class="btn pri" id="amY">'+(free?'1번 더 쓰기':'📺 광고 보고 1번 더')+'</button><button class="btn" id="amN">닫기</button></div>');
+  modal('<h2>'+what+' 다 썼어요</h2><p class="c" style="font-size:15px">'+(free?'1개 더 쓸 수 있어요':'광고를 한 번 보고 1개 더 받을까요?<br>안 받고 그대로 해도 돼요')+'</p><div class="row"><button class="btn pri" id="amY">'+(free?'1개 더 쓰기':'📺 광고 보고 1개 받기')+'</button><button class="btn" id="amN">안 받을게요</button></div>');
   $('amN').onclick=closeModal;$('amY').onclick=()=>{const go=()=>{closeModal();ok()};if(free)return go();rewarded('more',r=>{if(r)go();else note('광고를 불러오지 못했어요')})}}
 /* 🃏 스도덱: 카드 창 막힘 고치기 */
 (function(){const _d=skDraft;skDraft=function(){const e=$('skDr');if(e&&$('ov').hidden)e.removeAttribute('id');return _d.apply(this,arguments)}})();
@@ -8706,14 +8706,14 @@ function svMake(lv,cc){const c=cc||svCfg(lv);SVOP=c.op||'+';const PR=svPairs(c.T
   if(!best)return svMake(Math.max(1,lv-5))
   for(let t=0;t<(N<5?600:350)&&best.s>0;t++){const h=best.g.slice(),a=Math.floor(Math.random()*n),b=Math.floor(Math.random()*n);if(h[a]===h[b])continue;const y=h[a];h[a]=h[b];h[b]=y;if(inst(h)>2)continue;
     const r=svSolve(h,N,T,cap,1);if(!r||!r.path)continue;const p=r.path.length;if(p>B-1||Math.abs(p-tp)>Math.abs(best.par-tp))continue;const v=sc(p,h);if(v<=best.s)best={g:h,par:p,sol:r.path,s:v}}
-  return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+(c.slack!=null?c.slack:lv<=15?2:1),sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
+  return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+(c.slack!=null?c.slack:lv<=15?2:1),sol:best.sol,mv:0,hist:[],undo:1,undoAd:0,hint:1,done:0,hearts:3,hAd:0},c)}
 function svStart(){return svPlay({md:'main',onMove:svMainMove,pre:svMainPre})}
 function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.op=S.op||'+';SVOP=S.op;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
   if(o.noLim)S.lim=0;if(o.noHint)S.hint=0;if(o.noAd)S.undoAd=1;
   bgsScreen(o.title||SV_ONM[S.op][1],svHow,o.redo||(()=>svStart()));
   $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+(o.left||S.lv+'단계')+'<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">'+SV_ONM[S.op][0]+'&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">'+(S.lim?'남은 이동':'이동')+'<br><b id="svM">'+(S.lim||0)+'</b></span></div>'+
     (o.md==='main'?'<div class="svhp" id="svHp"></div>':'')+'<p class="svtip">'+(S.lim?'이동 <b>'+S.lim+'번</b> 안에 다 비워요 · <b>'+S.par+'번</b>이면 ★3':o.tip||'짝꿍을 마주 보게 밀어서 판을 비워요')+'</p><div class="svb" id="svB"></div>'+
-    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 3</button>')+'</div>'+(S.op==='x'?'<div class="svops" id="svOps"><button data-o="+">+</button><button data-o="-">−</button><button data-o="×">×</button></div>':'');
+    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 1</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 1</button>')+'</div>'+(S.op==='x'?'<div class="svops" id="svOps"><button data-o="+">+</button><button data-o="-">−</button><button data-o="×">×</button></div>':'');
   const B=$('svB');let st=null;
   B.onpointerdown=e=>{if(!SV||SV.done)return;const R=B.getBoundingClientRect(),u=R.width/SV.N,r=Math.floor((e.clientY-R.top)/u),c=Math.floor((e.clientX-R.left)/u);if(r<0||c<0||r>=SV.N||c>=SV.N)return;st={x:e.clientX,y:e.clientY,i:r*SV.N+c};try{B.setPointerCapture(e.pointerId)}catch(_){}};
   B.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);const i=st.i;st=null;svGo(i,d)};
@@ -8728,7 +8728,7 @@ function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N
   const have={};B.querySelectorAll('.svt2').forEach(e=>have[e.dataset.id]=e);
   S.id.forEach((id,i)=>{if(!id)return;let e=have[id];if(!e){e=document.createElement('div');e.className='svt2';e.dataset.id=id;e.innerHTML='<b>'+S.g[i]+'</b>';e.style.width=e.style.height=u+'%';$('svL').appendChild(e)}delete have[id];e.style.left=(i%N)*u+'%';e.style.top=Math.floor(i/N)*u+'%';e.classList.remove('hint');e.querySelector('b').className='n'+S.g[i]});
   for(const k in have)if(!have[k].classList.contains('van')&&!have[k].classList.contains('pend'))have[k].remove();
-  svHud();const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);if(H)H.textContent='💡 힌트 '+S.hint;if(H)H.disabled=!S.hint||S.done}
+  svHud();const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);if(H)H.textContent='💡 힌트 '+(S.hint>0?S.hint:'📺');if(H)H.disabled=!!S.done}
 function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;if(S.lim&&S.mv>=S.lim){svNoMvMsg();return}const r=svMv(S,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
   S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv,run:S.md==='main'?svP().run:0,cb:S.cb||0});const id=S.id.slice(),mid=id[i];id[r.j]=mid;id[i]=0;S.mv++;try{sTap()}catch(_){}
   const N=S.N,u=100/N,L=$('svL'),el=L.querySelector('.svt2[data-id="'+mid+'"]'),dist=Math.abs(r.j%N-i%N)+Math.abs(Math.floor(r.j/N)-Math.floor(i/N)),ms=110+dist*45;
@@ -8757,9 +8757,9 @@ function svNoMv(){const S=SV;S.hearts--;try{sLose()}catch(_){}try{buzz([40,60])}
   if(S.hearts>0){setTimeout(()=>{modal('<h2>이동을 다 썼어요</h2><p class="c" style="font-size:16px">'+S.lim+'번 안에 다 비우지 못했어요.<br>별 하나를 쓰고 <b>같은 판</b>을 처음부터 다시 해요.</p><div class="c" style="font-size:38px;color:#fab005;letter-spacing:6px">'+'★'.repeat(S.hearts)+'☆'.repeat(3-S.hearts)+'</div><div class="row"><button class="btn pri" id="svRy">다시 도전</button></div>');$('svRy').onclick=()=>{closeModal();svRetry()}},350);return}
   S.done=1;setTimeout(()=>{const ad=!S.hAd;const pp=svP(),nb=pp.run>(pp.best||0)&&pp.run>0;modal((nb?'<div class="scnew">NEW RECORD!</div>':'')+'<h2>별을 다 썼어요</h2><div class="big">'+pp.run.toLocaleString()+'</div><p class="c" style="font-size:16px">'+S.lv+'단계 · 👑 최고 '+Math.max(pp.best||0,pp.run).toLocaleString()+'</p>'+(ad?'<p class="c mut">광고를 보면 별 3개를 다시 받고 점수를 이어 가요</p>':'')+'<div class="row">'+(ad?'<button class="btn pri" id="svAd">📺 별 3개 다시 받기</button>':'')+'<button class="btn'+(ad?'':' pri')+'" id="svNw">처음부터 다시</button><button class="btn" id="svSh">📣 자랑하기</button><button class="btn" id="svHm">🏠 홈</button></div>');$('svSh').onclick=()=>{try{shareText('🧊 밀어서 짝꿍 '+pp.run.toLocaleString()+'점! ('+S.lv+'단계) 나를 이겨 봐요 ⭐\n'+(typeof STORE_URL!=='undefined'?STORE_URL:''))}catch(e){note('자랑하기를 못 열었어요')}};
     if($('svAd'))$('svAd').onclick=()=>{closeModal();const go=()=>{S.hAd=1;S.hearts=3;S.done=0;svRetry()};if(adsRemoved())return go();rewarded('sv_heart',ok=>{if(ok)go();else note('광고를 불러오지 못했어요')})};$('svNw').onclick=()=>{closeModal();svRunEnd();svStart()};$('svHm').onclick=()=>{closeModal();svRunEnd();goHome()};try{adGameEnd()}catch(_){}},350)}
-function svUndo(){const S=SV;if(!S||S.done||S.busy||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.undoAd=1;S.undo=1;svUndo()})}
+function svUndo(){const S=SV;if(!S||S.done||S.busy||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.adU=1;S.undo=1;svUndo()})}
   const h=S.hist.pop();S.g=h.g;S.id=h.id;S.mv=h.mv;if(S.md==='main'){svP().run=h.run||0;S.cb=h.cb||0;svScUpd()}S.undo--;try{sTap()}catch(_){}$('svB').querySelectorAll('.svt2').forEach(e=>e.remove());svDraw(0)}
-function svHint(){const S=SV;if(!S||S.done||!S.hint)return;let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
+function svHint(){const S=SV;if(!S||S.done)return;if(!(S.hint>0)){if(S.o&&S.o.noHint)return;return adMore('💡 힌트를',()=>{S.adU=1;S.hint=1;svHint()})}let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
   if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);if(S.op==='x'){const x=svMove(S.g,S.N,S.T,i,d);if(x&&x.m>=0){const o=SVOP;for(const q of ['+','-','×']){SVOP=q;const y=svMove(S.g,S.N,S.T,i,d);if(y&&y.m===x.m){S.sel=q;break}}SVOP=o;svOpsUpd()}}
   const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.add('hint');e.setAttribute('data-ar',SV_AR[d])}svMsg('💡 빛나는 숫자를 <b>'+['위','오른쪽','아래','왼쪽'][d]+'</b>로 밀어 봐요')}
 function svWin(){const S=SV;if(!S||S.done)return;try{wmEv('all',1)}catch(_){}if(S.o&&S.o.onWin){S.done=1;return S.o.onWin(S)}try{wmEv('clear',1);wmEv('play',1);wmXp(2);[10,20,30,50,75,100].forEach(v=>{if(S.lv>=v)wmDex('lv'+v)})}catch(_){}S.done=1;const p=svP(),st=S.mv<=S.par?3:S.hearts>=3?2:1;p.lv++;p.n++;if(st===3)p.s3=(p.s3||0)+1;save();
@@ -8767,7 +8767,7 @@ function svWin(){const S=SV;if(!S||S.done)return;try{wmEv('all',1)}catch(_){}if(
   setTimeout(()=>bgLvWin('🧊 판을 다 비웠어요! '+'★'.repeat(st),S.lv+'단계 · 이동 '+S.mv+'번 (★3 기준 '+S.par+'번)'+sky,st,svStart),350)}
 function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class="gdt">숫자를 손가락으로 <b>위·아래·왼쪽·오른쪽</b>으로 밀어요.<br>숫자는 <b>다른 숫자나 벽에 막힐 때까지 쭉</b> 미끄러져요.<br>멈춘 곳에서 가로·세로로 <b>사이에 아무것도 없이 마주 보는 숫자</b>와 더해서 <b class="gn">목표 합</b>이 되면 둘 다 사라져요.<br>판을 <b>다 비우면 통과!</b> 적게 움직일수록 ★가 많아요.</p>'+
   gdMini([[3,'','',''],['','','',7]],[0],'목표 10 → 3을 아래로 밀면 쭉 미끄러져 7과 마주 봐요')+gdMini([['','','',''],[3,'','',7]],[4,7],'3 + 7 = 10 ✓ 둘 다 사라져요!')+
-  '<p class="gdt"><b>팁:</b> 원하는 자리에서 멈추게 하려면 <b>다른 숫자를 벽처럼</b> 써요. 되돌리기 3번, 힌트 3번이 있어요.</p><div class="row"><button class="btn pri" id="svOk">알겠어요!</button></div></div>');$('svOk').onclick=closeModal}
+  '<p class="gdt"><b>팁:</b> 원하는 자리에서 멈추게 하려면 <b>다른 숫자를 벽처럼</b> 써요. 되돌리기·힌트는 판마다 1번씩 있어요. 다 쓰면 광고를 보고 1번씩 더 받아요.</p><div class="row"><button class="btn pri" id="svOk">알겠어요!</button></div></div>');$('svOk').onclick=closeModal}
 (function(){
   const _hm=wmHome;wmHome=function(){const r=_hm.apply(this,arguments);try{const a=$('rmC');if(a&&!$('svC')){a.insertAdjacentHTML('beforebegin','<button class="wmcard svcard" id="svC"><i class="svi">🧊</i><span><b>밀어서 짝꿍 <em class="svnew">NEW</em></b><small>숫자를 밀어서 짝꿍과 마주 보게 해요 · '+svP().lv+'단계</small></span><em>▶</em></button>');$('svC').onclick=()=>{try{sTap()}catch(_){}BGON=1;svStart()}}
       else if($('svC'))$('svC').querySelector('small').textContent='숫자를 밀어 짝꿍 만들기 · '+svP().lv+'단계'}catch(e){}return r};
@@ -8953,7 +8953,7 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
     const lv=((P.sv&&P.sv.lv)||1)-1;[20,40,60,100,150,200,250,300].forEach(v=>{if(lv>=v)g('lv'+v+'h')});
     if((t.opw||0)>=50)g('tr200h');if((t.opw||0)>=200)g('tr600h')}catch(e){}return o};
   /* 판을 깼을 때: 차·곱·섞어 횟수, 되돌리기·힌트 없이 25단계+ */
-  const _w=svWin;svWin=function(){const S=SV;let info=null;try{if(S&&!S.done)info={op:SV_MODE,main:!(S.o&&S.o.onWin),lv:S.lv,clean:S.undo>=3&&!S.undoAd&&S.hint>=3}}catch(_){}
+  const _w=svWin;svWin=function(){const S=SV;let info=null;try{if(S&&!S.done)info={op:SV_MODE,main:!(S.o&&S.o.onWin),lv:S.lv,clean:S.undo>=1&&!S.adU&&S.hint>=1}}catch(_){}
     const r=_w.apply(this,arguments);
     try{if(info&&info.main){const t=wmP().tot=wmP().tot||{};if(info.op!=='+'){t.opw=(t.opw||0)+1;wmEv('tri',1)}if(info.op==='+'&&info.lv>=25&&info.clean)t.pf=(t.pf||0)+1;save();setTimeout(()=>{try{dexCk()}catch(_){}},1700)}}catch(_){}return r};
   /* 홈 별콩이 말: 옛 탭 규칙 팁·🤖 정리 */
@@ -9010,6 +9010,26 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   const _w=svWin;svWin=function(){const r=_w.apply(this,arguments);try{const u=rkUp();if(u)setTimeout(()=>rkCongrats(u),1800)}catch(_){}return r};
   /* 내 별자리 머리: 계급 누르면 계급표 */
   const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const sp=document.querySelector('#h16Me .h18me .nm span');if(sp){sp.style.cursor='pointer';sp.onclick=rkList}}catch(_){}return r};
+})();
+
+/* ===== 8.41 (젠다 "게임 중에는 광고 안 나오게"): 메인 짝꿍은 단계를 깰 때 광고 횟수에 안 셈(게임 끝날 때만), 판을 하는 중에는 전면 광고를 미뤄요. */
+(function(){if(typeof SV_ALL==='undefined'||!SV_ALL)return;let noc=0;
+  const _ge=adGameEnd;adGameEnd=function(){if(noc)return;return _ge.apply(this,arguments)};
+  const _lw=bgLvWin;bgLvWin=function(t,sub,st,next){const auto=SV&&SV.md==='main'&&next===svStart&&!DY;if(auto)noc=1;try{return _lw.apply(this,arguments)}finally{noc=0}};
+  const playing=()=>{try{return SV&&!SV.done&&!$('bgp').hidden}catch(_){return false}};
+  let ok1=0;const _sp=adShowPend;adShowPend=function(next){if(AD_PEND&&playing()&&!ok1){next&&next();return}ok1=0;return _sp.apply(this,arguments)};
+  const _cm=closeModal;closeModal=function(){const was=playing();const r=_cm.apply(this,arguments);if(AD_PEND&&!was){ok1=1;setTimeout(()=>{ok1=0},400)}return r};
+})();
+
+/* ===== 8.41 (젠다 "알림 허용 창"): 처음 홈에 오면 한 번 묻고, 좋아요 → 휴대폰 알림 허용 창. 알림은 하루 한 번(저녁 7시 반)만, 앱 안 타이머 없음. */
+(function(){
+  notiSync=function(){if(!APP||!APP.setNotif)return;try{const d=fdP().d,ks=Object.keys(d).filter(k=>!(d[k]&&d[k].late)).sort();APP.setNotif(JSON.stringify({on:!!P.noti,done:ks.pop()||'',streak:dyStreak()}))}catch(e){}};
+  const ask=()=>{if(!APP||!APP.setNotif)return;if(P.noti){P.notiAsk2=1;save();return}if(P.notiAsk2||!$('ov').hidden||(SV&&!SV.done&&!$('bgp').hidden))return;P.notiAsk2=1;save();
+    modal('<h2>🔔 알림을 받을까요?</h2><p class="c" style="font-size:17px;line-height:1.6">하루 한 번, 저녁 7시 30분에<br><b>오늘의 별</b>이 나왔다고 알려 드려요.<br>연속 기록이 끊기기 전에도 알려 드려요.</p><div class="row"><button class="btn pri" id="naY">좋아요</button><button class="btn" id="naN">괜찮아요</button></div>');
+    $('naY').onclick=()=>{P.noti=1;save();askNotif();notiSync();closeModal()};$('naN').onclick=()=>{P.noti=0;save();notiSync();closeModal()}};
+  const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);if(!P.notiAsk2)setTimeout(ask,900);return r};
+  if(!P.notiAsk2)setTimeout(()=>{try{if(!$('home')||!$('home').hidden)ask()}catch(_){}},2500);
+  try{const _w=svWin;svWin=function(){const r=_w.apply(this,arguments);try{notiSync()}catch(_){}return r}}catch(_){}
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
