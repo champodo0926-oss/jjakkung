@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.27"</script>
+<script>window.APP_VERSION="8.28"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8677,7 +8677,10 @@ function skyOpen(){const x=skyP(),cur=x.k%BJ_CON.length;let g='';BJ_CON.forEach(
 const SV_D=[[-1,0],[0,1],[1,0],[0,-1]],SV_AR=['↑','→','↓','←'];
 let SV=null;
 function svP(){return P.sv=P.sv||{lv:1,n:0,s3:0}}
-function svCfg(lv){const N=lv<16?4:5,k=lv<=3?2:lv<=8?3:lv<=15?4:lv<=25?5:lv<=40?6:7,T=lv<=8?10:[10,11,12,13,14,15][lv%6];return {N,k,T}}
+/* 8.28 (젠다 12-19 "남은 이동 통일 · 엉킨 걸 생각하며 푸는 느낌"): 이동은 4×4 10번 · 5×5 15번으로 고정. 판은 최소 이동 수(tp)와 '생각 없이 맞추면 성공하는 비율'(gs)을 목표로 골라요. */
+function svCfg(lv){if(lv<=30)return {N:4,k:lv<=3?3:lv<=8?4:lv<=15?5:6,T:lv<=8?10:[10,11,12,13,14,15][lv%6],tp:lv<=3?4:lv<=8?5:lv<=15?6:lv<=25?7:8,gs:lv<=3?1:lv<=8?.85:lv<=15?.7:lv<=25?.55:.45};
+  return {N:5,k:lv<=40?8:lv<=55?9:10,T:[11,12,13,14,15,12][lv%6],tp:lv<=40?10:lv<=55?11:lv<=80?12:13,gs:lv<=40?.6:lv<=55?.5:.4}}
+function svBud(N){return N<5?10:15}
 function svSlide(g,N,i,d){let r=Math.floor(i/N),c=i%N,mv=0;const[dr,dc]=SV_D[d];for(;;){const a=r+dr,b=c+dc;if(a<0||b<0||a>=N||b>=N||g[a*N+b])break;r=a;c=b;mv=1}return mv?r*N+c:-1}
 function svLos(g,N,j){const o=[],r0=Math.floor(j/N),c0=j%N;for(const[dr,dc]of SV_D){let r=r0+dr,c=c0+dc;while(r>=0&&c>=0&&r<N&&c<N){if(g[r*N+c]){o.push(r*N+c);break}r+=dr;c+=dc}}return o}
 function svMove(g,N,T,i,d){const j=svSlide(g,N,i,d);if(j<0)return null;const h=g.slice();h[j]=h[i];h[i]=0;let m=-1;for(const k of svLos(h,N,j))if(h[k]+h[j]===T){m=k;break}if(m>=0){h[j]=0;h[m]=0}return {g:h,j,m}}
@@ -8687,12 +8690,17 @@ function svSolve(g0,N,T,cap,w){w=w||1;const key=g=>g.join(','),seen=new Map(),B=
   const p0=svLeft(g0)/2;push(Math.ceil(p0*w),{g:g0,d:0,path:[]});seen.set(key(g0),0);
   while(true){while(lo<B.length&&!(B[lo]&&B[lo].length))lo++;if(lo>=B.length)return {dead:1};const x=B[lo].pop();if(!svLeft(x.g))return {path:x.path};if(++nodes>cap)return null;
     for(let i=0;i<N*N;i++){if(!x.g[i])continue;for(let d=0;d<4;d++){const r=svMove(x.g,N,T,i,d);if(!r)continue;const k=key(r.g),dd=x.d+1;if(seen.has(k)&&seen.get(k)<=dd)continue;seen.set(k,dd);push(dd+Math.ceil(svLeft(r.g)/2*w),{g:r.g,d:dd,path:x.path.concat([[i,d]])})}}}}
-function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N;let best=null;
-  for(let t=0;t<(N<5?150:50);t++){const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(c.T-a<1||c.T-a>9);vals.push(a,c.T-a)}for(let q=vals.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1)),y=vals[q];vals[q]=vals[z];vals[z]=y}let fail=0;
-    for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>g[k]+v===c.T))C.push(i);if(!C.length){fail=1;break}g[C[Math.floor(Math.random()*C.length)]]=v}if(fail)continue;
-    let r=svSolve(g,N,c.T,c.k<=4?30000:15000,1);if(!r)r=svSolve(g,N,c.T,15000,3);if(!r||!r.path)continue;const par=r.path.length,need=c.k+Math.min(4,Math.floor(lv/6));
-    let inst=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,c.T,i,d);if(q&&q.m>=0)inst++}const sc=Math.abs(par-need)*2+Math.max(0,inst-1);if(!best||sc<best.sc)best={g,par,sol:r.path,sc};if(sc<=1&&par>=need-1)break}
-  const slack=cc&&cc.slack!=null?cc.slack:lv<=10?3:lv<=30?2:1;return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+slack,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
+function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N,B=svBud(N),tp=Math.min(B-2,c.tp||c.k+1),cap=N<5?40000:25000,T=c.T;
+  const gen=()=>{const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(T-a<1||T-a>9);vals.push(a,T-a)}for(let q=vals.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1)),y=vals[q];vals[q]=vals[z];vals[z]=y}
+    for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>g[k]+v===T))C.push(i);if(!C.length)return null;g[C[Math.floor(Math.random()*C.length)]]=v}return g};
+  const inst=g=>{let x=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,T,i,d);if(q&&q.m>=0)x++}return x};
+  const gs=c.gs!=null?c.gs:1,grd=g=>{let ok=0;for(let j=0;j<12;j++){let h=g.slice();for(let m=0;m<B&&svLeft(h);m++){const mv=[],mt=[];for(let i=0;i<n;i++)if(h[i])for(let d=0;d<4;d++){const r=svMove(h,N,T,i,d);if(r)(r.m>=0?mt:mv).push(r.g)}const L=mt.length?mt:mv;if(!L.length)break;h=L[Math.floor(Math.random()*L.length)]}if(!svLeft(h))ok++}return ok/12};
+  const sc=(p,g)=>Math.abs(p-tp)+(gs<1?4*Math.max(0,grd(g)-gs):0);let best=null;
+  for(let t=0;t<60&&!best;t++){const g=gen();if(!g)continue;const r=svSolve(g,N,T,cap,1);if(r&&r.path&&r.path.length<=B){best={g,par:r.path.length,sol:r.path};best.s=sc(best.par,g)}}
+  if(!best)return svMake(Math.max(1,lv-5))
+  for(let t=0;t<(N<5?600:350)&&best.s>0;t++){const h=best.g.slice(),a=Math.floor(Math.random()*n),b=Math.floor(Math.random()*n);if(h[a]===h[b])continue;const y=h[a];h[a]=h[b];h[b]=y;if(inst(h)>2)continue;
+    const r=svSolve(h,N,T,cap,1);if(!r||!r.path)continue;const p=r.path.length;if(p>B-1||Math.abs(p-tp)>Math.abs(best.par-tp))continue;const v=sc(p,h);if(v<=best.s)best={g:h,par:p,sol:r.path,s:v}}
+  return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:B,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
 function svStart(){return svPlay({md:'main'})}
 function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
   if(o.noLim)S.lim=0;if(o.noHint)S.hint=0;if(o.noAd)S.undoAd=1;
@@ -8794,8 +8802,8 @@ var SV_MAIN=true;
    - 별콩이 대결/친구 대결/타임어택: 이동 제한 없이 시간·속도로 겨뤄요. 친구 대결 판은 두 폰이 똑같아요(씨앗 고정).
    발열: 별콩이·타임어택은 예전과 같은 setTimeout 하나, 앱을 내리면 멈춰요. 나머지는 타이머 없음. ===== */
 var SV_ALL=true;
-const SV_RM=[{N:4,k:2,T:[10],s:3},{N:4,k:3,T:[10,11,12],s:2},{N:4,k:4,T:[12,13,14,15],s:2},{N:5,k:4,T:[12,13,14,15],s:2},{N:5,k:5,T:[13,14,15],s:1},{N:5,k:6,T:[14,15,16],s:1}];
-function svRmCfg(i,l){const R=SV_RM[i];return {N:R.N,k:Math.min(R.N<5?6:7,R.k+Math.floor((l-1)/8)),T:R.T[(l-1)%R.T.length],slack:R.s}}
+const SV_RM=[{N:4,k:3,T:[10],tp:5,gs:.9},{N:4,k:4,T:[10,11,12],tp:6,gs:.75},{N:4,k:5,T:[12,13,14,15],tp:7,gs:.6},{N:5,k:7,T:[12,13,14,15],tp:9,gs:.7},{N:5,k:8,T:[13,14,15],tp:11,gs:.55},{N:5,k:9,T:[14,15,16],tp:12,gs:.4}];
+function svRmCfg(i,l){const R=SV_RM[i],u=Math.floor((l-1)/10);return {N:R.N,k:Math.min(R.N<5?6:10,R.k+u),T:R.T[(l-1)%R.T.length],tp:R.tp+u,gs:Math.max(.3,R.gs-.05*u)}}
 /* 점수 모드 · 등급별 방 */
 function svScBoard(){const rm=WM.md==='rm',lv=rm?WM.lv:Math.min(40,1+WM.boards*2);
   svPlay({md:WM.md,lv,cfg:rm?svRmCfg(WM.arg,WM.lv):null,title:WM.title,redo:()=>wmPlay(WM.md,WM.arg),left:rm?WM.lv+'판':(WM.boards+1)+'번째',
@@ -8856,7 +8864,7 @@ function svMx(sd){svPlay({md:'mx',lv:12,seed:sd,title:'🧊 밀어서 짝꿍 대
   try{MX_NMK.tn='🧊 밀어서 짝꿍'}catch(e){}
   rmOpen=function(){const p=rmP();
     modal('<h2>등급별 방</h2><p class="c" style="margin:-2px 0 10px;font-size:16px;color:#6b6290">원하는 방을 골라요 · 밀어서 짝꿍 · 방마다 최고 점수가 남아요</p><div class="rmls">'+BJ_RM.map((r,i)=>{const q=p[r[0]],c=svRmCfg(i,q.lv),R=SV_RM[i];
-      return '<button data-i="'+i+'" style="--c:'+r[4]+'"><span class="rmn"><b>'+r[1]+'</b><em>'+q.lv+'판 · 👑 '+(q.best||0).toLocaleString()+' ▶</em></span><span class="rmch"><i>짝꿍 '+c.k+'쌍</i><i>합 '+R.T.join('·')+'</i><i>'+R.N+'×'+R.N+'</i><i>여유 +'+R.s+'번</i></span></button>'}).join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+      return '<button data-i="'+i+'" style="--c:'+r[4]+'"><span class="rmn"><b>'+r[1]+'</b><em>'+q.lv+'판 · 👑 '+(q.best||0).toLocaleString()+' ▶</em></span><span class="rmch"><i>짝꿍 '+c.k+'쌍</i><i>합 '+R.T.join('·')+'</i><i>'+R.N+'×'+R.N+'</i><i>이동 '+svBud(R.N)+'번</i></span></button>'}).join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
     document.querySelectorAll('#ovc .rmls button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('rm',+b.dataset.i)});$('wmX').onclick=()=>{closeModal();goHome()}};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB #scHud{margin-bottom:0}#bgpB .wmvs+.qchd,#bgpB #scHud+.qchd{margin-top:0}.svb .sccombo{z-index:9}</style>');
 })();
