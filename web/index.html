@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.20"</script>
+<script>window.APP_VERSION="8.21"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8431,6 +8431,7 @@ function bjLink(a,b){if(!BJ)return false;return bjReach(a,BJ.N,BJ.used).includes
       · 🧊 얼음별(20단계~, 처음엔 못 고름. 바로 옆에서 짝꿍을 맞추면 얼음이 깨지고 그다음에 맞춰요 = 두 번).
    발열: 검사기는 판을 만들 때 한 번만(시간 제한 있음), 별자리는 정지된 그림, 완성 반짝임 한 번. ===== */
 const BJ_CON=[['북두칠성',7],['카시오페아',5],['오리온',7],['백조',6],['사자',7],['전갈',8],['쌍둥이',6],['거문고',5],['독수리',5],['큰곰',8],['작은곰',6],['페가수스',7]];
+var BJ_SP=false;/* 8.21 (젠다 12-19 "특수 아이템은 싹 빼고 순수 클래식"): 혜성·블랙홀·얼음별 숨김 스위치 */
 let SPX=null;/* 검사기·생성 중에 쓰는 얼음/블랙홀 상태 */
 function spCtx(g){if(SPX&&SPX.g===g)return SPX;if(BJ&&BJ.g===g)return {ice:BJ.ice||null,bh:BJ.bh==null?-1:BJ.bh,cm:BJ.cm==null?-1:BJ.cm};return {ice:null,bh:-1,cm:-1}}
 bjReach=function(i,N,used,ice){const out=[],seen=new Uint8Array(N*N);seen[i]=1;const q=[i];
@@ -8462,9 +8463,9 @@ function spSolve(g,N,T,used,ice,bh,cm,budget){const memo=new Set();let nodes=0;c
   const _mk=bjMake;bjMake=function(lv){const P0=BJR;let B=null;
     for(let t=0;t<12;t++){_mk.apply(this,arguments);B=BJ;const N=B.N,n=N*N,free=[...Array(n).keys()].filter(i=>!B.used[i]);
       B.ice=null;B.bh=-1;B.cm=-1;const R=Math.random;
-      if(lv>=10&&t<10){B.cm=free[Math.floor(R()*free.length)]}
-      if(lv>=20&&t<10){const c=free.filter(i=>i!==B.cm);B.bh=c[Math.floor(R()*c.length)];B.g[B.bh]=0}
-      if(lv>=30&&t<10){B.ice=new Uint8Array(n);const nb=i=>{const r=Math.floor(i/N),q=i%N;return (r>0)+(r<N-1)+(q>0)+(q<N-1)};const c=free.filter(i=>i!==B.cm&&i!==B.bh).map(i=>[i,nb(i)+R()*1.5]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);for(let k=0;k<(lv>=45?2:1);k++)B.ice[c[k]]=1}
+      if(BJ_SP&&lv>=10&&t<10){B.cm=free[Math.floor(R()*free.length)]}
+      if(BJ_SP&&lv>=20&&t<10){const c=free.filter(i=>i!==B.cm);B.bh=c[Math.floor(R()*c.length)];B.g[B.bh]=0}
+      if(BJ_SP&&lv>=30&&t<10){B.ice=new Uint8Array(n);const nb=i=>{const r=Math.floor(i/N),q=i%N;return (r>0)+(r<N-1)+(q>0)+(q<N-1)};const c=free.filter(i=>i!==B.cm&&i!==B.bh).map(i=>[i,nb(i)+R()*1.5]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);for(let k=0;k<(lv>=45?2:1);k++)B.ice[c[k]]=1}
       const sol=spSolve(B.g,N,B.T,B.used.slice(),B.ice,B.bh,B.cm,4000);if(!sol)continue;
       if(lv>=7&&t<10){let trap=0;SPX={g:B.g,ice:B.ice,bh:B.bh,cm:B.cm};const L=bjAll(B.g,N,B.T,B.used);SPX=null;
         for(const cs of L.slice(0,14)){const s=spApply(N,B.used,B.ice,B.cm,cs);if(!spSolve(B.g,N,B.T,s.u,s.ic,B.bh,B.cm,1500)){trap++;break}}if(!trap)continue}
@@ -8526,7 +8527,7 @@ const BJ_GD=[
  ['surprise','☄️ 혜성 칸 (10단계부터)','주황 테두리에 <b>☄</b> 표시가 있는 숫자예요.<br>혜성을 넣어서 짝꿍을 맞추면 <b>그 가로줄의 숫자가 모두</b> 한꺼번에 사라져요.<br><b>잘 쓰는 법:</b> 짝을 찾기 어려운 숫자가 그 줄에 있을 때 쓰면 한 번에 정리돼요. 반대로 꼭 필요한 짝이 그 줄에 있으면 <b>그 짝부터 먼저</b> 맞추고 혜성을 써요.',()=>gdMini([[2,'C4',6,9],[8,'',1,3]],[1,2],'4 + 6 = 10 ✓ → 윗줄 2와 9도 함께 사라져요!')],
  ['happy','🕳 블랙홀 칸 (20단계부터)','까만 구멍 모양 칸이에요. <b>아무 숫자나</b> 될 수 있어요 (1~9).<br>다른 숫자와 이으면 목표 합에 <b>모자란 만큼</b>을 채워 줘요.<br><b>잘 쓰는 법:</b> 짝이 없어 곤란한 숫자를 구해 줄 때 쓰도록 <b>아껴 두세요.</b>',()=>gdMini([[5,'B'],[8,2]],[0,1],'목표 12 → 5 + 🕳 = 12 (🕳가 7이 돼요) ✓')],
  ['worry','🧊 얼음별 칸 (30단계부터)','파란 얼음에 갇힌 숫자예요. <b>처음엔 고를 수 없어요.</b><br><b>바로 옆</b>(위·아래·왼쪽·오른쪽)에서 짝꿍을 맞추면 얼음이 깨져요.<br>얼음이 깨지면 그다음부터 보통 숫자처럼 맞출 수 있어요. 그래서 <b>두 번</b> 맞춰야 해요.<br><b>잘 쓰는 법:</b> 얼음 바로 옆 숫자부터 맞춰요. 45단계부터는 얼음이 2개예요.',()=>gdMini([[3,'I6',4],[7,'',2]],[0,3],'3 + 7 = 10 ✓ → 옆의 얼음이 깨져서 6을 고를 수 있어요')],
- ['smile','도움 아이템 3가지','<b>✕ 지우기</b> (판마다 3번): 마지막으로 맞춘 짝꿍을 되돌려요. 혜성과 얼음까지 원래대로 돌아와요.<br><b>💡 힌트</b> (3번): 정답 순서의 <b>다음 한 수</b>를 보여 줘요.<br><b>🔀 섞기</b> (1번): 남은 숫자의 자리를 섞어요. <b>꼭 다 비울 수 있는 모양</b>으로만 섞여요.<br>섞기를 다 쓰면 <b>★10</b>이나 <b>광고</b>로 1개 더 받아요.<br>🌟 <b>막혀도 바로 끝나지 않아요!</b> 판마다 한 번, 별콩이가 막히기 전으로 공짜로 되돌려 줘요.',()=>gdMini([[3,9,1],[7,'',5]],null,'🔀 섞기: 숫자 자리가 바뀌어도 다 비울 수 있는 모양이에요')] ];
+ ['smile','도움 아이템 3가지','<b>✕ 지우기</b> (판마다 3번): 마지막으로 맞춘 짝꿍을 되돌려요.<br><b>💡 힌트</b> (3번): 정답 순서의 <b>다음 한 수</b>를 보여 줘요.<br><b>🔀 섞기</b> (1번): 남은 숫자의 자리를 섞어요. <b>꼭 다 비울 수 있는 모양</b>으로만 섞여요.<br>섞기를 다 쓰면 <b>★10</b>이나 <b>광고</b>로 1개 더 받아요.<br>🌟 <b>막혀도 바로 끝나지 않아요!</b> 판마다 한 번, 별콩이가 막히기 전으로 공짜로 되돌려 줘요.',()=>gdMini([[3,9,1],[7,'',5]],null,'🔀 섞기: 숫자 자리가 바뀌어도 다 비울 수 있는 모양이에요')] ];
 function bjGuide(i,only,intro){const pages=only||BJ_GD.map((_,k)=>k);let k=Math.max(0,pages.indexOf(i));
   const draw=()=>{const g=BJ_GD[pages[k]],last=k>=pages.length-1;let face='';try{face=kkFace(g[0])}catch(e){}
     modal('<div class="gdw"><div class="gdk"><span class="gdf">'+face+'</span><div class="gdb">'+(intro&&k===0?'<small>'+intro+'</small>':'')+'<b>'+g[1]+'</b></div></div><p class="gdt">'+g[2]+'</p>'+g[3]()+
@@ -8534,7 +8535,7 @@ function bjGuide(i,only,intro){const pages=only||BJ_GD.map((_,k)=>k);let k=Math.
       '<div class="row">'+(k>0?'<button class="btn" id="gdP">◀ 이전</button>':'')+'<button class="btn pri" id="gdN">'+(last?'알겠어요!':'다음 ▶')+'</button></div></div>');
     if($('gdP'))$('gdP').onclick=()=>{k--;draw()};$('gdN').onclick=()=>{if(last){closeModal();return}k++;draw()}};draw()}
 (function(){
-  bjHow=function(){bjGuide(0)};
+  bjHow=function(){bjGuide(0,BJ_SP?null:BJ_GD.map((_,k)=>k).filter(k=>k<5||k>7))};
   const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{if(!P.bjGd){P.bjGd=1;save();setTimeout(()=>{try{closeModal()}catch(_){}bjGuide(0,[0,1,2,3,4],'처음 왔군요! 제가 알려 줄게요 ✨')},400)}}catch(e){}return r};
   document.body.insertAdjacentHTML('beforeend','<style>.gdw{text-align:left}.gdk{display:flex;align-items:center;gap:10px;margin:0 0 8px}.gdf{flex:0 0 64px;width:64px;height:64px;display:block;position:relative;overflow:visible}.gdf>*{width:64px!important;height:64px!important}'+
    '.gdb{flex:1;background:#f3f0ff;border-radius:16px;padding:8px 12px;font-size:19px;color:#3b2f73;line-height:1.3}.gdb small{display:block;font-size:13px;color:#7048e8;font-weight:700}'+
