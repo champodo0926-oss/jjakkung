@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>브레인 별셈</title>
+<title>별 짝꿍</title>
 <style>
 @font-face{font-family:"Jua";src:url(fonts/jua.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Gowun Dodum";src:url(fonts/gowun.woff2) format("woff2");font-display:block}
@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.41"</script>
+<script>window.APP_VERSION="8.42"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -408,12 +408,12 @@ html.simple #misCard{margin:2px 0 0}
 .rkbar .rm{font-size:28px}.rkbar .rt2{flex:1;min-width:0}.rkbar b{font-family:var(--fd);font-weight:400;font-size:19px;display:block}
 .rkbar small{color:var(--mute);font-size:12.5px}.rkbar .rg{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:5px;overflow:hidden}.rkbar .rg i{display:block;height:100%;background:var(--num)}
 </style>
-<div id="splash"><div class="sp1">브레인</div><div class="sp2">별셈</div><div class="sp3">숫자 두뇌 배틀</div><div class="spb"><i></i><b>HIT SPEC</b><i></i></div></div>
+<div id="splash"><div class="sp1">별</div><div class="sp2">짝꿍</div><div class="sp3">밀어서 숫자 퍼즐</div><div class="spb"><i></i><b>HIT SPEC</b><i></i></div></div>
 <script>(function(){var e=document.getElementById('splash'),d=0;function go(){if(d)return;d=1;e.classList.add('out');setTimeout(function(){e.remove()},500)}e.addEventListener('pointerdown',go);setTimeout(go,2300)})();</script>
 
 <!-- HOME -->
 <section class="scr" id="home">
-  <div class="brand"><h1>브레인 <b>별셈</b></h1><button class="coin" id="bCoin" aria-label="가진 별">★ <b class="coinN">0</b></button><button class="gear" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button></div>
+  <div class="brand"><h1>별 <b>짝꿍</b></h1><button class="coin" id="bCoin" aria-label="가진 별">★ <b class="coinN">0</b></button><button class="gear" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button></div>
 
   <div class="page" id="pgPlay">
     <div class="prof" id="profBox">
@@ -975,7 +975,7 @@ function finish(win){
   const go=fn=>()=>{closeModal();maybeInter(m,fn)};
   if($('rAgain'))$('rAgain').onclick=go(()=>m==='vs'?startVs(lv):m==='inf'?startInf():m==='iq'?startIq():startDay());
   if($('rNext'))$('rNext').onclick=go(()=>startVs(lv+1));
-  const iqv=G.iq;if($('rShare'))$('rShare').onclick=m==='iq'?()=>shareText('브레인 별셈 IQ 도전\n내 IQ '+iqv+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app'):shareDay;
+  const iqv=G.iq;if($('rShare'))$('rShare').onclick=m==='iq'?()=>shareText('별 짝꿍 IQ 도전\n내 IQ '+iqv+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app'):shareDay;
   $('rHome').onclick=go(goHome);
 }
 
@@ -1009,8 +1009,8 @@ async function syncOnline(){try{seasonRoll()}catch(e){}
   const sv=async p=>{try{const g=await DB.doc(p).get();return g&&g.exists?g.data():null}catch(e){return null}};
   try{const o=await sv('players/'+ME);let rp=P.rp;if(o&&typeof o.rp==='number'){if(rp>o.rp+60)rp=o.rp+60}else rp=Math.min(rp,3000);
     await DB.doc('players/'+ME).set({nick:P.nick.slice(0,12),rp,lv:lvOf(P.xp).lv,fw:(P.fr&&P.fr.w)||0,fd:(P.fr&&P.fr.d)||0,fl:(P.fr&&P.fr.l)||0,rs:(P.rs&&P.rs.id)||'',sw:(P.rs&&P.rs.w)||0,sd:(P.rs&&P.rs.d)||0,sl:(P.rs&&P.rs.l)||0,at:Date.now()})}catch(e){}
-  try{const mk=monthKey(),sc=P.ss.id===mk?P.ss.sc:0,lq=(P.qz&&P.qz.id===mk)?P.qz.sc:0;if(cpScore()>0||lq>0||(P.fl&&P.fl.mb&&P.fl.mb.v>0)||(typeof gsUp==='function'&&gsUp())){const p='seasons/'+mk+'/p/'+ME,o=await sv(p),td=Math.floor((Date.now()+9*3600e3)/864e5);
-    const d={n:P.nick.slice(0,12),fb:(P.fl&&P.fl.mb&&P.fl.mb.id===mk)?P.fl.mb.v:0,sc:cpScore(),b:cpRaw(),r:(()=>{try{return rkIdx(rkPts())}catch(e){return 0}})(),qn:Math.min(31,(P.qz&&P.qz.id===mk)?P.qz.n:0),k:tierOf(P.rp),lv:lvOf(P.xp).lv,at:Date.now()};try{const G=gsUp();if(G)d.gs=G}catch(e){}
+  try{const mk=monthKey(),sc=P.ss.id===mk?P.ss.sc:0,lq=(P.qz&&P.qz.id===mk)?P.qz.sc:0;if(cpScore()>0||lq>0||((()=>{try{return scP().mb||0}catch(e){return 0}})()>0)||(typeof gsUp==='function'&&gsUp())){const p='seasons/'+mk+'/p/'+ME,o=await sv(p),td=Math.floor((Date.now()+9*3600e3)/864e5);
+    const d={n:P.nick.slice(0,12),fb:(()=>{try{return scP().mb||0}catch(e){return 0}})(),sc:cpScore(),b:cpRaw(),r:(()=>{try{return rkIdx(rkPts())}catch(e){return 0}})(),qn:Math.min(31,(P.qz&&P.qz.id===mk)?P.qz.n:0),k:tierOf(P.rp),lv:lvOf(P.xp).lv,at:Date.now()};try{const G=gsUp();if(G)d.gs=G}catch(e){}
     if(o&&typeof o.qz==='number'){const od=typeof o.qdn==='number'?o.qdn:null;if(lq>o.qz&&(od==null||td>od)){d.qz=o.qz+Math.min(lq-o.qz,190*(od==null?1:td-od));d.qdn=td}else{d.qz=o.qz;if(od!=null)d.qdn=od}}
     else{d.qz=Math.min(lq,190);if(d.qz>0)d.qdn=td}
     await DB.doc(p).set(d)}}catch(e){}
@@ -1277,7 +1277,7 @@ async function hostFriend(code){
   await joinRoom('F'+code,true,false);
   if(G.started)return;
   modal('<h2>상대를 기다려요</h2><div class="code">'+code+'</div><p class="c mut">상대가 한판 승부 → 이 번호를 넣으면 시작해요</p><div class="row"><button class="btn pri" id="fShare">초대 보내기</button><button class="btn" id="fCancel">취소</button></div>');
-  $('fShare').onclick=()=>shareText('브레인 별셈 한판 승부 방 번호: '+code+'\nhttps://jjakkung-fc4b4.web.app/join?code='+code);
+  $('fShare').onclick=()=>shareText('별 짝꿍 한판 승부 방 번호: '+code+'\nhttps://jjakkung-fc4b4.web.app/join?code='+code);
   $('fCancel').onclick=()=>{leaveRoom();G=null;closeModal()};
 }
 window.__appJoin=c=>{if(G&&!G.done)return;closeModal();goHome();if(ONLINE())net().then(ok=>ok&&joinRoom('F'+c,false,false))};
@@ -1290,7 +1290,7 @@ async function needOnline(){
 function shareText(t){if(APP&&APP.share){try{APP.share(t);return}catch(e){}}
   try{navigator.clipboard.writeText(t).then(()=>note('복사했어요. 친구에게 붙여 넣어 보내세요'),()=>note(t))}catch(e){note(t)}}
 function shareDay(){const k=todayKey(),s=P.day[k];if(!s){note('오늘의 러시를 먼저 해 보세요');return}
-  shareText('브레인 별셈 오늘의 러시 '+k+'\n내 점수 '+s+'점 · '+P.streak.n+'일 연속\n같은 문제로 나를 이겨 봐요!\nhttps://jjakkung-fc4b4.web.app')}
+  shareText('별 짝꿍 오늘의 러시 '+k+'\n내 점수 '+s+'점 · '+P.streak.n+'일 연속\n같은 문제로 나를 이겨 봐요!\nhttps://jjakkung-fc4b4.web.app')}
 
 /* ================= screens ================= */
 function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;$('tabs').hidden=id!=='home';banner()}
@@ -1486,7 +1486,7 @@ P.coins=P.coins||0;P.thOwn=P.thOwn||{};/* 3.5 (젠다): 기본 테마는 새벽�
 P.cd=Object.assign({on:1,talk:1,look:null,own:{},acc:''},P.cd||{});
 P.bgm=0;/* 5.8 (젠다): 배경음악 없앰. 효과음만 */P.bgmPick=P.bgmPick==null?-1:P.bgmPick;P.deco=P.deco||'';P.decoOwn=P.decoOwn||{};
 
-/* ---------- 테마 (별잇기 6.9 테마를 브레인 별셈 색으로) ---------- */
+/* ---------- 테마 (별잇기 6.9 테마를 별 짝꿍 색으로) ---------- */
 const BR_THEMES=[
   {id:'dawn',n:'새벽빛',d:'분홍·보라 새벽 하늘, 밝은 화면',price:0,sw:['#f6eefa','#ffffff','#e08a1e']},
   {id:'night',n:'밤하늘',d:'남색 밤하늘과 금빛 숫자',price:1000,sw:['#10132e','#232862','#ffd166']},
@@ -1875,7 +1875,7 @@ function iqSFinish(){const R=IQS.res,iq=iqSLive(),before=lvOf(P.xp),nb=iq>(P.iqS
     '<div class="row"><button class="btn pri" id="rAgain">다시 하기</button><button class="btn" id="rShare">IQ 자랑하기</button><button class="btn" id="rHome">홈으로</button></div>');
   say(nb?'best':'win',null,1);
   $('rAgain').onclick=()=>{closeModal();maybeInter('nf',startIqS)};$('rHome').onclick=()=>{closeModal();maybeInter('nf',goHome)};
-  $('rShare').onclick=()=>shareText('브레인 별셈 IQ 도전 · 별자리 퍼즐\n내 IQ '+iq+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app')}
+  $('rShare').onclick=()=>shareText('별 짝꿍 IQ 도전 · 별자리 퍼즐\n내 IQ '+iq+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app')}
 function iqRFinish(){clearT();G.live=false;G.done=1;const R=G.res,iq=iqRush(),before=lvOf(P.xp),nb=iq>(P.iq||0);if(nb)P.iq=iq;
   const xp=20+Math.round(G.score/10),coins=1+R.filter(x=>x.ok).length*2;
   P.games++;P.coins+=coins;addXp(xp);save();syncOnline();sBig();
@@ -1887,7 +1887,7 @@ function iqRFinish(){clearT();G.live=false;G.done=1;const R=G.res,iq=iqRush(),be
     '<div class="row"><button class="btn pri" id="rAgain">다시 하기</button><button class="btn" id="rShare">IQ 자랑하기</button><button class="btn" id="rHome">홈으로</button></div>');
   say(nb?'best':'win',null,1);
   $('rAgain').onclick=()=>{closeModal();maybeInter('iq',startIq)};$('rHome').onclick=()=>{closeModal();maybeInter('iq',goHome)};
-  $('rShare').onclick=()=>shareText('브레인 별셈 IQ 도전\n내 IQ '+iq+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app')}
+  $('rShare').onclick=()=>shareText('별 짝꿍 IQ 도전\n내 IQ '+iq+' (재미로 보는 점수)\n나보다 높게 나올 수 있어요?\nhttps://jjakkung-fc4b4.web.app')}
 $('bHint').onclick=iqHint;$('bSkip').onclick=iqSkip;
 function startStep(k){const cs=P.cs[k],tg=stepTg(k,cs.lv);setRnd(hashStr('cs2'+k+'#'+cs.lv));const pz=makeBoard(tg,tg.K);setRnd(null);
   G={mode:'step',lv:k,slv:cs.lv,hu:0,score:0,combo:0,best:0,solved:0,stage:0};begin(pz,0);say('start')}
@@ -1964,7 +1964,7 @@ function coEnd(){coClear();$('coach').hidden=true;CO=null}
 $('coachNext').onclick=()=>{if(!CO)return;sTap();if(CO.k<CO.steps.length-1){CO.k++;coShow()}else{const d=CO.done;coEnd();d&&d()}};
 $('coachSkip').onclick=()=>{if(!CO)return;const s=CO.skip;coEnd();s&&s()};
 
-/* ---- 브레인 별셈 따라 보기: 고정 판(tutPuzzle)에서 목표 3개 ---- */
+/* ---- 별 짝꿍 따라 보기: 고정 판(tutPuzzle)에서 목표 3개 ---- */
 function rushDemoBoard(){const pz=tutPuzzle(),W=pz.ways,a=W.find(w=>w.key===keyOf([0,1,2,6,10]));
   const b=W.find(w=>w.p.length===3&&!w.p.some(i=>a.p.includes(i))),c=W.find(w=>w!==b&&w.p.length<=5&&!w.p.some(i=>a.p.includes(i)||b.p.includes(i)))||W.find(w=>w!==a&&w!==b);
   pz.T=[a,b,c].map(w=>({v:14,min:2,sol:w.p,key:null,who:null}));return pz}
@@ -1976,7 +1976,7 @@ function rushDemo(replay){
   const got=(t)=>{t.who='me';t.key=keyOf(t.sol);const kids=$('board').children;for(const i of t.sol)kids[i].classList.add('win');path=[];sWin();renderHud();renderPath();const C=G.pz.B.cells;$('expr').innerHTML='<span class="e" style="color:var(--ok)">'+t.sol.map(i=>C[i].v).join(' ')+' = 14</span><span class="h">정답! 오른쪽 동그라미 하나가 초록이 돼요</span>';toast('+'+(100+40*((t.sol.length+1)/2-2)),'var(--num)')};
   const C0=G.pz.B.cells,ex=p=>p.map(i=>C0[i].v).join(' ');
   coStart([
-    {t:(SIMPLE?'안녕하세요! ':'안녕하세요, 저는 <b>'+(chrQ()?'큐':'별콩이')+'</b>예요! ')+'<b>브레인 별셈</b>에 온 걸 환영해요. 이게 판이에요. <b style="color:var(--num)">숫자 칸</b>과 <b style="color:var(--op)">연산 칸(+ − × ÷)</b>이 번갈아 있어요.',ex:'happy',spot:'bwrap',run:()=>reset()},
+    {t:(SIMPLE?'안녕하세요! ':'안녕하세요, 저는 <b>'+(chrQ()?'큐':'별콩이')+'</b>예요! ')+'<b>별 짝꿍</b>에 온 걸 환영해요. 이게 판이에요. <b style="color:var(--num)">숫자 칸</b>과 <b style="color:var(--op)">연산 칸(+ − × ÷)</b>이 번갈아 있어요.',ex:'happy',spot:'bwrap',run:()=>reset()},
     {t:'오른쪽 위 <b style="color:var(--num)">14</b>가 목표예요. 판에서 이어 그려 14를 만드는 <b>서로 다른 길 3개</b>를 찾으면 돼요. 동그라미 3개가 찾은 길이에요.',ex:'excited',spot:'tgt',run:()=>reset()},
     {t:'숫자에서 시작해 <b>옆 칸(위·아래·왼쪽·오른쪽)</b>으로 이어 그려요. 왼쪽 위 <b>합계</b>에 지금 값이 크게 나와요. <b>4 + 3</b> = 7!',ex:'think',spot:'sumBox',run:()=>{reset();draw(tA.sol.slice(0,3),0,600)}},
     {t:'계산은 <b>앞에서부터 차례로</b>, 계산기처럼요. 이어서 <b>× 2</b> 하면 7 × 2 = <b style="color:var(--num)">14</b>. 합계가 목표가 되는 순간 정답이에요!',ex:'proud',spot:'sumBox',run:()=>{reset();path=tA.sol.slice(0,3);renderPath();draw(tA.sol,3,600,()=>got(tA))}},
@@ -2237,7 +2237,7 @@ function dmWin(){const sec=(performance.now()-G.t0)/1000,d=dmP(),k=G.key,first=!
   save();try{syncOnline()}catch(e){}try{notiSync()}catch(e){}try{sBig()}catch(e){}
   T.nx=setTimeout(()=>dmResult(true),900)}
 function dmShareText(){const d=dmP(),r=d.log[todayKey()];if(!r)return '';
-  return '브레인 별셈 오늘의 미션 #'+r.no+'\n🎯 목표 '+r.t+' · '+'★'.repeat(r.lv+1)+'\n'+'✅'.repeat(K_PER)+' ⏱ '+dmTime(r.s)+(r.h?' · 💡'+r.h:' · 힌트 없이!')+'\n🔥 '+dmStreak()+'일 연속\n같은 문제, 나보다 빨리 풀 수 있어요?\n'+STORE_URL}
+  return '별 짝꿍 오늘의 미션 #'+r.no+'\n🎯 목표 '+r.t+' · '+'★'.repeat(r.lv+1)+'\n'+'✅'.repeat(K_PER)+' ⏱ '+dmTime(r.s)+(r.h?' · 💡'+r.h:' · 힌트 없이!')+'\n🔥 '+dmStreak()+'일 연속\n같은 문제, 나보다 빨리 풀 수 있어요?\n'+STORE_URL}
 function dmResult(fresh){const d=dmP(),r=d.log[todayKey()];if(!r)return;
   modal('<h2>'+(fresh?'오늘의 미션 완료!':'오늘의 미션 #'+r.no)+'</h2><div class="big">⏱ '+dmTime(r.s)+'</div>'+
     '<div class="kv"><span>목표 숫자</span><b>'+r.t+'</b><span>힌트</span><b>'+(r.h?r.h+'번':'안 썼어요 👏')+'</b><span>연속</span><b>🔥 '+dmStreak()+'일</b><span>최고 연속</span><b>'+(d.best||0)+'일</b></div>'+
@@ -2564,7 +2564,7 @@ function flHint(){const R=FL.run;if(!FL||FL.lock||FL.over)return;
   note('힌트를 다 썼어요')}
 function flEnd(){const R=FL.run,b=flP(),nb=R.score>b.best;FL.over=1;flGStop();if(nb)b.best=R.score;b.mb.v=Math.max(b.mb.v,R.score);b.runs=(b.runs||0)+1;save();try{syncOnline()}catch(_){}try{cmDay()}catch(_){}
   modal('<h2>'+(nb?'🎉 최고 점수!':'도전 끝')+'</h2><div class="big">'+flFmt(R.score)+'</div><div class="kv"><span>깬 판</span><b>'+(R.board-1)+'판</b><span>최고 콤보</span><b>'+R.bestCombo+'</b><span>내 최고 점수</span><b>'+flFmt(b.best)+'</b><span>이번 달 최고</span><b>'+flFmt(b.mb.v)+'</b></div><div class="row"><button class="btn pri" id="flAg">다시 도전</button><button class="btn" id="flSh">자랑하기</button><button class="btn" id="byN">메뉴</button></div>');
-  $('flAg').onclick=()=>{closeModal();flStart()};$('flSh').onclick=()=>shareText('브레인 별셈 다 채우기\n'+flFmt(R.score)+'점 · '+(R.board-1)+'판 · 최고 콤보 '+R.bestCombo+'\n나보다 높게 갈 수 있어요?\n'+STORE_URL);$('byN').onclick=()=>{closeModal();FL=null;goHome()}}
+  $('flAg').onclick=()=>{closeModal();flStart()};$('flSh').onclick=()=>shareText('별 짝꿍 다 채우기\n'+flFmt(R.score)+'점 · '+(R.board-1)+'판 · 최고 콤보 '+R.bestCombo+'\n나보다 높게 갈 수 있어요?\n'+STORE_URL);$('byN').onclick=()=>{closeModal();FL=null;goHome()}}
 function flQuit(){if(FL&&!FL.over&&FL.run.score>0){FL.qLeft=FL.gT?Math.max(0,FL.gEnd-performance.now()):0;flGStop(true);modal('<h2>그만할까요?</h2><p class="c">지금까지 '+flFmt(FL.run.score)+'점으로 끝나요.</p><div class="row"><button class="btn pri" id="qNo">계속하기</button><button class="btn" id="flQ">끝내기</button></div>');$('qNo').onclick=()=>{closeModal();if(FL.run.combo>0&&FL.qLeft>0)flGRun(FL.qLeft,FL.gTot)};$('flQ').onclick=()=>{closeModal();flEnd()};return}if(FL)flGStop();FL=null;goHome()}
 (function(){document.head.insertAdjacentHTML('beforeend','<style>#flB{position:relative;margin:6px auto;touch-action:none}.flc0{position:absolute;border-radius:12px}.flc{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:12px;font-family:var(--fd);user-select:none}#flT{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.flt{font-family:var(--fd);font-size:20px;padding:4px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.flsc{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}.flsc b{font-family:var(--fd);font-size:30px;color:var(--num)}.flg{height:10px;border-radius:6px;background:var(--panel2);margin:4px 6px;overflow:hidden}.flg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6b6b,#ffd166);border-radius:6px}</style>');
   document.body.insertAdjacentHTML('beforeend','<section class="scr" id="fill" hidden><div class="top"><button class="back" id="flBack" aria-label="뒤로">‹</button><span class="md" id="flTitle">다 채우기</span><span class="sc">합계 <b id="flSum">0</b></span></div>'+
@@ -2723,7 +2723,7 @@ const DY_CSS='<style>.dyc{display:grid;grid-template-columns:repeat(7,1fr);gap:4
 function dyResult(first,ms,st){const r=fdP().d[todayKey()]||{t:ms,m:0,s:st};
   modal(DY_CSS+'<h2>'+(first?'🎉 오늘의 도장 꾹!':'데일리 챌린지')+'</h2><div class="c" style="font-size:30px">'+flStarS(r.s)+'</div><div class="kv"><span>걸린 시간</span><b>'+flTime(r.t)+'</b><span>실수</span><b>'+r.m+'번</b></div>'+dyCal()+
     '<div class="row"><button class="btn pri" id="dySh">자랑하기</button><button class="btn" id="byN">닫기</button></div>');
-  $('dySh').onclick=()=>{const d=dyDate(todayKey());shareText('브레인 별셈 데일리 챌린지 '+(d.getMonth()+1)+'/'+d.getDate()+'\n'+'⭐'.repeat(r.s)+' '+flTime(r.t)+' · 🔥 '+dyStreak()+'일 연속\n오늘 판은 모두 같아요. 나보다 빨리 풀 수 있어요?\n'+STORE_URL)};
+  $('dySh').onclick=()=>{const d=dyDate(todayKey());shareText('별 짝꿍 데일리 챌린지 '+(d.getMonth()+1)+'/'+d.getDate()+'\n'+'⭐'.repeat(r.s)+' '+flTime(r.t)+' · 🔥 '+dyStreak()+'일 연속\n오늘 판은 모두 같아요. 나보다 빨리 풀 수 있어요?\n'+STORE_URL)};
   $('byN').onclick=()=>{closeModal();if(FL&&FL.mode==='dy'&&FL.over){FL=null;goHome()}}}
 function dyOpen(){const k=todayKey(),done=fdP().d[k];if(done)return dyResult(false,done.t,done.s);const c=dyCfg(k),d=dyDate(k);
   modal(DY_CSS+'<h2>📅 데일리 챌린지</h2><p class="c">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 · 모두 같은 판 · <b>'+c.lab+'</b> ('+c.n+'×'+c.n+')</p>'+dyCal()+'<p class="c mut" style="font-size:13px">다 풀면 오늘 칸에 ⭐ 도장! 시간은 화면에 안 보여요. 천천히 풀어도 돼요.</p><div class="row"><button class="btn pri" id="dyGo">오늘 판 시작</button><button class="btn" id="byN">닫기</button></div>');
@@ -2834,7 +2834,7 @@ function iq2Result(){const iq=iq2Calc(IQF.res),top=iq2Top(iq),nb=iq>(P.iq||0);if
   const rows=IQF.res.map((r,k)=>'<span>'+(k+1)+'판 '+IQ2[k].n+'×'+IQ2[k].n+'</span><b>'+(r.ok?'✓ '+Math.round(r.t/1000)+'초':Math.round(r.f*100)+'% 채움')+(r.m?' · 실수 '+r.m:'')+'</b>').join('');
   modal('<h2>'+(nb?'🎉 IQ 새 기록!':'IQ 도전 결과')+'</h2><div class="big">IQ '+iq+'</div><p class="c" style="font-family:var(--fd);font-size:20px;color:var(--op);margin:0">상위 '+top+'%</p><p class="c mut" style="font-size:12.5px">재미로 보는 점수예요</p><div class="kv">'+rows+'<span>내 최고 IQ</span><b>'+P.iq+'</b></div>'+
     '<div class="row"><button class="btn pri" id="iqSh">자랑하기</button>'+(iqLeft()>0||!iqDay().x?'<button class="btn" id="iqRe">다시 도전</button>':'')+'<button class="btn" id="byN">홈으로</button></div>');
-  $('iqSh').onclick=()=>shareText('브레인 별셈 IQ 도전 🧠\n내 IQ '+iq+' (상위 '+top+'%)\n다 채우기 5판, 나보다 높게 나올 수 있어요?\n'+STORE_URL);
+  $('iqSh').onclick=()=>shareText('별 짝꿍 IQ 도전 🧠\n내 IQ '+iq+' (상위 '+top+'%)\n다 채우기 5판, 나보다 높게 나올 수 있어요?\n'+STORE_URL);
   if($('iqRe'))$('iqRe').onclick=()=>{closeModal();FL=null;IQF=null;iq2Open()};$('byN').onclick=()=>{closeModal();FL=null;IQF=null;goHome()}}
 const _pz72i=flPzWin;flPzWin=function(){if(FL&&FL.mode==='iq')return iq2End(false);return _pz72i.apply(this,arguments)};
 const _dr72i=flDraw;flDraw=function(){_dr72i.apply(this,arguments);try{if(!FL||FL.mode!=='iq')return;const N=FL.n*FL.n,cells=FL.got.reduce((a,x)=>a+x.p.length,0);
@@ -2990,14 +2990,14 @@ const _dr711=flDraw;flDraw=function(){_dr711.apply(this,arguments);try{const e=$
 cpScore=function(){return stMon()};
 function stHow(){const c=cmP();
   modal('<h2>⭐ 별 모으기</h2><div class="c" style="font-family:var(--fd);font-size:40px;color:#d9a400;line-height:1.2">★ '+stFmt(P.coins)+'</div><p class="c mut" style="margin:0 0 8px">지금까지 모은 별 · 이번 달 <b style="color:var(--fg)">★'+stFmt(stMon())+'</b></p>'+
-    '<div class="kv"><span>▦ 도전</span><b>판을 다 채울 때마다 ★1</b><span>📚 챕터</span><b>판마다 ★1~3</b><span>📅 데일리 챌린지</span><b>★1~3</b><span>🧠 IQ 도전</span><b>다 채운 판마다 ★1</b><span>👥 한판 승부</span><b>이기면 ★3 · 지면 ★1</b></div>'+
-    '<p class="c mut" style="font-size:13px">실수·힌트 없이 풀면 ★3. 챕터는 다시 풀어 더 잘하면 모자란 별을 더 받아요.<br>🏆 이번 달 랭킹은 이번 달에 모은 별 개수로 정해요 (매달 1일 새로 시작).</p>'+
+    '<div class="kv"><span>🧊 밀어서 짝꿍</span><b>단계를 깰 때마다 ★</b><span>🏆 점수 모드</span><b>500점마다 ★1</b><span>🌟 오늘의 별</span><b>★1~3</b><span>🌌 별자리 퍼즐</span><b>판마다 ★1~3</b><span>👥 대결</span><b>이기면 ★ 더 많이</b></div>'+
+    '<p class="c mut" style="font-size:15px">적게 움직여 깰수록 ★을 더 받아요.<br>🏆 이번 달 랭킹은 이번 달에 모은 별 개수로 정해요 (매달 1일 새로 시작).</p>'+
     '<div class="row"><button class="btn pri" id="stRk">🏆 랭킹 보기</button><button class="btn" id="byN">닫기</button></div>');
   $('stRk').onclick=()=>cpOpen('f');$('byN').onclick=closeModal}
 cpHow=stHow;
 cpOpen=async function(tb){cpTab=tb;const mk=monthKey(),me=stMon(),isX=tb==='x';
-  const head='<h2>🏆 '+(+mk.slice(5))+'월 랭킹</h2><div class="seg" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px"><button id="cpF" class="'+(tb==='f'?'on':'')+'">친구</button><button id="cpA" class="'+(tb==='a'?'on':'')+'">전체</button><button id="cpX" class="'+(isX?'on':'')+'">도전 점수</button></div>'+
-    '<p class="c mut" style="margin:-2px 0 6px;font-size:13px">'+(isX?'이번 달 도전 최고 점수 순위':'이번 달 모은 <b style="color:#d9a400">★</b> 개수 순위 · 매달 1일 새로 시작')+'</p>';
+  const head='<h2>🏆 '+(+mk.slice(5))+'월 랭킹</h2><div class="seg" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px"><button id="cpF" class="'+(tb==='f'?'on':'')+'">친구</button><button id="cpA" class="'+(tb==='a'?'on':'')+'">전체</button><button id="cpX" class="'+(isX?'on':'')+'">점수 모드</button></div>'+
+    '<p class="c mut" style="margin:-2px 0 6px;font-size:13px">'+(isX?'이번 달 점수 모드 최고 점수 순위':'이번 달 모은 <b style="color:#d9a400">★</b> 개수 순위 · 매달 1일 새로 시작')+'</p>';
   const foot='<div class="lr me pin" id="cpMe" style="cursor:pointer"><span class="k">나</span><span class="nm">이번 달 모은 별<small>눌러서 별 받는 방법 보기</small></span><span class="v" style="color:#d9a400">★'+stFmt(me)+'</span></div><div class="row"><button class="btn" id="byN">닫기</button></div>';
   const show=body=>{modal(head+'<div class="lb" style="max-height:46vh;overflow:auto">'+body+'</div>'+foot);
     $('cpF').onclick=()=>cpOpen('f');$('cpA').onclick=()=>cpOpen('a');$('cpX').onclick=()=>cpOpen('x');$('cpMe').onclick=stHow;$('byN').onclick=closeModal};
@@ -3064,7 +3064,7 @@ function taEnd(){if(!FL||FL.mode!=='ta'||FL.over)return;FL.left=0;taStop();FL.ov
   try{sBig()}catch(_){}flDraw();
   modal('<h2>'+(nb?'🎉 새 기록!':'⏱ 시간 끝!')+'</h2><div class="big">'+h+'개</div><p class="c mut" style="margin:0">3분 동안 맞힌 목표</p><div class="kv"><span>내 최고 기록</span><b>'+b.best+'개</b></div>'+
     '<div class="row"><button class="btn pri" id="taAg">다시 도전</button><button class="btn" id="taSh">자랑하기</button><button class="btn" id="byN">홈으로</button></div>');
-  $('taAg').onclick=()=>{closeModal();taStart()};$('taSh').onclick=()=>shareText('브레인 별셈 3분 타임어택 ⏱\n3분 동안 '+h+'개 맞혔어요!\n나보다 많이 맞힐 수 있어요?\n'+STORE_URL);$('byN').onclick=()=>{closeModal();FL=null;goHome()}}
+  $('taAg').onclick=()=>{closeModal();taStart()};$('taSh').onclick=()=>shareText('별 짝꿍 3분 타임어택 ⏱\n3분 동안 '+h+'개 맞혔어요!\n나보다 많이 맞힐 수 있어요?\n'+STORE_URL);$('byN').onclick=()=>{closeModal();FL=null;goHome()}}
 const _cm713=flCommit;flCommit=function(){if(!FL||FL.mode!=='ta')return _cm713.apply(this,arguments);if(FL.over||FL.lock)return true;if(flMatch()<0)return false;
   FL.hits++;FL.lock=1;const p=flPath.slice();FL.got=[{p,ti:0,c:FL_COL[FL.hits%FL_COL.length]}];flPath=[];try{sWin()}catch(_){}toast(PRAISE[Math.floor(Math.random()*PRAISE.length)],'var(--num)',FL.hits+'개째',1);flDraw();
   setTimeout(()=>{if(!FL||FL.mode!=='ta'||FL.over)return;FL.lock=0;taBoard()},350);return true};
@@ -3529,16 +3529,16 @@ hMe=function(){let rk='';try{const i=rkIdx(rkPts());rk=RK_MEDAL(i)+' '+rkName(i)
   try{h17Upd()}catch(e){}try{if(curTab==='Day')hDay();if(curTab==='Me')hMe()}catch(e){}})();
 
 
-/* ===== 7.18 (젠다 12-12): 🧠 미니 게임 모음. 일시 정지의 "다른 게임"은 "🧠 미니 게임"으로, 미니 게임이 끝나면 "다른 미니 게임" 버튼.
-   새 미니 게임 3개: 🔢 숫자 콕콕(섞인 1~20을 차례로 빨리 누르기) · 🟪 별 밀기 판(줄을 밀어 가로줄 색 맞추기) · 🎲 별 주사위(2×2 입체, 여섯 면 색 맞추기).
+/* ===== 7.18 (젠다 12-12): 🎠 별빛 놀이터 모음. 일시 정지의 "다른 게임"은 "🎠 별빛 놀이터"으로, 별빛 놀이터이 끝나면 "다른 별빛 놀이터" 버튼.
+   새 별빛 놀이터 3개: 🔢 숫자 콕콕(섞인 1~20을 차례로 빨리 누르기) · 🟪 별 밀기 판(줄을 밀어 가로줄 색 맞추기) · 🎲 별 주사위(2×2 입체, 여섯 면 색 맞추기).
    발열: 숫자 콕콕은 하는 동안만 1초 타이머(끝·나가기·앱 내리면 멈춤). 밀기 판·주사위는 타이머·애니메이션 없음, 누르거나 끌 때만 다시 그려요 ===== */
 let BGON=0;
-function bgBtn(){return '<button class="btn" id="bgMore">🧠 다른 미니 게임</button>'}
+function bgBtn(){return '<button class="btn" id="bgMore">🎠 별빛 놀이터 더 보기</button>'}
 function bgBind(){const b=$('bgMore');if(b)b.onclick=()=>{closeModal();FL=null;try{taStop()}catch(_){}bgOpen()}}
 const _md718=modal;modal=function(h){const r=_md718.apply(this,arguments);try{if(BGON&&/<h2>/.test(h)&&!/id="lwB"/.test(h)&&/(다 맞혔어요|시간 끝|새 기록|IQ 도전 결과|IQ 새 기록|다 맞췄어요|끝까지 눌렀어요)/.test(h)){const row=$('ovc').querySelector('.row');if(row&&!$('bgMore')){row.insertAdjacentHTML('beforeend',bgBtn());bgBind()}}}catch(e){}return r};
 /* 일시 정지 메뉴 */
-const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🧠 미니 게임</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
-/* ---- 미니 게임 화면 ---- */
+const _fm718=flMenu;flMenu=function(){const r=_fm718.apply(this,arguments);try{const h=$('fmHome');if(h&&!$('fmBg')){h.textContent='🏠 홈 · 랭킹';h.insertAdjacentHTML('beforebegin','<button class="btn wide" id="fmBg">🎠 별빛 놀이터</button>');$('fmBg').onclick=()=>{const o=h.onclick;if(o)o();bgOpen()}}}catch(e){}return r};
+/* ---- 별빛 놀이터 화면 ---- */
 const BG=[['xw','✚','십자 셈','가로세로 식의 빈칸에 숫자 조각','#2f9e44',()=>{xwNew();if(!P.xwHow){P.xwHow=1;save();xwHow()}},()=>{const n=xwP().w.reduce((a,b)=>a+b,0);return n?n+'판':''}],
   ['sn','🔢','숫자 콕콕','섞인 숫자를 1부터 차례로 빨리','#d6336c',()=>snOpen(),()=>{const b=snP().b20;return b?'최고 '+(b/1000).toFixed(1)+'초':''}],
   ['sl','🟪','별 밀기 판','줄을 밀어 가로줄 색 맞추기','#7048e8',()=>slOpen(),()=>{const b=slP().b3;return b?'최소 '+b+'번':''}],
@@ -3548,7 +3548,7 @@ const BG=[['xw','✚','십자 셈','가로세로 식의 빈칸에 숫자 조각'
   ['iq','🧠','IQ 도전','5판 · 하루 3번','#5f3dc4',()=>iq2Open(),()=>P.iq?'IQ '+P.iq:'']];
 function bgOpen(){BGON=0;try{closeModal()}catch(_){}show('bgs');$('bgList').innerHTML=BG.map(g=>'<button class="bgt" data-g="'+g[0]+'" style="--c:'+g[4]+'"><span class="i">'+g[1]+'</span><b>'+g[2]+'</b><small>'+g[3]+'</small><em>'+g[6]()+'</em></button>').join('');
   document.querySelectorAll('#bgList .bgt').forEach(b=>b.onclick=()=>{const g=BG.find(x=>x[0]===b.dataset.g);try{sTap()}catch(_){}BGON=1;lmSet(g[0]==='sn'||g[0]==='sl'||g[0]==='cb'?g[0]:P.lm&&P.lm.m||'run');g[5]()})}
-/* ---- 공용 화면 (새 미니 게임 3개) ---- */
+/* ---- 공용 화면 (새 별빛 놀이터 3개) ---- */
 function bgsScreen(title,how,redo){show('bgp');$('bgpT').textContent=title;$('bgpQ').onclick=how;$('bgpR').onclick=redo;$('bgpB').innerHTML=''}
 /* ---- 🔢 숫자 콕콕 ---- */
 function snP(){P.sn=P.sn||{b20:0,b30:0,n:0};return P.sn}
@@ -3567,7 +3567,7 @@ function snTap(b){if(!SN||SN.done)return;const v=+b.dataset.v;
   if(v===1){SN.t0=Date.now();SN.iv=setInterval(snTick,1000)}try{sStep(1+(v-1)%8)}catch(_){}b.classList.add('ok');b.innerHTML='<i>★</i>'+v;SN.next++;$('snN').textContent=SN.next>SN.n?'끝!':SN.next;
   if(SN.next>SN.n){SN.done=1;snStop();const ms=Date.now()-SN.t0+SN.pen,p=snP(),k='b'+SN.n,nb=!p[k]||ms<p[k];if(nb)p[k]=ms;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(1));save();try{sBig()}catch(_){}snTick();
     BGON=1;modal('<h2>'+(nb?'🎉 새 기록!':'끝까지 눌렀어요')+'</h2><div class="big">'+(ms/1000).toFixed(1)+'초</div><div class="kv"><span>1 ~ '+SN.n+' 최고 기록</span><b>'+(p[k]/1000).toFixed(1)+'초</b>'+(SN.pen?'<span>틀려서 더해진 시간</span><b>'+SN.pen/1000+'초</b>':'')+'</div><div class="row"><button class="btn pri" id="snA">다시</button><button class="btn" id="snS">자랑하기</button></div>');
-    $('snA').onclick=()=>{closeModal();snStart(SN.n)};$('snS').onclick=()=>shareText('브레인 별셈 숫자 콕콕 🔢\n1~'+SN.n+'을 '+(ms/1000).toFixed(1)+'초에 다 눌렀어요!\n나보다 빨리 할 수 있어요?\n'+STORE_URL)}}
+    $('snA').onclick=()=>{closeModal();snStart(SN.n)};$('snS').onclick=()=>shareText('별 짝꿍 숫자 콕콕 🔢\n1~'+SN.n+'을 '+(ms/1000).toFixed(1)+'초에 다 눌렀어요!\n나보다 빨리 할 수 있어요?\n'+STORE_URL)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SN&&SN.iv&&!SN.done){/* 앱을 내리면 멈춤: 처음부터 */snStop();SN.done=1;try{note('앱을 나가서 이번 판은 멈췄어요')}catch(_){}setTimeout(()=>{try{if(!$('bgp').hidden&&SN)snStart(SN.n)}catch(_){}},300)}});
 /* ---- 🟪 별 밀기 판 ---- */
 function slP(){P.sl=P.sl||{b3:0,b4:0,n:0};return P.sl}
@@ -3607,7 +3607,7 @@ function slUp(){const d=SL&&SL.d;if(!d)return;SL.d=null;if(!d.ax||!d.els)return;
   setTimeout(()=>{if(mv){slMove(SL.g,n,d.ax,d.ax==='r'?d.r:d.c,mv);SL.m++;try{sStep(1+SL.m%6)}catch(_){}buzz(8)}SL.anim=0;slDraw();slCheck()},150)}
 function slCheck(){if(!slDone(SL.g,SL.n))return;SL.done=1;const p=slP(),k='b'+SL.n,nb=!p[k]||SL.m<p[k];if(nb)p[k]=SL.m;p.n++;try{cmDay()}catch(_){}P.games=(P.games||0)+1;stPend=stLine(stGive(SL.n===3?1:2));save();try{sBig()}catch(_){}
   const bd=$('slBd');if(bd)bd.classList.add('win');
-  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+SL.m+'번</div><div class="kv"><span>'+SL.n+'×'+SL.n+' 최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="slA">새 판</button><button class="btn" id="slB2">🧠 다른 미니 게임</button></div>');$('slA').onclick=()=>{closeModal();slStart(SL.n)};$('slB2').onclick=()=>{closeModal();bgOpen()}},650)}
+  BGON=1;setTimeout(()=>{modal('<h2>🎉 다 맞췄어요!</h2><div class="big">'+SL.m+'번</div><div class="kv"><span>'+SL.n+'×'+SL.n+' 최소 기록</span><b>'+p[k]+'번'+(nb?' 🏆':'')+'</b></div><div class="row"><button class="btn pri" id="slA">새 판</button><button class="btn" id="slB2">🎠 별빛 놀이터 더 보기</button></div>');$('slA').onclick=()=>{closeModal();slStart(SL.n)};$('slB2').onclick=()=>{closeModal();bgOpen()}},650)}
 /* ---- 🎲 별 주사위 (2×2 입체) ---- */
 function cbP(){P.cb=P.cb||{b:0,n:0};return P.cb}
 const CB_C=['#fab005','#e9ecef','#e64980','#7950f2','#1098ad','#2f9e44'];/* 위 · 아래 · 앞 · 뒤 · 오른쪽 · 왼쪽 */
@@ -3640,15 +3640,15 @@ function cbCheck(){if(!cbSolved())return;CB.done=1;const p=cbP(),nb=!p.b||CB.m<p
    
    '.cbw{perspective:700px;display:flex;align-items:center;justify-content:center;touch-action:none;margin-top:6px}.cb{position:relative;transform-style:preserve-3d}.cbf{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;box-sizing:border-box;background:#1b1f4b;border-radius:10px;backface-visibility:hidden}.cbf span{border-radius:8px;display:flex;align-items:center;justify-content:center}.cbf svg{width:70%;height:70%}'+
    '.cbbt{display:flex;justify-content:center;gap:10px;margin-top:10px}.cbbt div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 8px}.cbbt small{font-size:12px;color:var(--mute)}.cbbt .btn{min-width:56px;padding:8px 6px;font-size:20px}</style>');
-  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="bgs" hidden><div class="rvtop"><button id="bgsBack" aria-label="홈">‹</button><h3>🧠 미니 게임</h3><span></span></div><div class="bghero" style="background:'+SKY_BG+'"><b>오늘은 어떤 머리를 써 볼까요?</b><p>생각하는 게임 모음 · 다 하면 언제든 여기로 돌아와요</p></div><div id="bgList"></div></section>'+
-    '<section class="scr" id="bgp" hidden><div class="rvtop"><button id="bgpBack" aria-label="미니 게임">‹</button><h3 id="bgpT"></h3><button id="bgpR" aria-label="새 판">↻</button><button id="bgpQ" aria-label="방법">?</button></div><div id="bgpB"></div></section>');
+  document.body.insertAdjacentHTML('beforeend','<section class="scr" id="bgs" hidden><div class="rvtop"><button id="bgsBack" aria-label="홈">‹</button><h3>🎠 별빛 놀이터</h3><span></span></div><div class="bghero" style="background:'+SKY_BG+'"><b>오늘은 어떤 머리를 써 볼까요?</b><p>생각하는 게임 모음 · 다 하면 언제든 여기로 돌아와요</p></div><div id="bgList"></div></section>'+
+    '<section class="scr" id="bgp" hidden><div class="rvtop"><button id="bgpBack" aria-label="별빛 놀이터">‹</button><h3 id="bgpT"></h3><button id="bgpR" aria-label="새 판">↻</button><button id="bgpQ" aria-label="방법">?</button></div><div id="bgpB"></div></section>');
   $('bgsBack').onclick=()=>goHome();$('bgpBack').onclick=()=>{snStop();bgOpen()};
   $('xwBack').onclick=()=>{const b=BGON;XQ=null;b?bgOpen():goHome()};$('rvBack').onclick=()=>{const b=BGON;RV=null;b?bgOpen():goHome()};
   const _ab=window.__appBack;window.__appBack=function(){if($('ov').hidden){if(!$('bgp').hidden){snStop();bgOpen();return true}if(!$('bgs').hidden){goHome();return true}if(BGON&&(!$('xw').hidden||!$('rv').hidden)){XQ=null;RV=null;bgOpen();return true}}return _ab()};
   const _gh=goHome;goHome=function(){snStop();BGON=0;return _gh.apply(this,arguments)};
-  /* 메인 타일: 도전 · 챕터 · 🧠 미니 게임 */
+  /* 메인 타일: 도전 · 챕터 · 🎠 별빛 놀이터 */
   ['xw','iq','ta','rv'].forEach(k=>{const e=$('h18m_'+k);if(e)e.style.display='none'});
-  const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>미니 게임<small>'+BG.length+'가지</small></button>');
+  const gr=document.querySelector('.h18grid');if(gr)gr.insertAdjacentHTML('beforeend','<button class="h18m" id="h18m_bg" style="background:linear-gradient(160deg,#5f3dc4,#1971c2)"><span class="i">🧠</span>별빛 놀이터<small>'+BG.length+'가지</small></button>');
   $('h18m_bg').onclick=()=>{try{sTap()}catch(_){}bgOpen()};
   MODES.push(['sn','🔢','숫자 콕콕','#d6336c',()=>snOpen(),()=>BG.find(x=>x[0]==='sn')[6]()||'1부터 차례로'],['sl','🟪','별 밀기 판','#7048e8',()=>slOpen(),()=>BG.find(x=>x[0]==='sl')[6]()||'줄 밀기'],['cb','🎲','별 주사위','#1971c2',()=>cbStart(),()=>BG.find(x=>x[0]==='cb')[6]()||'여섯 면 맞추기']);
   const _gc=goCont;goCont=function(){const m=P.lm&&P.lm.m;if(m==='sn'||m==='sl'||m==='cb'){BGON=1;try{sTap()}catch(_){}return m==='sn'?snOpen():m==='sl'?slOpen():cbStart()}if(['xw','ta','rv','iq'].includes(m))BGON=1;return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
@@ -3725,15 +3725,15 @@ function cbNet(){const el=$('cbNet');if(!el||!CB.st)return;const N=CB.N||2,u=N==
       cbDraw()}return r}})();
 document.body.insertAdjacentHTML('beforeend','<style>.cbnet{display:flex;justify-content:center;margin:2px 0 2px;color:var(--mut,#888)}#bgp .cbw{min-height:200px}</style>');
 
-/* ===== 7.21 (젠다 12-12): 구성 다듬기 + 새 미니 게임 🧩 별 조각 놓기.
-   홈: 별셈(도전·챕터)이 주인공 → 큰 타일 2개, 미니 게임은 아래 작은 줄 하나 + 오늘의 미니 게임 추천(처음 끝내면 ★+2).
-   미니 게임 ★도 같은 별(랭킹·꾸미기)로 모여요.
+/* ===== 7.21 (젠다 12-12): 구성 다듬기 + 새 별빛 놀이터 🧩 별 조각 놓기.
+   홈: 별셈(도전·챕터)이 주인공 → 큰 타일 2개, 별빛 놀이터은 아래 작은 줄 하나 + 오늘의 별빛 놀이터 추천(처음 끝내면 ★+2).
+   별빛 놀이터 ★도 같은 별(랭킹·꾸미기)로 모여요.
    별 조각 놓기: 8×8 밤하늘 판에 조각 3개를 끌어다 놓고, 가로·세로 줄이 꽉 차면 별이 한 번 반짝이며 사라져요. 연속으로 지우면 콤보.
    발열: 타이머·반복 없음. 끌 때 칸이 바뀔 때만 다시 그림, 지울 때 0.45초 효과 한 번. 가만히 있으면 계산 0 ===== */
 let BGK=null;
 function bgRec(){const k=BG[hashStr('bg'+todayKey())%BG.length];return k}
 function bgPlay(k){const g=BG.find(x=>x[0]===k);if(!g)return;try{sTap()}catch(_){}BGON=1;BGK=k;lmSet(['sn','sl','cb','bp','ns','wb','sc','ar','sd','mt','qc','od','mm','ck'].includes(k)?k:P.lm&&P.lm.m||'run');g[5]()}
-(function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 미니 게임 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
+(function(){const _g=stGive;stGive=function(n){if(n>0&&BGON&&BGK&&BGK===bgRec()[0]&&P.bgr!==todayKey()){P.bgr=todayKey();n+=2;setTimeout(()=>{try{toast('오늘의 별빛 놀이터 ★+2','#f59f00')}catch(_){}},900)}return _g.call(this,n)}})();
 /* ---- 🧩 별 조각 놓기 ---- */
 const BP_C=['#f59f00','#e64980','#7950f2','#1098ad','#37b24d','#fd7e14'];
 const BP_S=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
@@ -3792,9 +3792,9 @@ function bpHow(){modal('<h2>🧩 별 조각 놓기</h2><p style="font-size:15.5p
   const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);const rec=bgRec()[0],done=P.bgr===todayKey();
     document.querySelectorAll('#bgList .bgt').forEach(b=>{b.onclick=()=>bgPlay(b.dataset.g);if(b.dataset.g===rec&&!done)b.classList.add('bgrec')});
     const h=document.querySelector('#bgs .bghero p');if(h)h.textContent='여기서 모은 ★도 별셈 랭킹·꾸미기 별로 모여요';return r};
-  /* 홈: 도전·챕터 크게, 미니 게임은 작은 줄 */
+  /* 홈: 도전·챕터 크게, 별빛 놀이터은 작은 줄 */
   const t=$('h18m_bg');if(t)t.remove();const gr=document.querySelector('.h18grid');
-  if(gr){gr.classList.add('two');gr.insertAdjacentHTML('afterend','<div class="h21bg"><button id="h21All"><span class="i">🧠</span>미니 게임</button><button id="h21Rec"><span class="i" id="h21RI"></span><span><small>오늘의 미니 게임</small><b id="h21RT"></b></span><em id="h21RE"></em></button></div>');
+  if(gr){gr.classList.add('two');gr.insertAdjacentHTML('afterend','<div class="h21bg"><button id="h21All"><span class="i">🧠</span>별빛 놀이터</button><button id="h21Rec"><span class="i" id="h21RI"></span><span><small>오늘의 별빛 놀이터</small><b id="h21RT"></b></span><em id="h21RE"></em></button></div>');
     $('h21All').onclick=()=>{try{sTap()}catch(_){}bgOpen()};$('h21Rec').onclick=()=>bgPlay(bgRec()[0])}
   const up=()=>{try{const g=bgRec();$('h21RI').textContent=g[1];$('h21RT').textContent=g[2];$('h21RE').textContent=P.bgr===todayKey()?'✓ 완료':'★+2'}catch(_){}};
   const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);up();return r};up();
@@ -3828,10 +3828,10 @@ function nsHow(){modal('<h2>🔟 숫자 밀기</h2><p style="font-size:15.5px;li
   const _gc=goCont;goCont=function(){if(P.lm&&P.lm.m==='ns'){BGON=1;BGK='ns';try{sTap()}catch(_){}return nsOpen()}return _gc.apply(this,arguments)};$('h18Co').onclick=goCont;
   ACH.push(['ns1','🔟','숫자 밀기 첫 성공','숫자 밀기 1번 맞추기',1,()=>nsP().n,10]);
 })();
-/* ---- 7.21 (젠다): 미니 게임 3개 더 — 🧪 별가루 병 · 🔩 별 나사 풀기 · 🏹 화살 별 빼내기. 모두 누를 때만 다시 그림, 효과는 한 번(0.12~0.4초), 타이머 없음 ---- */
+/* ---- 7.21 (젠다): 별빛 놀이터 3개 더 — 🧪 별가루 병 · 🔩 별 나사 풀기 · 🏹 화살 별 빼내기. 모두 누를 때만 다시 그림, 효과는 한 번(0.12~0.4초), 타이머 없음 ---- */
 function bgLvWin(t,sub,st,next,again){stPend=stLine(stGive(st));P.games=(P.games||0)+1;try{cmDay()}catch(_){}save();try{sWin()}catch(_){}BGON=1;
-  setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lwN">다음 단계 ▶</button><button class="btn" id="lwB">🧠 다른 미니 게임</button></div>');$('lwN').onclick=()=>{closeModal();next()};$('lwB').onclick=()=>{closeModal();bgOpen()}},350)}
-function bgLose(t,sub,again){try{sStep(1)}catch(_){}buzz(60);BGON=1;setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lsA">다시 하기</button><button class="btn" id="lsB">🧠 다른 미니 게임</button></div>');$('lsA').onclick=()=>{closeModal();again()};$('lsB').onclick=()=>{closeModal();bgOpen()}},300)}
+  setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lwN">다음 단계 ▶</button><button class="btn" id="lwB">🎠 별빛 놀이터 더 보기</button></div>');$('lwN').onclick=()=>{closeModal();next()};$('lwB').onclick=()=>{closeModal();bgOpen()}},350)}
+function bgLose(t,sub,again){try{sStep(1)}catch(_){}buzz(60);BGON=1;setTimeout(()=>{modal('<h2>'+t+'</h2><p class="c" style="font-size:15px">'+sub+'</p><div class="row"><button class="btn pri" id="lsA">다시 하기</button><button class="btn" id="lsB">🎠 별빛 놀이터 더 보기</button></div>');$('lsA').onclick=()=>{closeModal();again()};$('lsB').onclick=()=>{closeModal();bgOpen()}},300)}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ===== 🧪 별가루 병 ===== */
 /* 7.29 별가루 병: 유리병 · 별가루 층 · 기울여 붓기(한 번) · 화면 맞춤 */
@@ -3944,7 +3944,7 @@ function arHow(){modal('<h2>🏹 화살 별 빼내기</h2><p style="font-size:15
 })();
 
 /* ===== 7.22 (젠다 12-12): 📊 나의 두뇌 리포트. 게임 기록으로 5개 영역(수 감각·공간 지각·논리·집중력·순발력) 점수를 내고
-   별 모양 그래프(멈춘 그림) + 지난주와 비교 + 가장 자신 있는 영역 / 더 연습해 볼 영역 + 추천 게임. 오늘의 미니 게임도 연습할 영역에서 골라요.
+   별 모양 그래프(멈춘 그림) + 지난주와 비교 + 가장 자신 있는 영역 / 더 연습해 볼 영역 + 추천 게임. 오늘의 별빛 놀이터도 연습할 영역에서 골라요.
    건강·효과 주장 문구 없음(재미로 보는 게임 기록 지표). 발열: 기록은 게임이 끝날 때 한 줄 저장, 그래프는 열 때 한 번만 그림. 애니메이션·타이머 없음 ===== */
 const BR_A=[['num','수 감각','🔢',['main','xw','rv','iq']],['spa','공간 지각','🧊',['cb','bp','ns','sl']],['log','논리','🧩',['wb','sc','ar']],['foc','집중력','🎯',['sn']],['spd','순발력','⚡',['ta']]];
 const brCl=v=>Math.max(5,Math.min(100,Math.round(v)));
@@ -3979,7 +3979,7 @@ function brSvg(S){const W=300,cx=150,cy=150,R=100,pt=(i,r)=>{const a=-Math.PI/2+
 function brOpen(){const S=brStat(),has=S.filter(a=>a.v!=null),best=has.slice().sort((a,b)=>b.v-a.v)[0],weak=brWeak(S),wg=brPick(weak),G=BG.find(x=>x[0]===wg);
   const bar=a=>'<div class="brrow"><span>'+a.ic+' '+a.nm+'</span><i><b style="width:'+(a.v||0)+'%"></b></i><em>'+(a.v==null?'-':a.v)+'</em><small class="'+(a.d>0?'up':a.d<0?'dn':'')+'">'+(a.d==null?'':a.d>0?'▲'+a.d:a.d<0?'▼'+(-a.d):'－')+'</small></div>';
   modal('<div class="brm"><h2>📊 나의 두뇌 리포트</h2><div class="brsky" style="background:'+SKY_BG+'">'+brSvg(S)+'</div>'+
-    (best?'<p class="brtx">⭐ 가장 자신 있는 영역은 <b>'+best.nm+'</b>이에요.</p>':'<p class="brtx">미니 게임을 하면 영역별 점수가 쌓여요.</p>')+
+    (best?'<p class="brtx">⭐ 가장 자신 있는 영역은 <b>'+best.nm+'</b>이에요.</p>':'<p class="brtx">별빛 놀이터을 하면 영역별 점수가 쌓여요.</p>')+
     '<p class="brtx">🌱 '+(weak.v==null?'아직 기록이 없는 영역은 <b>'+weak.nm+'</b>이에요. 한번 해 볼까요?':'더 연습해 볼 영역은 <b>'+weak.nm+'</b>이에요.')+'</p>'+
     (G?'<button class="btn pri wide" id="brGo">'+G[1]+' '+G[2]+' 하러 가기 ('+weak.nm+')</button>':'')+
     '<div class="brbars">'+S.map(bar).join('')+'</div><p class="mut" style="font-size:11.5px;margin:6px 0 0;line-height:1.45">최근 30일 게임 기록(최근 10판)으로 계산한 재미용 점수예요. ▲▼는 지난주와 비교한 변화예요.</p>'+
@@ -4000,7 +4000,7 @@ const _brO722=brOpen;brOpen=function(){const r=_brO722.apply(this,arguments);try
   const card='<div class="brtype" style="background:'+SKY_BG+'"><small>나의 두뇌 유형 · 재미로 보기</small>'+(t?'<b>'+t[0]+' '+t[1]+'</b><p>'+t[2]+'</p>':'<b>🔭 알아보는 중…</b><p>두 가지 영역 이상 해 보면 유형이 나와요</p>')+'</div>';
   const m=document.querySelector('.brm h2');if(m)m.insertAdjacentHTML('afterend',card);
   if(t){const row=document.querySelector('.brm .row');if(row){row.insertAdjacentHTML('afterbegin','<button class="btn pri" id="brSh">자랑하기</button>');
-    $('brSh').onclick=()=>shareText('🧠 나의 두뇌 유형: '+t[0]+' '+t[1]+'\n'+t[2]+'\n'+S.map(a=>a.ic+' '+a.nm+' '+(a.v==null?'-':a.v+'점')).join('\n')+'\n\n브레인 별셈에서 나도 해 보기 👉 '+STORE_URL)}}}catch(e){}return r};
+    $('brSh').onclick=()=>shareText('🧠 나의 두뇌 유형: '+t[0]+' '+t[1]+'\n'+t[2]+'\n'+S.map(a=>a.ic+' '+a.nm+' '+(a.v==null?'-':a.v+'점')).join('\n')+'\n\n별 짝꿍에서 나도 해 보기 👉 '+STORE_URL)}}}catch(e){}return r};
 document.body.insertAdjacentHTML('beforeend','<style>.brtype{color:#fff;border-radius:20px 20px 20px 8px;padding:12px 16px;margin-bottom:8px;text-align:center}.brtype small{opacity:.75;font-size:12px}.brtype b{display:block;font-family:var(--fd);font-weight:400;font-size:26px;color:#ffe066;margin:2px 0}.brtype p{margin:0;font-size:14px;opacity:.92}</style>');
 /* 7.22 두뇌 지수 (재미로 보는 IQ): 기록이 있는 영역 평균(0~100) → 100 기준 스케일(70~150). 진짜 IQ 검사가 아님 안내 */
 function brIdx(S){const h=(S||brStat()).filter(a=>a.v!=null);if(h.length<2)return null;const m=h.reduce((s,a)=>s+a.v,0)/h.length;return Math.max(70,Math.min(150,Math.round(100+(m-60)*1.1)))}
@@ -4047,18 +4047,18 @@ function ptOpen(welcome){ptMark();const p=ptP(),k=todayKey(),M=ptMonth(),s=ptStr
   try{if(curTab==='Me')hMe()}catch(e){}
   /* 리포트에 플레이 시간 한 줄 */
   const _bo=brOpen;brOpen=function(){const r=_bo.apply(this,arguments);try{const M=ptMonth(),h=document.querySelector('.brm .brbars');if(h)h.insertAdjacentHTML('beforebegin','<button class="brcard" id="ptBr"><span class="i">📅</span><span><b>'+ptStreak()+'일 연속 접속</b><small>오늘 '+ptFmt(ptP().d[todayKey()]||0)+' · 이번 달 '+ptFmt(M.ms)+' 플레이</small></span><span class="go">▶</span></button>');$('ptBr').onclick=()=>ptOpen()}catch(e){}return r};
-  /* 홈 오늘의 미니 게임 줄에 내일 미리보기 */
-  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const e=$('h21RE');if(e&&!$('h21Tm')){const B=ptTomorrow();e.insertAdjacentHTML('afterend','')}const B=ptTomorrow(),sm=document.querySelector('#h21Rec small');if(sm)sm.textContent='오늘의 미니 게임 · 내일은 '+B[2]}catch(e){}return r};try{h17Upd()}catch(e){}
+  /* 홈 오늘의 별빛 놀이터 줄에 내일 미리보기 */
+  const _h=h17Upd;h17Upd=function(){const r=_h.apply(this,arguments);try{const e=$('h21RE');if(e&&!$('h21Tm')){const B=ptTomorrow();e.insertAdjacentHTML('afterend','')}const B=ptTomorrow(),sm=document.querySelector('#h21Rec small');if(sm)sm.textContent='오늘의 별빛 놀이터 · 내일은 '+B[2]}catch(e){}return r};try{h17Upd()}catch(e){}
   /* 하루 첫 접속 때 한 번 */
 })();
-/* 7.23 (젠다): 앱을 켜면 바로 게임 화면 대신 고르는 화면. 별셈이 가장 크게, 미니 게임은 작게. 별셈 2판마다 결과에 "쉬어가기" 권유.
+/* 7.23 (젠다): 앱을 켜면 바로 게임 화면 대신 고르는 화면. 별셈이 가장 크게, 별빛 놀이터은 작게. 별셈 2판마다 결과에 "쉬어가기" 권유.
    발열: 화면 한 번 그림, 타이머·애니메이션 없음 */
 function stMain(){const m=P.lm&&P.lm.m;if(m==='ch'){const[c,l]=chNext();return['📚','챕터 '+c+'-'+l,()=>chPlay(c,l)]}return['▦','도전 · '+(flP().best?'최고 '+flFmt(flP().best):'끝없는 판'),()=>{lmSet('run');show('fill');flStart()}]}
 function startOpen(){ptMark();const p=ptP(),k=todayKey(),first=p.w!==k,M=ptMonth(),A=bgRec(),mn=stMain(),done=P.bgr===k;p.w=k;save();
   modal('<div class="stm"><h2>🌙 '+(first?'오늘도 왔군요!':'다시 왔군요!')+'</h2>'+
     '<button class="ptst" id="stPt"><div><b>'+ptStreak()+'일</b><small>연속 접속</small></div><div><b>'+ptFmt(p.d[k]||0)+'</b><small>오늘 플레이</small></div><div><b>'+ptFmt(M.ms)+'</b><small>이번 달</small></div></button>'+
     '<button class="stbig" id="stGo" style="background:'+SKY_BG+'"><span class="i">'+mn[0]+'</span><span><small>별셈 이어하기</small><b>'+mn[1]+'</b></span><em>▶</em></button>'+
-    '<div class="stsm"><button id="stBg">🧠 미니 게임</button><button id="stRc">'+A[1]+' 오늘의 추천 · '+A[2]+'<em>'+(done?' ✓':' ★+2')+'</em></button></div>'+
+    '<div class="stsm"><button id="stBg">🎠 별빛 놀이터</button><button id="stRc">'+A[1]+' 오늘의 추천 · '+A[2]+'<em>'+(done?' ✓':' ★+2')+'</em></button></div>'+
     '<button class="sthome" id="stH">홈 둘러보기</button></div>');
   $('stGo').onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()};$('stBg').onclick=()=>{closeModal();bgOpen()};$('stRc').onclick=()=>{closeModal();bgPlay(A[0])};$('stH').onclick=closeModal;$('stPt').onclick=()=>ptOpen()}
 let MAINR=0;
@@ -4067,13 +4067,13 @@ let MAINR=0;
   '.nudge{margin-top:12px;border:1px dashed var(--line);border-radius:16px;padding:10px;text-align:center;font-size:14px}.nudge div{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.nudge button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 10px;font-size:13.5px;color:var(--fg)}</style>');
   /* 별셈 결과 2판마다 쉬어가기 권유 */
   const _m=modal;modal=function(h){const r=_m.apply(this,arguments);try{if(!BGON&&FL&&FL.over&&(!FL.mode||FL.mode==='ch'||FL.mode==='dy')&&/<h2>/.test(h)&&!/그만할까요/.test(h)&&!FL.ndg){FL.ndg=1;MAINR++;
-      if(MAINR%2===0){const A=bgRec(),row=$('ovc').querySelector('.row');if(row){row.insertAdjacentHTML('afterend','<div class="nudge">☕ 별셈 '+MAINR+'판 했어요. 쉬어가기로 미니 게임 한 판 어때요?<div><button id="ndR">'+A[1]+' '+A[2]+'</button><button id="ndB">🧠 미니 게임</button></div></div>');
+      if(MAINR%2===0){const A=bgRec(),row=$('ovc').querySelector('.row');if(row){row.insertAdjacentHTML('afterend','<div class="nudge">☕ 별셈 '+MAINR+'판 했어요. 쉬어가기로 별빛 놀이터 한 판 어때요?<div><button id="ndR">'+A[1]+' '+A[2]+'</button><button id="ndB">🎠 별빛 놀이터</button></div></div>');
         $('ndR').onclick=()=>{closeModal();FL=null;bgPlay(A[0])};$('ndB').onclick=()=>{closeModal();FL=null;bgOpen()}}}}}catch(e){}return r};
   /* 켤 때: 처음 하는 사람은 그대로 방법 안내, 아니면 고르는 화면 */
   if(P.flTut){try{flGStop()}catch(_){}FL=null;goHome();setTimeout(()=>{try{if($('ov').hidden)startOpen()}catch(e){}},300)}
 })();
 
-/* ===== 7.24 (젠다 12-12): 미니 게임 화면을 리포트와 같은 5개 영역으로 묶어 보여줘요 (수 감각·공간 지각·논리·집중력·순발력 게임).
+/* ===== 7.24 (젠다 12-12): 별빛 놀이터 화면을 리포트와 같은 5개 영역으로 묶어 보여줘요 (수 감각·공간 지각·논리·집중력·순발력 게임).
    발열: 화면을 열 때 한 번 정리, 타이머·애니메이션 없음 ===== */
 (function(){document.body.insertAdjacentHTML('beforeend','<style>#bgList.grp{display:block}.bgsec{margin:14px 0 4px}.bgsec h4{display:flex;align-items:baseline;gap:6px;margin:0 2px 8px;font-family:var(--fd);font-weight:400;font-size:18px}.bgsec h4 small{margin-left:auto;font-family:inherit;font-size:12.5px;color:var(--mute)}.bgsec h4 small b{color:#f59f00}.bgsec .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>');
   const _bo=bgOpen;bgOpen=function(){const r=_bo.apply(this,arguments);try{const L=$('bgList'),S=brStat();const els={};L.querySelectorAll('.bgt').forEach(e=>els[e.dataset.g]=e);
@@ -4083,10 +4083,10 @@ let MAINR=0;
     const rest=Object.values(els);if(rest.length){const sec=document.createElement('div');sec.className='bgsec';sec.innerHTML='<h4>✨ 그 밖의 게임</h4><div class="g"></div>';rest.forEach(e=>sec.querySelector('.g').appendChild(e));box.appendChild(sec)}
     L.innerHTML='';L.appendChild(box);L.classList.add('grp')}catch(e){}return r}})();
 
-/* 7.25 (젠다): 미니 게임 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
+/* 7.25 (젠다): 별빛 놀이터 목록·게임 화면이 길면 끝까지 스크롤 (아래 여백 = 하단 탭/내비 바 피해서). 발열 영향 없음 */
 document.body.insertAdjacentHTML('beforeend','<style>#bgs,#bgp,#xw,#rv{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}#bgs>*,#bgp>*{flex-shrink:0}.card{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}</style>');
 
-/* ===== 7.26 (젠다 12-12): 미니 게임 ⭐ 별 스도쿠 (논리). 9×9, 답이 하나뿐인 판(만들 때 확인), 쉬움·보통·어려움, 메모, 힌트 3번, 실수 표시.
+/* ===== 7.26 (젠다 12-12): 별빛 놀이터 ⭐ 별 스도쿠 (논리). 9×9, 답이 하나뿐인 판(만들 때 확인), 쉬움·보통·어려움, 메모, 힌트 3번, 실수 표시.
    발열: 판은 시작할 때 한 번 만듦(수십 ms), 누를 때만 다시 그림, 타이머 없음(시작·끝 시각만) ===== */
 let SD=null;
 function sdP(){P.sd=P.sd||{w:[0,0,0],b:[0,0,0]};return P.sd}
@@ -4140,7 +4140,7 @@ function sdHow(){modal('<h2>⭐ 별 스도쿠</h2><p style="font-size:15.5px;lin
   ACH.push(['sd1','⭐','첫 스도쿠','별 스도쿠 1판',1,()=>{const w=sdP().w;return w[0]+w[1]+w[2]},10],['sd3','⭐','어려운 스도쿠','별 스도쿠 어려움 1판',1,()=>sdP().w[2],30]);
 })();
 
-/* ===== 7.27 (젠다 12-12): 미니 게임 정리 — "퍼즐 종합 비타민". 영역마다 2~3개만.
+/* ===== 7.27 (젠다 12-12): 별빛 놀이터 정리 — "퍼즐 종합 비타민". 영역마다 2~3개만.
    숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요): 🟪 별 밀기 판, 🔩 별 나사 풀기.
    새 게임: 🃏 별 짝 찾기(집중력) · ⚡ 번개 비교(순발력).
    발열: 짝 찾기는 누를 때만 그림 + 뒤집기 0.25초 한 번. 번개 비교는 30초 동안 CSS 막대 한 번 + 끝 setTimeout 하나, 앱 내리면 멈춤 ===== */
@@ -4291,7 +4291,7 @@ document.body.insertAdjacentHTML('beforeend','<style>.wbinfo{display:flex;justif
 document.body.insertAdjacentHTML('beforeend','<style>.slgoal{text-align:center;font-size:15px;margin:4px 0 0}.slgoal b{color:var(--num)}.slgoal small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.slbd{margin:12px auto 0;padding:10px;border-radius:24px 24px 24px 8px;width:max-content;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 rgba(30,20,70,.2)}.slin{position:relative;overflow:hidden;border-radius:16px;background:rgba(5,8,30,.35);touch-action:none;user-select:none;-webkit-user-select:none}.slt{position:absolute;left:0;top:0;padding:4px;box-sizing:border-box;will-change:auto}.slt i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:16px 16px 16px 6px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 80%,#000) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2)}.slt svg{width:50%;height:50%}.slt path{fill:rgba(255,255,255,.93);stroke:rgba(0,0,0,.12);stroke-width:.6}.slt.ok i{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2),inset 0 0 0 2.5px #ffe066}.slt.mv{z-index:3}.slt.mv i{filter:brightness(1.08)}.slbd.win .slt i{animation:slwin .6s ease-out 1}@keyframes slwin{40%{transform:scale(1.07)}}.slinfo{display:flex;justify-content:center;gap:12px;margin-top:14px}.slinfo span{display:flex;flex-direction:column;align-items:center;min-width:96px;padding:8px 12px;border-radius:16px 16px 16px 6px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mute)}.slinfo b{font-family:var(--fd);font-weight:400;font-size:22px;color:var(--num)}</style>');
 document.body.insertAdjacentHTML('beforeend','<style>#xw{gap:10px}#xwLv{display:inline-block!important;margin:0 auto;padding:3px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px}#xwB{position:relative;margin:4px auto 0!important;padding:0!important;box-sizing:border-box!important;border-radius:22px 22px 22px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 0 rgba(30,20,70,.2);flex-shrink:0}#xwB .xc{border-radius:10px 10px 10px 4px;line-height:1;font-weight:400}#xwB .xc.n{background:linear-gradient(180deg,#fff,#eceaf6);color:#2e2245;box-shadow:inset 0 -3px 0 rgba(46,34,69,.12)}#xwB .xc.o,#xwB .xc.\\=,#xwB .xc[class~="="]{background:transparent!important;box-shadow:none!important;color:#c9bfff}#xwB .xc.bl{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,212,59,.55);color:#ffe066}#xwB .xc.bl.fill{background:linear-gradient(180deg,#fff9db,#ffe066);color:#7a5200;box-shadow:inset 0 -3px 0 rgba(122,82,0,.18)}#xwB .xc.sel{box-shadow:inset 0 0 0 3px #ffd43b,0 0 0 3px rgba(255,212,59,.28)!important}#xwB .xc.good.n,#xwB .xc.good.bl.fill{background:linear-gradient(180deg,#ebfbee,#c3fae8);color:#1b6e3a}#xwB .xc.bad{background:#ffe3e3!important;color:#e03131!important}#xwPool{display:block!important;margin:6px auto 0!important;width:min(100%,420px);box-sizing:border-box;padding:10px 12px 12px;border-radius:20px 20px 20px 6px;background:var(--panel);border:1px solid var(--line)}.xwph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:13px}.xwph span{font-family:var(--fd);font-size:15px}.xwph small{color:var(--mute)}.xwpc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}#xwPool .xt{min-width:0;height:50px;font-size:21px;border-radius:14px 14px 14px 5px;box-shadow:inset 0 -3px 0 rgba(122,82,0,.16)}#xwPool .xt.used{opacity:.22;box-shadow:none}#xw .rvrow{display:flex;justify-content:center}#xwH{min-width:140px}</style>');
 
-/* ===== 7.29 (젠다 12-12): IQ 도전 · 3분 타임어택은 미니 게임 목록에서 숨기고(코드 그대로), 새 게임 2개.
+/* ===== 7.29 (젠다 12-12): IQ 도전 · 3분 타임어택은 별빛 놀이터 목록에서 숨기고(코드 그대로), 새 게임 2개.
    🔟 열 모아 별 (수 감각, 드래그로 네모를 그려 합 10) · ⭐ 별 잡기 (순발력, 튀어나온 별 빨리 누르기).
    발열: 둘 다 판이 진행될 때만 CSS 막대 한 번 + setTimeout 몇 개(끝나면 0개), 그리기는 손가락 움직일 때만, 앱 내리면 멈춤 ===== */
 /* ---- 🔟 열 모아 별 ---- */
@@ -4323,7 +4323,7 @@ function tnUp(){if(!TN||!TN.sel)return;const[s,n]=tnSum(),[a,b,c,d]=tnRect();TN.
   TN.sc+=n;$('tnS').textContent=TN.sc;try{sStep(Math.min(8,1+n))}catch(_){}buzz(n>2?18:10);if(n>=4)try{note(n+'개 한꺼번에! 멋져요')}catch(_){}
   if(!tnAny())setTimeout(()=>tnEnd(1),450)}
 function tnEnd(clear){if(!TN||TN.done)return;tnStop();TN.done=1;const p=tnP(),nb=TN.sc>p.b;if(nb)p.b=TN.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(TN.sc/20)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
-  modal('<h2>'+(nb?'✨ 새 최고 기록!':clear?'✨ 더 묶을 게 없어요':'✨ 시간 끝')+'</h2><div class="big">별 '+TN.sc+'개</div><div class="kv"><span>최고 기록</span><b>'+p.b+'개</b><span>남은 숫자</span><b>'+TN.g.filter(v=>v).length+'개</b></div><div class="row"><button class="btn pri" id="tnA">다시 하기</button><button class="btn" id="tnB">🧠 다른 미니 게임</button></div>');$('tnA').onclick=()=>{closeModal();tnStart()};$('tnB').onclick=()=>{closeModal();bgOpen()}}
+  modal('<h2>'+(nb?'✨ 새 최고 기록!':clear?'✨ 더 묶을 게 없어요':'✨ 시간 끝')+'</h2><div class="big">별 '+TN.sc+'개</div><div class="kv"><span>최고 기록</span><b>'+p.b+'개</b><span>남은 숫자</span><b>'+TN.g.filter(v=>v).length+'개</b></div><div class="row"><button class="btn pri" id="tnA">다시 하기</button><button class="btn" id="tnB">🎠 별빛 놀이터 더 보기</button></div>');$('tnA').onclick=()=>{closeModal();tnStart()};$('tnB').onclick=()=>{closeModal();bgOpen()}}
 /* ---- ⭐ 별 잡기 ---- */
 const WK_MS=30000;let WK=null;
 function wkP(){P.wk=P.wk||{b:0,n:0};return P.wk}
@@ -4350,12 +4350,12 @@ function wkTap(i){if(!WK||WK.done)return;if(!WK.T){if($('wkGo'))wkRun();return}c
 function wkStop(){if(!WK)return;if(WK.T){clearTimeout(WK.T);WK.T=0;WK.left=Math.max(0,WK.left-(performance.now()-WK.t0));const b=$('wkBar');if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}
   clearTimeout(WK.sp);WK.sp=0;WK.h.forEach((h,i)=>{clearTimeout(h.to);h.t=null;const e=wkEl(i);if(e)e.className='wkh'})}
 function wkEnd(){if(!WK||WK.done)return;WK.T=0;wkStop();WK.done=1;const p=wkP(),nb=WK.sc>p.b;if(nb)p.b=WK.sc;p.n++;P.games=(P.games||0)+1;try{cmDay()}catch(_){}stPend=stLine(stGive(Math.max(1,Math.min(5,Math.floor(WK.sc/8)))));save();try{nb?sBig():sWin()}catch(_){}BGON=1;
-  modal('<h2>'+(nb?'⭐ 새 최고 기록!':'⭐ 시간 끝')+'</h2><div class="big">'+WK.sc+'점</div><div class="kv"><span>잡은 별</span><b>'+WK.cnt+'개</b><span>놓친 별</span><b>'+WK.miss+'개</b><span>최고 기록</span><b>'+p.b+'점</b></div><div class="row"><button class="btn pri" id="wkA">다시 하기</button><button class="btn" id="wkB">🧠 다른 미니 게임</button></div>');$('wkA').onclick=()=>{closeModal();wkStart()};$('wkB').onclick=()=>{closeModal();bgOpen()}}
+  modal('<h2>'+(nb?'⭐ 새 최고 기록!':'⭐ 시간 끝')+'</h2><div class="big">'+WK.sc+'점</div><div class="kv"><span>잡은 별</span><b>'+WK.cnt+'개</b><span>놓친 별</span><b>'+WK.miss+'개</b><span>최고 기록</span><b>'+p.b+'점</b></div><div class="row"><button class="btn pri" id="wkA">다시 하기</button><button class="btn" id="wkB">🎠 별빛 놀이터 더 보기</button></div>');$('wkA').onclick=()=>{closeModal();wkStart()};$('wkB').onclick=()=>{closeModal();bgOpen()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;try{
   if(TN&&TN.T&&!TN.done){tnStop();const B=$('bgpB');if(B&&!$('tnGo')){B.insertAdjacentHTML('beforeend','<div class="row tngo" style="justify-content:center;margin-top:12px"><button class="btn pri" id="tnGo">▶ 계속하기</button></div>');$('tnGo').onclick=tnRun}}
   if(WK&&WK.T&&!WK.done){wkStop();const B=$('bgpB');if(B&&!$('wkGo')){B.insertAdjacentHTML('beforeend','<div class="row wkgo" style="justify-content:center;margin-top:12px"><button class="btn pri" id="wkGo">▶ 계속하기</button></div>');$('wkGo').onclick=wkRun}}}catch(e){}});
 (function(){
-  /* 미니 게임 목록에서 숨기기 (코드는 그대로) */
+  /* 별빛 놀이터 목록에서 숨기기 (코드는 그대로) */
   ['iq','ta'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
   for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
   for(let i=MODES.length-1;i>=0;i--)if(BG_OFF.includes(MODES[i][0]))MODES.splice(i,1);
@@ -4810,7 +4810,7 @@ const _hf3S=hf3Scene;hf3Scene=function(k,R){if(k<8)return _hf3S(k,R);const j=(v,
 /* 7.33: 게임 화면 안의 z-index(나사 100 등)가 안내창(.ov z30) 위로 올라오지 않게 화면마다 쌓임 범위를 가둠 */
 document.body.insertAdjacentHTML('beforeend','<style>.scr{isolation:isolate}</style>');
 
-/* ===== 7.34 (젠다 12-12): 미니 게임 정리. 영역별 묶음 없이 한 목록. 숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요):
+/* ===== 7.34 (젠다 12-12): 별빛 놀이터 정리. 영역별 묶음 없이 한 목록. 숨김(코드는 그대로, BG_OFF에서 빼면 다시 나와요):
    별 잡기·색 글자·번개 비교·다른 별 찾기·숫자 기억·숫자 콕콕·별 짝 찾기·별 나사 풀기·별 밀기 판·별 주사위·거꾸로 셈 (+ 7.29의 IQ·타임어택) ===== */
 (function(){['wk','ck','qc','od','mm','sn','mt','sc','sl','cb','rv'].forEach(k=>{if(!BG_OFF.includes(k))BG_OFF.push(k)});
   for(let i=BG.length-1;i>=0;i--)if(BG_OFF.includes(BG[i][0]))BG.splice(i,1);
@@ -4888,7 +4888,7 @@ function tsHint(){if(!TS||TS.done||!TS.hint)return;tsSolve.m=new Map();tsSolve.c
   const _bs=brScoreNow;brScoreNow=function(g){if(g==='tn'&&TN_STAGE&&TS)return 50+Math.min(45,TS.lv*1.5)-(3-TS.hint)*6;return _bs(g)};
   for(const a of ACH)if(a[0]==='tn1'){a[3]='열 모아 별 10단계';a[4]=10;a[5]=()=>tnP().ln||0}
 })();
-/* ===== 7.39 (젠다 12-12): 남은 미니 게임 시간제한 없이 끝없는 단계로.
+/* ===== 7.39 (젠다 12-12): 남은 별빛 놀이터 시간제한 없이 끝없는 단계로.
    별 조각 놓기 · 숫자 밀기 · 십자 셈 · 별 스도쿠 → 단계 모드 (판은 정답에서 만들거나 섞어서 만들어 항상 풀 수 있음).
    별가루 병 · 화살 별 빼내기 · 틀린 그림 찾기 · 열 모아 별 = 이미 단계 모드 (그대로).
    발열: 타이머 없음, 누를 때만 다시 그림. ===== */
@@ -5045,7 +5045,7 @@ async function jwRun(pre,moved){let combo=0,first=true;while(JW){const pl=jwPlan
   if(jwWon()){JW.done=1;const p=jwP(),lv=JW.lv;p.lv++;p.n++;try{sBig()}catch(_){}jwHud();bgLvWin(JW.num?'💫 합을 다 만들었어요!':'💎 다 모았어요!',lv+'단계 · 이동 '+(JW.mv0+JW.extra*5-JW.mv)+'번'+(JW.num?' · 점수 '+(JW.sc||0).toLocaleString():''),lv%5?1:3,jwStart);return}
   if(JW.mv<=0){JW.busy=1;jwHud();setTimeout(jwLose,350);return}
   if(!jwHasMove()){jwShuffle();note(JW.num?'합을 만들 곳이 없어서 숫자를 섞었어요':'바꿀 곳이 없어서 보석을 섞었어요');jwDraw()}jwHud()}
-function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🧠 다른 미니 게임</button></div>');
+function jwLose(){if(!JW)return;try{sStep(1)}catch(_){}modal('<h2>'+(JW.num?'💫':'💎')+' 이동을 다 썼어요</h2><p class="c">조금만 더 하면 돼요!</p><div class="row">'+(JW.extra?'':'<button class="btn pri" id="jwX">+5번 더 하기</button>')+'<button class="btn'+(JW.extra?' pri':'')+'" id="jwR">↻ 다시 하기</button><button class="btn" id="jwO">🎠 별빛 놀이터 더 보기</button></div>');
   if(!JW.extra)$('jwX').onclick=()=>{closeModal();JW.extra=1;JW.mv+=5;JW.busy=0;jwHud()};$('jwR').onclick=()=>{closeModal();jwStart()};$('jwO').onclick=()=>{closeModal();bgOpen()}}
 function jwHint(){if(!JW||JW.busy||JW.done||!JW.hint)return;const m=jwHasMove();if(!m)return;JW.hint--;const B=$('jwB');m.forEach(i=>B.children[i].classList.add('hn'));try{sTap()}catch(_){}jwHud();setTimeout(()=>{document.querySelectorAll('#jwB .hn').forEach(x=>x.classList.remove('hn'))},1500)}
 function jwHow(){modal('<h2>💎 별빛 보석</h2><p style="font-size:15.5px;line-height:1.6">이웃한 보석 두 개를 <b>밀어서 자리를 바꿔요</b>. 같은 보석이 <b>3개 이상</b> 줄을 서면 반짝 사라져요.<br>위에 있는 <b>목표</b>를 이동 횟수 안에 다 채우면 다음 단계! 시간제한은 없어요.<br><br>4개 맞추면 <b>별똥별</b>(한 줄 지우기), ㄱ·T자는 <b>초신성</b>(주변 3×3), 5개는 <b>은하</b>(바꾼 색 모두 지우기).<br>☁️ 먹구름은 그 칸이나 바로 옆에서 보석을 터뜨리면 한 겹씩 걷혀요. 🔒 자물쇠 보석은 한 번 맞추면 풀려요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
@@ -5578,7 +5578,7 @@ function jmBurst(j,big,bl,pts){const L=$('jmFx');if(!L||!JM)return;const N=JM.c.
   add(big?'jmst big':'jmst',j,'<svg viewBox="0 0 40 40"><path d="'+stD(20,21,17,.45)+'"/></svg><em>+'+pts+'</em>');bl.forEach(k=>add('jmbl',k))}
 function jmCombo(k){const L=$('jmFx');if(!L)return;const e=document.createElement('b');e.className='jncb';e.innerHTML='연속 ★ <i>×'+k+'</i>';L.appendChild(e);setTimeout(()=>e.remove(),750)}
 function jmLose(why){if(!JM)return;try{sStep(1)}catch(_){}const jam=why.indexOf('막혔')>=0,free=adsRemoved();
-  modal('<h2>💫 '+why+'</h2><p class="c">★ '+JM.stars+' / '+JM.c.K+' · 조금만 더 하면 돼요!</p><div class="row">'+(JM.extra?'':'<button class="btn pri" id="jmX">'+(free?'':'▶ ')+(jam?'숫자 4개 치우고 계속':'+5번 더 하기')+'</button>')+'<button class="btn'+(JM.extra?' pri':'')+'" id="jmR">↻ 다시 하기</button><button class="btn" id="jmO">🧠 다른 미니 게임</button></div>');
+  modal('<h2>💫 '+why+'</h2><p class="c">★ '+JM.stars+' / '+JM.c.K+' · 조금만 더 하면 돼요!</p><div class="row">'+(JM.extra?'':'<button class="btn pri" id="jmX">'+(free?'':'▶ ')+(jam?'숫자 4개 치우고 계속':'+5번 더 하기')+'</button>')+'<button class="btn'+(JM.extra?' pri':'')+'" id="jmR">↻ 다시 하기</button><button class="btn" id="jmO">🎠 별빛 놀이터 더 보기</button></div>');
   if(!JM.extra)$('jmX').onclick=()=>{const go=()=>{closeModal();if(!JM)return;JM.extra=1;if(jam){const f=[];JM.v.forEach((x,i)=>{if(x)f.push(i)});shuf(f).slice(0,4).forEach(i=>{JM.v[i]=0;JM.p[i]=0})}else JM.mv+=5;if(JM.mv<=0)JM.mv=3;JM.busy=0;jmDraw()};if(free)return go();rewarded('jm',ok=>ok?go():(closeModal(),note('광고를 불러오지 못했어요'),jmLose(why)))};
   $('jmR').onclick=()=>{closeModal();jmStart()};$('jmO').onclick=()=>{closeModal();bgOpen()}}
 function jmHint(){if(!JM||JM.busy||JM.done||!JM.hint)return;const N=JM.c.N,T=JM.c.T;let best=null,bs=-1;
@@ -6187,7 +6187,7 @@ function skShop(bonus){const it=[['hp1','💗','하트 회복','하트 1개 채�
     document.querySelectorAll('.skit').forEach(b=>b.onclick=()=>{const x=it[+b.dataset.j];if(!x[5]()||SK.coin<x[4])return;SK.coin-=x[4];x[6]();if(x[0].startsWith('rl_'))it.splice(+b.dataset.j,1);try{sStep(7)}catch(_){}skSave();draw()});
     $('skNx').onclick=()=>{closeModal();skSave();skStage()}};draw()}
 function skOver(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=SK.score;p.best=Math.max(p.best||0,sc);p.run=null;save();const got=stGive(Math.max(1,cleared));skDraw();
-  setTimeout(()=>{modal('<div class="skdr"><h2 style="color:#fb7185">💔 게임 오버</h2><p class="c" style="font-size:15px;color:#e5e7eb">스테이지 <b>'+SK.st+'</b>까지 왔어요 · 점수 <b style="color:#7dd3fc">'+sc+'</b><br>최고 점수 '+p.best+' · 최고 스테이지 '+(p.bestSt||0)+'<br><b style="color:#fbbf24">★ +'+got+'</b> 받았어요</p><div class="row"><button class="btn pri" id="skA">다시 도전</button><button class="btn" id="skB2">🧠 다른 미니 게임</button></div></div>');$('skA').onclick=()=>{closeModal();skNewRun()};$('skB2').onclick=()=>{closeModal();bgOpen()}},600)}
+  setTimeout(()=>{modal('<div class="skdr"><h2 style="color:#fb7185">💔 게임 오버</h2><p class="c" style="font-size:15px;color:#e5e7eb">스테이지 <b>'+SK.st+'</b>까지 왔어요 · 점수 <b style="color:#7dd3fc">'+sc+'</b><br>최고 점수 '+p.best+' · 최고 스테이지 '+(p.bestSt||0)+'<br><b style="color:#fbbf24">★ +'+got+'</b> 받았어요</p><div class="row"><button class="btn pri" id="skA">다시 도전</button><button class="btn" id="skB2">🎠 별빛 놀이터 더 보기</button></div></div>');$('skA').onclick=()=>{closeModal();skNewRun()};$('skB2').onclick=()=>{closeModal();bgOpen()}},600)}
 function skHow(){modal('<h2>🃏 스도덱</h2><p style="font-size:15px;line-height:1.6">스도쿠 + 카드 도전이에요. 줄·세로줄·박스마다 숫자가 한 번씩 들어가요.<br>💗 하트 3개로 시작해요. <b>틀리면 하트 −1</b>, 0이 되면 끝이에요.<br>맞히면 점수와 ★ 코인! <b>연속으로 맞히면 콤보 배율</b>이 올라가요.<br><b>줄이나 박스를 완성하면 카드 3장 중 1장</b>을 가져요. 카드는 눌러서 바로 써요. (투시경, 방어막, 줄 스캔…)<br>판을 다 채우면 <b>상점</b>에서 하트·유물·카드를 사요.<br>스테이지 1은 4×4, 2는 6×6, 3부터 9×9. 안개 ☁️, 잠긴 숫자 🔒, 폭탄 칸 💣이 나와요. 시간제한은 없어요.</p><div class="row"><button class="btn pri" id="byN">알겠어요</button></div>');$('byN').onclick=closeModal}
 (function(){document.body.insertAdjacentHTML('beforeend','<style>'+
   '.skw{background:#0b0f19;color:#e5e7eb;margin:0 -6px;padding:7px 7px 10px;box-sizing:border-box;border-radius:18px}.skw>*{box-sizing:border-box;max-width:430px;margin-left:auto;margin-right:auto}'+
@@ -6411,7 +6411,7 @@ skOver=function(){if(SK.done)return;SK.done=1;const p=skP(),cleared=SK.st-1,sc=S
    '<div class="sk2sec">사용된 덱 & 유물<small>(FINAL DECK & RELICS)</small></div><div class="sk2fd">'+(deck.map(k=>skCardHtml(k,'mini','disabled')).join('')||'<span style="color:#64748b;font-size:12px">카드 없음</span>')+'<i></i>'+rl.map(k=>'<span class="sk2ri">'+SK_RL[k][0]+'</span>').join('')+'</div>'+
    '<div class="sk2sec">플레이어 랭크 경험치<small>(RANK EXP)</small></div><div class="sk2xp"><span>Lv.'+lv1+'</span><div><i style="width:'+(xp/2)+'%"></i></div><span>Lv.'+(lv1+1)+'</span></div><p class="sk2gain">+'+gain+' EXP · <b>★ '+got+'</b> 받았어요</p>'+
    (unl.length?'<div class="sk2unl"><span>'+SK_CARDS[unl[0]][0]+'</span><div><b>새로운 카드 해금! ['+unl.map(k=>SK_CARDS[k][1]).join(', ')+']</b><small>(Unlocked New Card)</small></div></div>':(SK_UNL&&Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)?'<p class="sk2gain" style="color:#94a3b8">Lv.'+(lv1+1)+'이 되면 새 카드 ['+SK_CARDS[Object.keys(SK_UNL).find(k=>SK_UNL[k]===lv1+1)][1]+'] 해금</p>':''))+
-   '<button class="sk2big2 gold" id="skA">🔄 다시 도전하기<small>(TRY AGAIN)</small></button><button class="sk2big2" id="skB2">🧠 다른 미니 게임<small>(MAIN MENU)</small></button></div>';
+   '<button class="sk2big2 gold" id="skA">🔄 다시 도전하기<small>(TRY AGAIN)</small></button><button class="sk2big2" id="skB2">🎠 별빛 놀이터 더 보기<small>(MAIN MENU)</small></button></div>';
    $('skA').onclick=()=>skNewRun();$('skB2').onclick=()=>bgOpen();try{sStep(1)}catch(_){}},700)};
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '.sk2bw{width:min(100%,calc(100vh - 445px))}.sk2:has(.sk2boss) .sk2bw{width:min(100%,calc(100vh - 495px))}.sk2cd{height:68px}.sk2emp{height:68px}.sk2hand{padding:5px}.sk2cd .sk2art{font-size:24px}.sk2keys button{height:35px}'+
@@ -7095,7 +7095,7 @@ arStarSvg=function(d){const c=AR_B[d];let p='';for(let k=0;k<10;k++){const a=-Ma
 })();
 
 /* ===== 7.87 (젠다 12-14 "메인 게임이 따로 없이 매일 돌아가면서 + 어떤 게임을 많이 하는지 통계"):
-   1) 오늘의 게임: 별셈 + 미니 게임(숨긴 것 제외)이 날짜마다 차례로 돌아가요(모든 사람 같은 게임, 한국 날짜 기준). 홈 맨 위 큰 카드 + 시작 창 큰 버튼 = 오늘의 게임.
+   1) 오늘의 게임: 별셈 + 별빛 놀이터(숨긴 것 제외)이 날짜마다 차례로 돌아가요(모든 사람 같은 게임, 한국 날짜 기준). 홈 맨 위 큰 카드 + 시작 창 큰 버튼 = 오늘의 게임.
       다른 게임은 언제든 그대로 할 수 있어요. 오늘의 게임 첫 ★ +2 (기존 오늘의 추천 보너스 그대로).
    2) 게임별 통계: 손가락이 닿을 때만 계산(타이머 없음). 2분 넘게 쉬면 시간에 안 넣고, 다른 게임으로 바뀌거나 2분 쉬면 "판(세션)" +1.
       이번 달 값은 기존 랭킹 문서(seasons/{달}/p/{uid}.gs = {게임:[판,분,날]})에 같이 올라가요 → 서버 규칙 변경 없음, 닉네임 없이 합계만 봐요.
@@ -7140,13 +7140,13 @@ function gsMine(){const a=P.gsa||{},L=Object.keys(a).map(k=>({k,n:a[k][0],m:Math
   try{card()}catch(e){}
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);try{card()}catch(e){}return r};
   const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);try{const A=tgGame(0),B=tgGame(1),g=$('stGo');if(g){g.innerHTML='<span class="i">'+A[1]+'</span><span><small>🌟 오늘의 게임 · 내일은 '+B[2]+'</small><b>'+A[2]+'</b></span><em>▶</em>';g.onclick=()=>{closeModal();bgPlay(A[0])}}
-      const rc=$('stRc');if(rc){if(A[0]==='fl'){rc.textContent='🎲 다른 미니 게임';rc.onclick=()=>{closeModal();bgOpen()}}else{const mn=stMain();rc.innerHTML=mn[0]+' 별셈 이어하기 · '+mn[1];rc.onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()}}}}catch(e){}return r};
+      const rc=$('stRc');if(rc){if(A[0]==='fl'){rc.textContent='🎲 다른 별빛 놀이터';rc.onclick=()=>{closeModal();bgOpen()}}else{const mn=stMain();rc.innerHTML=mn[0]+' 별셈 이어하기 · '+mn[1];rc.onclick=()=>{closeModal();try{sTap()}catch(_){}mn[2]()}}}}catch(e){}return r};
   const _se=settings;settings=function(){const r=_se.apply(this,arguments);try{const o=$('ovc');if(o&&!$('gsVer')){o.insertAdjacentHTML('beforeend','<p id="gsVer" style="text-align:center;font-size:11px;color:var(--mute);margin:10px 0 0">버전 '+VER+'</p>');let n=0,t0=0;
       $('gsVer').onclick=()=>{const t=Date.now();if(t-t0>1500)n=0;t0=t;if(++n>=5){n=0;closeModal();gsAdmin()}}}}catch(e){}return r};
 })();
 
-/* ===== 7.88 (젠다 12-14 "도전·챕터를 다른 게임하고 같이 한 군데에"): 홈의 큰 도전/챕터 칸과 미니 게임 줄을 없애고,
-   "🎮 모든 게임" 한 목록(3칸 격자)에 ▦ 별셈 도전 · 📚 별셈 챕터 + 미니 게임들을 같이 넣어요. 미니 게임 화면 목록 맨 앞에도 별셈 2개. 정적 화면. */
+/* ===== 7.88 (젠다 12-14 "도전·챕터를 다른 게임하고 같이 한 군데에"): 홈의 큰 도전/챕터 칸과 별빛 놀이터 줄을 없애고,
+   "🎮 모든 게임" 한 목록(3칸 격자)에 ▦ 별셈 도전 · 📚 별셈 챕터 + 별빛 놀이터들을 같이 넣어요. 별빛 놀이터 화면 목록 맨 앞에도 별셈 2개. 정적 화면. */
 function agList(){const run=MODES.find(m=>m[0]==='run'),ch=MODES.find(m=>m[0]==='ch');const L=[];
   if(run)L.push(['run','▦','별셈 도전','#e64980',run[4],()=>{try{return typeof run[5]==='function'?run[5]():run[5]}catch(e){return''}}]);
   if(ch)L.push(['ch','📚','별셈 챕터','#f08c00',ch[4],()=>{try{return typeof ch[5]==='function'?ch[5]():ch[5]}catch(e){return''}}]);
@@ -7572,7 +7572,7 @@ function csPic2(lv){const p=CS_PICS[(lv-1)%CS_PICS.length];return{nm:p[0],src:'d
 (function(){const _s=bjStuck;bjStuck=function(){if(!BJ||BJ.mx||BJ.done)return _s.apply(this,arguments);
   const f=bjStars(),n=BJ.N*BJ.N;if(f>=n)return bjFinish();BJ.done=1;const p=bjP(),nb=BJ.sc>(p.best||0);p.best=Math.max(p.best||0,BJ.sc);p.n++;save();
   try{const e=$('bjEnd');if(e)e.hidden=true;const u=$('bjU');if(u)u.parentNode.hidden=true}catch(_){}try{sLose()}catch(_){}buzz(50);try{adGameEnd()}catch(_){}BGON=1;
-  setTimeout(()=>{modal('<h2>✨ 더 이을 짝꿍이 없어요</h2><p class="c mut" style="margin:-4px 0 6px">게임 끝!</p><div class="big">'+BJ.sc.toLocaleString()+'</div><div class="kv"><span>★로 바꾼 칸</span><b>'+f+' / '+n+'칸</b><span>최고 점수</span><b>'+(p.best||0).toLocaleString()+(nb?' 🏆':'')+'</b><span>단계</span><b>'+BJ.lv+'단계 (다 채우면 통과)</b></div><div class="row"><button class="btn pri" id="bjRA">다시 하기</button><button class="btn" id="bjRB">🧠 다른 미니 게임</button></div>');
+  setTimeout(()=>{modal('<h2>✨ 더 이을 짝꿍이 없어요</h2><p class="c mut" style="margin:-4px 0 6px">게임 끝!</p><div class="big">'+BJ.sc.toLocaleString()+'</div><div class="kv"><span>★로 바꾼 칸</span><b>'+f+' / '+n+'칸</b><span>최고 점수</span><b>'+(p.best||0).toLocaleString()+(nb?' 🏆':'')+'</b><span>단계</span><b>'+BJ.lv+'단계 (다 채우면 통과)</b></div><div class="row"><button class="btn pri" id="bjRA">다시 하기</button><button class="btn" id="bjRB">🎠 별빛 놀이터 더 보기</button></div>');
     $('bjRA').onclick=()=>{closeModal();bjStart()};$('bjRB').onclick=()=>{closeModal();bgOpen()}},350)}})();
 
 /* ===== 7.97 (젠다 12-16 "짝꿍을 메인으로 · 별 합체 · 스도덱 · 마법의 별 · 별 챕터 · 별 조각 놓기 일단 빼자"):
@@ -7749,10 +7749,10 @@ function wmPzOpen(){const w=wmP();let h='',open=true;
   WM_CH.forEach((c,ci)=>{let t=0;let cells='';for(let i=0;i<12;i++){const k=ci*12+i,s=w.pz[k]||0;t+=s;const can=open;if(!s)open=false;
       cells+='<button class="wmpz'+(s?' on':'')+'" data-k="'+k+'"'+(can?'':' disabled')+'><b>'+(i+1)+'</b><small>'+(s?'★'.repeat(s):can?'도전':'🔒')+'</small></button>'}
     h+='<p class="wmh">'+c[0]+' '+(ci+1)+'장 · '+c[1]+' <small>★ '+t+' / 36</small></p><div class="wmpzg">'+cells+'</div>'});
-  modal('<h2>🌌 별자리 퍼즐</h2><p class="c mut" style="margin:-4px 0 8px">정해진 판을 전부 ★로! 지우기·힌트를 안 쓰면 ★3</p>'+h+'<div class="row"><button class="btn" id="wmX">닫기</button></div>');
+  modal('<h2>🌌 별자리 퍼즐</h2><p class="c mut" style="margin:-4px 0 8px">정해진 판을 다 비워요! 적게 움직이면 ★3</p>'+h+'<div class="row"><button class="btn" id="wmX">닫기</button></div>');
   document.querySelectorAll('#ovc .wmpz').forEach(b=>b.onclick=()=>{closeModal();wmPlay('pz',+b.dataset.k)});$('wmX').onclick=()=>{closeModal();wmHome()}}
 function wmAiOpen(){const w=wmP();let open=true;
-  modal('<h2>🌟 별콩이와 대결</h2><p class="c mut" style="margin:-4px 0 8px">같은 판으로 겨뤄요 · 상대보다 먼저 판을 전부 ★로!</p><div class="wmai">'+WM_BOT.map((b,i)=>{const can=open,won=w.ai.w[i];if(!won)open=false;
+  modal('<h2>🌟 별콩이와 대결</h2><p class="c mut" style="margin:-4px 0 8px">같은 판으로 겨뤄요 · 상대보다 먼저 판을 비워요!</p><div class="wmai">'+WM_BOT.map((b,i)=>{const can=open,won=w.ai.w[i];if(!won)open=false;
       return '<button data-i="'+i+'"'+(can?'':' disabled')+'><i>'+b[0]+'</i><span><b>'+b[1]+'</b><small>'+['아주 느긋해요','조금 느려요','보통이에요','빨라요','아주 빨라요'][i]+' · '+(b[3]<=15?'4×4':'5×5')+'</small></span><em>'+(won?'✓ '+won+'승':can?'도전 ▶':'🔒')+'</em></button>'}).join('')+
     '</div><div class="row"><button class="btn" id="wmF">🤝 친구와 한판 승부</button><button class="btn" id="wmX">닫기</button></div>');
   document.querySelectorAll('#ovc .wmai button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('ai',+b.dataset.i)});
@@ -7819,7 +7819,7 @@ function wmStuck(){if(WM.md==='ta')return wmTaNext(false);
   const _st=bjStart;bjStart=function(){if(WM&&WM.on&&!WM.busy){wmStop()}const r=_st.apply(this,arguments);try{if(!WM||!WM.on){$('bgpBack').onclick=()=>goHome()}}catch(_){}wmSkin();return r};
   const _gh=goHome;goHome=function(){wmStop();const r=_gh.apply(this,arguments);try{wmHome()}catch(e){}return r};
   const _bo=bgOpen;bgOpen=function(){wmStop();return goHome()};
-  const _mo=modal;modal=function(){const r=_mo.apply(this,arguments);try{document.querySelectorAll('#ovc button').forEach(b=>{if(/다른 미니 게임/.test(b.textContent)){if([...document.querySelectorAll('#ovc button')].some(x=>x!==b&&/홈/.test(x.textContent)))b.remove();else{b.textContent='🏠 홈';b.onclick=()=>{closeModal();goHome()}}}})}catch(_){}return r};
+  const _mo=modal;modal=function(){const r=_mo.apply(this,arguments);try{document.querySelectorAll('#ovc button').forEach(b=>{if(/다른 별빛 놀이터/.test(b.textContent)){if([...document.querySelectorAll('#ovc button')].some(x=>x!==b&&/홈/.test(x.textContent)))b.remove();else{b.textContent='🏠 홈';b.onclick=()=>{closeModal();goHome()}}}})}catch(_){}return r};
   document.addEventListener('visibilitychange',()=>{if(!WM||!WM.on)return;if(document.hidden){if(WM.md==='ta')wmTaPause();if(WM.md==='ai'){clearTimeout(WM.bt);WM.botLeft=Math.max(500,WM.botAt-Date.now())}}
     else{if(WM.md==='ta'&&WM.paused){WM.paused=0;wmTaGo()}if(WM.md==='ai'&&WM.botLeft){WM.botAt=Date.now()+WM.botLeft;WM.bt=setTimeout(wmBotStep,WM.botLeft);WM.botLeft=0}}});
 })();
@@ -8254,7 +8254,7 @@ function dexCk(){try{const w=wmP(),t=w.tot=w.tot||{};const out=[];const g=(id)=>
   const _f=bjFinish;bjFinish=function(){const r=_f.apply(this,arguments);try{if(BJ&&(BJ.wm==='rm'))setTimeout(dexCk,1500)}catch(e){}return r};
 })();
 
-/* ===== 8.12 (젠다 12-18 "IQ 도전 넣어줘, IQ라고 하지 말고 다른 이름으로"): 🔆 별빛 지수 도전 (별 짝꿍 5판 시험)
+/* ===== 8.12 (젠다 12-18 "IQ 도전 넣어줘, IQ라고 하지 말고 다른 이름으로"): 🔆 별빛 지수 도전 (밀어서 짝꿍 5판 시험)
    판 5개가 점점 어려워져요(2개 가로세로 → 3개 → 섞기 → 대각선 5×5). 시간 제한 없음, 걸린 시간·채운 칸·틀린 줄로 "별빛 지수"(재미로 보는 점수, 평균 100).
    막히면 그 판은 채운 만큼만 점수. 하루 3번 + 광고 1번. 지능·건강 효과는 말하지 않아요(스토어 규칙).
    발열: 타이머 없음. 시간은 판 시작·끝 시각 차이로 재고, 앱을 내린 시간은 빼요(visibilitychange 이벤트 한 번씩). ===== */
@@ -8263,7 +8263,7 @@ function lqP(){const w=wmP();w.lq=w.lq||{d:'',n:0,ad:0,best:0,runs:0};const d=to
 function lqLeft(){const q=lqP();return Math.max(0,3+(q.ad?1:0)-q.n)}
 let LQ=null;
 function lqOpen(){const q=lqP(),left=lqLeft();
-  modal('<h2>🔆 별빛 지수 도전</h2><p class="c" style="font-size:16px;color:#5c5480;margin:-2px 0 10px">별 짝꿍 <b>5판</b>을 풀어요. 갈수록 어려워져요.<br>시간 제한은 없어요. 빨리, 많이, 실수 없이 채울수록 지수가 높아요.</p><div class="kv"><span>내 최고 지수</span><b>'+(q.best||'-')+'</b><span>이번 달 최고</span><b>'+(q.mb||'-')+'</b><span>오늘 남은 도전</span><b>'+left+'번</b></div><p class="c mut" style="font-size:13px">재미로 보는 점수예요 · 평균 100</p><div class="row">'+(left?'<button class="btn pri" id="lqGo">도전 시작 ▶</button>':(q.ad||adsRemoved()?'<span class="mut">내일 다시 도전할 수 있어요</span>':'<button class="btn pri" id="lqAd">📺 광고 보고 1번 더</button>'))+'<button class="btn" id="wmX">닫기</button></div>');
+  modal('<h2>🔆 별빛 지수 도전</h2><p class="c" style="font-size:16px;color:#5c5480;margin:-2px 0 10px">별 짝꿍 <b>5판</b>을 풀어요. 갈수록 어려워져요.<br>시간 제한은 없어요. 빨리, 적게 움직여 비울수록 지수가 높아요.</p><div class="kv"><span>내 최고 지수</span><b>'+(q.best||'-')+'</b><span>이번 달 최고</span><b>'+(q.mb||'-')+'</b><span>오늘 남은 도전</span><b>'+left+'번</b></div><p class="c mut" style="font-size:13px">재미로 보는 점수예요 · 평균 100</p><div class="row">'+(left?'<button class="btn pri" id="lqGo">도전 시작 ▶</button>':(q.ad||adsRemoved()?'<span class="mut">내일 다시 도전할 수 있어요</span>':'<button class="btn pri" id="lqAd">📺 광고 보고 1번 더</button>'))+'<button class="btn" id="wmX">닫기</button></div>');
   if($('lqGo'))$('lqGo').onclick=()=>{closeModal();lqStart()};
   if($('lqAd'))$('lqAd').onclick=()=>{closeModal();const go=()=>{lqP().ad=1;save();lqOpen()};try{if(APP&&APP.showRewarded){window.__adDone=ok=>{if(ok)go()};APP.showRewarded();return}}catch(_){}go()};
   $('wmX').onclick=()=>{closeModal();goHome()}}
@@ -8785,7 +8785,7 @@ function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class=
 })();
 
 /* ===== 8.26 (젠다 12-19 "너무 좋은데? 이걸로 다 바꿔줘" + "이동 수가 끝나면 더 못 하게 · 하트 3개"):
-   🧊 밀어서 짝꿍 = 메인 게임(메인 카드 · 시작 창 · 처음 켜는 사람 · 미니 게임 목록의 별 짝꿍 자리) + 🌟 오늘의 별도 밀어서 짝꿍(모두 같은 판).
+   🧊 밀어서 짝꿍 = 메인 게임(메인 카드 · 시작 창 · 처음 켜는 사람 · 별빛 놀이터 목록의 별 짝꿍 자리) + 🌟 오늘의 별도 밀어서 짝꿍(모두 같은 판).
    이동 수 제한: 최소 이동 수 + 약간의 여유(젠다 "너무 타이트하지도, 너무 여유롭지도 않게": 1~10단계 +3 · 11~30 +2 · 31~ +1). 다 쓰면 더 못 움직이고 하트 하나 잃고 같은 판 처음부터. 하트 0 → 광고로 한 번 하트 3개, 아니면 끝.
    예전 터치 규칙(별 짝꿍)은 지우지 않고 점수 모드 · 등급별 방 · 별빛 지수 · 대결에서 잠시 그대로(다음 판에서 밀기로 옮겨요). 발열: 바뀐 것 없음(타이머 없음). ===== */
 var SV_MAIN=true;
@@ -8982,8 +8982,9 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   /* 게임 방법 */
   howTo=function(){const R=[['+','🧊','밀어서 짝꿍','숫자를 밀어 더해서 목표 만들기'],['-','−','차 짝꿍','큰 수 − 작은 수'],['×','×','곱 짝꿍','구구단 곱하기'],['x','🌈','섞어 짝꿍','+ − × 기호를 골라서']];
     modal('<h2>게임 방법</h2><div class="lb">'+R.map(a=>'<button class="mode" data-o="'+a[0]+'"><span class="ic" style="background:#7048e8;color:#fff">'+a[1]+'</span><span class="tx"><b>'+a[2]+'</b><span>'+a[3]+'</span></span><span class="rt">›</span></button>').join('')+
-      '<button class="mode" id="htMn"><span class="ic" style="background:#f59f00;color:#fff">📖</span><span class="tx"><b>메뉴 안내</b><span>홈 화면 카드 설명</span></span><span class="rt">›</span></button></div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>');
+      '<button class="mode" id="htTu"><span class="ic" style="background:#12b886;color:#fff">👆</span><span class="tx"><b>튜토리얼 다시 보기</b><span>더하기·빼기·곱하기 따라 하기</span></span><span class="rt">›</span></button><button class="mode" id="htMn"><span class="ic" style="background:#f59f00;color:#fff">📖</span><span class="tx"><b>메뉴 안내</b><span>홈 화면 카드 설명</span></span><span class="rt">›</span></button></div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>');
     document.querySelectorAll('#ovc .mode[data-o]').forEach(b=>b.onclick=()=>{const sv=SV_MODE;SV_MODE=b.dataset.o;try{svHow()}catch(_){}SV_MODE=sv});
+    try{$('htTu').onclick=()=>{closeModal();setTimeout(()=>svTut(0,true),50)}}catch(_){}
     $('htMn').onclick=()=>modal('<h2>메뉴 안내</h2><div class="lb" style="text-align:left;font-size:18px;line-height:1.6">'+
       '<p><b>⭐ 밀어서 짝꿍</b> 메인 게임. 단계가 계속 이어져요. 별 3개를 다 쓰면 끝나요.</p><p><b>− 차 · × 곱 · 🌈 섞어</b> 다른 계산으로 하는 짝꿍. 단계는 따로 쌓여요.</p>'+
       '<p><b>🏆 점수 모드</b> 판이 끝없이 나와요. 연속 짝꿍으로 고득점!</p><p><b>등급별 방</b> 새싹방부터 고수방까지 골라서 해요. 방마다 최고 점수가 있어요.</p>'+
@@ -9030,6 +9031,96 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);if(!P.notiAsk2)setTimeout(ask,900);return r};
   if(!P.notiAsk2)setTimeout(()=>{try{if(!$('home')||!$('home').hidden)ask()}catch(_){}},2500);
   try{const _w=svWin;svWin=function(){const r=_w.apply(this,arguments);try{notiSync()}catch(_){}return r}}catch(_){}
+})();
+
+/* ===== 8.42 (젠다): 언어(한국어/영어) + 처음 접속 튜토리얼(+ − × 섞어 따라 하기). 애니메이션은 손가락 시범 2번만, 타이머 없음(발열). */
+var LANG=(function(){try{if(P.lang)return P.lang}catch(_){}try{return /^ko/i.test(navigator.language||'ko')?'ko':'en'}catch(_){return 'ko'}})();
+function L(k,e){return LANG==='en'?e:k}
+function svTut(i,fromHelp){i=i||0;const LS=[
+  {op:'+',T:10,t:{0:3,8:7},mv:[0,2],h:L('➕ 합 짝꿍','➕ Sum Pairs'),d:L('숫자를 밀면 <b>막힐 때까지 쭉</b> 미끄러져요.<br>멈춘 곳에서 <b>마주 보는 숫자와 더해서 목표</b>가 되면 둘 다 사라져요.','Swipe a number and it <b>slides until it hits something</b>.<br>If it faces a number that <b>adds up to the target</b>, both disappear.'),
+   a:L('👆 3을 <b>아래로</b> 밀어 보세요','👆 Swipe the 3 <b>down</b>'),ok:'3 + 7 = 10'},
+  {op:'-',T:3,t:{2:8,6:5},mv:[2,2],h:L('➖ 차 짝꿍','➖ Difference Pairs'),d:L('<b>큰 수 − 작은 수</b>가 목표가 되면 사라져요.','They disappear when <b>big − small</b> equals the target.'),
+   a:L('👆 8을 <b>아래로</b> 밀어서 5와 마주 보게 해요','👆 Swipe the 8 <b>down</b> to face the 5'),ok:'8 − 5 = 3'},
+  {op:'×',T:12,t:{0:3,7:4},mv:[7,0],h:L('✖️ 곱 짝꿍','✖️ Product Pairs'),d:L('두 수를 <b>곱해서</b> 목표가 되면 사라져요.','They disappear when the two numbers <b>multiply</b> to the target.'),
+   a:L('👆 4를 <b>위로</b> 밀어서 3 옆에 붙여요','👆 Swipe the 4 <b>up</b> next to the 3'),ok:'3 × 4 = 12'},
+  {op:'x',need:'×',T:6,t:{0:2,8:3},mv:[8,0],h:L('🌈 섞어 짝꿍','🌈 Mixed Pairs'),d:L('판 아래에서 <b>+ − ×</b> 중 기호를 골라요.<br>고른 기호로 계산해서 목표가 되면 사라져요.','Pick <b>+ − ×</b> below the board.<br>Pairs vanish when the chosen sign makes the target.'),
+   a:L('2와 3으로 6을 만들려면? <b>×</b>를 누르고 3을 <b>위로</b> 밀어요','How do 2 and 3 make 6? Tap <b>×</b>, then swipe the 3 <b>up</b>'),ok:'2 × 3 = 6'}];
+  if(i>=LS.length)return svTutEnd(fromHelp);
+  const C=LS[i],D=[[-3,0],[1,1],[3,2],[-1,3]];/* up,right,down,left as [step,code] */
+  const cs=76,gp=6,X=k=>gp+(k%3)*(cs+gp),Y=k=>gp+Math.floor(k/3)*(cs+gp);
+  const dots=LS.map((_,k)=>'<i class="'+(k===i?'on':k<i?'dn':'')+'"></i>').join('');
+  modal('<div class="tut"><div class="tutdots">'+dots+'</div><h2>'+C.h+'</h2><p class="tutd">'+C.d+'</p><div class="tutT">'+L('목표','Target')+' <b>'+C.T+'</b></div>'+
+    '<div class="tutb" id="tutB" style="width:'+(3*cs+4*gp)+'px;height:'+(3*cs+4*gp)+'px">'+[...Array(9).keys()].map(k=>'<span class="tutc" style="left:'+X(k)+'px;top:'+Y(k)+'px"></span>').join('')+
+    Object.keys(C.t).map(k=>'<span class="tutt" data-k="'+k+'" style="left:'+X(+k)+'px;top:'+Y(+k)+'px">'+C.t[k]+'</span>').join('')+'<span class="tutf" id="tutF">👆</span></div>'+
+    (C.op==='x'?'<div class="tutops" id="tutO"><button data-o="+">+</button><button data-o="-">−</button><button data-o="×">×</button></div>':'')+
+    '<p class="tutm" id="tutM">'+C.a+'</p><div class="row"><button class="btn" id="tutR">▶ '+L('다시 보기','Replay')+'</button><button class="btn" id="tutS">'+L('건너뛰기','Skip')+'</button></div></div>');
+  let sel='+',done=0;const B=$('tutB'),F=$('tutF'),from=C.mv[0],dir=C.mv[1];
+  const show=()=>{F.className='tutf';void F.offsetWidth;F.style.left=(X(from)+cs/2-14)+'px';F.style.top=(Y(from)+cs/2-6)+'px';F.className='tutf go'+dir};show();
+  if(C.op==='x')document.querySelectorAll('#tutO button').forEach(b=>b.onclick=()=>{sel=b.dataset.o;try{sTap()}catch(_){}document.querySelectorAll('#tutO button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('tutR').onclick=show;$('tutS').onclick=()=>svTutEnd(fromHelp);
+  let st=null;B.onpointerdown=e=>{const t=e.target.closest('.tutt');if(!t||done)return;st={k:+t.dataset.k,x:e.clientX,y:e.clientY,el:t};try{B.setPointerCapture(e.pointerId)}catch(_){}};
+  B.onpointerup=e=>{if(!st||done)return;const dx=e.clientX-st.x,dy=e.clientY-st.y,s=st;st=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+    const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+    if(s.k!==from||d!==dir){s.el.classList.remove('shk');void s.el.offsetWidth;s.el.classList.add('shk');$('tutM').innerHTML=C.a;return}
+    if(C.need&&sel!==C.need){$('tutM').innerHTML=L('먼저 판 아래 <b>'+C.need+'</b>를 눌러요','First tap <b>'+C.need+'</b> below the board');const o=$('tutO');o.classList.remove('shk');void o.offsetWidth;o.classList.add('shk');return}
+    done=1;F.className='tutf';let k=from;const st2=D[d][0];while(true){const n=k+st2;if(n<0||n>8)break;if((d===1||d===3)&&Math.floor(n/3)!==Math.floor(k/3))break;if(C.t[n]!=null)break;k=n}
+    s.el.style.left=X(k)+'px';s.el.style.top=Y(k)+'px';try{sTap()}catch(_){}
+    setTimeout(()=>{B.querySelectorAll('.tutt').forEach(x=>x.classList.add('pop'));try{sWin()}catch(_){}try{vib(15)}catch(_){}$('tutM').innerHTML='<b class="tutok">✓ '+C.ok+'</b> '+L('잘했어요!','Great!')},380);
+    setTimeout(()=>{if(!$('ov').hidden&&$('tutB')===B)svTut(i+1,fromHelp)},1700)}}
+function svTutEnd(fromHelp){P.svTut=1;P.svHow=1;save();
+  modal('<div class="tut"><h2>'+L('이렇게 하면 돼요! ⭐','You got it! ⭐')+'</h2><div class="tutl">'+
+    [L('🎯 <b>이동 수 안에</b> 판의 숫자를 다 비우면 통과!','🎯 Clear every number <b>within the move limit</b> to pass!'),
+     L('⭐ 적게 움직일수록 ★가 많아요','⭐ Fewer moves = more ★'),
+     L('💫 이동을 다 쓰면 위의 별 하나를 쓰고 같은 판을 다시 해요. 별 3개를 다 쓰면 끝!','💫 Out of moves? You use one star and retry the board. Lose all 3 stars and the game ends!'),
+     L('↶ 되돌리기 · 💡 힌트는 판마다 1개씩. 광고를 보면 1개씩 더 받아요','↶ Undo · 💡 Hint: 1 each per board. Watch an ad for one more'),
+     L('🧱 원하는 곳에 멈추고 싶으면 다른 숫자를 벽처럼 써요','🧱 Use other numbers as walls to stop where you want')].map(x=>'<p>'+x+'</p>').join('')+
+    '</div><div class="row"><button class="btn pri" id="tutGo">'+(fromHelp?L('닫기','Close'):L('시작하기!','Let\'s play!'))+'</button></div></div>');
+  $('tutGo').onclick=closeModal}
+document.body.insertAdjacentHTML('beforeend','<style>'+
+ '.tut{text-align:center}.tut h2{margin:4px 0 6px}.tutd{font-size:18px;line-height:1.55;margin:0 0 8px}.tutT{font-family:var(--fd);font-size:22px;color:#e8590c;margin-bottom:8px}.tutT b{font-size:34px}'+
+ '.tutdots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.tutdots i{width:9px;height:9px;border-radius:50%;background:#ddd5ff}.tutdots i.on{background:#7048e8;width:22px;border-radius:5px}.tutdots i.dn{background:#b197fc}'+
+ '.tutb{position:relative;margin:0 auto;background:#3b2f8f;border-radius:16px;touch-action:none;user-select:none}'+
+ '.tutc{position:absolute;width:76px;height:76px;border-radius:12px;background:rgba(255,255,255,.08)}'+
+ '.tutt{position:absolute;width:76px;height:76px;border-radius:14px;background:#fff;color:#5b3fd0;font:900 40px/76px var(--fd),sans-serif;box-shadow:0 4px 0 #cbbdf5;transition:left .32s ease-out,top .32s ease-out,transform .35s,opacity .35s;cursor:grab}'+
+ '.tutt.pop{transform:scale(1.25);opacity:0;transition-delay:0s}.shk{animation:tshk .35s 1}@keyframes tshk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'+
+ '.tutf{position:absolute;font-size:38px;pointer-events:none;opacity:0;z-index:3}'+
+ '.tutf.go0{animation:tf0 1.1s ease-in-out 2}.tutf.go1{animation:tf1 1.1s ease-in-out 2}.tutf.go2{animation:tf2 1.1s ease-in-out 2}.tutf.go3{animation:tf3 1.1s ease-in-out 2}'+
+ '@keyframes tf0{0%{opacity:0;transform:translateY(0)}15%{opacity:1}80%{opacity:1;transform:translateY(-120px)}100%{opacity:0;transform:translateY(-120px)}}'+
+ '@keyframes tf2{0%{opacity:0;transform:translateY(0)}15%{opacity:1}80%{opacity:1;transform:translateY(120px)}100%{opacity:0;transform:translateY(120px)}}'+
+ '@keyframes tf1{0%{opacity:0;transform:translateX(0)}15%{opacity:1}80%{opacity:1;transform:translateX(120px)}100%{opacity:0;transform:translateX(120px)}}'+
+ '@keyframes tf3{0%{opacity:0;transform:translateX(0)}15%{opacity:1}80%{opacity:1;transform:translateX(-120px)}100%{opacity:0;transform:translateX(-120px)}}'+
+ '.tutm{font-size:20px;min-height:52px;margin:10px 0 4px;line-height:1.45}.tutok{color:#2b8a3e;font-family:var(--fd);font-size:24px}'+
+ '.tutops{display:flex;gap:10px;justify-content:center;margin-top:10px}.tutops button{width:64px;height:56px;border-radius:14px;border:3px solid #d7c9ff;background:#fff;color:#5b3fd0;font:900 34px/1 sans-serif;padding:0}.tutops button.on{background:#ffd43b;border-color:#e59a00;color:#5a3300}'+
+ '.tutl{text-align:left;font-size:17px;line-height:1.5}.tutl p{margin:8px 0}'+
+ '</style>');
+(function(){
+  /* 처음 접속: 옛 안내 대신 튜토리얼 */
+  const _p=svPlay;svPlay=function(o){const first=!P.svHow&&!P.svTut&&(!o||o.md!=='mx');if(first)P.svHow=1;const r=_p.apply(this,arguments);if(first)setTimeout(()=>svTut(0),350);return r};
+})();
+
+/* ---- 8.42 영어판: 휴대폰 언어가 한국어가 아니면 영어 (설정 없음) ---- */
+var I18N={"버전 #":"Version #","버전 # · Hit Spec":"Version # · Hit Spec","🌟 오늘의 별":"🌟 Today's Star","👥 대결":"👥 Duel","반가워요! 러셔#님 오늘도 별 짝꿍 해요 ✨": "Hi, Player#! Let's play Star Pairs today ✨", "오늘 미션:": "Today's mission:", "아무 판 #판 끝내기": "Finish # boards", "(#/#) 같이 해 볼까요?": "(#/#) Shall we?", "➕ 합 짝꿍": "➕ Sum Pairs", "숫자를 밀면": "Swipe a number and it", "막힐 때까지 쭉": "slides until it's blocked", "미끄러져요.": ".", "멈춘 곳에서": "Where it stops, if it", "마주 보는 숫자와 더해서 목표": "faces a number that adds up to the target", "가 되면 둘 다 사라져요.": ", both disappear.", "목표": "Target", "👆 #을": "👆 Swipe the #", "👆 #를": "👆 Swipe the #", "아래로": "down", "위로": "up", "밀어 보세요": "", "▶ 다시 보기": "▶ Replay", "건너뛰기": "Skip", "🧊 밀어서 짝꿍": "🧊 Slide Pairs", "#단계": "Stage #", "합": "Sum", "만들기": "", "남은 이동": "Moves left", "이동": "Clear in", "#번": "# moves", "안에 다 비워요 ·": "·", "이면 ★#": "for ★#", "↶ 되돌리기 #": "↶ Undo #", "💡 힌트 #": "💡 Hint #", "➖ 차 짝꿍": "➖ Difference Pairs", "큰 수 − 작은 수": "big − small", "가 목표가 되면 사라져요.": "equals the target, they disappear.", "밀어서 #와 마주 보게 해요": "to face the #", "✖️ 곱 짝꿍": "✖️ Product Pairs", "두 수를": "When two numbers", "곱해서": "multiply", "목표가 되면 사라져요.": "to the target, they disappear.", "밀어서 # 옆에 붙여요": "next to the #", "🌈 섞어 짝꿍": "🌈 Mixed Pairs", "판 아래에서": "Below the board, pick one of", "중 기호를 골라요.": ".", "고른 기호로 계산해서 목표가 되면 사라져요.": "Pairs vanish when the chosen sign makes the target.", "#와 #으로 #을 만들려면?": "How do # and # make #?", "를 누르고 #을": ", then swipe the #", "밀어요": "", "이렇게 하면 돼요! ⭐": "You got it! ⭐", "이동 수 안에": "Within the move limit,", "판의 숫자를 다 비우면 통과!": "clear every number to pass!", "⭐ 적게 움직일수록 ★가 많아요": "⭐ Fewer moves = more ★", "💫 이동을 다 쓰면 위의 별 하나를 쓰고 같은 판을 다시 해요. 별 #개를 다 쓰면 끝!": "💫 Out of moves? You use one star and retry the board. Lose all # stars and it's over!", "↶ 되돌리기 · 💡 힌트는 판마다 #개씩. 광고를 보면 #개씩 더 받아요": "↶ Undo · 💡 Hint: # each per board. Watch an ad for # more", "🧱 원하는 곳에 멈추고 싶으면 다른 숫자를 벽처럼 써요": "🧱 Use other numbers as walls to stop where you want", "시작하기!": "Let's play!", "아기 별콩이": "Baby Starbean", "가 도전을 기다려요. 이길 수 있어요!": " is waiting for you. You can win!", "브레인": "Brain", "별셈": "Stars", "🏆 랭킹": "🏆 Ranking", "⭐ 메인 게임": "⭐ Main game", "밀어서 짝꿍": "Slide Pairs", "#단계 · 숫자를 밀어 짝꿍 만들기": "Stage # · Slide numbers into pairs", "차 짝꿍": "Difference Pairs", "큰 수 − 작은 수 · #단계": "Big − small · Stage #", "곱 짝꿍": "Product Pairs", "구구단 곱하기 · #단계": "Times tables · Stage #", "섞어 짝꿍": "Mixed Pairs", "더하기·빼기·곱하기 다 섞기 · 고수용 · #단계": "+ − × all mixed · For experts · Stage #", "점수 모드": "Score Mode", "끝없이 · 콤보로 고득점!": "Endless · Combo for high scores!", "등급별 방": "Level Rooms", "새싹방 · 풀잎방 · 달빛방 · 별빛방 · 은하방 · 고수방": "Sprout · Leaf · Moon · Star · Galaxy · Master", "별빛 지수 도전": "Starlight Score Challenge", "#판으로 재는 내 실력 · 하루 #번": "# boards to test your skill · # times a day", "나의 밤하늘": "My Night Sky", "판을 비울 때마다 별이 켜져요 · 지금 북두칠성자리": "Each cleared board lights a star · Now: Big Dipper", "#분 타임어택": "#-Minute Time Attack", "최고 #점": "Best #", "별자리 퍼즐": "Constellation Puzzles", "# / #판": "# / # boards", "별콩이와 대결": "Battle Starbean", "# / #명 이김": "# / # beaten", "친구 대결": "Friend Battle", "한판 승부": "1:1 Match", "오늘의 미션 # / #": "Today's missions # / #", "아무 판 #판 끝내기 · 짝꿍 #단계 깨기": "Finish # boards · Clear # stages", "#월 별길 #/#": "{M0} Star Road #/#", "도감 #/#": "Collection #/#", "별 상점": "Star Shop", "별 모양 팩 · 별 친구 도우미 · 가진 별 ★#": "Star packs · Star friends · You have ★#", "오늘의 별": "Today's Star", "#월 #일 · 🧊 밀어서 짝꿍": "{M0} # · 🧊 Slide Pairs", "일": "Su", "월": "Mo", "화": "Tu", "수": "We", "목": "Th", "금": "Fr", "토": "Sa", "오늘": "Today", "오늘 별을 따서 별자리를 이어요": "Win today's star to grow your constellation", "⭐ 오늘의 별 따기": "⭐ Get today's star", "이어서 하기": "Continue", "홈": "Home", "별 달력": "Star Calendar", "대결": "Battle", "내 별자리": "My Stars", "트리자리": "Tree", "· 아직 어두워요": "· still dark", "# / #일 · #일이면 별자리가 보여요": "# / # days · # days reveal the constellation", "지나간 날 칸을 눌러도 풀 수 있어요 (보라색 별 · 연속에는 안 들어가요)": "You can also play past days (purple star · not counted in streak)", "별자리 도감": "Constellation Book", "달마다 모은 별자리 #개": "# monthly constellations", "친구와 대결": "Battle a friend", "🧊 밀어서 짝꿍 · #판 #승제": "🧊 Slide Pairs · best of #", "승": "W", "무": "D", "패": "L", "승률": "Win rate", "이번 달 순위": "This month's rank", "이번 달 랭킹": "Monthly Ranking", "이번 달 모은 별로 순위 · 친구·전체": "Ranked by stars this month · Friends · All", "러셔#": "Player#", "🌱 아기별 #": "🌱 Baby Star #", "내 기록": "My Records", "🧊 합 짝꿍 단계": "🧊 Sum stage", "👑 합 짝꿍 최고 점수": "👑 Sum best score", "★# 판": "★# boards", "− 차 짝꿍 단계": "− Difference stage", "× 곱 짝꿍 단계": "× Product stage", "🌈 섞어 짝꿍 단계": "🌈 Mixed stage", "🏆 점수 모드 최고": "🏆 Score Mode best", "⏱ #분 타임어택": "⏱ #-min Time Attack", "🔆 별빛 지수": "🔆 Starlight score", "#승 #패": "#W #L", "👥 친구 대결": "👥 Friend Battle", "만든 짝꿍": "Pairs made", "📖 도감": "📖 Collection", "도감": "Collection", "모은 카드와 얻는 방법": "Your cards and how to get them", "나의 접속 기록": "My play log", "#일 연속 · 오늘 #분 · 이번 달 #분": "# day streak · today # min · this month # min", "설정": "Settings", "닉네임 · 소리 · 진동 · 게임 방법": "Nickname · Sound · Vibration · How to play", "이번 달": "This month", "별길 #칸": "Star Road #", "! 다음 보상까지 #점이에요": "! # points to the next reward", "닉네임": "Nickname", "효과음": "Sound effects", "켬": "On", "끔": "Off", "🎵 배경음악": "🎵 Music", "🎶 곡": "🎶 Song", "별빛 산책 ›": "Starlight Walk ›", "🌟 별콩이 도우미": "🌟 Starbean helper", "진동": "Vibration", "광고 제거": "Remove ads", "게임 방법 · 메뉴 안내": "How to play · Menu guide", "내 기록 지우기": "Erase my records", "개인정보 처리방침": "Privacy policy", "버전 #.# · Hit Spec": "Version #.# · Hit Spec", "닫기": "Close", "버전 #.#": "Version #.#", "게임 방법": "How to play", "숫자를 밀어 더해서 목표 만들기": "Slide numbers and add to the target", "구구단 곱하기": "Times tables", "+ − × 기호를 골라서": "Pick + − × yourself", "메뉴 안내": "Menu guide", "홈 화면 카드 설명": "What each home card does", "⭐ 밀어서 짝꿍": "⭐ Slide Pairs", "메인 게임. 단계가 계속 이어져요. 별 #개를 다 쓰면 끝나요.": "The main game. Stages keep going. It ends when you use all # stars.", "− 차 · × 곱 · 🌈 섞어": "− Difference · × Product · 🌈 Mixed", "다른 계산으로 하는 짝꿍. 단계는 따로 쌓여요.": "Pairs with other math. Each keeps its own stage.", "🏆 점수 모드": "🏆 Score Mode", "판이 끝없이 나와요. 연속 짝꿍으로 고득점!": "Endless boards. Chain pairs for high scores!", "새싹방부터 고수방까지 골라서 해요. 방마다 최고 점수가 있어요.": "Pick a room from Sprout to Master. Each room keeps a best score.", "🔆 별빛 지수 도전": "🔆 Starlight Score Challenge", "#판으로 재는 재미 점수. 하루 #번.": "A just-for-fun score from # boards. # times a day.", "🌌 나의 밤하늘": "🌌 My Night Sky", "판을 비울 때마다 별자리에 별이 켜져요.": "Each cleared board lights a star in a constellation.", "⏱ #분 타임어택 · 별자리 퍼즐 · 별콩이와 대결 · 친구 대결": "⏱ #-min Time Attack · Constellation Puzzles · Battle Starbean · Friend Battle", "다양하게 겨뤄요.": "Lots of ways to compete.", "📋 미션 · 별길 · 📖 도감": "📋 Missions · Star Road · 📖 Collection", "하면 할수록 보상이 쌓여요.": "The more you play, the more rewards.", "⭐ 오늘의 별": "⭐ Today's Star", "날마다 합·차·곱이 바뀌는 하루 한 판.": "One board a day; sum, difference or product changes daily.", "◀ 뒤로": "◀ Back", "도감 카드": "Collection cards", "# / #장": "# / # cards", "모았어요. 다 모으면 멋질 거예요": "collected. Collect them all!", "미션": "Missions", "오늘의 미션": "Today's missions", "· #개 다 하면 ★# 더": "· Do all # for ★# more", "짝꿍 #단계 깨기": "Clear # stages", "별자리 퍼즐 #판 풀기": "Solve # constellation puzzles", "이번 주 미션": "This week's missions", "· 월요일에 새로 바뀌어요": "· Resets every Monday", "짝꿍 #개 만들기": "Make # pairs", "별콩이와 대결 #번 이기기": "Beat Starbean # times", "차·곱·섞어 짝꿍 #판 깨기": "Clear # Difference/Product/Mixed boards", "#월 별길": "{M0} Star Road", "미션과 판을 끝낼 때마다 별길을 걸어요 · 매달 #일 새로 시작": "Missions and boards move you along the Star Road · Resets on the #st", "# / #칸": "# / # steps", "다음 칸까지 #점 · 판 끝내기 +# · 오늘 미션 +# · 주간 미션 +# · 별콩이 대결 승리 +#": "# pts to next step · Board +# · Daily mission +# · Weekly mission +# · Starbean win +#", "판 색 고르기": "Board colors", "· 별길 #·#·#칸 보상": "· Star Road #·#·# rewards", "기본 금빛": "Classic gold", "🔒 은하 보라": "🔒 Galaxy purple", "🔒 오로라 민트": "🔒 Aurora mint", "🔒 루비 빨강": "🔒 Ruby red", "# / #장 모았어요 · 카드를 누르면 얻는 방법이 보여요": "# / # collected · Tap a card to see how to get it", "카드를 눌러 보세요": "Tap a card", "가진 별": "Your stars", "별 모양": "Star shapes", "별 친구": "Star friends", "★로 바뀌는 칸의 별 모양이 짝꿍마다 달라져요": "Changes the star shapes in your boards", "기본 별": "Classic star", "쓰는 중 ✓": "In use ✓", "하트 별 팩": "Heart pack", "쓰기": "Use", "달밤 팩": "Moon pack", "눈꽃 팩": "Snow pack", "꽃별 팩": "Flower pack", "보석 팩": "Gem pack", "🏆 #월 랭킹": "🏆 {M0} Ranking", "친구": "Friends", "전체": "All", "도전 점수": "Score Mode", "점수 모드 점수": "Score Mode", "이번 달 모은": "Ranked by", "개수 순위 · 매달 #일 새로 시작": "collected this month · resets on the #st", "불러오는 중…": "Loading…", "나": "Me", "이번 달 모은 별": "Stars this month", "눌러서 별 받는 방법 보기": "Tap to see how to earn stars", "⭐ 별 모으기": "⭐ Earning stars", "지금까지 모은 별 · 이번 달": "All-time stars · this month", "🏆 이번 달 랭킹은 이번 달에 모은 별 개수로 정해요 (매달 #일 새로 시작).": "🏆 Monthly ranking is by stars earned this month (resets on the #st).", "🏆 랭킹 보기": "🏆 See ranking", "팁: 숫자는 막힐 때까지 쭉 미끄러져요. 다른 숫자를": "Tip: numbers slide until blocked. Use other numbers as", "벽": "walls", "처럼 써서 원하는 곳에 멈춰요": "to stop where you want", "판을 다 비울 때마다 별이 하나씩 켜져요": "Each cleared board lights one star", "북두칠성자리": "Big Dipper", "# / # · 완성한 별자리 # / #": "# / # · constellations done # / #", "북두칠성": "Big Dipper", "카시오페아": "Cassiopeia", "오리온": "Orion", "백조": "Cygnus", "사자": "Leo", "전갈": "Scorpius", "쌍둥이": "Gemini", "거문고": "Lyra", "독수리": "Aquila", "큰곰": "Ursa Major", "작은곰": "Ursa Minor", "페가수스": "Pegasus", "별자리 하나를 완성하면 ★#와 도감 카드를 받아요": "Finish a constellation for ★# and a collection card", "원하는 방을 골라요 · 밀어서 짝꿍 · 방마다 최고 점수가 남아요": "Pick a room · Slide Pairs · each room keeps a best score", "새싹방": "Sprout Room", "#판 · 👑 # ▶": "Board # · 👑 # ▶", "짝꿍 #쌍": "# pairs", "합 #": "Sum #", "이동 최소+#번": "Moves: min+#", "풀잎방": "Leaf Room", "합 #·#·#": "Sum #·#·#", "달빛방": "Moon Room", "합 #·#·#·#": "Sum #·#·#·#", "별빛방": "Star Room", "은하방": "Galaxy Room", "고수방": "Master Room", "⭐ 별 상점": "⭐ Star Shop", "에서 새 별 모양이나 별 친구를 살 수 있어요 (가진 별 ★#)": " has new star shapes and star friends (you have ★#)", "별 짝꿍": "Star Pairs", "#판": "# boards", "을 풀어요. 갈수록 어려워져요.": " to solve. They get harder.", "시간 제한은 없어요. 빨리, 적게 움직여 비울수록 지수가 높아요.": "No time limit. Clear fast with few moves for a higher score.", "시간 제한은 없어요. 빨리, 많이, 실수 없이 채울수록 지수가 높아요.": "No time limit. Clear fast with few moves for a higher score.", "내 최고 지수": "My best", "이번 달 최고": "Best this month", "오늘 남은 도전": "Tries left today", "재미로 보는 점수예요 · 평균 #": "Just for fun · average #", "도전 시작 ▶": "Start ▶", "🌌 별자리 퍼즐": "🌌 Constellation Puzzles", "정해진 판을 다 비워요! 적게 움직이면 ★#": "Clear set boards! Fewer moves = ★#", "정해진 판을 전부 ★로! 지우기·힌트를 안 쓰면 ★#": "Clear set boards! Fewer moves = ★#", "🐏 #장 · 양자리": "🐏 Ch.# · Aries", "도전": "Play", "🦁 #장 · 사자자리": "🦁 Ch.# · Leo", "🦢 #장 · 백조자리": "🦢 Ch.# · Cygnus", "🦂 #장 · 전갈자리": "🦂 Ch.# · Scorpius", "🐻 #장 · 큰곰자리": "🐻 Ch.# · Ursa Major", "🌟 별콩이와 대결": "🌟 Battle Starbean", "같은 판으로 겨뤄요 · 상대보다 먼저 판을 비워요!": "Same board · clear it before your rival!", "같은 판으로 겨뤄요 · 상대보다 먼저 판을 전부 ★로!": "Same board · clear it before your rival!", "아주 느긋해요 · #×#": "Very relaxed · #×#", "도전 ▶": "Play ▶", "꼬마 혜성": "Little Comet", "조금 느려요 · #×#": "A bit slow · #×#", "달토끼": "Moon Bunny", "보통이에요 · #×#": "Normal · #×#", "은하 여우": "Galaxy Fox", "빨라요 · #×#": "Fast · #×#", "혼돈의 별": "Chaos Star", "아주 빨라요 · #×#": "Very fast · #×#", "🤝 친구와 한판 승부": "🤝 1:1 with a friend", "판 #": "Board #", "남은 시간": "Time left", "초": "s", "짝꿍 하나 +#점 · 판을 비우면 +#초": "Each pair +# · clear a board for +#s", "#번째": "#", "숫자를 손가락으로": "Swipe a number", "위·아래·왼쪽·오른쪽": "up, down, left or right", "으로 밀어요.": ".", "숫자는": "It slides", "다른 숫자나 벽에 막힐 때까지 쭉": "until another number or the wall stops it", "멈춘 곳에서 가로·세로로": "Where it stops, if it faces a number in its row or column", "사이에 아무것도 없이 마주 보는 숫자": "with nothing in between", "와 더해서": "and together they make the", "목표 합": "target sum", "이 되면 둘 다 사라져요.": ", both disappear.", "판을": "", "다 비우면 통과!": "Clear the board to pass!", "적게 움직일수록 ★가 많아요.": "Fewer moves = more ★.", "목표 # → #을 아래로 밀면 쭉 미끄러져 #과 마주 봐요": "Target # → swipe the # down; it slides to face the #", "# + # = # ✓ 둘 다 사라져요!": "# + # = # ✓ both disappear!", "팁:": "Tip:", "원하는 자리에서 멈추게 하려면": "To stop where you want, use", "다른 숫자를 벽처럼": "other numbers as walls", "써요. 되돌리기·힌트는 판마다 #번씩 있어요. 다 쓰면 광고를 보고 #번씩 더 받아요.": ". Undo and hint: # each per board; watch an ad for # more.", "알겠어요!": "Got it!", "− 차 짝꿍": "− Difference Pairs", "차": "Difference", "이 모드는": "This mode is", "이에요. 마주 보는 두 숫자의": ". When two facing numbers'", "예) 목표 # → #과 # #와 #": "e.g. Target # → # and #, # and #", "× 곱 짝꿍": "× Product Pairs", "곱": "Product", "이에요. 마주 보는 두 숫자를": ". When two facing numbers", "목표가 되면 사라져요. 구구단 안에서만 나와요.": "to the target, they disappear. Times tables only.", "이에요(고수용). 판 아래": "(for experts). Below the board, pick", "중 하나를 골라요(언제 눌러도 돼요). 숫자를 밀었을 때 마주 보는 두 숫자를": "(anytime). When you slide, two facing numbers", "고른 기호로 계산해서": "calculated with the chosen sign", "예) 목표 # → #와 #(더하기), #와 #(빼기), #와 #(곱하기)": "e.g. Target # → # and # (add), # and # (subtract), # and # (multiply)", "🌟 오늘의 별 · 차 짝꿍": "🌟 Today's Star · Difference", "🌟 오늘의 별 · 곱 짝꿍": "🌟 Today's Star · Product", "🌟 오늘의 별 · 밀어서 짝꿍": "🌟 Today's Star · Slide Pairs", "🌟 오늘의 별: 모두 같은 문제예요. 다 풀면 오늘 별!": "🌟 Today's Star: everyone gets the same board. Clear it to win today's star!", "이동을 다 썼어요": "Out of moves", "#번 안에 다 비우지 못했어요.": "You couldn't clear it in # moves.", "별 하나를 쓰고": "You use one star and replay", "같은 판": "the same board", "을 처음부터 다시 해요.": "from the start.", "다시 도전": "Try again", "🌟 아기 별콩이와 대결": "🌟 vs Baby Starbean", "🙂 나": "🙂 Me", "아기 별콩이보다 먼저 판을 비워요": "Clear the board before Baby Starbean", "🌌 양자리 #번": "🌌 Aries #", "퍼즐": "Puzzle", "🔆 별빛 지수 # / #판": "🔆 Starlight # / #", "#/#판": "#/#", "↶ 되돌리기를 다 썼어요": "↶ Out of undos", "💡 힌트를 다 썼어요": "💡 Out of hints", "광고를 한 번 보고 #개 더 받을까요?": "Watch an ad to get # more?", "안 받고 그대로 해도 돼요": "Or just keep playing", "📺 광고 보고 #개 받기": "📺 Watch ad for #", "안 받을게요": "No thanks", "양자리": "Aries", "별자리 퍼즐 #장 #판을 모두 ★#으로": "All # boards of puzzle ch.# with ★#", "사자자리": "Leo", "백조자리": "Cygnus", "전갈자리": "Scorpius", "큰곰자리": "Ursa Major", "별콩이와 대결에서 아기 별콩이를 #번 이기기": "Beat Baby Starbean # times", "별콩이와 대결에서 꼬마 혜성을 #번 이기기": "Beat Little Comet # times", "별콩이와 대결에서 달토끼를 #번 이기기": "Beat Moon Bunny # times", "별콩이와 대결에서 은하 여우를 #번 이기기": "Beat Galaxy Fox # times", "별콩이와 대결에서 혼돈의 별을 #번 이기기": "Beat Chaos Star # times", "새싹 별": "Sprout Star", "🧊 밀어서 짝꿍 #단계 깨기": "🧊 Clear Slide Pairs stage #", "초승달": "Crescent", "샛별": "Morning Star", "큰 별": "Big Star", "유성": "Meteor", "은하수": "Milky Way", "지구별": "Earth", "태양": "Sun", "번개 손": "Lightning Hands", "#분 타임어택 #점 넘기": "Score over # in #-min Time Attack", "폭풍 손": "Storm Hands", "초신성 손": "Supernova Hands", "블랙홀 손": "Black Hole Hands", "별빛 풍경": "Starlit View", "이달의 별길 #칸": "Star Road step # this month", "별 나침반": "Star Compass", "망원경": "Telescope", "고리 행성": "Ringed Planet", "별 왕관": "Star Crown", "소원 별": "Wishing Star", "동메달 별": "Bronze Star", "점수 모드 한 판에 #점 넘기": "Score over # in one Score Mode run", "은메달 별": "Silver Star", "금메달 별": "Gold Star", "다이아 별": "Diamond Star", "왕관 별": "Crown Star", "십만 점 별": "100K Star", "전설의 별": "Legend Star", "콤보 불꽃": "Combo Spark", "점수 모드에서 연속 짝꿍 ×# 만들기 (밀 때마다 짝꿍을 계속 맞추기)": "Reach a ×# pair chain in Score Mode (match on every slide)", "콤보 폭죽": "Combo Fireworks", "새싹 수호별": "Sprout Guardian", "등급별 방 새싹방 #판까지 오르기": "Reach board # in Sprout Room", "새싹 왕별": "Sprout King", "풀잎 수호별": "Leaf Guardian", "등급별 방 풀잎방 #판까지 오르기": "Reach board # in Leaf Room", "풀잎 왕별": "Leaf King", "달빛 수호별": "Moon Guardian", "등급별 방 달빛방 #판까지 오르기": "Reach board # in Moon Room", "달빛 왕별": "Moon King", "별빛 수호별": "Star Guardian", "등급별 방 별빛방 #판까지 오르기": "Reach board # in Star Room", "별빛 왕별": "Star King", "은하 수호별": "Galaxy Guardian", "등급별 방 은하방 #판까지 오르기": "Reach board # in Galaxy Room", "은하 왕별": "Galaxy King", "고수 수호별": "Master Guardian", "등급별 방 고수방 #판까지 오르기": "Reach board # in Master Room", "고수 왕별": "Master King", "짝꿍 친구": "Pair Friend", "짝꿍 모두 #개 만들기": "Make # pairs in total", "짝꿍 단짝": "Pair Buddy", "짝꿍 삼천": "Pair 3000", "짝꿍 대장": "Pair Captain", "세모 별": "Triangle Star", "차·곱·섞어 짝꿍 판 모두 #번 깨기": "Clear # Difference/Product/Mixed boards in total", "삼지창 별": "Trident Star", "일주일 별": "Week Star", "짝꿍 게임을 #일 동안 하기": "Play on # different days", "한 달 별": "Month Star", "두 달 별": "Two-Month Star", "백 일 별": "100-Day Star", "첫 승리 별": "First Win Star", "친구와 한판 승부 #번 이기기": "Win # 1:1 matches with friends", "대결왕 별": "Battle King Star", "부지런 별": "Busy Star", "미션 보상 모두 #개 받기": "Claim # mission rewards", "성실 별": "Steady Star", "맑은 눈 별": "Sharp Eye Star", "#단계 이상 판을 되돌리기·힌트 없이 다 비우기 #번": "Clear stage #+ boards with no undo or hint # times", "완벽한 별": "Perfect Star", "반짝 지수 별": "Bright Score Star", "별빛 지수 도전에서 # 넘기": "Score over # in the Starlight Challenge", "번개 지수 별": "Lightning Score Star", "나의 밤하늘에서 북두칠성자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete the Big Dipper in My Night Sky (one star per cleared board)", "카시오페아자리": "Cassiopeia", "나의 밤하늘에서 카시오페아자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Cassiopeia in My Night Sky (one star per cleared board)", "오리온자리": "Orion", "나의 밤하늘에서 오리온자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Orion in My Night Sky (one star per cleared board)", "나의 밤하늘에서 백조자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Cygnus in My Night Sky (one star per cleared board)", "나의 밤하늘에서 사자자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Leo in My Night Sky (one star per cleared board)", "나의 밤하늘에서 전갈자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Scorpius in My Night Sky (one star per cleared board)", "쌍둥이자리": "Gemini", "나의 밤하늘에서 쌍둥이자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Gemini in My Night Sky (one star per cleared board)", "거문고자리": "Lyra", "나의 밤하늘에서 거문고자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Lyra in My Night Sky (one star per cleared board)", "독수리자리": "Aquila", "나의 밤하늘에서 독수리자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Aquila in My Night Sky (one star per cleared board)", "나의 밤하늘에서 큰곰자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Ursa Major in My Night Sky (one star per cleared board)", "작은곰자리": "Ursa Minor", "나의 밤하늘에서 작은곰자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Ursa Minor in My Night Sky (one star per cleared board)", "페가수스자리": "Pegasus", "나의 밤하늘에서 페가수스자리 완성하기 (판을 다 비울 때마다 별 하나)": "Complete Pegasus in My Night Sky (one star per cleared board)", "★#으로 #판 깨기": "Clear # boards with ★#", "타임어택 #점 넘기": "Score over # in Time Attack", "#개 · 처음 하기 좋아요": "# · great for starters", "#개 · 헷갈리는 숫자 많이": "# · lots of tricky numbers", "#개 · #×#": "# · #×#", "#개 · 큰 판 #×#": "# · big board #×#", "#~#개 섞기 · #×#": "#–# mixed · #×#", "#개 · 큰 합 · 헷갈리는 숫자": "# · big sums · tricky numbers", "좋아요!": "Nice!", "잘했어요!": "Well done!", "멋져요!": "Awesome!", "반짝!": "Sparkle!", "최고!": "Best!", "대단해요!": "Amazing!", "훌륭해요!": "Excellent!", "완벽해요!": "Perfect!", "최고예요!": "The best!", "정말 잘했어요!": "Really well done!", "좋아요! 짝꿍 찾았어요": "Nice! Pair found", "잘하고 있어요 😉": "You're doing great 😉", "반짝! 계속 가요": "Sparkle! Keep going", "눈이 정말 좋아요!": "Sharp eyes!", "멋져요 💛": "Awesome 💛", "은하 보라": "Galaxy purple", "오로라 민트": "Aurora mint", "루비 빨강": "Ruby red", "아기별 #": "Baby Star #", "새싹별 #": "Sprout Star #", "초승달 #": "Crescent #", "반달 #": "Half Moon #", "보름달 #": "Full Moon #", "샛별 #": "Morning Star #", "혜성 #": "Comet #", "은하수 #": "Milky Way #", "별왕": "Star King", "(최고 기록!)": "(new best!)", "/ #판": "/ #", "/#판": "/#", "· 완벽해요!": "· Perfect!", "· 합계": "· Total", "↶ 되돌리기": "↶ Undo", "↶ 되돌리기를": "↶ Undo", "💡 힌트를": "💡 Hint", "⭐ 메인 게임 ·": "⭐ Main game ·", "계급이 올랐어요!": "Rank up!", "광고를 보고 새 판으로 한 번 이어서 할 수 있어요": "Watch an ad to continue once on a new board", "광고를 보면 별 #개를 다시 받고 점수를 이어 가요": "Watch an ad to get # stars back and keep your score", "광고를 불러오지 못했어요": "Couldn't load the ad", "괜찮아요": "No thanks", "끝내기": "End", "다 비웠어요!": "Cleared!", "다시 보기": "Replay", "다음": "Next", "다음 퍼즐 ▶": "Next puzzle ▶", "도전 중에는 다시 하기를 못 해요": "You can't restart during a challenge", "막혔어요 · 새 판!": "Stuck · new board!", "먼저 판 아래": "First tap", "밀어서 짝꿍 · 차 · 곱 · 섞어 짝꿍에서 깬 단계를 모두 합쳐서 올라가요.": "Your rank rises with all stages cleared in Sum, Difference, Product and Mixed Pairs.", "별을 다 썼어요": "Out of stars", "보다 먼저 판을 비워요": "Clear the board first vs", "생각 없이 맞추면 성공하는 비율": "Success rate without planning", "숫자를 밀어 짝꿍과 마주 보게 하기": "Slide numbers to face their pair", "숫자를 밀어서 짝꿍과 마주 보게 해요 ·": "Slide numbers to face their pair ·", "에서 기다리고 있어요. 한 판 할까요?": " is waiting. Play a round?", "여기까지": "Stop here", "연속 ×": "Chain ×", "연속 기록이 끊기기 전에도 알려 드려요.": "and before your streak breaks.", "이 나왔다고 알려 드려요.": "is ready.", "이대로는 다 못 맞춰요.": "This can't be cleared as is.", "이동을 다 썼어요 · 처음부터 다시 해 봐요": "Out of moves · try again from the start", "이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요": "No undos left on this board. Tap ↻ to restart", "자랑하기를 못 열었어요": "Couldn't open sharing", "점수 +": "Score +", "지금은 다 못 맞춰요.": "It can't be cleared from here.", "짝꿍!": "Pair!", "짝꿍을 마주 보게 밀어서 판을 비워요": "Slide pairs face to face to clear the board", "최고 계급 별왕!": "Top rank: Star King!", "판 클리어": "Board clear", "퍼즐 목록": "Puzzle list", "하루 한 번, 저녁 #시 #분에": "Once a day at 7:30 PM, we'll tell you", "🌌 퍼즐 완성!": "🌌 Puzzle complete!", "🏠 홈": "🏠 Home", "💡 힌트": "💡 Hint", "📣 자랑하기": "📣 Share", "📺 별 #개 다시 받기": "📺 Get # stars back", "📺 이어서 하기": "📺 Continue", "🔔 알림을 받을까요?": "🔔 Turn on notifications?", "🧊 밀어서 짝꿍 대결": "🧊 Slide Pairs Battle", "🧊 판을 다 비웠어요!": "🧊 Board cleared!", "좋아요": "Yes, please", "처음부터 다시": "Start over", "로 돌아가 봐요": "to go back", "를 써 봐요": "", "🎠 별빛 놀이터": "🎠 Star Playground", "별빛 놀이터": "Star Playground", "🎠 다른 별빛 놀이터": "🎠 More Star Playground", "오늘의 별빛 놀이터 · 내일은": "Today's playground · tomorrow:", "알림": "Notifications", "하루 한 번": "once a day", "NEW RECORD!": "NEW RECORD!", "최고": "Best", "점수": "Score", "판 완성! +#초": "Board done! +#s", "#점": "#", "#초": "#s", "남은 이동 #": "Moves left #", "다음 상대 ▶": "Next rival ▶", "상대 고르기": "Pick a rival", "다시 하기": "Play again", "🏆 # 를 이겼어요!": "🏆 You beat #!", "받은 ★": "Stars earned", "최고 점수": "Best score", "다 채운 판": "Boards cleared", "⏱ 시간 끝!": "⏱ Time's up!", "다음 단계 ▶": "Next stage ▶", "합계": "Total", "점수 +#": "Score +#", "판 클리어 +#": "Board clear +#", "마지막 짝꿍!": "Last pair!", "연속 ×#": "Chain ×#", "▦ 도전": "▦ Challenge", "판을 다 채울 때마다 ★#": "★# per full board", "📚 챕터": "📚 Chapters", "판마다 ★#~#": "★#~# per board", "📅 데일리 챌린지": "📅 Daily Challenge", "🧠 IQ 도전": "🔆 Starlight Index", "다 채운 판마다 ★#": "★# per board", "👥 한판 승부": "👥 Friend Duel", "이기면 ★# · 지면 ★#": "Win ★# · Lose ★#", "맞힌 #개마다 ★#": "★# per # hits", "🔄 거꾸로 셈": "🔄 Reverse Math", "#문제마다 ★#": "★# per # puzzles", "✚ 십자 셈": "✚ Cross Math", "쉬움 ★# ~ 전문가 ★#": "Easy ★# ~ Expert ★#", "실수·힌트 없이 풀면 ★#. 챕터는 다시 풀어 더 잘하면 모자란 별을 더 받아요.": "Solve with no mistakes or hints for ★#. Replay to earn missing stars.", "목표가 되면 사라져요(빼기는 큰 수 − 작은 수). 다른 기호로는 맞아도 안 사라지니, 기호와 순서를 같이 생각해요.": "vanish when they make the target (minus = big − small). Only the chosen sign counts, so plan the sign and the order.", "짝꿍 {n}개 만들기": "Make {n} pairs", "차·곱·섞어 짝꿍 {n}판 깨기": "Clear {n} Minus/Times/Mix boards", "짝꿍 {n}단계 깨기": "Clear {n} stages", "★#으로 {n}판 깨기": "Clear {n} boards with ★#", "타임어택 {n}점 넘기": "Score over {n} in Time Attack", "별콩이와 대결 {n}번 이기기": "Beat Byeolkong {n} times", "별자리 퍼즐 {n}판 풀기": "Solve {n} Constellation boards", "아무 판 {n}판 끝내기": "Finish {n} boards", "세 개 짝꿍!": "Triple!", "(지우기·힌트 없이)": "(no undo or hint)", "· 밀어서 짝꿍에서 나를 이겨 봐요 ⭐\\n": "· Beat me in Star Pairs ⭐\\n", "과": "and", "구구단 곱하기 ·": "Times tables ·", "까지": "up to", "단계": "Stage", "단계 · 숫자를 밀어 짝꿍 만들기": "Stage · Swipe numbers into pairs", "단계 · 이동": "Stage · Moves", "단계 · 👑 최고": "Stage · 👑 Best", "단계 깨기": "Stage clear", "단계) 나를 이겨 봐요 ⭐\\n": ") Beat me ⭐\\n", "더하기·빼기·곱하기 다 섞기 · 고수용 ·": "Plus, minus, times mixed · Expert ·", "되돌리기·힌트": "Undo · Hint", "로 밀어 봐요": "— swipe it", "를 눌러요": "— tap it", "만들기 (밀 때마다 짝꿍을 계속 맞추기)": "(match a pair on every swipe)", "번": "", "번 (★# 기준": "moves (★# at", "번 보너스": "bonus", "번 안에 다 비우지 못했어요.": "moves weren't enough to clear the board.", "번)": ")", "번이면 ★#": "moves = ★#", "번째": "th", "별 짝꿍을": "Star Pairs", "숫자를": "the number", "숫자를 밀어 짝꿍 만들기 ·": "Swipe numbers into pairs ·", "쌍": "pairs", "아래": "down", "오른쪽": "right", "와": "and", "왼쪽": "left", "위": "up", "으로 쭉 밀어 봐요": "— swipe it all the way", "이동 최소+": "Moves min+", "자리 별": "", "점": "pts", "점! (": "pts! (", "점수 모드에서 연속 짝꿍 ×": "Score Mode chain ×", "지우기·힌트": "Undo · Hint", "짝꿍": "pair", "짝꿍 게임을": "Star Pairs", "큰 수 − 작은 수 ·": "big − small ·", "판": "boards", "판 · 👑": "boards · 👑", "판 완성! +": "board done! +", "💡 빛나는 숫자를": "💡 The glowing number:", "🎠 별빛 놀이터 더 보기": "🎠 More in Star Playground", "튜토리얼 다시 보기": "Replay tutorial", "더하기·빼기·곱하기 따라 하기": "Try plus, minus and times", "이번 달 점수 모드 최고 점수 순위": "This month's best Score Mode scores", "단계를 깰 때마다 ★": "★ for each stage", "500점마다 ★1": "★1 per 500 pts", "판마다 ★1~3": "★1~3 per board", "이기면 ★ 더 많이": "More ★ for a win", "적게 움직여 깰수록 ★을 더 받아요.": "Fewer moves earn more ★.", "정해진 판을 다 비워요! 적게 움직이면 ★3": "Clear set boards! Fewer moves = ★3", "상대보다 먼저 판을 비워요!": "Clear the board before your rival!"};
+(function(){if(LANG!=='en')return;const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],HG=/[\uac00-\ud7a3]/;
+  function tr(t){const lead=t.match(/^\s*/)[0],tail=t.match(/\s*$/)[0],c=t.trim();if(!c)return t;
+    if(I18N[c]!=null)return lead+I18N[c]+tail;const nums=[];const k=c.replace(/\d[\d,]*(\.\d+)?/g,m=>{nums.push(m);return '#'});
+    let e=I18N[k];if(e==null){const m=k.match(/^#월 #일$/);if(m)return lead+MO[(+nums[0]-1)%12]+' '+nums[1]+tail;
+      const m2=k.match(/^#월 랭킹$/);if(m2)return lead+MO[(+nums[0]-1)%12]+' Ranking'+tail;const f=fb(c);return f!==c?lead+f+tail:t}
+    let i=0;e=e.replace(/\{M0\}/g,()=>MO[(+nums[0]-1)%12]||'');if(/\{M0\}/.test(I18N[k]))i=1;
+    e=e.replace(/#/g,()=>nums[i++]!=null?nums[i-1]:'');return lead+e+tail}
+  const FB=[['아기 별콩이','Baby Starbean'],['꼬마 혜성','Little Comet'],['달토끼','Moon Bunny'],['은하 여우','Galaxy Fox'],['혼돈의 별','Chaos Star'],['별콩이','Starbean'],
+    ['를 이겼어요!',' beaten!'],['을 이겼어요!',' beaten!'],['에게 졌어요',' won this time'],['다음 상대','Next rival'],['열림','unlocked'],['별길','Star Road'],['완벽해요!','Perfect!'],['좋아요!','Nice!'],
+    ['새싹방','Sprout Room'],['풀잎방','Leaf Room'],['달빛방','Moon Room'],['별빛방','Star Room'],['은하방','Galaxy Room'],['고수방','Master Room'],
+    ['이동 ','Moves '],['번 ·',' ·'],['번',''],['단계','Stage'],['판','boards'],['점',' pts'],['개',''],['와 ',' & '],['과 ',' & ']];
+  function fb(c){let o=c;for(const [k,v] of FB)o=o.split(k).join(v);return HG.test(o)?c:o.replace(/\s{2,}/g,' ')}
+  function walk(n){if(n.nodeType===3){if(HG.test(n.nodeValue)){let v=tr(n.nodeValue);if(v!==n.nodeValue){if(n.previousSibling&&n.previousSibling.nodeType===1&&/^[A-Za-z(★]/.test(v))v=' '+v;if(n.nextSibling&&n.nextSibling.nodeType===1&&/[A-Za-z:]$/.test(v))v=v+' ';n.nodeValue=v}}return}
+    if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+    if(n.placeholder&&HG.test(n.placeholder))n.placeholder=tr(n.placeholder);if(n.title&&HG.test(n.title))n.title=tr(n.title);
+    for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}
+  try{document.documentElement.lang='en';document.title='Star Pairs'}catch(_){}
+  const go=()=>{try{document.querySelectorAll('.brand h1').forEach(h=>h.innerHTML='Star <b>Pairs</b>');const a=document.querySelector('#splash .sp1'),b=document.querySelector('#splash .sp2'),c=document.querySelector('#splash .sp3');if(a){a.textContent='Star';b.textContent='Pairs';c.textContent='Slide Number Puzzle'}}catch(_){}walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+  if(document.body)go();else addEventListener('DOMContentLoaded',go);
+  try{const N=note;note=function(t,...a){return N.call(this,typeof t==='string'&&HG.test(t)?tr(t):t,...a)}}catch(_){}
+  try{const A=window.alert;window.alert=t=>A(typeof t==='string'?tr(t):t)}catch(_){}
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
