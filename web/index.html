@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.30"</script>
+<script>window.APP_VERSION="8.31"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8700,7 +8700,7 @@ function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N,B=svBud(N),tp=Math.min(
   if(!best)return svMake(Math.max(1,lv-5))
   for(let t=0;t<(N<5?600:350)&&best.s>0;t++){const h=best.g.slice(),a=Math.floor(Math.random()*n),b=Math.floor(Math.random()*n);if(h[a]===h[b])continue;const y=h[a];h[a]=h[b];h[b]=y;if(inst(h)>2)continue;
     const r=svSolve(h,N,T,cap,1);if(!r||!r.path)continue;const p=r.path.length;if(p>B-1||Math.abs(p-tp)>Math.abs(best.par-tp))continue;const v=sc(p,h);if(v<=best.s)best={g:h,par:p,sol:r.path,s:v}}
-  return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:B,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
+  return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+(c.slack!=null?c.slack:lv<=15?2:1),sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
 function svStart(){return svPlay({md:'main',onMove:svMainMove,pre:svMainPre})}
 function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
   if(o.noLim)S.lim=0;if(o.noHint)S.hint=0;if(o.noAd)S.undoAd=1;
@@ -8802,8 +8802,8 @@ var SV_MAIN=true;
    - 별콩이 대결/친구 대결/타임어택: 이동 제한 없이 시간·속도로 겨뤄요. 친구 대결 판은 두 폰이 똑같아요(씨앗 고정).
    발열: 별콩이·타임어택은 예전과 같은 setTimeout 하나, 앱을 내리면 멈춰요. 나머지는 타이머 없음. ===== */
 var SV_ALL=true;
-const SV_RM=[{N:4,k:3,T:[10],tp:5,gs:.9},{N:4,k:4,T:[10,11,12],tp:6,gs:.75},{N:4,k:5,T:[12,13,14,15],tp:7,gs:.6},{N:5,k:7,T:[12,13,14,15],tp:9,gs:.7},{N:5,k:8,T:[13,14,15],tp:11,gs:.55},{N:5,k:9,T:[14,15,16],tp:12,gs:.4}];
-function svRmCfg(i,l){const R=SV_RM[i],u=Math.floor((l-1)/10);return {N:R.N,k:Math.min(R.N<5?6:10,R.k+u),T:R.T[(l-1)%R.T.length],tp:R.tp+u,gs:Math.max(.3,R.gs-.05*u)}}
+const SV_RM=[{N:4,k:3,T:[10],tp:5,gs:.9,s:2},{N:4,k:4,T:[10,11,12],tp:6,gs:.75,s:2},{N:4,k:5,T:[12,13,14,15],tp:7,gs:.6,s:1},{N:5,k:7,T:[12,13,14,15],tp:9,gs:.7,s:2},{N:5,k:8,T:[13,14,15],tp:11,gs:.55,s:1},{N:5,k:9,T:[14,15,16],tp:12,gs:.4,s:1}];
+function svRmCfg(i,l){const R=SV_RM[i],u=Math.floor((l-1)/10);return {N:R.N,k:Math.min(R.N<5?6:10,R.k+u),T:R.T[(l-1)%R.T.length],tp:R.tp+u,gs:Math.max(.3,R.gs-.05*u),slack:R.s}}
 /* 점수 모드 · 등급별 방 */
 function svScBoard(){const rm=WM.md==='rm',lv=rm?WM.lv:Math.min(40,1+WM.boards*2);
   svPlay({md:WM.md,lv,cfg:rm?svRmCfg(WM.arg,WM.lv):null,title:WM.title,redo:()=>wmPlay(WM.md,WM.arg),left:rm?WM.lv+'판':(WM.boards+1)+'번째',
@@ -8864,7 +8864,7 @@ function svMx(sd){svPlay({md:'mx',lv:12,seed:sd,title:'🧊 밀어서 짝꿍 대
   try{MX_NMK.tn='🧊 밀어서 짝꿍'}catch(e){}
   rmOpen=function(){const p=rmP();
     modal('<h2>등급별 방</h2><p class="c" style="margin:-2px 0 10px;font-size:16px;color:#6b6290">원하는 방을 골라요 · 밀어서 짝꿍 · 방마다 최고 점수가 남아요</p><div class="rmls">'+BJ_RM.map((r,i)=>{const q=p[r[0]],c=svRmCfg(i,q.lv),R=SV_RM[i];
-      return '<button data-i="'+i+'" style="--c:'+r[4]+'"><span class="rmn"><b>'+r[1]+'</b><em>'+q.lv+'판 · 👑 '+(q.best||0).toLocaleString()+' ▶</em></span><span class="rmch"><i>짝꿍 '+c.k+'쌍</i><i>합 '+R.T.join('·')+'</i><i>'+R.N+'×'+R.N+'</i><i>이동 '+svBud(R.N)+'번</i></span></button>'}).join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+      return '<button data-i="'+i+'" style="--c:'+r[4]+'"><span class="rmn"><b>'+r[1]+'</b><em>'+q.lv+'판 · 👑 '+(q.best||0).toLocaleString()+' ▶</em></span><span class="rmch"><i>짝꿍 '+c.k+'쌍</i><i>합 '+R.T.join('·')+'</i><i>'+R.N+'×'+R.N+'</i><i>이동 최소+'+R.s+'번</i></span></button>'}).join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
     document.querySelectorAll('#ovc .rmls button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('rm',+b.dataset.i)});$('wmX').onclick=()=>{closeModal();goHome()}};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB #scHud{margin-bottom:0}#bgpB .wmvs+.qchd,#bgpB #scHud+.qchd{margin-top:0}.svb .sccombo{z-index:9}</style>');
 })();
