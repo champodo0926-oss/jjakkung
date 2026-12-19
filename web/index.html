@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.34"</script>
+<script>window.APP_VERSION="8.35"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8924,6 +8924,14 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
 (function(){const _m=modal;modal=function(h){const r=_m.apply(this,arguments);try{if(typeof h==='string'&&/id="(wmA|lwN)"/.test(h)&&!/자랑하기/.test(h)){const c=$('ovc'),row=c&&c.querySelector('.row');if(row){const hs=[...row.querySelectorAll('button')].filter(x=>/홈/.test(x.textContent));if(hs.length>1)hs.slice(1).forEach(x=>x.remove());const b=document.createElement('button');b.className='btn';b.textContent='📣 자랑하기';row.appendChild(b);
       const t=(c.querySelector('h2')||{}).textContent||'',big=(c.querySelector('.big')||{}).textContent||'',rec=/NEW RECORD|🏆|최고/.test(c.textContent);
       b.onclick=()=>{try{shareText('✨ '+t.trim()+(big?' '+big.trim()+'점':'')+(rec?' (최고 기록!)':'')+' · 밀어서 짝꿍에서 나를 이겨 봐요 ⭐\n'+(typeof STORE_URL!=='undefined'?STORE_URL:''))}catch(e){note('자랑하기를 못 열었어요')}}}}}catch(e){}return r}})();
+
+/* 8.35 (젠다 "1분 타임어택인데 타이머가 없네"): 남은 시간을 큰 초 숫자로(오른쪽 위, 10초 남으면 빨강). 막대도 그대로.
+   발열: 1초마다 글자 하나만 바꾸는 타이머 1개. 게임이 끝나거나 앱을 내리면 멈춰요. */
+(function(){let si=0;const tick=()=>{const e=$('taSec');if(!WM||WM.md!=='ta'||!WM.on||!e){clearInterval(si);si=0;return}const r=Math.max(0,Math.ceil((WM.end-Date.now())/1000));e.textContent=r;e.parentNode.classList.toggle('talow',r<=10)};
+  const _g=wmTaGo;wmTaGo=function(){const r=_g.apply(this,arguments);try{if(SV&&SV.md==='ta'){const L=document.querySelector('#bgpB .qchd .tsleft');if(L&&!$('taSec'))L.innerHTML='남은 시간<br><b id="taSec">60</b><small>초</small>';clearInterval(si);si=setInterval(tick,1000);tick()}}catch(e){}return r};
+  const _p=wmTaPause;wmTaPause=function(){clearInterval(si);si=0;return _p.apply(this,arguments)};
+  const _s=wmStop;wmStop=function(){clearInterval(si);si=0;return _s.apply(this,arguments)};
+  document.body.insertAdjacentHTML('beforeend','<style>#bgpB .tsleft small{font-size:16px;margin-left:2px}html body #bgpB .qchd .tsleft.talow b,html body #bgpB .qchd .tsleft.talow{color:#fa5252}</style>')})();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
