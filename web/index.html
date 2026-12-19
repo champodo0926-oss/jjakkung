@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.24"</script>
+<script>window.APP_VERSION="8.25"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8694,7 +8694,7 @@ function svMake(lv){const c=svCfg(lv),N=c.N,n=N*N;let best=null;
     let inst=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,c.T,i,d);if(q&&q.m>=0)inst++}const sc=Math.abs(par-need)*2+Math.max(0,inst-1);if(!best||sc<best.sc)best={g,par,sol:r.path,sc};if(sc<=1&&par>=need-1)break}
   return Object.assign({lv,g:best.g,par:best.par,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0},c)}
 function svStart(){const p=svP();try{const x=svMake(p.lv);SV=x}catch(e){SV=svMake(1)}const S=SV;S.id=S.g.map((v,i)=>v?i+1:0);
-  bgsScreen('🧊 밀어서 짝꿍 · '+S.lv+'단계',svHow,()=>svStart());
+  bgsScreen('🧊 밀어서 짝꿍',svHow,()=>svStart());
   $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+S.lv+'단계<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">합&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">이동<br><b id="svM">0</b><small class="mut"> / '+S.par+'</small></span></div>'+
     '<p class="svtip">숫자를 손가락으로 <b>밀어요</b> · 막힐 때까지 쭉 미끄러져요</p><div class="svb" id="svB"></div>'+
     '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button><button class="btn" id="svH">💡 힌트 3</button></div>';
@@ -8709,19 +8709,29 @@ function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N
   if(full){B.innerHTML='<div class="svgrid" style="grid-template-columns:repeat('+N+',1fr)">'+'<i></i>'.repeat(N*N)+'</div><div class="svlay" id="svL"></div>';}
   const have={};B.querySelectorAll('.svt2').forEach(e=>have[e.dataset.id]=e);
   S.id.forEach((id,i)=>{if(!id)return;let e=have[id];if(!e){e=document.createElement('div');e.className='svt2';e.dataset.id=id;e.innerHTML='<b>'+S.g[i]+'</b>';e.style.width=e.style.height=u+'%';$('svL').appendChild(e)}delete have[id];e.style.left=(i%N)*u+'%';e.style.top=Math.floor(i/N)*u+'%';e.classList.remove('hint');e.querySelector('b').className='n'+S.g[i]});
-  for(const k in have)if(!have[k].classList.contains('van'))have[k].remove();
+  for(const k in have)if(!have[k].classList.contains('van')&&!have[k].classList.contains('pend'))have[k].remove();
   $('svM').textContent=S.mv;const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);H.textContent='💡 힌트 '+S.hint;H.disabled=!S.hint||S.done}
-function svGo(i,d){const S=SV;if(!S||S.done||!S.g[i])return;const r=svMove(S.g,S.N,S.T,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
-  S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv});const id=S.id.slice();id[r.j]=id[i];id[i]=0;S.mv++;try{sTap()}catch(_){}
-  let gone=[];if(r.m>=0){gone=[id[r.j],id[r.m]];id[r.j]=0;id[r.m]=0}
-  const prevG=S.g;S.g=r.g;S.id=id;
-  /* 미끄럼: 움직인 타일만 자리를 옮기고, 짝꿍이면 멈춘 뒤 함께 사라짐 */
-  const B=$('svB'),N=S.N,u=100/N,el=B.querySelector('.svt2[data-id="'+S.hist[S.hist.length-1].id[i]+'"]');if(el){el.style.left=(r.j%N)*u+'%';el.style.top=Math.floor(r.j/N)*u+'%'}
-  if(gone.length){setTimeout(()=>{gone.forEach(g=>{const e=B.querySelector('.svt2[data-id="'+g+'"]');if(e){e.classList.add('van');setTimeout(()=>e.remove(),380)}});try{sStep(8)}catch(_){}try{buzz([15,25])}catch(_){}try{bjPopAt&&0}catch(_){}
-      const left=svLeft(S.g);if(!left)svWin();else{const L=['좋아요!','짝꿍!','Nice!','반짝!','멋져요!'];note(L[S.mv%L.length])}},170)}
-  svDraw(0);
-  if(!gone.length&&svLeft(S.g)){const ck=svSolve(S.g,N,S.T,4000,2);if(ck&&ck.dead){S.deadMsg=1;svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>나 <b>↻ 다시 하기</b>를 써 봐요')}}}
-function svUndo(){const S=SV;if(!S||S.done||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.undoAd=1;S.undo=1;svUndo()})}
+function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;const r=svMove(S.g,S.N,S.T,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
+  S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv});const id=S.id.slice(),mid=id[i];id[r.j]=mid;id[i]=0;S.mv++;try{sTap()}catch(_){}
+  const N=S.N,u=100/N,L=$('svL'),el=L.querySelector('.svt2[data-id="'+mid+'"]'),dist=Math.abs(r.j%N-i%N)+Math.abs(Math.floor(r.j/N)-Math.floor(i/N)),ms=110+dist*45;
+  let gone=null;if(r.m>=0){gone=[mid,id[r.m]];id[r.j]=0;id[r.m]=0}
+  S.g=r.g;S.id=id;
+  /* ① 미끄럼: 거리만큼 시간을 두고 끝까지 미끄러져요 */
+  if(el){el.style.transition='left '+ms+'ms cubic-bezier(.3,.7,.4,1),top '+ms+'ms cubic-bezier(.3,.7,.4,1)';el.style.left=(r.j%N)*u+'%';el.style.top=Math.floor(r.j/N)*u+'%';el.classList.add('pend')}
+  $('svM').textContent=S.mv;
+  if(!gone){setTimeout(()=>{if(el){el.classList.remove('pend');el.classList.remove('land');void el.offsetWidth;el.classList.add('land')}},ms);svDraw(0);
+    if(svLeft(S.g)){const ck=svSolve(S.g,N,S.T,4000,2);if(ck&&ck.dead)svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>나 <b>↻ 다시 하기</b>를 써 봐요')}return}
+  /* ② 짝꿍: 도착 → 두 숫자가 빛나며 빛줄기로 이어짐 → ③ 별가루와 함께 사라짐 */
+  S.busy=1;const ot=L.querySelector('.svt2[data-id="'+gone[1]+'"]');if(ot)ot.classList.add('pend');
+  setTimeout(()=>{try{if(el){el.classList.add('land')}[el,ot].forEach(e=>e&&e.classList.add('glow'));try{sStep(8)}catch(_){}try{buzz([15,25])}catch(_){}
+      const a=r.j,b=r.m,ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N,bm=document.createElement('div');bm.className='svbeam '+(ar===br?'h':'v');
+      if(ar===br){bm.style.top=(ar+.5)*u+'%';bm.style.left=(Math.min(ac,bc)+.5)*u+'%';bm.style.width=(Math.abs(ac-bc))*u+'%'}else{bm.style.left=(ac+.5)*u+'%';bm.style.top=(Math.min(ar,br)+.5)*u+'%';bm.style.height=(Math.abs(ar-br))*u+'%'}L.appendChild(bm);
+      setTimeout(()=>{const cx=((ac+bc)/2+.5)*u,cy=((ar+br)/2+.5)*u,du=document.createElement('div');du.className='bjdust svdust';du.style.left=cx+'%';du.style.top=cy+'%';let h='';const px=L.getBoundingClientRect().width/N;
+          for(let k=0;k<16;k++){const t=Math.random()*Math.PI*2,R=(.5+Math.random()*.8)*px;h+='<i style="--x:'+(Math.cos(t)*R).toFixed(0)+'px;--y:'+(Math.sin(t)*R).toFixed(0)+'px;--d:'+Math.floor(Math.random()*90)+'ms;--s:'+(.6+Math.random()*.8).toFixed(2)+'"></i>'}du.innerHTML=h;L.appendChild(du);setTimeout(()=>du.remove(),1100);
+          [el,ot].forEach(e=>{if(e){e.classList.add('van');setTimeout(()=>e.remove(),420)}});bm.classList.add('out');setTimeout(()=>bm.remove(),420);
+          const w=document.createElement('div');w.className='bjcheer svch';const Lc=['좋아요!','짝꿍!','Nice!','반짝!','멋져요!','Good!'];w.innerHTML=Lc[S.mv%Lc.length];w.style.left=cx+'%';w.style.top=Math.max(8,cy-u*.4)+'%';L.appendChild(w);setTimeout(()=>w.remove(),1200);
+          setTimeout(()=>{S.busy=0;svDraw(0);if(!svLeft(S.g))svWin();else{const ck=svSolve(S.g,N,S.T,4000,2);if(ck&&ck.dead)svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>나 <b>↻ 다시 하기</b>를 써 봐요')}},430)},300)}catch(e){S.busy=0;svDraw(0)}},ms)}
+function svUndo(){const S=SV;if(!S||S.done||S.busy||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.undoAd=1;S.undo=1;svUndo()})}
   const h=S.hist.pop();S.g=h.g;S.id=h.id;S.mv=h.mv;S.undo--;try{sTap()}catch(_){}$('svB').querySelectorAll('.svt2').forEach(e=>e.remove());svDraw(0)}
 function svHint(){const S=SV;if(!S||S.done||!S.hint)return;let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
   if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);
@@ -8740,6 +8750,9 @@ function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class=
    '.svgrid{position:absolute;inset:6px;display:grid;gap:0}.svgrid i{margin:5px;border-radius:14px;background:rgba(20,10,60,.35);box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}'+
    '.svt2{position:absolute;padding:5px;box-sizing:border-box;transition:left .15s ease-out,top .15s ease-out}.svlay{position:absolute;inset:6px}.svt2 b{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(180deg,#fff,#f1ecff);box-shadow:0 5px 0 #b9ace8;font:400 clamp(30px,9vw,46px) var(--fd);color:#4c3bc2}'+
    '.svt2 b.n1,.svt2 b.n6{color:#0c8599}.svt2 b.n2,.svt2 b.n7{color:#e8590c}.svt2 b.n3,.svt2 b.n8{color:#5c940d}.svt2 b.n4,.svt2 b.n9{color:#ae3ec9}.svt2 b.n5{color:#1c7ed6}'+
+   '.svt2.land{animation:svLand .18s ease-out 1}@keyframes svLand{0%{transform:scale(1.06,.92)}100%{transform:none}}.svt2.glow b{background:linear-gradient(180deg,#fff9db,#ffe066);box-shadow:0 0 0 4px #fab005,0 5px 0 #e8a400;transform:scale(1.08);transition:transform .15s,background .15s}'+
+   '.svbeam{position:absolute;z-index:3;pointer-events:none;border-radius:4px;background:linear-gradient(90deg,#fff3bf,#ffe066,#fff3bf);box-shadow:0 0 8px #ffd43b;animation:svBeam .25s ease-out 1 both}.svbeam.h{height:8px;margin-top:-4px}.svbeam.v{width:8px;margin-left:-4px;background:linear-gradient(180deg,#fff3bf,#ffe066,#fff3bf)}.svbeam.out{animation:svBeamO .4s ease-in 1 both}'+
+   '@keyframes svBeam{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}@keyframes svBeamO{0%{opacity:1}100%{opacity:0}}.svt2{z-index:2}.svt2.glow,.svt2.van{z-index:4}.svdust{z-index:5}.svch{z-index:6}'+
    '.svt2.van{animation:svVan .36s ease-out 1 both}@keyframes svVan{0%{transform:scale(1)}40%{transform:scale(1.18);filter:brightness(1.3)}100%{transform:scale(.2);opacity:0}}'+
    '.svt2.bump{animation:svBump .2s ease-out 1}@keyframes svBump{50%{transform:scale(.92)}}.svt2.hint b{background:#ffe066;box-shadow:0 0 0 4px #fab005,0 5px 0 #e8a400}.svt2.hint::after{content:attr(data-ar);position:absolute;right:2px;top:-2px;font:700 22px var(--fd);color:#fab005;text-shadow:0 1px 0 #fff}'+
    '.svcard .svi{font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#d0ebff,#74c0fc);border-radius:14px}.svnew{font-style:normal;font-size:11px;background:#fa5252;color:#fff;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle}</style>');
