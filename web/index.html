@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.35"</script>
+<script>window.APP_VERSION="8.36"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7775,9 +7775,9 @@ function wmBoard(){const p=bjP(),lv0=p.lv;p.lv=WM.md==='ta'?Math.min(30,WM.lv+WM
   try{const L=top.querySelector('span');if(L)L.innerHTML=(WM.md==='ta'?'판 '+(WM.boards+1):WM.md==='pz'?'퍼즐':'대결')+'<br><small class="mut">'+BJ.N+'×'+BJ.N+'</small>'}catch(_){}
   wmSkin()}
 /* 타임어택 */
-function wmTaBar(){const b=$('wmTaI');if(!b)return;b.style.transition='none';b.style.width=(100*WM.rem/60000)+'%';void b.offsetWidth;b.style.transition='width '+WM.rem+'ms linear';b.style.width='0%'}
+function wmTaBar(){const b=$('wmTaI');if(!b)return;b.style.transition='none';b.style.width=(100*WM.rem/180000)+'%';void b.offsetWidth;b.style.transition='width '+WM.rem+'ms linear';b.style.width='0%'}
 function wmTaGo(){WM.end=Date.now()+WM.rem;clearTimeout(WM.tm);WM.tm=setTimeout(wmTaEnd,WM.rem);wmTaBar()}
-function wmTaPause(){if(!WM||!WM.on||WM.md!=='ta'||WM.paused)return;WM.rem=Math.max(0,WM.end-Date.now());clearTimeout(WM.tm);WM.paused=1;const b=$('wmTaI');if(b){b.style.transition='none';b.style.width=(100*WM.rem/60000)+'%'}}
+function wmTaPause(){if(!WM||!WM.on||WM.md!=='ta'||WM.paused)return;WM.rem=Math.max(0,WM.end-Date.now());clearTimeout(WM.tm);WM.paused=1;const b=$('wmTaI');if(b){b.style.transition='none';b.style.width=(100*WM.rem/180000)+'%'}}
 function wmTaEnd(){if(!WM||WM.md!=='ta'||!WM.on)return;wmStop();if(BJ)BJ.done=1;const w=wmP(),sc=WM.sc+(BJ?BJ.sc:0),nb=sc>w.ta.best;w.ta.best=Math.max(w.ta.best,sc);w.ta.n++;save();
   const st=Math.min(5,Math.floor(sc/100));stGive(st);wmEv('ta',sc);wmEv('play',1);wmXp(2);[300,600,1000].forEach(v=>{if(sc>=v)wmDex('ta'+v)});try{adGameEnd()}catch(_){}try{sWin()}catch(_){}
   setTimeout(()=>{modal('<h2>⏱ 시간 끝!</h2><div class="big">'+sc.toLocaleString()+'</div><div class="kv"><span>다 채운 판</span><b>'+WM.boards+'판</b><span>최고 점수</span><b>'+w.ta.best.toLocaleString()+(nb?' 🏆':'')+'</b><span>받은 ★</span><b>★'+st+'</b></div><div class="row"><button class="btn pri" id="wmA">다시 하기</button><button class="btn" id="wmH">🏠 홈</button></div>');
@@ -7828,7 +7828,7 @@ function wmHome(){const h=$('h18');if(!h)return;let box=$('wmBox');const mc=$('m
   if(!box){if(!mc)return;mc.insertAdjacentHTML('afterend','<div id="wmBox"></div>');box=$('wmBox')}
   const w=wmP(),md=w.md,dn=md.ids.filter(i=>(md.p[i]||0)>=wmGoal(i,0)).length,cl=md.ids.filter(i=>md.c[i]).length,can=md.ids.some(i=>!md.c[i]&&(md.p[i]||0)>=wmGoal(i,0)),
     pz=Object.keys(w.pz).length,ai=Object.keys(w.ai.w).length,dx=WM_DEX.filter(c=>w.dex[c[0]]).length,s=w.ss;
-  box.innerHTML='<div class="wmgrid"><button id="wmT1"><i>⏱</i><b>1분 타임어택</b><small>최고 '+w.ta.best.toLocaleString()+'점</small></button><button id="wmT2"><i>🌌</i><b>별자리 퍼즐</b><small>'+pz+' / 60판</small></button><button id="wmT3"><i>🌟</i><b>별콩이와 대결</b><small>'+ai+' / 5명 이김</small></button><button id="wmT4"><i>🤝</i><b>친구 대결</b><small>한판 승부</small></button></div>'+
+  box.innerHTML='<div class="wmgrid"><button id="wmT1"><i>⏱</i><b>3분 타임어택</b><small>최고 '+w.ta.best.toLocaleString()+'점</small></button><button id="wmT2"><i>🌌</i><b>별자리 퍼즐</b><small>'+pz+' / 60판</small></button><button id="wmT3"><i>🌟</i><b>별콩이와 대결</b><small>'+ai+' / 5명 이김</small></button><button id="wmT4"><i>🤝</i><b>친구 대결</b><small>한판 승부</small></button></div>'+
     '<button class="wmcard" id="wmM"><i>📋</i><span><b>오늘의 미션 '+cl+' / 3</b><small>'+(can?'🎁 받을 보상이 있어요!':md.ids.map(i=>wmTxt(i,0)).slice(0,2).join(' · '))+'</small>'+wmBar(dn,3,'#40c057')+'</span><em>'+(can?'🎁':'▶')+'</em></button>'+
     '<div class="wmrow"><button class="wmcard" id="wmS"><i>🌠</i><span><b>'+(+s.m.slice(5))+'월 별길 '+s.got+'/30</b>'+wmBar(s.xp,750,'#7048e8')+'</span></button><button class="wmcard" id="wmD"><i>📖</i><span><b>도감 '+dx+'/'+WM_DEX.length+'</b>'+wmBar(dx,WM_DEX.length,'#f06595')+'</span></button></div>';
   $('wmT1').onclick=()=>wmPlay('ta');$('wmT2').onclick=wmPzOpen;$('wmT3').onclick=wmAiOpen;$('wmT4').onclick=()=>tab('Rank');$('wmM').onclick=wmMission;$('wmS').onclick=wmSeason;$('wmD').onclick=wmDexOpen}
@@ -8003,7 +8003,7 @@ function kkAdvice(){const w=wmP(),L=[],md=w.md,p=bjP();
   const left=md.ids.filter(i=>(md.p[i]||0)<wmGoal(i,0));if(left.length)L.push(['think','오늘 미션: <b>'+wmTxt(left[0],0)+'</b> ('+(md.p[left[0]]||0)+'/'+wmGoal(left[0],0)+') 같이 해 볼까요?']);
   const nb=WM_BOT.findIndex((b,i)=>!w.ai.w[i]),pzN=[...Array(60).keys()].find(k=>!w.pz[k]),s=w.ss;
   const day=['ta','pz','ai','run','ta','pz','ai'][new Date().getDay()];
-  const rec={ta:['proud','오늘은 <b>⏱ 1분 타임어택</b> 어때요? '+(w.ta.best?'최고 '+w.ta.best+'점을 넘어 봐요!':'첫 기록을 남겨 봐요!')],
+  const rec={ta:['proud','오늘은 <b>⏱ 3분 타임어택</b> 어때요? '+(w.ta.best?'최고 '+w.ta.best+'점을 넘어 봐요!':'첫 기록을 남겨 봐요!')],
     pz:['smile',pzN!=null?'<b>🌌 별자리 퍼즐 '+(pzN+1)+'번</b>이 기다려요. 차분하게 ★3 노려 봐요':'별자리 퍼즐을 다 풀었어요! ★3이 아닌 판을 다시 해 볼까요?'],
     ai:['wink',nb>=0?'<b>🤖 '+WM_BOT[nb][1]+'</b>'+wmJ(WM_BOT[nb][1],'이','가')+' 도전을 기다려요. 이길 수 있어요!':'별콩이 친구들을 다 이겼어요! 친구와 한판 승부는 어때요?'],
     run:['happy','<b>✨ 별 짝꿍 '+(p.lv||1)+'단계</b>에서 기다리고 있어요. 한 판 할까요?']}[day];L.push(rec);
@@ -8028,7 +8028,7 @@ const KK_PR=[['happy','좋아요! 짝꿍 찾았어요'],['wink','잘하고 있�
 (function(){
   const _st=bjStart;bjStart=function(){const r=_st.apply(this,arguments);try{if(kkOn()&&$('bgpB')&&!$('kkGame')){const h=document.querySelector('#bgpB .hfbt');(h||$('bgpB').lastChild).insertAdjacentHTML('afterend','<div id="kkGame" class="kk kkg"><span class="kkf"></span><p class="kkb"></p></div>');
       $('kkGame').onclick=()=>{const T=[['think','합이 <b>'+BJ.T+'</b>이 되는 숫자 2~3개를 이어요'],['smile','빈칸으로 이어지면 떨어진 숫자도 짝꿍! 톡톡 눌러도 돼요'],['wink','막힐 것 같으면 <b>✕ 지우기</b>로 되돌릴 수 있어요'],['proud','세 개 짝꿍은 점수가 2배예요!']];KK.ti=((KK.ti||0)+1)%T.length;kkG(T[KK.ti][0],T[KK.ti][1],1)};
-      const md=BJ.wm;kkG(md==='ta'?'excited':md==='ai'?'proud':'smile',md==='ta'?'1분 동안 최대한 많이! 판을 다 채우면 +5초예요':md==='ai'?'상대보다 먼저 다 채워요. 할 수 있어요!':md==='pz'?'지우기·힌트 없이 풀면 ★3이에요. 천천히 해요':'합 <b>'+BJ.T+'</b> 만들기! 가장자리부터 찾아 봐요',1);KK.warn='';kkIdle()}}catch(e){}return r};
+      const md=BJ.wm;kkG(md==='ta'?'excited':md==='ai'?'proud':'smile',md==='ta'?'3분 동안 최대한 많이! 판을 다 채우면 +5초예요':md==='ai'?'상대보다 먼저 다 채워요. 할 수 있어요!':md==='pz'?'지우기·힌트 없이 풀면 ★3이에요. 천천히 해요':'합 <b>'+BJ.T+'</b> 만들기! 가장자리부터 찾아 봐요',1);KK.warn='';kkIdle()}}catch(e){}return r};
   const _u=bjUp;bjUp=function(){let cs=null,s=0,bad=0,n0=0;try{if(BJ&&BJ.sel){cs=BJ.sel.cs.slice();s=bjSum(cs);bad=cs.some(i=>BJ.used[i]);n0=BJ.found.length}}catch(_){}
     const r=_u.apply(this,arguments);
     try{if(cs&&cs.length>=2&&BJ&&!BJ.done){if(BJ.found.length>n0){const L=cs.length;
@@ -8345,7 +8345,7 @@ function lqEnd(){wmStop();const R=LQ.res,ws=LQ_W.reduce((a,b)=>a+b,0),avg=R.redu
   pick('pz').filter(c=>/^pz\d+$/.test(c[0])).forEach((c,i)=>L.push(['pz'+i+'s',c[1],c[2],'별자리 퍼즐 '+(i+1)+'장 12판을 모두 ★3으로 (지우기·힌트 없이)']));
   WM_BOT.forEach((b,i)=>L.push(['ai'+i+'x3','',b[1],'별콩이와 대결에서 '+b[1]+wmJ(b[1],'을','를')+' 3번 이기기']));
   [[20,'새싹 별'],[40,'초승달'],[60,'샛별'],[100,'큰 별'],[150,'유성'],[200,'은하수'],[250,'지구별'],[300,'태양']].forEach(a=>L.push(['lv'+a[0]+'h','',a[1],'끝없이 '+a[0]+'단계 깨기']));
-  [[600,'번개 손'],[1000,'폭풍 손'],[1500,'초신성 손'],[2000,'블랙홀 손']].forEach(a=>L.push(['ta'+a[0]+'h','',a[1],'1분 타임어택 '+a[0]+'점 넘기']));
+  [[600,'번개 손'],[1000,'폭풍 손'],[1500,'초신성 손'],[2000,'블랙홀 손']].forEach(a=>L.push(['ta'+a[0]+'h','',a[1],'3분 타임어택 '+a[0]+'점 넘기']));
   pick('ss').forEach(c=>L.push(c));
   [[3000,'동메달 별'],[8000,'은메달 별'],[15000,'금메달 별'],[30000,'다이아 별'],[60000,'왕관 별'],[100000,'십만 점 별'],[200000,'전설의 별']].forEach(a=>L.push(['sc'+a[0]+'h','',a[1],'점수 모드 한 판에 '+a[0].toLocaleString()+'점 넘기']));
   [[8,'콤보 불꽃'],[10,'콤보 폭죽']].forEach(a=>L.push(['cb'+a[0]+'h','',a[1],'점수 모드에서 콤보 ×'+a[0]+' 만들기 (4초 안에 계속 찾기)']));
@@ -8837,7 +8837,7 @@ function svTaBoard(){const lv=Math.min(30,WM.lv+WM.boards*3);
   svPlay({md:'ta',lv,title:WM.title,noLim:1,noHint:1,noAd:1,redo:()=>wmPlay('ta'),left:'판 '+(WM.boards+1),tip:'짝꿍 하나 +30점 · 판을 비우면 +5초',
     pre:S=>{const top=document.querySelector('#bgpB .qchd');top.insertAdjacentHTML('beforebegin','<div class="wmta"><i id="wmTaI"></i></div><div id="scHud"><span></span><b class="scn">'+WM.sc+'</b><span></span></div>')},
     onMove:(S,m)=>{if(!m)return;WM.sc+=30;const n=document.querySelector('#scHud .scn');if(n)n.textContent=WM.sc},
-    onWin:S=>{WM.boards++;WM.sc+=100;WM.rem=Math.min(60000,Math.max(0,WM.end-Date.now())+5000);toast('판 완성! +5초','#2b8a3e','',1);if(WM.rem<=0)return wmTaEnd();svTaBoard();wmTaGo()},
+    onWin:S=>{WM.boards++;WM.sc+=100;WM.rem=Math.min(180000,Math.max(0,WM.end-Date.now())+5000);toast('판 완성! +5초','#2b8a3e','',1);if(WM.rem<=0)return wmTaEnd();svTaBoard();wmTaGo()},
     onDead:S=>{WM.rem=Math.max(0,WM.end-Date.now());note('막혔어요 · 새 판!');if(WM.rem<=0)return wmTaEnd();svTaBoard();wmTaGo()}});wmTaBar()}
 /* 별자리 퍼즐 */
 function svPzEnd(S){wmStop();const w=wmP(),k=WM.arg,s=S.mv<=S.par?3:S.mv<=S.par+2?2:1,old=w.pz[k]||0;w.pz[k]=Math.max(old,s);save();
@@ -8852,7 +8852,7 @@ function svMx(sd){svPlay({md:'mx',lv:12,seed:sd,title:'🧊 밀어서 짝꿍 대
   const _wp=wmPlay;wmPlay=function(md,arg){
     if(md==='sc'){wmStop();WM={md:'sc',on:1,sc:0,boards:0,cells:0,combo:0,cont:0,lv:1,title:'🏆 점수 모드'};return svScBoard()}
     if(md==='rm'){wmStop();const r=BJ_RM[arg];WM={md,arg,on:1,sc:0,boards:0,cells:0,combo:0,cont:0,lv:rmP()[r[0]].lv,title:r[1]};return svScBoard()}
-    if(md==='ta'){wmStop();WM={md:'ta',on:1,sc:0,boards:0,cells:0,lv:5,title:'⏱ 1분 타임어택',rem:60000};svTaBoard();return wmTaGo()}
+    if(md==='ta'){wmStop();WM={md:'ta',on:1,sc:0,boards:0,cells:0,lv:5,title:'⏱ 3분 타임어택',rem:180000};svTaBoard();return wmTaGo()}
     if(md==='pz'){wmStop();const ci=Math.floor(arg/12),i=arg%12,lv=WM_CH[ci][2]+Math.floor(i/2),title='🌌 '+WM_CH[ci][1]+' '+(i+1)+'번';WM={md:'pz',arg,on:1,sc:0,boards:0,cells:0,lv,title};
       return svPlay({md:'pz',lv,seed:hashStr('svpz'+arg),title,redo:()=>wmPlay('pz',arg),left:'퍼즐',onWin:svPzEnd,onOut:S=>{note('이동을 다 썼어요 · 처음부터 다시 해 봐요');setTimeout(()=>{if(SV===S)svRetry()},700)}})}
     if(md==='ai'){wmStop();const b=WM_BOT[arg],title='🌟 '+b[1]+wmJ(b[1],'과','와')+' 대결';WM={md:'ai',arg,on:1,sc:0,boards:0,cells:0,lv:b[3],title};
@@ -8928,7 +8928,7 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
 /* 8.35 (젠다 "1분 타임어택인데 타이머가 없네"): 남은 시간을 큰 초 숫자로(오른쪽 위, 10초 남으면 빨강). 막대도 그대로.
    발열: 1초마다 글자 하나만 바꾸는 타이머 1개. 게임이 끝나거나 앱을 내리면 멈춰요. */
 (function(){let si=0;const tick=()=>{const e=$('taSec');if(!WM||WM.md!=='ta'||!WM.on||!e){clearInterval(si);si=0;return}const r=Math.max(0,Math.ceil((WM.end-Date.now())/1000));e.textContent=r;e.parentNode.classList.toggle('talow',r<=10)};
-  const _g=wmTaGo;wmTaGo=function(){const r=_g.apply(this,arguments);try{if(SV&&SV.md==='ta'){const L=document.querySelector('#bgpB .qchd .tsleft');if(L&&!$('taSec'))L.innerHTML='남은 시간<br><b id="taSec">60</b><small>초</small>';clearInterval(si);si=setInterval(tick,1000);tick()}}catch(e){}return r};
+  const _g=wmTaGo;wmTaGo=function(){const r=_g.apply(this,arguments);try{if(SV&&SV.md==='ta'){const L=document.querySelector('#bgpB .qchd .tsleft');if(L&&!$('taSec'))L.innerHTML='남은 시간<br><b id="taSec">180</b><small>초</small>';clearInterval(si);si=setInterval(tick,1000);tick()}}catch(e){}return r};
   const _p=wmTaPause;wmTaPause=function(){clearInterval(si);si=0;return _p.apply(this,arguments)};
   const _s=wmStop;wmStop=function(){clearInterval(si);si=0;return _s.apply(this,arguments)};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB .tsleft small{font-size:16px;margin-left:2px}html body #bgpB .qchd .tsleft.talow b,html body #bgpB .qchd .tsleft.talow{color:#fa5252}</style>')})();
