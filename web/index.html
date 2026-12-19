@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.36"</script>
+<script>window.APP_VERSION="8.37"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8713,13 +8713,15 @@ function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svM
   bgsScreen(o.title||SV_ONM[S.op][1],svHow,o.redo||(()=>svStart()));
   $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+(o.left||S.lv+'단계')+'<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">'+SV_ONM[S.op][0]+'&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">'+(S.lim?'남은 이동':'이동')+'<br><b id="svM">'+(S.lim||0)+'</b></span></div>'+
     (o.md==='main'?'<div class="svhp" id="svHp"></div>':'')+'<p class="svtip">'+(S.lim?'이동 <b>'+S.lim+'번</b> 안에 다 비워요 · <b>'+S.par+'번</b>이면 ★3':o.tip||'짝꿍을 마주 보게 밀어서 판을 비워요')+'</p><div class="svb" id="svB"></div>'+
-    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 3</button>')+'</div>';
+    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 3</button>')+'</div>'+(S.op==='x'?'<div class="svops" id="svOps"><button data-o="+">+</button><button data-o="-">−</button><button data-o="×">×</button></div>':'');
   const B=$('svB');let st=null;
   B.onpointerdown=e=>{if(!SV||SV.done)return;const R=B.getBoundingClientRect(),u=R.width/SV.N,r=Math.floor((e.clientY-R.top)/u),c=Math.floor((e.clientX-R.left)/u);if(r<0||c<0||r>=SV.N||c>=SV.N)return;st={x:e.clientX,y:e.clientY,i:r*SV.N+c};try{B.setPointerCapture(e.pointerId)}catch(_){}};
   B.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);const i=st.i;st=null;svGo(i,d)};
   B.onpointerup=B.onpointercancel=()=>{if(st&&SV&&SV.g[st.i])svMsg('숫자를 <b>위·아래·왼쪽·오른쪽</b>으로 쭉 밀어 봐요');st=null};
-  $('svU').onclick=svUndo;if($('svH'))$('svH').onclick=svHint;if(o.pre)try{o.pre(S)}catch(e){}svDraw(1);
+  if(S.op==='x'){S.sel='+';document.querySelectorAll('#svOps button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.o;try{sTap()}catch(_){}svOpsUpd()});svOpsUpd()}$('svU').onclick=svUndo;if($('svH'))$('svH').onclick=svHint;if(o.pre)try{o.pre(S)}catch(e){}svDraw(1);
   if(!P.svHow&&o.md!=='mx'){P.svHow=1;save();setTimeout(svHow,300)}}
+function svMv(S,i,d){if(S.op!=='x')return svMove(S.g,S.N,S.T,i,d);const o=SVOP;SVOP=S.sel||'+';try{return svMove(S.g,S.N,S.T,i,d)}finally{SVOP=o}}
+function svOpsUpd(){const S=SV;document.querySelectorAll('#svOps button').forEach(b=>b.classList.toggle('on',!!S&&b.dataset.o===S.sel))}
 function svMsg(h){try{kkG('think',h,1)}catch(_){try{note(h.replace(/<[^>]+>/g,''))}catch(__){}}}
 function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N;
   if(full){B.innerHTML='<div class="svgrid" style="grid-template-columns:repeat('+N+',1fr)">'+'<i></i>'.repeat(N*N)+'</div><div class="svlay" id="svL"></div>';}
@@ -8727,7 +8729,7 @@ function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N
   S.id.forEach((id,i)=>{if(!id)return;let e=have[id];if(!e){e=document.createElement('div');e.className='svt2';e.dataset.id=id;e.innerHTML='<b>'+S.g[i]+'</b>';e.style.width=e.style.height=u+'%';$('svL').appendChild(e)}delete have[id];e.style.left=(i%N)*u+'%';e.style.top=Math.floor(i/N)*u+'%';e.classList.remove('hint');e.querySelector('b').className='n'+S.g[i]});
   for(const k in have)if(!have[k].classList.contains('van')&&!have[k].classList.contains('pend'))have[k].remove();
   svHud();const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);if(H)H.textContent='💡 힌트 '+S.hint;if(H)H.disabled=!S.hint||S.done}
-function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;if(S.lim&&S.mv>=S.lim){svNoMvMsg();return}const r=svMove(S.g,S.N,S.T,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
+function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;if(S.lim&&S.mv>=S.lim){svNoMvMsg();return}const r=svMv(S,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
   S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv,run:S.md==='main'?svP().run:0,cb:S.cb||0});const id=S.id.slice(),mid=id[i];id[r.j]=mid;id[i]=0;S.mv++;try{sTap()}catch(_){}
   const N=S.N,u=100/N,L=$('svL'),el=L.querySelector('.svt2[data-id="'+mid+'"]'),dist=Math.abs(r.j%N-i%N)+Math.abs(Math.floor(r.j/N)-Math.floor(i/N)),ms=110+dist*45;
   let gone=null;if(r.m>=0){gone=[mid,id[r.m]];id[r.j]=0;id[r.m]=0}
@@ -8758,7 +8760,7 @@ function svNoMv(){const S=SV;S.hearts--;try{sLose()}catch(_){}try{buzz([40,60])}
 function svUndo(){const S=SV;if(!S||S.done||S.busy||!S.hist.length)return;if(!(S.undo>0)){if(S.undoAd){note('이번 판 되돌리기를 다 썼어요. ↻ 다시 하기를 눌러요');return}return adMore('↶ 되돌리기를',()=>{S.undoAd=1;S.undo=1;svUndo()})}
   const h=S.hist.pop();S.g=h.g;S.id=h.id;S.mv=h.mv;if(S.md==='main'){svP().run=h.run||0;S.cb=h.cb||0;svScUpd()}S.undo--;try{sTap()}catch(_){}$('svB').querySelectorAll('.svt2').forEach(e=>e.remove());svDraw(0)}
 function svHint(){const S=SV;if(!S||S.done||!S.hint)return;let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
-  if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);
+  if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);if(S.op==='x'){const x=svMove(S.g,S.N,S.T,i,d);if(x&&x.m>=0){const o=SVOP;for(const q of ['+','-','×']){SVOP=q;const y=svMove(S.g,S.N,S.T,i,d);if(y&&y.m===x.m){S.sel=q;break}}SVOP=o;svOpsUpd()}}
   const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.add('hint');e.setAttribute('data-ar',SV_AR[d])}svMsg('💡 빛나는 숫자를 <b>'+['위','오른쪽','아래','왼쪽'][d]+'</b>로 밀어 봐요')}
 function svWin(){const S=SV;if(!S||S.done)return;try{wmEv('all',1)}catch(_){}if(S.o&&S.o.onWin){S.done=1;return S.o.onWin(S)}try{wmEv('clear',1);wmEv('play',1);wmXp(2);[10,20,30,50,75,100].forEach(v=>{if(S.lv>=v)wmDex('lv'+v)})}catch(_){}S.done=1;const p=svP(),st=S.mv<=S.par?3:S.hearts>=3?2:1;p.lv++;p.n++;if(st===3)p.s3=(p.s3||0)+1;save();
   let sky='';try{const k=skyAdd();sky=' · 🌌 '+BJ_CON[k.k][0]+'자리 별 '+k.s+'/'+k.n}catch(_){}try{bjThumb()}catch(_){}
@@ -8910,7 +8912,7 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   const _lq=lqBoard;lqBoard=function(){SV_MODE='+';return _lq.apply(this,arguments)};
   const _mx=svMx;svMx=function(){SV_MODE='+';return _mx.apply(this,arguments)};
   const _dy=dyStart;dyStart=function(){const op=['+','-','×'][Math.floor(Date.parse(todayKey())/864e5)%3]||'+';SV_MODE=op;const r=_dy.apply(this,arguments);try{if(op!=='+'){const t=$('bgpT');if(t)t.textContent=t.textContent.replace('밀어서 짝꿍',SV_ONM[op][1].slice(2))}}catch(_){}return r};
-  const _hw=svHow;svHow=function(){const r=_hw.apply(this,arguments);try{const op=SV&&SV.op||SV_MODE;if(op!=='+'){const h=document.querySelector('#ovc .gdw h2');if(h){h.textContent=SV_ONM[op][1];h.insertAdjacentHTML('afterend','<p class="gdt svopn">'+(op==='-'?'이 모드는 <b>차 짝꿍</b>이에요. 마주 보는 두 숫자의 <b>큰 수 − 작은 수</b>가 목표가 되면 사라져요.<br>예) 목표 3 → 7과 4, 2와 5':op==='x'?'이 모드는 <b>섞어 짝꿍</b>이에요(고수용). 마주 보는 두 숫자를 <b>더하거나, 빼거나(큰 수 − 작은 수), 곱해서</b> 하나라도 목표가 되면 사라져요. 짝꿍이 될 수 있는 수가 많아서 순서를 더 잘 생각해야 해요.<br>예) 목표 6 → 2와 4(더하기), 9와 3(빼기), 2와 3(곱하기)':'이 모드는 <b>곱 짝꿍</b>이에요. 마주 보는 두 숫자를 <b>곱해서</b> 목표가 되면 사라져요. 구구단 안에서만 나와요.<br>예) 목표 12 → 3과 4, 2와 6')+'</p>')}}}catch(e){}return r};
+  const _hw=svHow;svHow=function(){const r=_hw.apply(this,arguments);try{const op=SV&&SV.op||SV_MODE;if(op!=='+'){const h=document.querySelector('#ovc .gdw h2');if(h){h.textContent=SV_ONM[op][1];h.insertAdjacentHTML('afterend','<p class="gdt svopn">'+(op==='-'?'이 모드는 <b>차 짝꿍</b>이에요. 마주 보는 두 숫자의 <b>큰 수 − 작은 수</b>가 목표가 되면 사라져요.<br>예) 목표 3 → 7과 4, 2와 5':op==='x'?'이 모드는 <b>섞어 짝꿍</b>이에요(고수용). 판 아래 <b>+ − ×</b> 중 하나를 골라요(언제 눌러도 돼요). 숫자를 밀었을 때 마주 보는 두 숫자를 <b>고른 기호로 계산해서</b> 목표가 되면 사라져요(빼기는 큰 수 − 작은 수). 다른 기호로는 맞아도 안 사라지니, 기호와 순서를 같이 생각해요.<br>예) 목표 6 → 2와 4(더하기), 9와 3(빼기), 2와 3(곱하기)':'이 모드는 <b>곱 짝꿍</b>이에요. 마주 보는 두 숫자를 <b>곱해서</b> 목표가 되면 사라져요. 구구단 안에서만 나와요.<br>예) 목표 12 → 3과 4, 2와 6')+'</p>')}}}catch(e){}return r};
   const card=(id,op,ic,bg,nm,sub)=>'<button class="wmcard svcard svopc" id="'+id+'"><i class="svi" style="background:'+bg+'">'+ic+'</i><span><b>'+nm+'</b><small>'+sub+'</small></span><em>▶</em></button>';
   const lvOf=op=>{const m=SV_MODE;SV_MODE=op;const l=svP().lv;SV_MODE=m;return l};
   const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const a=$('scC0')||$('rmC');if(a&&!$('svSub')){a.insertAdjacentHTML('beforebegin',card('svSub','-','<b class="svop">−</b>','linear-gradient(160deg,#d3f9d8,#69db7c)','차 짝꿍','큰 수 − 작은 수 · '+lvOf('-')+'단계')+card('svMul','×','<b class="svop">×</b>','linear-gradient(160deg,#ffe8cc,#ffa94d)','곱 짝꿍','구구단 곱하기 · '+lvOf('×')+'단계')+card('svMix','x','🌈','linear-gradient(160deg,#e5dbff,#9775fa)','섞어 짝꿍','더하기·빼기·곱하기 다 섞기 · 고수용 · '+lvOf('x')+'단계'));
@@ -8932,7 +8934,9 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   const _p=wmTaPause;wmTaPause=function(){clearInterval(si);si=0;return _p.apply(this,arguments)};
   const _s=wmStop;wmStop=function(){clearInterval(si);si=0;return _s.apply(this,arguments)};
   document.body.insertAdjacentHTML('beforeend','<style>#bgpB .tsleft small{font-size:16px;margin-left:2px}html body #bgpB .qchd .tsleft.talow b,html body #bgpB .qchd .tsleft.talow{color:#fa5252}</style>')})();
-</script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
+</script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
+html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
+html body #bgpB #svOps button.on{background:linear-gradient(#ffd75e,#ffb627)!important;border-color:#e59a00!important;color:#5a3300!important;box-shadow:0 4px 0 #c97f00!important;transform:translateY(-2px)}</style><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
 .tsbig:empty::before{content:'합 ' attr(data-t) ' 만들기';font-size:16px;color:var(--mute)}.tsbig.on::before{content:'합 ';font-size:22px;color:var(--mute);vertical-align:middle}
 .tsbig.ok{color:#2b8a3e}.tsbig.over{color:var(--hot)}</style><style>/* 7.44 (젠다): 별 스도쿠 흰 바탕 */
