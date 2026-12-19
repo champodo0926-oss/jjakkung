@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.22"</script>
+<script>window.APP_VERSION="8.23"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8655,6 +8655,18 @@ function skyOpen(){const x=skyP(),cur=x.k%BJ_CON.length;let g='';BJ_CON.forEach(
    '.bjstk{top:10%!important;font-size:30px!important;text-shadow:0 3px 0 #7048e8,2px 0 0 #7048e8,-2px 0 0 #7048e8,0 -2px 0 #7048e8!important}.bjlast{top:42%!important;font-size:30px!important}'+
    '.bjwave{position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:inherit;background:radial-gradient(circle,rgba(255,224,102,0) 30%,rgba(255,224,102,.75) 45%,rgba(255,224,102,0) 60%);background-size:100% 100%;animation:bjWave .9s ease-out 1 both}@keyframes bjWave{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}'+
    '#skyC .skyi{font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3b2f8f,#14103a);border-radius:14px}</style>');
+})();
+
+/* ===== 8.23 (젠다 12-19 "판이 쉬워졌으면 숫자들이 이웃하지 않게, 떨어져 있게"): 짝꿍 숫자를 판 여기저기 흩어 놓아요.
+   같은 숫자 묶음(합이 목표가 되는 짝)은 그대로 두고 자리만 섞은 뒤, 검사기가 다 비울 수 있는지 확인해요.
+   처음부터 바로 맞출 수 있는 짝은 적게(5단계부터 4개 이하, 15단계부터 3개 이하, 30단계부터 2개 이하): 하나를 지워야 길이 열려 멀리 있는 짝이 이어져요.
+   1~4단계는 연습이라 예전처럼 붙어 있어요. 같은 씨앗이면 어느 폰에서나 같은 판(대결·오늘의 별)이 나오도록 시간 대신 검사 횟수로 제한. 발열: 판을 만들 때 한 번만. ===== */
+(function(){
+  const _mk=bjMake;bjMake=function(lv){const B=_mk.apply(this,arguments);try{if(!B||!B.g||lv<5||B.mx)return B;const N=B.N,F=[];for(let i=0;i<N*N;i++)if(!B.used[i]&&i!==B.bh&&i!==B.cm&&!(B.ice&&B.ice[i]))F.push(i);
+      const cap=lv<15?4:lv<30?3:2,vals=F.map(i=>B.g[i]),t0=Date.now();let best=null;
+      const C=[];for(let t=0;t<80;t++){const v=vals.slice().sort(()=>Math.random()-.5),g=B.g.slice();F.forEach((i,j)=>g[i]=v[j]);SPX={g,ice:B.ice,bh:B.bh,cm:B.cm};const n0=bjAll(g,N,B.T,B.used).length;SPX=null;if(n0)C.push({g,sc:Math.abs(n0-Math.max(1,cap-1))+(n0>cap?2:0)})}
+      C.sort((a,b)=>a.sc-b.sc);for(const c of C.slice(0,12)){const sol=spSolve(c.g,N,B.T,B.used.slice(),B.ice,B.bh,B.cm,2000);if(sol){best={g:c.g,sol};break}}
+      if(best){B.g=best.g;B.sol=best.sol;B.plant=null}}catch(e){SPX=null}BJ=B;return B};
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
