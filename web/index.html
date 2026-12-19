@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.26"</script>
+<script>window.APP_VERSION="8.27"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -7205,7 +7205,7 @@ function mxCheck(){if(!mxOn()||G.done)return;const st=G.stage;if(G.myD<st||G.opD
 function mxStart(){const st=G.stage,k=mxKey(st),sd=hashStr(G.room+'#mx'+st+k);G.lp=0;G.rt0=performance.now();clearTimeout(G.mxTo);
   if(k==='fl'){G.fx=1;const r=_mxNp.call(this);clearTimeout(G.fxTo);G.rt0=performance.now();mxBar();mxTimer(mxMs(st));return r}
   G.fxF=0;
-  if(k==='tn'){const p=bjP(),lv0=p.lv;P.bjHow=1;p.lv=12;try{mxSeed(()=>bjStart(),sd)}finally{p.lv=lv0}if(BJ)BJ.mx=1;try{$('bgpT').textContent='✨ 별 짝꿍 대결'}catch(_){}}
+  if(k==='tn'&&typeof SV_ALL!=='undefined'&&SV_ALL){svMx(sd)}else if(k==='tn'){const p=bjP(),lv0=p.lv;P.bjHow=1;p.lv=12;try{mxSeed(()=>bjStart(),sd)}finally{p.lv=lv0}if(BJ)BJ.mx=1;try{$('bgpT').textContent='✨ 별 짝꿍 대결'}catch(_){}}
   if(k==='ns'){const p=dsP(),s0=p.st;p.seen=Object.assign(p.seen||{},{how:1});try{mxSeed(()=>dsStart(2),sd)}finally{p.st=s0}if(DS){DS.mx=1;DS.boss=0}try{closeModal();$('bgpT').textContent='🌀 디멘션 슬라이더 대결'}catch(_){}}
   if(k==='xw'){XW_LV[4]=xwCfg(10);const m=mxSeed(()=>xwMake(4),sd);if(!m){mxRoundEnd(0,false);return}
     XQ=Object.assign(m,{L:4,f:{},sel:null,hint:0,t0:Date.now(),acc:0,done:0,mx:1});XQ.pool=XQ.blank.map(k=>({v:m.g[k].v,at:null})).sort((a,b)=>a.v-b.v);XQ.sel=XQ.blank[0];show('xw');xwDraw()}
@@ -8687,35 +8687,37 @@ function svSolve(g0,N,T,cap,w){w=w||1;const key=g=>g.join(','),seen=new Map(),B=
   const p0=svLeft(g0)/2;push(Math.ceil(p0*w),{g:g0,d:0,path:[]});seen.set(key(g0),0);
   while(true){while(lo<B.length&&!(B[lo]&&B[lo].length))lo++;if(lo>=B.length)return {dead:1};const x=B[lo].pop();if(!svLeft(x.g))return {path:x.path};if(++nodes>cap)return null;
     for(let i=0;i<N*N;i++){if(!x.g[i])continue;for(let d=0;d<4;d++){const r=svMove(x.g,N,T,i,d);if(!r)continue;const k=key(r.g),dd=x.d+1;if(seen.has(k)&&seen.get(k)<=dd)continue;seen.set(k,dd);push(dd+Math.ceil(svLeft(r.g)/2*w),{g:r.g,d:dd,path:x.path.concat([[i,d]])})}}}}
-function svMake(lv){const c=svCfg(lv),N=c.N,n=N*N;let best=null;
-  for(let t=0;t<(N<5?150:50);t++){const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(c.T-a<1||c.T-a>9);vals.push(a,c.T-a)}vals.sort(()=>Math.random()-.5);let fail=0;
+function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N;let best=null;
+  for(let t=0;t<(N<5?150:50);t++){const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(c.T-a<1||c.T-a>9);vals.push(a,c.T-a)}for(let q=vals.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1)),y=vals[q];vals[q]=vals[z];vals[z]=y}let fail=0;
     for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>g[k]+v===c.T))C.push(i);if(!C.length){fail=1;break}g[C[Math.floor(Math.random()*C.length)]]=v}if(fail)continue;
     let r=svSolve(g,N,c.T,c.k<=4?30000:15000,1);if(!r)r=svSolve(g,N,c.T,15000,3);if(!r||!r.path)continue;const par=r.path.length,need=c.k+Math.min(4,Math.floor(lv/6));
     let inst=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,c.T,i,d);if(q&&q.m>=0)inst++}const sc=Math.abs(par-need)*2+Math.max(0,inst-1);if(!best||sc<best.sc)best={g,par,sol:r.path,sc};if(sc<=1&&par>=need-1)break}
-  const slack=lv<=10?3:lv<=30?2:1;return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+slack,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
-function svStart(){const p=svP();try{const x=svMake(p.lv);SV=x}catch(e){SV=svMake(1)}const S=SV;S.id=S.g.map((v,i)=>v?i+1:0);
-  bgsScreen('🧊 밀어서 짝꿍',svHow,()=>svStart());
-  $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+S.lv+'단계<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">합&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">남은 이동<br><b id="svM">'+S.lim+'</b></span></div>'+
-    '<div class="svhp" id="svHp"></div><p class="svtip">이동 <b>'+S.lim+'번</b> 안에 다 비워요 · <b>'+S.par+'번</b>이면 ★3</p><div class="svb" id="svB"></div>'+
-    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button><button class="btn" id="svH">💡 힌트 3</button></div>';
+  const slack=cc&&cc.slack!=null?cc.slack:lv<=10?3:lv<=30?2:1;return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+slack,sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
+function svStart(){return svPlay({md:'main'})}
+function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
+  if(o.noLim)S.lim=0;if(o.noHint)S.hint=0;if(o.noAd)S.undoAd=1;
+  bgsScreen(o.title||'🧊 밀어서 짝꿍',svHow,o.redo||(()=>svStart()));
+  $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+(o.left||S.lv+'단계')+'<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">합&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">'+(S.lim?'남은 이동':'이동')+'<br><b id="svM">'+(S.lim||0)+'</b></span></div>'+
+    (o.md==='main'?'<div class="svhp" id="svHp"></div>':'')+'<p class="svtip">'+(S.lim?'이동 <b>'+S.lim+'번</b> 안에 다 비워요 · <b>'+S.par+'번</b>이면 ★3':o.tip||'짝꿍을 마주 보게 밀어서 판을 비워요')+'</p><div class="svb" id="svB"></div>'+
+    '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 3</button>')+'</div>';
   const B=$('svB');let st=null;
   B.onpointerdown=e=>{if(!SV||SV.done)return;const R=B.getBoundingClientRect(),u=R.width/SV.N,r=Math.floor((e.clientY-R.top)/u),c=Math.floor((e.clientX-R.left)/u);if(r<0||c<0||r>=SV.N||c>=SV.N)return;st={x:e.clientX,y:e.clientY,i:r*SV.N+c};try{B.setPointerCapture(e.pointerId)}catch(_){}};
   B.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);const i=st.i;st=null;svGo(i,d)};
   B.onpointerup=B.onpointercancel=()=>{if(st&&SV&&SV.g[st.i])svMsg('숫자를 <b>위·아래·왼쪽·오른쪽</b>으로 쭉 밀어 봐요');st=null};
-  $('svU').onclick=svUndo;$('svH').onclick=svHint;svDraw(1);
-  if(!P.svHow){P.svHow=1;save();setTimeout(svHow,300)}}
+  $('svU').onclick=svUndo;if($('svH'))$('svH').onclick=svHint;if(o.pre)try{o.pre(S)}catch(e){}svDraw(1);
+  if(!P.svHow&&o.md!=='mx'){P.svHow=1;save();setTimeout(svHow,300)}}
 function svMsg(h){try{kkG('think',h,1)}catch(_){try{note(h.replace(/<[^>]+>/g,''))}catch(__){}}}
 function svDraw(full){const S=SV,B=$('svB');if(!S||!B)return;const N=S.N,u=100/N;
   if(full){B.innerHTML='<div class="svgrid" style="grid-template-columns:repeat('+N+',1fr)">'+'<i></i>'.repeat(N*N)+'</div><div class="svlay" id="svL"></div>';}
   const have={};B.querySelectorAll('.svt2').forEach(e=>have[e.dataset.id]=e);
   S.id.forEach((id,i)=>{if(!id)return;let e=have[id];if(!e){e=document.createElement('div');e.className='svt2';e.dataset.id=id;e.innerHTML='<b>'+S.g[i]+'</b>';e.style.width=e.style.height=u+'%';$('svL').appendChild(e)}delete have[id];e.style.left=(i%N)*u+'%';e.style.top=Math.floor(i/N)*u+'%';e.classList.remove('hint');e.querySelector('b').className='n'+S.g[i]});
   for(const k in have)if(!have[k].classList.contains('van')&&!have[k].classList.contains('pend'))have[k].remove();
-  svHud();const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);H.textContent='💡 힌트 '+S.hint;H.disabled=!S.hint||S.done}
+  svHud();const U=$('svU'),H=$('svH');U.textContent='↶ 되돌리기 '+(S.undo>0?S.undo:S.undoAd?0:'📺');U.disabled=!S.hist.length||S.done||(!(S.undo>0)&&S.undoAd);if(H)H.textContent='💡 힌트 '+S.hint;if(H)H.disabled=!S.hint||S.done}
 function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;if(S.lim&&S.mv>=S.lim){svNoMvMsg();return}const r=svMove(S.g,S.N,S.T,i,d);if(!r){try{buzz(15)}catch(_){}const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}return}
   S.hist.push({g:S.g.slice(),id:S.id.slice(),mv:S.mv});const id=S.id.slice(),mid=id[i];id[r.j]=mid;id[i]=0;S.mv++;try{sTap()}catch(_){}
   const N=S.N,u=100/N,L=$('svL'),el=L.querySelector('.svt2[data-id="'+mid+'"]'),dist=Math.abs(r.j%N-i%N)+Math.abs(Math.floor(r.j/N)-Math.floor(i/N)),ms=110+dist*45;
   let gone=null;if(r.m>=0){gone=[mid,id[r.m]];id[r.j]=0;id[r.m]=0}
-  S.g=r.g;S.id=id;
+  S.g=r.g;S.id=id;try{if(gone&&S.md!=='mx')wmEv('pair',1)}catch(_){}try{if(S.o&&S.o.onMove)S.o.onMove(S,!!gone)}catch(_){}
   /* ① 미끄럼: 거리만큼 시간을 두고 끝까지 미끄러져요 */
   if(el){el.style.transition='left '+ms+'ms cubic-bezier(.3,.7,.4,1),top '+ms+'ms cubic-bezier(.3,.7,.4,1)';el.style.left=(r.j%N)*u+'%';el.style.top=Math.floor(r.j/N)*u+'%';el.classList.add('pend')}
   svHud();
@@ -8731,9 +8733,9 @@ function svGo(i,d){const S=SV;if(!S||S.done||S.busy||!S.g[i])return;if(S.lim&&S.
           [el,ot].forEach(e=>{if(e){e.classList.add('van');setTimeout(()=>e.remove(),420)}});bm.classList.add('out');setTimeout(()=>bm.remove(),420);
           const w=document.createElement('div');w.className='bjcheer svch';const Lc=['좋아요!','짝꿍!','Nice!','반짝!','멋져요!','Good!'];w.innerHTML=Lc[S.mv%Lc.length];w.style.left=cx+'%';w.style.top=Math.max(8,cy-u*.4)+'%';L.appendChild(w);setTimeout(()=>w.remove(),1200);
           setTimeout(()=>{S.busy=0;svDraw(0);if(!svLeft(S.g))svWin();else svAfter()},430)},300)}catch(e){S.busy=0;svDraw(0)}},ms)}
-function svHud(){const S=SV;if(!S)return;const m=$('svM');if(m){const r=Math.max(0,S.lim-S.mv);m.textContent=r;m.className=r<=1&&svLeft(S.g)?'low':''}const h=$('svHp');if(h)h.innerHTML='<span>'+'♥'.repeat(S.hearts)+'</span><i>'+'♥'.repeat(Math.max(0,3-S.hearts))+'</i>'}
+function svHud(){const S=SV;if(!S)return;const m=$('svM');if(m){const r=Math.max(0,S.lim-S.mv);if(!S.lim){m.textContent=S.mv;m.className=''}else{m.textContent=r;m.className=r<=1&&svLeft(S.g)?'low':''}}const h=$('svHp');if(h)h.innerHTML='<span>'+'♥'.repeat(S.hearts)+'</span><i>'+'♥'.repeat(Math.max(0,3-S.hearts))+'</i>'}
 function svNoMvMsg(){note('이동을 다 썼어요');}
-function svAfter(){const S=SV;if(!S||S.done||!svLeft(S.g))return;if(S.mv>=S.lim)return svNoMv();const ck=svSolve(S.g,S.N,S.T,4000,2);if(ck&&ck.dead)svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>를 써 봐요')}
+function svAfter(){const S=SV;if(!S||S.done||!svLeft(S.g))return;if(S.lim&&S.mv>=S.lim)return S.o&&S.o.onOut?S.o.onOut(S):svNoMv();const ck=svSolve(S.g,S.N,S.T,4000,2);if(ck&&ck.dead){if(S.o&&S.o.onDead)return S.o.onDead(S);svMsg('이대로는 다 못 맞춰요. <b>↶ 되돌리기</b>를 써 봐요')}}
 function svRetry(){const S=SV;S.g=S.g0.slice();S.id=S.g.map((v,i)=>v?i+1:0);S.mv=0;S.hist=[];S.busy=0;$('svL').innerHTML='';svDraw(0);svHud()}
 function svNoMv(){const S=SV;S.hearts--;try{sLose()}catch(_){}try{buzz([40,60])}catch(_){}svHud();
   if(S.hearts>0){setTimeout(()=>{modal('<h2>💔 이동을 다 썼어요</h2><p class="c" style="font-size:16px">'+S.lim+'번 안에 다 비우지 못했어요.<br>하트 하나를 쓰고 <b>같은 판</b>을 처음부터 다시 해요.</p><div class="c" style="font-size:30px;color:#fa5252;letter-spacing:4px">'+'♥'.repeat(S.hearts)+'<span style="color:#ddd">'+'♥'.repeat(3-S.hearts)+'</span></div><div class="row"><button class="btn pri" id="svRy">다시 도전</button></div>');$('svRy').onclick=()=>{closeModal();svRetry()}},350);return}
@@ -8744,7 +8746,7 @@ function svUndo(){const S=SV;if(!S||S.done||S.busy||!S.hist.length)return;if(!(S
 function svHint(){const S=SV;if(!S||S.done||!S.hint)return;let r=svSolve(S.g,S.N,S.T,20000,1);if(!r)r=svSolve(S.g,S.N,S.T,20000,3);
   if(!r||!r.path||!r.path.length){svMsg('지금은 다 못 맞춰요. <b>↶ 되돌리기</b>로 돌아가 봐요');return}S.hint--;const[i,d]=r.path[0];svDraw(0);
   const e=$('svB').querySelector('.svt2[data-id="'+S.id[i]+'"]');if(e){e.classList.add('hint');e.setAttribute('data-ar',SV_AR[d])}svMsg('💡 빛나는 숫자를 <b>'+['위','오른쪽','아래','왼쪽'][d]+'</b>로 밀어 봐요')}
-function svWin(){const S=SV;if(!S||S.done)return;S.done=1;const p=svP(),st=S.mv<=S.par?3:S.hearts>=3?2:1;p.lv++;p.n++;if(st===3)p.s3=(p.s3||0)+1;save();
+function svWin(){const S=SV;if(!S||S.done)return;try{wmEv('all',1)}catch(_){}if(S.o&&S.o.onWin){S.done=1;return S.o.onWin(S)}try{wmEv('clear',1);wmEv('play',1);wmXp(2);[10,20,30,50,75,100].forEach(v=>{if(S.lv>=v)wmDex('lv'+v)})}catch(_){}S.done=1;const p=svP(),st=S.mv<=S.par?3:S.hearts>=3?2:1;p.lv++;p.n++;if(st===3)p.s3=(p.s3||0)+1;save();
   let sky='';try{const k=skyAdd();sky=' · 🌌 '+BJ_CON[k.k][0]+'자리 별 '+k.s+'/'+k.n}catch(_){}try{bjThumb()}catch(_){}
   setTimeout(()=>bgLvWin('🧊 판을 다 비웠어요! '+'★'.repeat(st),S.lv+'단계 · 이동 '+S.mv+'번 (★3 기준 '+S.par+'번)'+sky,st,svStart),350)}
 function svHow(){modal('<div class="gdw"><h2>🧊 밀어서 짝꿍</h2><p class="gdt">숫자를 손가락으로 <b>위·아래·왼쪽·오른쪽</b>으로 밀어요.<br>숫자는 <b>다른 숫자나 벽에 막힐 때까지 쭉</b> 미끄러져요.<br>멈춘 곳에서 가로·세로로 <b>사이에 아무것도 없이 마주 보는 숫자</b>와 더해서 <b class="gn">목표 합</b>이 되면 둘 다 사라져요.<br>판을 <b>다 비우면 통과!</b> 적게 움직일수록 ★가 많아요.</p>'+
@@ -8782,6 +8784,81 @@ var SV_MAIN=true;
   const _so=startOpen;startOpen=function(){const r=_so.apply(this,arguments);fix();return r};
   try{fix()}catch(e){}
   document.body.insertAdjacentHTML('beforeend','<style>#svC{display:none!important}</style>');
+})();
+
+/* ===== 8.27 (젠다 12-19 "이걸로 다 바꿔줘"): 점수 모드 · 등급별 방 · 별빛 지수 · 별콩이 대결 · 1분 타임어택 · 별자리 퍼즐 · 친구 대결도 🧊 밀기 규칙으로.
+   예전 터치 규칙은 지우지 않고 SV_ALL 스위치로 숨겨요(false로 바꾸면 돌아와요).
+   - 점수 모드/등급별 방: 짝꿍마다 점수, 짝꿍을 "연달아" 맞추면 콤보(시간 막대 없음 → 타이머 0). 이동을 다 쓰면 끝(광고로 한 번 이어 하기).
+   - 등급별 방 6개: 판 크기 · 짝꿍 수 · 목표 합 · 이동 여유로 나눠요.
+   - 별빛 지수: 밀기 5판, 비운 양 · 적은 이동 · 빠르기로 지수.
+   - 별콩이 대결/친구 대결/타임어택: 이동 제한 없이 시간·속도로 겨뤄요. 친구 대결 판은 두 폰이 똑같아요(씨앗 고정).
+   발열: 별콩이·타임어택은 예전과 같은 setTimeout 하나, 앱을 내리면 멈춰요. 나머지는 타이머 없음. ===== */
+var SV_ALL=true;
+const SV_RM=[{N:4,k:2,T:[10],s:3},{N:4,k:3,T:[10,11,12],s:2},{N:4,k:4,T:[12,13,14,15],s:2},{N:5,k:4,T:[12,13,14,15],s:2},{N:5,k:5,T:[13,14,15],s:1},{N:5,k:6,T:[14,15,16],s:1}];
+function svRmCfg(i,l){const R=SV_RM[i];return {N:R.N,k:Math.min(R.N<5?6:7,R.k+Math.floor((l-1)/8)),T:R.T[(l-1)%R.T.length],slack:R.s}}
+/* 점수 모드 · 등급별 방 */
+function svScBoard(){const rm=WM.md==='rm',lv=rm?WM.lv:Math.min(40,1+WM.boards*2);
+  svPlay({md:WM.md,lv,cfg:rm?svRmCfg(WM.arg,WM.lv):null,title:WM.title,redo:()=>wmPlay(WM.md,WM.arg),left:rm?WM.lv+'판':(WM.boards+1)+'번째',
+    pre:S=>{const top=document.querySelector('#bgpB .qchd');top.insertAdjacentHTML('beforebegin','<div id="scHud"><span class="scbw">👑 <b class="scb">0</b></span><b class="scn">0</b><span class="scc"></span></div>');scHud()},
+    onMove:(S,m)=>{if(!m){if(WM.combo){WM.combo=0;scHud()}return}WM.combo=Math.min(10,(WM.combo||0)+1);WM.maxC=Math.max(WM.maxC||0,WM.combo);const pts=20*WM.combo;WM.sc+=pts;
+      try{const t=wmP().tot=wmP().tot||{};if(WM.combo>(t.cb||0)){t.cb=WM.combo;if(WM.combo===5||WM.combo===10)dexCk()}}catch(_){}
+      if(WM.combo>1){const B=$('svB');if(B){const d=document.createElement('div');d.className='sccombo';d.innerHTML='COMBO ×'+WM.combo+'<small>+'+pts+'</small>';B.appendChild(d);setTimeout(()=>d.remove(),1100)}}scHud()},
+    onWin:S=>{WM.boards++;if(rm){try{const q=rmP()[BJ_RM[WM.arg][0]],l0=q.lv;q.lv++;q.n++;WM.lv=q.lv;save();stGive(l0%5?1:3)}catch(_){}}
+      const left=Math.max(0,S.lim-S.mv),bonus=100*WM.boards*Math.max(1,WM.combo)+30*left;WM.sc+=bonus;scHud();wmEv('play',1);wmXp(2);try{sWin()}catch(_){}
+      toast('판 완성! +'+bonus.toLocaleString(),'#f08c00',left?'남은 이동 '+left+'번 보너스':'',0);const W0=WM;setTimeout(()=>{if(WM===W0&&WM.on)svScBoard()},1300)},
+    onOut:S=>{S.done=1;try{sLose()}catch(_){}try{buzz(50)}catch(_){}
+      if(!WM.cont){setTimeout(()=>{modal('<h2>이동을 다 썼어요</h2><div class="big">'+WM.sc.toLocaleString()+'</div><p class="c mut">광고를 보고 새 판으로 한 번 이어서 할 수 있어요</p><div class="row"><button class="btn pri" id="scC">📺 이어서 하기</button><button class="btn" id="scE">끝내기</button></div>');
+        $('scC').onclick=()=>{closeModal();const go=()=>{WM.cont=1;WM.combo=0;svScBoard()};if(adsRemoved())return go();rewarded('sv_sc',ok=>{if(ok)go();else scEnd()})};$('scE').onclick=()=>{closeModal();scEnd()}},350);return}
+      setTimeout(scEnd,350)}})}
+/* 별빛 지수 */
+function svLqDone(S,full){if(!LQ||!WM||WM.md!=='lq'||LQ.res.length>LQ.i)return;S.done=1;
+  const fill=(S.n0-svLeft(S.g))/S.n0,eff=full?Math.min(1,S.par/Math.max(1,S.mv)):.5,ms=Math.max(1000,Date.now()-LQ.t0-LQ.hid),ref=S.par*4500*(1+LQ.i*.15),sp=Math.max(.4,Math.min(1.3,ref/ms));
+  const sc=Math.max(0,Math.min(1.1,fill*(.55+.25*sp+.2*eff)));LQ.res.push({fill,ms,err:0,sc});try{(full?sWin:sLose)()}catch(_){}
+  toast(full?'다 비웠어요!':'여기까지 '+Math.round(fill*100)+'%','#1c7ed6',(LQ.i+1)+' / 5판',0);setTimeout(()=>{if(!WM||WM.md!=='lq')return;LQ.i++;if(LQ.i<5)lqBoard();else lqEnd()},1300)}
+/* 별콩이 대결 */
+function svBotGo(){clearTimeout(WM.bt);const b=WM_BOT[WM.arg],ms=b[2]*1.5*(.75+Math.random()*.5);WM.botAt=Date.now()+ms;WM.bt=setTimeout(wmBotStep,ms)}
+function svBotStep(){if(!WM||!WM.on||WM.md!=='ai'||!SV||SV.done)return;WM.cells++;const e=$('wmBo');if(e)e.firstChild.style.width=Math.round(100*WM.cells/WM.tot)+'%';if(WM.cells>=WM.tot)return wmAiEnd(false);svBotGo()}
+/* 1분 타임어택 */
+function svTaBoard(){const lv=Math.min(30,WM.lv+WM.boards*3);
+  svPlay({md:'ta',lv,title:WM.title,noLim:1,noHint:1,noAd:1,redo:()=>wmPlay('ta'),left:'판 '+(WM.boards+1),tip:'짝꿍 하나 +30점 · 판을 비우면 +5초',
+    pre:S=>{const top=document.querySelector('#bgpB .qchd');top.insertAdjacentHTML('beforebegin','<div class="wmta"><i id="wmTaI"></i></div><div id="scHud"><span></span><b class="scn">'+WM.sc+'</b><span></span></div>')},
+    onMove:(S,m)=>{if(!m)return;WM.sc+=30;const n=document.querySelector('#scHud .scn');if(n)n.textContent=WM.sc},
+    onWin:S=>{WM.boards++;WM.sc+=100;WM.rem=Math.min(60000,Math.max(0,WM.end-Date.now())+5000);toast('판 완성! +5초','#2b8a3e','',1);if(WM.rem<=0)return wmTaEnd();svTaBoard();wmTaGo()},
+    onDead:S=>{WM.rem=Math.max(0,WM.end-Date.now());note('막혔어요 · 새 판!');if(WM.rem<=0)return wmTaEnd();svTaBoard();wmTaGo()}});wmTaBar()}
+/* 별자리 퍼즐 */
+function svPzEnd(S){wmStop();const w=wmP(),k=WM.arg,s=S.mv<=S.par?3:S.mv<=S.par+2?2:1,old=w.pz[k]||0;w.pz[k]=Math.max(old,s);save();
+  const st=Math.max(0,s-old);if(st)stGive(st);if(!old)wmEv('pz',1);wmEv('play',1);wmXp(2);adGameEnd();
+  const ci=Math.floor(k/12);if([...Array(12)].every((_,i)=>w.pz[ci*12+i]))wmDex('pz'+ci);try{sWin()}catch(_){}
+  setTimeout(()=>{modal('<h2>🌌 퍼즐 완성!</h2><div class="c" style="font-size:40px;color:#fab005;letter-spacing:4px">'+'★'.repeat(s)+'<span style="color:#ddd">'+'★'.repeat(3-s)+'</span></div><p class="c mut">이동 '+S.mv+'번'+(s<3?' · '+S.par+'번이면 ★3':' · 완벽해요!')+(st?' · ★ +'+st:'')+'</p><div class="row">'+(k<59?'<button class="btn pri" id="wmA">다음 퍼즐 ▶</button>':'')+'<button class="btn" id="wmL">퍼즐 목록</button><button class="btn" id="wmH">🏠 홈</button></div>');
+    if($('wmA'))$('wmA').onclick=()=>{closeModal();wmPlay('pz',k+1)};$('wmL').onclick=()=>{closeModal();wmPzOpen()};$('wmH').onclick=()=>{closeModal();goHome()}},300)}
+/* 친구 대결 한 판 */
+function svMx(sd){svPlay({md:'mx',lv:12,seed:sd,title:'🧊 밀어서 짝꿍 대결',noLim:1,noHint:1,noAd:1,redo:()=>{},left:'대결',
+  onMove:S=>{try{mxLive(100*(1-svLeft(S.g)/S.n0))}catch(_){}},onWin:S=>{try{mxRoundEnd(100,false)}catch(_){}}})}
+(function(){if(!SV_ALL)return;
+  const _wp=wmPlay;wmPlay=function(md,arg){
+    if(md==='sc'){wmStop();WM={md:'sc',on:1,sc:0,boards:0,cells:0,combo:0,cont:0,lv:1,title:'🏆 점수 모드'};return svScBoard()}
+    if(md==='rm'){wmStop();const r=BJ_RM[arg];WM={md,arg,on:1,sc:0,boards:0,cells:0,combo:0,cont:0,lv:rmP()[r[0]].lv,title:r[1]};return svScBoard()}
+    if(md==='ta'){wmStop();WM={md:'ta',on:1,sc:0,boards:0,cells:0,lv:5,title:'⏱ 1분 타임어택',rem:60000};svTaBoard();return wmTaGo()}
+    if(md==='pz'){wmStop();const ci=Math.floor(arg/12),i=arg%12,lv=WM_CH[ci][2]+Math.floor(i/2),title='🌌 '+WM_CH[ci][1]+' '+(i+1)+'번';WM={md:'pz',arg,on:1,sc:0,boards:0,cells:0,lv,title};
+      return svPlay({md:'pz',lv,seed:hashStr('svpz'+arg),title,redo:()=>wmPlay('pz',arg),left:'퍼즐',onWin:svPzEnd,onOut:S=>{note('이동을 다 썼어요 · 처음부터 다시 해 봐요');setTimeout(()=>{if(SV===S)svRetry()},700)}})}
+    if(md==='ai'){wmStop();const b=WM_BOT[arg],title='🌟 '+b[1]+wmJ(b[1],'과','와')+' 대결';WM={md:'ai',arg,on:1,sc:0,boards:0,cells:0,lv:b[3],title};
+      svPlay({md:'ai',lv:b[3],title,noLim:1,noHint:1,noAd:1,redo:()=>wmPlay('ai',arg),left:'대결',tip:b[1]+'보다 먼저 판을 비워요',
+        pre:S=>{WM.tot=S.n0/2;const top=document.querySelector('#bgpB .qchd');top.insertAdjacentHTML('beforebegin','<div class="wmvs"><span>🙂 나</span>'+wmBar(0,1,'#fab005').replace('class="wmb"','class="wmb" id="wmMe"')+'<span>'+b[0]+' '+b[1]+'</span>'+wmBar(0,1,'#ff6b6b').replace('class="wmb"','class="wmb" id="wmBo"')+'</div>')},
+        onMove:S=>{const e=$('wmMe');if(e)e.firstChild.style.width=Math.round(100*(1-svLeft(S.g)/S.n0))+'%'},onWin:S=>wmAiEnd(true)});return svBotGo()}
+    return _wp.apply(this,arguments)};
+  const _bs=wmBotStep;wmBotStep=function(){if(SV&&SV.md==='ai'&&WM&&WM.md==='ai')return svBotStep();return _bs.apply(this,arguments)};
+  const _ae=wmAiEnd;wmAiEnd=function(){if(SV&&SV.md==='ai')SV.done=1;return _ae.apply(this,arguments)};
+  const _te=wmTaEnd;wmTaEnd=function(){if(SV&&SV.md==='ta'&&WM&&WM.md==='ta'){SV.done=1;const b=BJ;BJ=null;try{return _te.apply(this,arguments)}finally{BJ=b}}return _te.apply(this,arguments)};
+  const _re=mxRoundEnd;mxRoundEnd=function(){if(SV&&SV.md==='mx')SV.done=1;return _re.apply(this,arguments)};
+  const _ws=wmStop;wmStop=function(){const r=_ws.apply(this,arguments);try{if(SV&&SV.md&&SV.md!=='main'&&SV.md!=='mx')SV.done=1}catch(_){}return r};
+  lqBoard=function(){WM.lv=LQ_LV[LQ.i];WM.seed=null;WM.title='🔆 별빛 지수 '+(LQ.i+1)+' / 5판';LQ.t0=Date.now();LQ.hid=0;LQ.err=0;
+    svPlay({md:'lq',lv:WM.lv,title:WM.title,noHint:1,noAd:1,redo:()=>note('도전 중에는 다시 하기를 못 해요'),left:(LQ.i+1)+'/5판',onWin:S=>svLqDone(S,1),onOut:S=>svLqDone(S,0)})};
+  try{MX_NMK.tn='🧊 밀어서 짝꿍'}catch(e){}
+  rmOpen=function(){const p=rmP();
+    modal('<h2>등급별 방</h2><p class="c" style="margin:-2px 0 10px;font-size:16px;color:#6b6290">원하는 방을 골라요 · 밀어서 짝꿍 · 방마다 최고 점수가 남아요</p><div class="rmls">'+BJ_RM.map((r,i)=>{const q=p[r[0]],c=svRmCfg(i,q.lv),R=SV_RM[i];
+      return '<button data-i="'+i+'" style="--c:'+r[4]+'"><span class="rmn"><b>'+r[1]+'</b><em>'+q.lv+'판 · 👑 '+(q.best||0).toLocaleString()+' ▶</em></span><span class="rmch"><i>짝꿍 '+c.k+'쌍</i><i>합 '+R.T.join('·')+'</i><i>'+R.N+'×'+R.N+'</i><i>여유 +'+R.s+'번</i></span></button>'}).join('')+'</div><div class="row"><button class="btn" id="wmX">닫기</button></div>');
+    document.querySelectorAll('#ovc .rmls button').forEach(b=>b.onclick=()=>{closeModal();wmPlay('rm',+b.dataset.i)});$('wmX').onclick=()=>{closeModal();goHome()}};
+  document.body.insertAdjacentHTML('beforeend','<style>#bgpB #scHud{margin-bottom:0}#bgpB .wmvs+.qchd,#bgpB #scHud+.qchd{margin-top:0}.svb .sccombo{z-index:9}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
