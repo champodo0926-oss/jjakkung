@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.31"</script>
+<script>window.APP_VERSION="8.32"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8676,23 +8676,29 @@ function skyOpen(){const x=skyP(),cur=x.k%BJ_CON.length;let g='';BJ_CON.forEach(
    자동 합계 없음. 발열: 미끄럼 0.15초·사라짐 0.35초 한 번씩, 검사기는 판을 만들 때와 힌트·막힘 확인 때만. 가만히 있을 때 계산 0. ===== */
 const SV_D=[[-1,0],[0,1],[1,0],[0,-1]],SV_AR=['↑','→','↓','←'];
 let SV=null;
-function svP(){return P.sv=P.sv||{lv:1,n:0,s3:0}}
+var SV_MODE='+',SVOP='+';
+/* 8.32 (젠다 12-19 "나누기는 빼고, 더하기·빼기·곱하기는 따로 · 섞지 말고"): 합 짝꿍(메인) · 차 짝꿍 · 곱 짝꿍(구구단 안, 최대 81). 모드마다 단계·점수·최고 기록 따로. */
+function svOk(a,b,T){return SVOP==='-'?Math.abs(a-b)===T:SVOP==='×'?a*b===T:SVOP==='x'?(a+b===T||Math.abs(a-b)===T||a*b===T):a+b===T}
+function svPairs(T,op){const o=[];for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){if(op==='-'?b-a===T:op==='×'?a*b===T:op==='x'?(a+b===T||b-a===T||a*b===T):a+b===T)o.push([a,b])}return o}
+const SV_ONM={'+':['합','🧊 밀어서 짝꿍'],'-':['차','− 차 짝꿍'],'×':['곱','× 곱 짝꿍'],'x':['목표','🌈 섞어 짝꿍']};
+function svP(){const k=SV_MODE==='-'?'svs':SV_MODE==='×'?'svm':SV_MODE==='x'?'svx':'sv';return P[k]=P[k]||{lv:1,n:0,s3:0}}
 /* 8.28 (젠다 12-19 "남은 이동 통일 · 엉킨 걸 생각하며 푸는 느낌"): 이동은 4×4 10번 · 5×5 15번으로 고정. 판은 최소 이동 수(tp)와 '생각 없이 맞추면 성공하는 비율'(gs)을 목표로 골라요. */
-function svCfg(lv){if(lv<=30)return {N:4,k:lv<=3?3:lv<=8?4:lv<=15?5:6,T:lv<=8?10:[10,11,12,13,14,15][lv%6],tp:lv<=3?4:lv<=8?5:lv<=15?6:lv<=25?7:8,gs:lv<=3?1:lv<=8?.85:lv<=15?.7:lv<=25?.55:.45};
+function svCfg(lv){const c=svCfg0(lv),op=SV_MODE;c.op=op;if(op==='-')c.T=lv<=8?[2,3,4][lv%3]:[1,2,3,4,5,6,7,3,5][lv%9];else if(op==='×'){const L=lv<=8?[6,8,12]:lv<=15?[12,18,24,16,20]:[12,18,24,16,20,36,28,30,40,42,48,54,56,72,63];c.T=L[lv%L.length]}else if(op==='x'){const L=[6,8,5,7,12,4,9,10,16,18,14,15];c.T=L[lv%L.length];if(lv<=10){c.N=3;c.k=lv<=3?2:3;c.tp=lv<=3?3:lv<=6?4:5;c.gs=lv<=3?1:.7}else{c.N=4;c.k=lv<=20?4:lv<=35?5:6;c.tp=lv<=20?6:lv<=35?7:8;c.gs=lv<=20?.6:.45}}return c}
+function svCfg0(lv){if(lv<=30)return {N:4,k:lv<=3?3:lv<=8?4:lv<=15?5:6,T:lv<=8?10:[10,11,12,13,14,15][lv%6],tp:lv<=3?4:lv<=8?5:lv<=15?6:lv<=25?7:8,gs:lv<=3?1:lv<=8?.85:lv<=15?.7:lv<=25?.55:.45};
   return {N:5,k:lv<=40?8:lv<=55?9:10,T:[11,12,13,14,15,12][lv%6],tp:lv<=40?10:lv<=55?11:lv<=80?12:13,gs:lv<=40?.6:lv<=55?.5:.4}}
 function svBud(N){return N<5?10:15}
 function svSlide(g,N,i,d){let r=Math.floor(i/N),c=i%N,mv=0;const[dr,dc]=SV_D[d];for(;;){const a=r+dr,b=c+dc;if(a<0||b<0||a>=N||b>=N||g[a*N+b])break;r=a;c=b;mv=1}return mv?r*N+c:-1}
 function svLos(g,N,j){const o=[],r0=Math.floor(j/N),c0=j%N;for(const[dr,dc]of SV_D){let r=r0+dr,c=c0+dc;while(r>=0&&c>=0&&r<N&&c<N){if(g[r*N+c]){o.push(r*N+c);break}r+=dr;c+=dc}}return o}
-function svMove(g,N,T,i,d){const j=svSlide(g,N,i,d);if(j<0)return null;const h=g.slice();h[j]=h[i];h[i]=0;let m=-1;for(const k of svLos(h,N,j))if(h[k]+h[j]===T){m=k;break}if(m>=0){h[j]=0;h[m]=0}return {g:h,j,m}}
+function svMove(g,N,T,i,d){const j=svSlide(g,N,i,d);if(j<0)return null;const h=g.slice();h[j]=h[i];h[i]=0;let m=-1;for(const k of svLos(h,N,j))if(svOk(h[k],h[j],T)){m=k;break}if(m>=0){h[j]=0;h[m]=0}return {g:h,j,m}}
 function svLeft(g){let n=0;for(const v of g)if(v)n++;return n}
 /* 검사기: f = 이동 수 + w × 남은 짝 수. w=1이면 최소 이동 수(A*). 반환 {path} | {dead:1} | null(시간 초과) */
 function svSolve(g0,N,T,cap,w){w=w||1;const key=g=>g.join(','),seen=new Map(),B=[];let nodes=0,lo=0;const push=(f,x)=>{(B[f]=B[f]||[]).push(x);if(f<lo)lo=f};
   const p0=svLeft(g0)/2;push(Math.ceil(p0*w),{g:g0,d:0,path:[]});seen.set(key(g0),0);
   while(true){while(lo<B.length&&!(B[lo]&&B[lo].length))lo++;if(lo>=B.length)return {dead:1};const x=B[lo].pop();if(!svLeft(x.g))return {path:x.path};if(++nodes>cap)return null;
     for(let i=0;i<N*N;i++){if(!x.g[i])continue;for(let d=0;d<4;d++){const r=svMove(x.g,N,T,i,d);if(!r)continue;const k=key(r.g),dd=x.d+1;if(seen.has(k)&&seen.get(k)<=dd)continue;seen.set(k,dd);push(dd+Math.ceil(svLeft(r.g)/2*w),{g:r.g,d:dd,path:x.path.concat([[i,d]])})}}}}
-function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N,B=svBud(N),tp=Math.min(B-2,c.tp||c.k+1),cap=N<5?40000:25000,T=c.T;
-  const gen=()=>{const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){let a;do{a=1+Math.floor(Math.random()*9)}while(T-a<1||T-a>9);vals.push(a,T-a)}for(let q=vals.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1)),y=vals[q];vals[q]=vals[z];vals[z]=y}
-    for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>g[k]+v===T))C.push(i);if(!C.length)return null;g[C[Math.floor(Math.random()*C.length)]]=v}return g};
+function svMake(lv,cc){const c=cc||svCfg(lv);SVOP=c.op||'+';const PR=svPairs(c.T,SVOP),N=c.N,n=N*N,B=svBud(N),tp=Math.min(B-2,c.tp||c.k+1),cap=N<5?40000:25000,T=c.T;
+  const gen=()=>{const g=Array(n).fill(0),vals=[];for(let k=0;k<c.k;k++){const pr=PR[Math.floor(Math.random()*PR.length)];vals.push(pr[0],pr[1])}for(let q=vals.length-1;q>0;q--){const z=Math.floor(Math.random()*(q+1)),y=vals[q];vals[q]=vals[z];vals[z]=y}
+    for(const v of vals){const C=[];for(let i=0;i<n;i++)if(!g[i]&&!svLos(g,N,i).some(k=>svOk(g[k],v,T)))C.push(i);if(!C.length)return null;g[C[Math.floor(Math.random()*C.length)]]=v}return g};
   const inst=g=>{let x=0;for(let i=0;i<n;i++)if(g[i])for(let d=0;d<4;d++){const q=svMove(g,N,T,i,d);if(q&&q.m>=0)x++}return x};
   const gs=c.gs!=null?c.gs:1,grd=g=>{let ok=0;for(let j=0;j<12;j++){let h=g.slice();for(let m=0;m<B&&svLeft(h);m++){const mv=[],mt=[];for(let i=0;i<n;i++)if(h[i])for(let d=0;d<4;d++){const r=svMove(h,N,T,i,d);if(r)(r.m>=0?mt:mv).push(r.g)}const L=mt.length?mt:mv;if(!L.length)break;h=L[Math.floor(Math.random()*L.length)]}if(!svLeft(h))ok++}return ok/12};
   const sc=(p,g)=>Math.abs(p-tp)+(gs<1?4*Math.max(0,grd(g)-gs):0);let best=null;
@@ -8702,10 +8708,10 @@ function svMake(lv,cc){const c=cc||svCfg(lv),N=c.N,n=N*N,B=svBud(N),tp=Math.min(
     const r=svSolve(h,N,T,cap,1);if(!r||!r.path)continue;const p=r.path.length;if(p>B-1||Math.abs(p-tp)>Math.abs(best.par-tp))continue;const v=sc(p,h);if(v<=best.s)best={g:h,par:p,sol:r.path,s:v}}
   return Object.assign({lv,g:best.g,g0:best.g.slice(),par:best.par,lim:best.par+(c.slack!=null?c.slack:lv<=15?2:1),sol:best.sol,mv:0,hist:[],undo:3,undoAd:0,hint:3,done:0,hearts:3,hAd:0},c)}
 function svStart(){return svPlay({md:'main',onMove:svMainMove,pre:svMainPre})}
-function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
+function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svMake(lv,o.cfg);try{SV=o.seed!=null?mxSeed(mk,o.seed):mk()}catch(e){SV=svMake(1)}const S=SV;S.o=o;S.md=o.md;S.op=S.op||'+';SVOP=S.op;S.id=S.g.map((v,i)=>v?i+1:0);S.n0=svLeft(S.g);
   if(o.noLim)S.lim=0;if(o.noHint)S.hint=0;if(o.noAd)S.undoAd=1;
-  bgsScreen(o.title||'🧊 밀어서 짝꿍',svHow,o.redo||(()=>svStart()));
-  $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+(o.left||S.lv+'단계')+'<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">합&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">'+(S.lim?'남은 이동':'이동')+'<br><b id="svM">'+(S.lim||0)+'</b></span></div>'+
+  bgsScreen(o.title||SV_ONM[S.op][1],svHow,o.redo||(()=>svStart()));
+  $('bgpB').innerHTML='<div class="qchd tshd svhd"><span>'+(o.left||S.lv+'단계')+'<br><small class="mut">'+S.N+'×'+S.N+'</small></span><span class="svt">'+SV_ONM[S.op][0]+'&nbsp;<b>'+S.T+'</b><small>만들기</small></span><span class="tsleft">'+(S.lim?'남은 이동':'이동')+'<br><b id="svM">'+(S.lim||0)+'</b></span></div>'+
     (o.md==='main'?'<div class="svhp" id="svHp"></div>':'')+'<p class="svtip">'+(S.lim?'이동 <b>'+S.lim+'번</b> 안에 다 비워요 · <b>'+S.par+'번</b>이면 ★3':o.tip||'짝꿍을 마주 보게 밀어서 판을 비워요')+'</p><div class="svb" id="svB"></div>'+
     '<div class="hfbt"><button class="btn" id="svU">↶ 되돌리기 3</button>'+(o.noHint?'':'<button class="btn" id="svH">💡 힌트 3</button>')+'</div>';
   const B=$('svB');let st=null;
@@ -8894,6 +8900,24 @@ var SV_AUTO=true;
       setTimeout(()=>{auto=null;if(SV===S&&!$('bgp').hidden&&$('ov').hidden)svStart()},1500);return r}
     return _lw.apply(this,arguments)};
   const _m=modal;modal=function(h){if(auto&&typeof h==='string'&&h.indexOf('id="lwN"')>=0){try{stPend=''}catch(_){}const r=_m.apply(this,arguments);try{closeModal()}catch(_){}return r}return _m.apply(this,arguments)};
+})();
+
+/* 8.32 차 짝꿍 · 곱 짝꿍 카드 + 모드 전환. 다른 모드(점수·방·대결 등)와 오늘의 별은 늘 합 짝꿍. 발열: 바뀐 것 없음. */
+function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k='svOp'+op;if(op!=='+'&&!P[k]){P[k]=1;save();setTimeout(svHow,300)}}
+(function(){
+  const _gh=goHome;goHome=function(){SV_MODE='+';return _gh.apply(this,arguments)};
+  const _wp=wmPlay;wmPlay=function(){SV_MODE='+';return _wp.apply(this,arguments)};
+  const _lq=lqBoard;lqBoard=function(){SV_MODE='+';return _lq.apply(this,arguments)};
+  const _mx=svMx;svMx=function(){SV_MODE='+';return _mx.apply(this,arguments)};
+  const _dy=dyStart;dyStart=function(){SV_MODE='+';return _dy.apply(this,arguments)};
+  const _hw=svHow;svHow=function(){const r=_hw.apply(this,arguments);try{const op=SV&&SV.op||SV_MODE;if(op!=='+'){const h=document.querySelector('#ovc .gdw h2');if(h){h.textContent=SV_ONM[op][1];h.insertAdjacentHTML('afterend','<p class="gdt svopn">'+(op==='-'?'이 모드는 <b>차 짝꿍</b>이에요. 마주 보는 두 숫자의 <b>큰 수 − 작은 수</b>가 목표가 되면 사라져요.<br>예) 목표 3 → 7과 4, 2와 5':op==='x'?'이 모드는 <b>섞어 짝꿍</b>이에요(고수용). 마주 보는 두 숫자를 <b>더하거나, 빼거나(큰 수 − 작은 수), 곱해서</b> 하나라도 목표가 되면 사라져요. 짝꿍이 될 수 있는 수가 많아서 순서를 더 잘 생각해야 해요.<br>예) 목표 6 → 2와 4(더하기), 9와 3(빼기), 2와 3(곱하기)':'이 모드는 <b>곱 짝꿍</b>이에요. 마주 보는 두 숫자를 <b>곱해서</b> 목표가 되면 사라져요. 구구단 안에서만 나와요.<br>예) 목표 12 → 3과 4, 2와 6')+'</p>')}}}catch(e){}return r};
+  const card=(id,op,ic,bg,nm,sub)=>'<button class="wmcard svcard svopc" id="'+id+'"><i class="svi" style="background:'+bg+'">'+ic+'</i><span><b>'+nm+'</b><small>'+sub+'</small></span><em>▶</em></button>';
+  const lvOf=op=>{const m=SV_MODE;SV_MODE=op;const l=svP().lv;SV_MODE=m;return l};
+  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const a=$('scC0')||$('rmC');if(a&&!$('svSub')){a.insertAdjacentHTML('beforebegin',card('svSub','-','<b class="svop">−</b>','linear-gradient(160deg,#d3f9d8,#69db7c)','차 짝꿍','큰 수 − 작은 수 · '+lvOf('-')+'단계')+card('svMul','×','<b class="svop">×</b>','linear-gradient(160deg,#ffe8cc,#ffa94d)','곱 짝꿍','구구단 곱하기 · '+lvOf('×')+'단계')+card('svMix','x','🌈','linear-gradient(160deg,#e5dbff,#9775fa)','섞어 짝꿍','더하기·빼기·곱하기 다 섞기 · 고수용 · '+lvOf('x')+'단계'));
+      $('svSub').onclick=()=>svOpStart('-');$('svMul').onclick=()=>svOpStart('×');$('svMix').onclick=()=>svOpStart('x')}
+    else{const x=$('svSub'),y=$('svMul');if(x)x.querySelector('small').textContent='큰 수 − 작은 수 · '+lvOf('-')+'단계';if(y)y.querySelector('small').textContent='구구단 곱하기 · '+lvOf('×')+'단계';const z=$('svMix');if(z)z.querySelector('small').textContent='더하기·빼기·곱하기 다 섞기 · 고수용 · '+lvOf('x')+'단계'}}catch(e){}return r};
+  try{wmHome()}catch(e){}
+  document.body.insertAdjacentHTML('beforeend','<style>.svopc .svi{font-style:normal;font-size:28px;display:flex;align-items:center;justify-content:center;border-radius:14px}.svopc .svop{font:400 34px var(--fd);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}.svopn{background:#fff4e6;border-radius:12px;padding:8px 10px}</style>');
 })();
 </script><style>.tshd{margin:2px 4px 6px;min-height:64px}.tshd>span:first-child{font-size:14px}.tsleft{text-align:right;font-size:14px}.tsleft b{font-family:var(--fd);font-size:20px;color:var(--fg)}
 .tsbig{display:flex;align-items:center;justify-content:center;gap:4px;height:64px;font-family:var(--fd);font-size:58px;line-height:1;color:var(--num);text-align:center;min-width:110px}
