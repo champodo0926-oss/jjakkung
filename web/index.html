@@ -9,7 +9,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.48"</script>
+<script>window.APP_VERSION="8.49"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8265,7 +8265,7 @@ let LQ=null;
 function lqOpen(){const q=lqP(),left=lqLeft();
   modal('<h2>🔆 별빛 지수 도전</h2><p class="c" style="font-size:16px;color:#5c5480;margin:-2px 0 10px">별 짝꿍 <b>5판</b>을 풀어요. 갈수록 어려워져요.<br>시간 제한은 없어요. 빨리, 적게 움직여 비울수록 지수가 높아요.</p><div class="kv"><span>내 최고 지수</span><b>'+(q.best||'-')+'</b><span>이번 달 최고</span><b>'+(q.mb||'-')+'</b><span>오늘 남은 도전</span><b>'+left+'번</b></div><p class="c mut" style="font-size:13px">재미로 보는 점수예요 · 평균 100</p><div class="row">'+(left?'<button class="btn pri" id="lqGo">도전 시작 ▶</button>':(q.ad||adsRemoved()?'<span class="mut">내일 다시 도전할 수 있어요</span>':'<button class="btn pri" id="lqAd">📺 광고 보고 1번 더</button>'))+'<button class="btn" id="wmX">닫기</button></div>');
   if($('lqGo'))$('lqGo').onclick=()=>{closeModal();lqStart()};
-  if($('lqAd'))$('lqAd').onclick=()=>{closeModal();const go=()=>{lqP().ad=1;save();lqOpen()};try{if(APP&&APP.showRewarded){window.__adDone=ok=>{if(ok)go()};APP.showRewarded();return}}catch(_){}go()};
+  if($('lqAd'))$('lqAd').onclick=()=>{closeModal();const go=()=>{lqP().ad=1;save();lqOpen()};try{if(adsRemoved())return go();if(APP&&APP.showRewarded){window.__adDone=ok=>{if(ok)go()};APP.showRewarded();return}}catch(_){}go()};
   $('wmX').onclick=()=>{closeModal();goHome()}}
 function lqStart(){const q=lqP();q.n++;save();LQ={i:0,res:[],hid:0};wmStop();WM={md:'lq',on:1,sc:0,boards:0,cells:0};lqBoard()}
 function lqBoard(){WM.lv=LQ_LV[LQ.i];WM.seed=null;WM.title='🔆 별빛 지수 '+(LQ.i+1)+' / 5판';wmBoard();LQ.t0=Date.now();LQ.hid=0;LQ.err=0;
