@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.58"</script>
+<script>window.APP_VERSION="8.59"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -9009,8 +9009,8 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
     $('htMn').onclick=()=>modal('<h2>메뉴 안내</h2><div class="lb" style="text-align:left;font-size:18px;line-height:1.6">'+
       '<p><b>⭐ 밀어서 짝꿍</b> '+(SV_STEP?L('빈칸 쪽으로 숫자를 밀어 짝꿍을 모두 찾아요. 한 줄이 같이 밀려요. 3×3, 3×5, 5×5 중에 골라요.','Push numbers toward the empty spot and find every pair. A whole line moves at once. Choose 3×3, 3×5 or 5×5.'):'메인 게임. 단계가 계속 이어져요. 별 3개를 다 쓰면 끝나요.')+'</p>'+(SV_PM?(SV_MUL?'<p><b>✖️ 곱하기</b> 11단계부터 곱해서 맞는 짝꿍도 나와요.</p>':''):'<p><b>− 차 · × 곱 · 🌈 섞어</b> 다른 계산으로 하는 짝꿍. 단계는 따로 쌓여요.</p>')+
       '<p>'+L('<b>🗼 층층이 쌓기</b> 위층 숫자부터 터치해 아래 4칸에 모아요. 더해서 목표가 되면 없어져요.','<b>🗼 Star Tower</b> Tap from the top floor into 4 slots. Pairs that add to the target vanish.')+'</p><p>'+L('<b>🔗 길 잇기</b> 길이 이어진 두 숫자를 터치해 없애요. 길은 두 번까지만 꺾여요.','<b>🔗 Star Link</b> Tap two numbers linked by a clear path with two turns at most.')+'</p>'+
-      '<p>'+L('<b>📋 오늘의 미션</b> 미션을 깨면 별을 받아요.','<b>📋 Today’s Missions</b> Clear them to earn stars.')+'</p><p>'+L('<b>🍙 밥 주기 · 👕 꾸미기</b> 모은 별로 별콩이를 돌보고 꾸며요.','<b>🍙 Feed · 👕 Style</b> Use stars to look after Starbean.')+'</p>'+
-      '<p>'+L('<b>⭐ 별 달력</b> 오늘 목표를 다 하면 그날 별이 켜져요.','<b>⭐ Star Calendar</b> Finish the daily goal to light that day’s star.')+'</p><p>'+L('<b>📖 도감 · ✨ 나의 밤하늘</b> 설정의 모아 보기에 있어요.','<b>📖 Collection · ✨ My Night Sky</b> Find them in Settings.')+'</p></div><div class="row"><button class="btn" onclick="howTo()">◀ 뒤로</button><button class="btn" onclick="closeModal()">닫기</button></div>')};
+      '<p>'+L('<b>📋 오늘의 미션</b> 날마다 새 미션이 하나 와요. 깨면 별을 받아요.','<b>📋 Today’s Missions</b> Clear them to earn stars.')+'</p><p>'+L('<b>🍙 밥 주기 · 👕 꾸미기</b> 모은 별로 별콩이를 돌보고 꾸며요.','<b>🍙 Feed · 👕 Style</b> Use stars to look after Starbean.')+'</p>'+
+      '<p>'+L('<b>⭐ 별 달력</b> 오늘의 미션을 하면 그날 별이 켜져요.','<b>⭐ Star Calendar</b> Finish the daily mission to light that day’s star.')+'</p><p>'+L('<b>📖 도감 · ✨ 나의 밤하늘</b> 설정의 모아 보기에 있어요.','<b>📖 Collection · ✨ My Night Sky</b> Find them in Settings.')+'</p></div><div class="row"><button class="btn" onclick="howTo()">◀ 뒤로</button><button class="btn" onclick="closeModal()">닫기</button></div>')};
   /* 아래 탭 이름: 별셈 → 홈 */
   const tabN=()=>{try{const b=document.querySelector('#tabs button[data-t="Play"]');if(b&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.textContent='홈'}catch(_){}};
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);coDraw();frT();tabN();return r};
@@ -9047,7 +9047,7 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
 (function(){
   notiSync=function(){if(!APP||!APP.setNotif)return;try{const d=fdP().d,ks=Object.keys(d).filter(k=>!(d[k]&&d[k].late)).sort();APP.setNotif(JSON.stringify({on:!!P.noti,done:ks.pop()||'',streak:dyStreak()}))}catch(e){}};
   const ask=()=>{if(!APP||!APP.setNotif||window.kTourOn&&kTourOn())return;if(P.noti){P.notiAsk2=1;save();return}if(P.notiAsk2||!SOLO&&!P.nickSet||!$('ov').hidden||(SV&&!SV.done&&!$('bgp').hidden)||tpOn())return;P.notiAsk2=1;save();
-    modal('<h2>🔔 알림을 받을까요?</h2><p class="c" style="font-size:17px;line-height:1.6">하루 한 번, 저녁 7시 30분에<br>'+L('<b>오늘 목표</b>가 기다린다고 알려 드려요.','that <b>today’s goal</b> is waiting.')+'</p><div class="row"><button class="btn pri" id="naY">좋아요</button><button class="btn" id="naN">괜찮아요</button></div>');
+    modal('<h2>🔔 알림을 받을까요?</h2><p class="c" style="font-size:17px;line-height:1.6">하루 한 번, 저녁 7시 30분에<br>'+L('<b>오늘의 미션</b>가 기다린다고 알려 드려요.','that <b>today’s mission</b> is waiting.')+'</p><div class="row"><button class="btn pri" id="naY">좋아요</button><button class="btn" id="naN">괜찮아요</button></div>');
     $('naY').onclick=()=>{P.noti=1;save();askNotif();notiSync();closeModal()};$('naN').onclick=()=>{P.noti=0;save();notiSync();closeModal()}};
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);if(!P.notiAsk2)setTimeout(ask,900);return r};
   if(!P.notiAsk2)setTimeout(()=>{try{if(!$('home')||!$('home').hidden)ask()}catch(_){}},2500);
@@ -9869,7 +9869,7 @@ if(LANG==='en'){Object.assign(I18N,{"안에 모두 찾아요 ·":"·","안에 �
   const _ad=kkAdvice;kkAdvice=function(){const L=_ad.apply(this,arguments).filter(x=>!/대결|도전을 기다려요|랭킹/.test(x[1]));L.push(['excited',L2('<b>🗼 층층이 쌓기</b> 한 판 어때요? 위층부터 톡톡!','How about <b>🗼 Star Tower</b>? Tap from the top!')]);return L};
   function L2(k,e){return LANG==='en'?e:k}
   /* 별 모으기 안내: 숨긴 게임·랭킹 이야기를 빼고 새로 */
-  stHow=function(){const R=[['🧊',L2('밀어서 짝꿍','Slide Pairs'),L2('단계를 깰 때마다','every stage')],['🗼',L2('층층이 쌓기','Star Tower'),L2('단계를 깰 때마다','every stage')],['🔗',L2('길 잇기','Star Link'),L2('단계를 깰 때마다','every stage')],['🎯',L2('오늘 목표','Daily goal'),L2('하나마다 ★5','★5 each')],['🧩',L2('깜짝 퀴즈','Pop quiz'),'★1'],['📋',L2('미션','Missions'),L2('보상 받기','claim rewards')]];
+  stHow=function(){const R=[['🧊',L2('밀어서 짝꿍','Slide Pairs'),L2('단계를 깰 때마다','every stage')],['🗼',L2('층층이 쌓기','Star Tower'),L2('단계를 깰 때마다','every stage')],['🔗',L2('길 잇기','Star Link'),L2('단계를 깰 때마다','every stage')],['🎯',L2('오늘의 미션','Daily goal'),L2('하나마다 ★5','★5 each')],['🧩',L2('깜짝 퀴즈','Pop quiz'),'★1'],['📋',L2('미션','Missions'),L2('보상 받기','claim rewards')]];
     modal('<h2>⭐ '+L2('별 모으기','Collect stars')+'</h2><div class="c" style="font-family:var(--fd);font-size:40px;color:#d9a400;line-height:1.2">★ '+stFmt(P.coins)+'</div><p class="c mut" style="margin:0 0 8px">'+L2('지금까지 모은 별','Your stars')+' · '+L2('이번 달','This month')+' <b style="color:var(--fg)">★'+stFmt(stMon())+'</b></p><div class="kv">'+R.map(r=>'<span>'+r[0]+' '+r[1]+'</span><b>'+r[2]+'</b>').join('')+'</div><p class="c mut" style="font-size:15px">'+L2('모은 별로 별콩이 밥도 주고 꾸밀 수도 있어요.','Use stars to feed and dress up Starbean.')+'</p><div class="row"><button class="btn pri" id="byN">'+L2('닫기','Close')+'</button></div>');$('byN').onclick=closeModal};
   /* 내 별자리: 이름 자리 */
   const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const n=document.querySelector('#h16Me .h18me .nm');if(n){n.querySelector('small').textContent=L2('나의 계급','My rank');const b=n.querySelector('b'),s=n.querySelector('span');b.textContent=s.textContent;b.style.cursor='pointer';b.onclick=s.onclick;s.remove()}
@@ -10144,8 +10144,8 @@ document.head.insertAdjacentHTML('beforeend','<style>html body #bgpB .svhd .svhp
   const S=[['mainCard','excited',()=>L('게임이 <b>세 가지</b> 있어요.<br><b>밀어서 짝꿍</b>은 숫자를 밀어 짝을 찾아요','There are <b>three games</b>.<br>In <b>Slide Pairs</b>, slide numbers to find pairs')],
     [['tpHome',0],'happy',()=>L('<b>층층이 쌓기</b>예요.<br>위에서부터 톡톡 눌러요','<b>Star Tower</b><br>Tap numbers from the top')],
     [['tpHome',1],'wink',()=>L('<b>길 잇기</b>예요.<br>길이 이어진 두 숫자를 눌러요','<b>Star Link</b><br>Tap two numbers joined by a path')],
-    ['wmM','smile',()=>L('<b>오늘의 미션</b>이에요.<br>하나씩 깨면 별을 받아요','These are <b>Today’s Missions</b>.<br>Clear them to earn stars')],
-    ['tabs','proud',()=>L('오늘 목표를 다 하면 <b>별 달력</b>에 별이 켜져요.<br><b>내 별자리</b>에는 내 기록이 있어요','Finish the daily goal to light your <b>Star Calendar</b>.<br><b>My Stars</b> keeps your records')],
+    ['wmM','smile',()=>L('<b>오늘의 미션</b>이에요.<br>날마다 <b>새 미션</b>을 하나 드려요','This is <b>Today’s mission</b>.<br>You get a new one every day')],
+    ['tabs','proud',()=>L('오늘의 미션을 하면 <b>별 달력</b>에 별이 켜져요.<br><b>내 별자리</b>에는 내 기록이 있어요','Finish the daily mission to light your <b>Star Calendar</b>.<br><b>My Stars</b> keeps your records')],
     ['kkHome','love',()=>L('모르는 게 있으면<br>언제든 <b>저를 눌러</b> 주세요!','Not sure what to do?<br><b>Tap me</b> any time!')],
     ['g3','excited',()=>L('마음에 드는 게임을<br><b>골라서 눌러</b> 보세요!','Tap the game<br><b>you like best</b>!')]];
   const target=q=>Array.isArray(q)?($(q[0])||{children:[]}).children[q[1]]:$(q);
@@ -10163,8 +10163,8 @@ document.head.insertAdjacentHTML('beforeend','<style>html body #bgpB .svhd .svhp
   /* 체험 코스 (젠다 12-23 "내가 안 찾아도 자동으로 경험을 해 보게"): 밀기 3판 → 층층이 쌓기 3판 → 길 잇기 3판 → 마음에 드는 게임 고르기.
      어디까지 했는지는 각 게임 단계로 알 수 있어서, 중간에 나가도 이어진다. 권하는 창은 판과 판 사이에만, 켤 때 한 번만 */
   const lv=k=>(P[k]&&P[k].lv)||1,slo=k=>!!(P.slo&&P.slo[kKey(k)]),dn=(k,l)=>l>10||(k==='sv'?!!(P.slo&&(P.slo.s3||P.slo.s35||P.slo.s5)):slo(k))&&l>3,at=()=>!dn('sv',Math.max(lv('st3'),lv('st35'),lv('st5')))?0:!dn('ly',lv('ly'))&&!dn('l3',lv('l3'))?1:!dn('pl',lv('pl'))?2:3,
-   GO={sv:()=>bgPlay(MAIN_K),ly:()=>tpStart('ly'),l3:()=>tpStart('l3'),pl:()=>tpStart('pl')},
-   NM={sv:['🧊',()=>L('밀어서 짝꿍','Slide Pairs'),()=>L('숫자를 밀어 짝을 찾아요','Slide numbers to find pairs')],ly:['🗼',()=>L('층층이 쌓기','Star Tower'),()=>L('위에서부터 톡톡 눌러요','Tap from the top')],l3:['🗼',()=>L('층층이 쌓기 3개 짝','Star Tower Trios'),()=>L('숫자 세 개로 목표를 만들어요','Make the target with three numbers')],pl:['🔗',()=>L('길 잇기','Star Link'),()=>L('길로 이어진 짝을 눌러요','Tap pairs joined by a path')]},
+   GO={sv:()=>bgPlay(MAIN_K),ly:()=>tpStart('ly'),l3:()=>tpStart('l3'),pl:()=>tpStart('pl'),qz:()=>kQuizGo(),sj:()=>iqOpen()},
+   NM={sv:['🧊',()=>L('밀어서 짝꿍','Slide Pairs'),()=>L('숫자를 밀어 짝을 찾아요','Slide numbers to find pairs')],ly:['🗼',()=>L('층층이 쌓기','Star Tower'),()=>L('위에서부터 톡톡 눌러요','Tap from the top')],l3:['🗼',()=>L('층층이 쌓기 3개 짝','Star Tower Trios'),()=>L('숫자 세 개로 목표를 만들어요','Make the target with three numbers')],pl:['🔗',()=>L('길 잇기','Star Link'),()=>L('길로 이어진 짝을 눌러요','Tap pairs joined by a path')],qz:['🧩',()=>L('퀴즈','Quiz')],sj:['🎯',()=>L('별빛 지수 도전','Starlight Challenge')]},
    pop=(f,t,b,y,n,go,no)=>{modal('<div class="kcbig">'+face(f)+'</div><h2>'+t+'</h2><p class="c kp">'+b+'</p><div class="row kpr"><button class="btn pri" id="kaY">'+y+'</button><button class="btn" id="kaN">'+n+'</button></div>');$('kaY').onclick=()=>{closeModal();go()};$('kaN').onclick=()=>{closeModal();if(no)no()}},
    later=()=>{offS=1;P.crsNo=(P.crsNo||0)+1;if(P.crsNo>=3){P.crs=1;P.sgD=todayKey();back()}save();nudge()};
   function choose(first,again){modal('<div class="kcbig">'+face('love')+'</div><h2>'+(first?L('세 게임을 다 해 봤어요!','You’ve tried all three!'):again?L('다시 왔네요!','Welcome back!'):L('어떤 게임을 할까요?','Which one today?'))+'</h2><p class="c kp">'+(first?L('어떤 게임이 제일 마음에 들어요?<br>골라 주시면 바로 시작할게요','Which one did you like best?<br>Pick one and we’ll start right away'):again?L('어떤 게임을 할까요?','What shall we play?'):L('마음에 드는 걸 골라 주세요','Pick the one you like'))+'</p><div class="kch">'+['sv','ly','pl'].map(k=>'<button class="btn kc-'+k+'" data-k="'+k+'"><i>'+NM[k][0]+'</i><span><b>'+NM[k][1]()+'</b><small>'+NM[k][2]()+'</small></span></button>').join('')+'</div><div class="row"><button class="btn" id="kcX">'+L('홈을 둘러볼게요','Look around home')+'</button></div>');
@@ -10176,15 +10176,15 @@ document.head.insertAdjacentHTML('beforeend','<style>html body #bgpB .svhd .svhp
   /* 다음 날: 덜 해 본 게임을 하루 한 번 권한다 */
   function daily(){P.sgD=todayKey();save();const k=(kDay(),kGoal().g);
 P.km.said=1;save();
-    pop('excited',L('오늘도 와 줬네요!','Good to see you again!'),(ptStreak()>1?L('벌써 <b>'+ptStreak()+'일째</b> 함께하고 있어요.<br>','<b>'+ptStreak()+' days</b> in a row together!<br>'):'')+L('오늘은 <b>여기까지</b> 해 볼까요?','Shall we make <b>this</b> today’s goal?')+kGoal().h+(ft=>ft&&'<span class="kih" style="display:block;margin-top:10px">'+ft+'</span>')(kFillT()),NM[k][0]+' '+L('시작할게요!','Let’s start!'),L('다른 게임 할래요','Something else'),GO[k],()=>choose(0))}
+    pop('excited',L('오늘도 와 줬네요!','Good to see you again!'),(ptStreak()>1?L('벌써 <b>'+ptStreak()+'일째</b> 함께하고 있어요.<br>','<b>'+ptStreak()+' days</b> in a row together!<br>'):'')+L('오늘은 <b>이 미션</b> 어때요?','How about <b>this mission</b> today?')+kGoal().h+(ft=>ft&&'<span class="kih" style="display:block;margin-top:10px">'+ft+'</span>')(kFillT()),NM[k][0]+' '+L('시작할게요!','Let’s start!'),L('다른 게임 할래요','Something else'),GO[k],()=>choose(0))}
   /* 같은 날 다시 켰을 때: 남은 목표로 이끌고, 다 했으면 고르게 한다 */
-  function more(){const q=kDay()&&kGoal();if(!q||q.done)return choose(0,1);P.km.said=1;save();pop('happy',L('다시 왔네요!','Welcome back!'),L('오늘 목표가 조금 남았어요.<br>이어서 해 볼까요?','A little of today’s goal is left.<br>Shall we carry on?')+q.h,NM[q.g][0]+' '+L('이어서 할게요!','Carry on!'),L('다른 게임 할래요','Something else'),GO[q.g],()=>choose(0))}
+  function more(){const q=kDay()&&kGoal();if(!q||q.done)return choose(0,1);P.km.said=1;save();pop('happy',L('다시 왔네요!','Welcome back!'),L('오늘의 미션이 남았어요.<br>이어서 해 볼까요?','Today’s mission is still open.<br>Shall we carry on?')+q.h,NM[q.g][0]+' '+L('이어서 할게요!','Carry on!'),L('다른 게임 할래요','Something else'),GO[q.g],()=>choose(0))}
   window.kGo=GO;window.kNm=NM;window.kPopup=pop;
   function boot(){if(!home()||!$('ov').hidden||$('kHi')||T||!kkOn())return;if(P.crs&&!P.bak&&kPop())return;if(!P.crs){if(P.stTut)offer(at(),1)}else{const nx=()=>{if(home()&&$('ov').hidden)P.sgD!==todayKey()?daily():kHun()?0:more()};if(!kHungry(nx))nx()}}
   if(P.stTut)setTimeout(boot,2700);
   /* 홈에서 다음에 누를 곳을 한 번 가리킨다 */
-  function nudge(){document.querySelectorAll('#home .kfg').forEach(e=>e.remove());if(T||!home()||!$('ov').hidden||!kkOn()||P.crs&&lv('st3')+lv('st35')-1+lv('st5')+lv('ly')+lv('pl')>14)return;const G=P.crs?(kDay()&&kGoal()&&!kGoal().done?kGoal().g:''):'',s=P.crs?0:at(),q=P.crs?({sv:'mainCard',ly:['tpHome',0],l3:['tpHome',0],pl:['tpHome',1]})[G]:s===1?['tpHome',0]:s===2?['tpHome',1]:'mainCard';if(!q){kkSay('kkHome','wink',L('마음에 드는 게임을 골라 주세요!','Pick the game you like!'),1);return}const e=target(q);if(!vis(e))return;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span class="kfg">👆</span>');
-    kkSay('kkHome','wink',s===1?L('다음은 <b>층층이 쌓기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Tower</b>. Tap where the finger points'):s===2?L('다음은 <b>길 잇기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Link</b>. Tap where the finger points'):P.crs?L('오늘의 목표는 <b>이 게임</b>이에요. 다른 게임을 골라도 좋아요!','Today’s goal is <b>this game</b>. Any other game is fine too!'):L('<b>여기</b>를 누르면 바로 시작해요!','Tap <b>here</b> to start playing!'),1)}
+  function nudge(){document.querySelectorAll('#home .kfg').forEach(e=>e.remove());if(T||!home()||!$('ov').hidden||!kkOn()||P.crs&&lv('st3')+lv('st35')-1+lv('st5')+lv('ly')+lv('pl')>14)return;const G=P.crs?(kDay()&&kGoal()&&!kGoal().done?kGoal().g:''):'',s=P.crs?0:at(),q=P.crs?({sv:'mainCard',ly:['tpHome',0],l3:['tpHome',0],pl:['tpHome',1],qz:'wmM',sj:'iqC'})[G]:s===1?['tpHome',0]:s===2?['tpHome',1]:'mainCard';if(!q){kkSay('kkHome','wink',L('마음에 드는 게임을 골라 주세요!','Pick the game you like!'),1);return}const e=target(q);if(!vis(e))return;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span class="kfg">👆</span>');
+    kkSay('kkHome','wink',s===1?L('다음은 <b>층층이 쌓기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Tower</b>. Tap where the finger points'):s===2?L('다음은 <b>길 잇기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Link</b>. Tap where the finger points'):P.crs?L('오늘의 미션은 <b>여기</b>예요. 다른 걸 골라도 좋아요!','Today’s mission is <b>here</b>. Anything else is fine too!'):L('<b>여기</b>를 누르면 바로 시작해요!','Tap <b>here</b> to start playing!'),1)}
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);if(P.stTut)setTimeout(nudge,500);return r};
 
   /* 처음처럼 다시 체험하기: 지금 단계·기록은 따로 두었다가 끝나면 그대로 돌려놓는다 */
@@ -10209,7 +10209,7 @@ P.km.said=1;save();
     /* 같이 하기로 한 판을 다 했으면: 더 같이 할지, 혼자 해 볼지 */
     if(n>gAsk(k)&&n<=10&&!slo(k)){setTimeout(()=>{if(same())ask(k,n)},500);return}
     if(!P.crs){if(offS||s<=c&&s<3)return;setTimeout(()=>{if(same())offer(s)},500);return}
-    setTimeout(()=>{if(!same()||kPop()||kHungry())return;const v=EV.length?news():kSurp(k,n)||kQuiz(n)?1:0;if(v===1)return;if(!v)kNews(n);if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
+    setTimeout(()=>{if(!same()||kPop()||kHungry())return;const v=EV.length?news():kMind(k,n)?1:0;if(v===1)return;if(!v&&!kNews(n)&&n>3)kChat();if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
   const _p=svPlay;svPlay=function(o){const r=_p.apply(this,arguments);try{if(o&&o.own&&SV)kBoard('sv',SV.lv,!SV.mv)}catch(_){}return r};
 
   /* 연습이 끝나면 규칙 글 없이 바로 판으로 (젠다 12-23 "그냥 해보는 게 제일 정확한 거야"). 글로 된 설명은 설정의 게임 방법에 있다 */
@@ -10229,7 +10229,7 @@ P.km.said=1;save();
     if(tp){if($('tpH')&&!$('tpH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>$('tpH').click()]);const m=TP&&TP.k3?'l3':$('tpL')?'pl':'ly';B.push(['📖',L('하는 법 볼래요','How to play'),()=>tpHow(m)],['👆',L('직접 연습할래요','Let me practice'),()=>tpTut(m,1)])}
     else if(sv){if(!X.o.noHint&&$('svH')&&!$('svH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>svHint()]);B.push(['📖',L('하는 법 볼래요','How to play'),()=>svHow()],['👆',L('직접 연습할래요','Let me practice'),()=>svTut(0,1)])}
     if(g&&!slo(P.kLast)&&n0()>3&&n0()<=10)B.push(['💪',L('이제 혼자 할래요','I’ll play alone now'),()=>{const k=P.kLast;alone(k);GO[k]();kkG('proud',aloneT(),1)}]);
-    if(!g)B.push(['🧊',L('밀어서 짝꿍 하는 법','How to play Slide Pairs'),()=>svHow()],['🗼',L('층층이 쌓기 하는 법','How to play Star Tower'),()=>tpHow('ly')],['🔗',L('길 잇기 하는 법','How to play Star Link'),()=>tpHow('pl')],['🧩',L('퀴즈 내 주세요','Give me a quiz'),()=>kQuizGo()],['🏠',L('홈 구경시켜 주세요','Show me around'),()=>kTour()],P.bak?['↩️',L('원래 단계로 돌아가기','Back to my own stages'),()=>{back();goHome()}]:['🎬',L('처음부터 다시 체험하기','Start the tour from the top'),redo]);if(P.crs&&!P.bak&&kkOn()&&(!g||tp||X&&X.md==='main'))B.push(['🍙',L('밥 줄게요','Feed you'),()=>kFeed()]);if(!B.length)return;
+    if(!g)B.push(['🧊',L('밀어서 짝꿍 하는 법','How to play Slide Pairs'),()=>svHow()],['🗼',L('층층이 쌓기 하는 법','How to play Star Tower'),()=>tpHow('ly')],['🔗',L('길 잇기 하는 법','How to play Star Link'),()=>tpHow('pl')],['🧩',L('퀴즈 내 주세요','Give me a quiz'),()=>kQuizGo()],['🎯',L('별빛 지수 도전할래요','Starlight Challenge'),()=>iqOpen()],['🏠',L('홈 구경시켜 주세요','Show me around'),()=>kTour()],P.bak?['↩️',L('원래 단계로 돌아가기','Back to my own stages'),()=>{back();goHome()}]:['🎬',L('처음부터 다시 체험하기','Start the tour from the top'),redo]);if(P.crs&&!P.bak&&kkOn()&&(!g||tp||X&&X.md==='main'))B.push(['🍙',L('밥 줄게요','Feed you'),()=>kFeed()]);if(!B.length)return;
     modal('<div class="kcbig">'+face('smile')+'</div><h2>'+L('무엇을 도와 드릴까요?','How can I help?')+'</h2>'+(g&&(tp||X&&X.md==='main')?kMisLine():'')+'<div class="khl">'+B.map((b,i)=>'<button class="btn" data-k="'+i+'"><i>'+b[0]+'</i>'+b[1]+'</button>').join('')+'</div><div class="row"><button class="btn pri" id="khX">'+L('괜찮아요','I’m good')+'</button></div>');
     document.querySelectorAll('.khl .btn').forEach(e=>e.onclick=()=>{closeModal();B[+e.dataset.k][2]()});$('khX').onclick=closeModal}
   window.kHelp=help;
@@ -10251,7 +10251,7 @@ P.km.said=1;save();
    발열: 도는 타이머 없음. 남은 시간은 판이 끝나거나 시작할 때 시각만 비교한다 =====
    8.55 (젠다 12-26 "그걸로 보상을 주지 말고 별을 주라고, 너무 많이 주지 말고"): 미션·퀴즈 보상은 별(SW). 아이템은 게임 한 번(점수 0부터 게임 오버까지)에 종류마다 3개. 판을 깨도 안 채워지고, 새 게임이면 다시 3개, 광고를 보면 1개 더(젠다 12-26). 나갔다 와도 남은 개수 그대로.
    P.kI[게임] = 그 게임의 남은 개수와 '한 번 더'를 썼는지(ad). 게임 = s3, s5, ly, l3, pl 따로 */
-const SW={g1:5,g2:8,sp:8,qz:2};
+const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
 (function(){if(!SV_STEP)return;
   const IT=['hint','undo','shuf'],NM={hint:['💡',()=>L('힌트','Hint')],undo:['↶',()=>L('되돌리기','Undo')],shuf:['🔀',()=>L('섞기','Mix')]};
   const free=()=>!P.crs||!!P.bak,box=k=>{const A=P.kI=P.kI||{};return A[k]=A[k]||{hint:3,undo:3,shuf:3}},today=()=>todayKey(),pick=a=>a[Math.random()*a.length|0];
@@ -10259,7 +10259,7 @@ const SW={g1:5,g2:8,sp:8,qz:2};
    star=n=>'<div class="kit"><span><i>★</i>'+L('별','Stars')+' <b>+'+n+'</b></span></div>',ws=w=>typeof w==='number'?w:SW.g1;
   /* 판의 undo·hint·shuf를 창고에 잇는다. S.us = 이 판에서 쓴 개수 */
   /* 새 게임: 다시 3개씩, 한 번 더 기회도 다시 */
-  window.kNew=k=>{if(P.kI)delete P.kI[k];box(k)};
+  window.kNew=k=>{if(P.kI)delete P.kI[k];box(k);if(window.kOver)kOver()};
   window.kMore=k=>!box(k).ad;window.kUsed=k=>{box(k).ad=1;save()};
   const _re=svRunEnd;svRunEnd=function(){const r=_re.apply(this,arguments);kNew(kKey('sv'));save();return r};
   /* 8.54 창고에 남아 있던 아이템은 한 번만 별로(하나에 ★2, 많아도 30) */
@@ -10284,21 +10284,25 @@ const SW={g1:5,g2:8,sp:8,qz:2};
     pr:m=>L(GN[m.g]()+'에서 짝꿍 <b>'+m.n+'개</b> 찾기','Find <b>'+m.n+' matches</b> in '+GN[m.g]()),
     all:()=>L('<b>세 게임</b>을 한 판씩 깨기','Clear one board in <b>each of the three games</b>'),
     any:m=>L('아무 게임이나 <b>'+m.n+'판</b> 깨기','Clear <b>'+pl(m.n,'board')+'</b> of any game'),
-    time:m=>L(GN[m.g]()+' <b>'+m.n+'판</b>을 <b>'+dur(m.lim)+'</b> 안에 깨기','Clear <b>'+pl(m.n,'board')+'</b> of '+GN[m.g]()+' in <b>'+dur(m.lim)+'</b>')},
+    time:m=>L(GN[m.g]()+' <b>'+m.n+'판</b>을 <b>'+dur(m.lim)+'</b> 안에 깨기','Clear <b>'+pl(m.n,'board')+'</b> of '+GN[m.g]()+' in <b>'+dur(m.lim)+'</b>'),
+   qz:m=>L('별콩이 퀴즈 <b>'+m.n+'문제</b> 풀기','Answer <b>'+pl(m.n,'quiz question')+'</b>'),sj:()=>L('<b>별빛 지수 도전</b> 끝까지 하기','Finish the <b>Starlight Score Challenge</b>')},
    dur=ms=>{const s=Math.max(1,Math.round(ms/1000)),a=s/60|0,b=s%60;return L((a?a+'분':'')+(a&&b?' ':'')+(b?b+'초':''),(a?a+' min':'')+(a&&b?' ':'')+(b?b+' sec':''))},
-   txt=m=>TX[m.k](m),num=(k,g)=>k==='clr'?avg(g)?cl(Math.round(36e4/avg(g)),2,4):3:k==='pr'?g==='l3'?8:12:k==='any'?4:k==='all'?3:2,
+   txt=m=>TX[m.k](m),num=(k,g)=>k==='clr'?avg(g)?cl(Math.round(48e4/avg(g)),3,5):4:k==='pr'?g==='l3'?10:20:k==='any'?5:k==='sj'?1:3,
    kinds=g=>g==='sv'?['clr','nit','str','s3','pr']:g==='pl'?['clr','nit','str','pr']:['clr','nit','pr'],
    gift=()=>SW.g1;
   /* 오늘의 미션. 어제와 같은 종류는 안 나온다. 게임은 덜 해 본 것으로 고르고, 켤 때 권하는 게임과 같다 */
-  window.kDay=()=>{let g;if(free())return null;old();const o=P.km;if(o&&o.d===today())return o;const l=P.kml||{},lg=l.g,lk=l.k;
-    const m=x=>x==='sv'?Math.max(lv('st3'),lv('st35'),lv('st5')):lv(x);g=lg&&lg!=='sv'&&Math.random()<.35?'sv':['ly','pl','l3','sv'].filter(x=>x!==lg&&(x!=='l3'||m('l3')>1||m('ly')>7)&&x!==(P.kLast||'sv')).sort((a,b)=>m(a)-m(b))[0];const k=pick((m(g)<8?['clr','pr']:kinds(g)).concat('all','any').filter(x=>x!==lk)),all=SW.g2;P.km={d:today(),g,k,n:num(k,g),p:0,w:gift()};
-    /* 두 걸음: 첫 게임 → 다른 게임 2판. 여러 게임을 도는 미션은 그것만으로 끝 */
-    if(k==='all'||k==='any')P.km.w=all;else{const h=pick(['sv','ly','pl'].filter(x=>x!==(g==='l3'?'ly':g)));P.km.nx={g:h,k:'clr',n:2,p:0,w:all}}P.kml={g,k};save();return P.km};
+  /* 8.59 하루에 미션 하나, 날마다 다른 것 (젠다 12-26). 주제(세 게임·섞기·퀴즈·별빛 지수)는 이틀 안에, 같은 미션은 여섯 번 안에 다시 안 나온다. P.kmh = 지난 미션들 */
+  const THEME=k=>k==='all'||k==='any'?'mix':k==='qz'||k==='sj'?k:0;
+  window.kDay=()=>{if(free())return null;old();const o=P.km;if(o&&o.d===today())return o;const m=x=>x==='sv'?Math.max(lv('st3'),lv('st35'),lv('st5')):lv(x),H=P.kmh=P.kmh||(P.kml?[[P.kml.g,P.kml.k]]:[]),
+     th=x=>THEME(x[1])||(x[0]==='l3'?'ly':x[0]),L2=H.slice(-2).map(th),grown=['sv','ly','pl'].every(x=>m(x)>3),
+     t=pick(['sv','ly','pl','mix','qz'].concat(grown?['sj']:[]).filter(x=>!L2.includes(x))),g=t==='ly'&&(m('l3')>1||m('ly')>7)&&Math.random()<.4?'l3':['sv','ly','pl'].includes(t)?t:(P.kLast||'sv'),
+     A=(t==='mix'?['all','any']:t==='qz'||t==='sj'?[t]:m(g)<8?['clr','pr']:kinds(g)),B=A.filter(k=>!H.slice(-6).some(h=>h[1]===k&&(THEME(k)||h[0]===g))),k=pick(B.length?B:A);
+    H.push([g,k]);if(H.length>8)H.splice(0,H.length-8);P.km={d:today(),g,k,n:num(k,g),p:0,w:SW.day};save();return P.km};
   /* 오늘 목표: 할 일 목록과 지금 할 게임 */
   const li=(n,t,ok)=>'<span class="kgl'+(ok?' ok':'')+'"><i>'+(ok?'✓':n)+'</i><span>'+t+'</span></span>';
   window.kGoal=()=>{const m=kDay();if(!m)return null;const a=[];if(m.f1)a.push([m.f1,1]);a.push([txt(m)+(m.p&&!m.ok&&m.n>1?' <b>('+m.p+' / '+m.n+')</b>':''),m.ok]);if(m.nx)a.push([txt(m.nx),0]);
-    const kl=P.kLast||'sv',g=m.k==='all'?['ly','pl','sv'].find(x=>!(m.s||[]).includes(x))||'sv':m.k==='any'?kl:m.g;
-    return {g,done:!!m.ok,h:'<span class="kgb"><b class="kgt">🎯 '+L('오늘 목표','Today’s goal')+'</b>'+a.map((x,i)=>li(i+1,x[0],x[1])).join('')+'</span>'}};
+    const kl=P.kLast||'sv',g=m.k==='all'?['ly','pl','sv'].find(x=>!(m.s||[]).includes(x))||'sv':m.k==='any'?kl:m.k==='qz'||m.k==='sj'?m.k:m.g;
+    return {g,done:!!m.ok,h:'<span class="kgb"><b class="kgt">🎯 '+L('오늘의 미션','Today’s mission')+' <span style="float:right;color:#8a5a00">★ '+ws(m.w)+'</span></b>'+a.map((x,i)=>li(a.length>1?i+1:'★',x[0],x[1])).join('')+'</span>'}};
 
   const live=()=>{const q=P.kq;if(q&&(q.d!==today()||q.end&&Date.now()>q.end)){P.kq=null;save();return q.end?-1:0}return q?1:0};
   const rw=()=>P.kRw=P.kRw||[];
@@ -10306,52 +10310,61 @@ const SW={g1:5,g2:8,sp:8,qz:2};
   let news=[];
   const hit=(m,g,S)=>{if(!m||m.ok)return 0;const us=S.us||0,lost=S.hAd||(g==='sv'?S.hearts<3:g==='pl'&&S.life<3);
     if(m.k==='all'){m.s=m.s||[];const c=g==='l3'?'ly':g;if(m.s.includes(c))return 0;m.s.push(c);return 1}
-    if(m.k==='any')return 1;if(m.k==='pr'||m.g!==g)return 0;return m.k==='nit'?!us:m.k==='str'?!lost:m.k==='s3'?svStar(S)===3:1};
+    if(m.k==='any')return 1;if(m.k==='pr'||m.k==='qz'||m.k==='sj'||m.g!==g)return 0;return m.k==='nit'?!us:m.k==='str'?!lost:m.k==='s3'?svStar(S)===3:1};
   /* 판을 깼을 때 */
   window.kWin=(g,S)=>{try{if(T0.S===S){const t=cl(Date.now()-T0.t,3e3,6e5),a=avg(g);P.kT=P.kT||{};P.kT[g]=Math.round(a?a*.6+t*.4:t)}
     if(free())return save();P.kqC=(P.kqC||0)+1;won++;kQuizTick();kDay();if(live()<0)late=1;if(hit(P.km,g,S))step(P.km,0);if(hit(P.kq,g,S))step(P.kq,1);save()}catch(_){}};
   window.kPair=g=>{try{if(free())return;kDay();live();[P.km,P.kq].forEach((m,i)=>{if(m&&m.k==='pr'&&m.g===g&&!m.ok)step(m,i)})}catch(_){}};
   const _w=svWin;svWin=function(){const S=SV,o=main(S)&&!S.done,r=_w.apply(this,arguments);if(o)kWin('sv',S);return r};
   const _e=wmEv;wmEv=function(t){const r=_e.apply(this,arguments);if(t==='pair'){if(main(SV))kPair('sv');else if($('tpB')&&TP)kPair($('tpL')?'pl':TP.k3?'l3':'ly')}return r};
+  /* 퀴즈를 풀었거나 별빛 지수를 끝냈을 때 */
+  window.kDid=k=>{try{if(free())return;const m=kDay();if(m&&m.k===k&&!m.ok){step(m,0);news=[];save();if(window.kLit)kLit()}}catch(_){}};
+  window.kMore1=()=>!!(P.km&&P.km.k==='qz'&&!P.km.ok);
   let late=0;
   /* 도우미를 껐을 때: 창 없이 받은 것만 짧게 */
   const quiet=()=>{const ft=kFillT();if(ft)toast(ft,'#5f3dc4','',1);if(rw().length){P.kRw=[];save();toast('🎁 '+L('미션 보상을 받았어요','Mission reward received'),'#2b8a3e','',1);hudAll()}};
   /* 받은 것 보여 주기 */
   window.kPop=()=>{if(!kkOn()){quiet();return 0}const a=rw();if(!a.length)return intro();const r=a.reduce((s,x)=>s+ws(x[1]),0);const sp=a.some(x=>x[2]);P.kRw=[];news=[];save();const fin=a.some(x=>x[3]),nx=!fin&&!a.every(x=>x[2])&&P.km&&!P.km.ok?P.km:null;
-    modal('<div class="kcbig">'+face('love')+'</div><h2>'+(fin?L('오늘 목표 끝! 🎉','Today’s goal complete! 🎉'):nx?L('첫 번째 목표 성공! 👏','First goal done! 👏'):L('깜짝 미션 성공! ⚡','Surprise mission done! ⚡'))+'</h2><p class="c kp">'+a.map(x=>x[0]).join('<br>')+'</p>'+star(r)+(fin?'<p class="c kp">'+L('별 달력에 <b>오늘 별</b>이 켜졌어요 ⭐<br>더 해도 좋고, 쉬어도 좋아요.<br>내일 새 목표를 준비해 둘게요','<b>Today’s star</b> is lit on your calendar ⭐<br>Play on or take a rest.<br>I’ll have a new goal ready tomorrow')+'</p>':nx?'<p class="c kp">'+L('이제 이것만 하면 오늘 목표 끝!','Just this one to go!')+'<br>'+txt(nx)+'</p>':'')+'<div class="row kpr"><button class="btn pri" id="kgY">'+(nx?kNm[nx.g][0]+' '+L('하러 갈게요!','Let’s go!'):L('받을게요!','Yay!'))+'</button>'+(nx?'<button class="btn" id="kgN">'+L('조금 이따가요','In a bit')+'</button>':'')+'</div>');
+    modal('<div class="kcbig">'+face('love')+'</div><h2>'+(fin?L('오늘의 미션 성공! 🎉','Today’s mission complete! 🎉'):nx?L('첫 번째 목표 성공! 👏','First goal done! 👏'):L('깜짝 미션 성공! ⚡','Surprise mission done! ⚡'))+'</h2><p class="c kp">'+a.map(x=>x[0]).join('<br>')+'</p>'+star(r)+(fin?'<p class="c kp">'+L('별 달력에 <b>오늘 별</b>이 켜졌어요 ⭐<br>더 해도 좋고, 쉬어도 좋아요.<br>내일은 다른 미션을 준비해 둘게요','<b>Today’s star</b> is lit on your calendar ⭐<br>Play on or take a rest.<br>I’ll have a different mission ready tomorrow')+'</p>':nx?'<p class="c kp">'+L('이제 이것만 하면 오늘의 미션 끝!','Just this one to go!')+'<br>'+txt(nx)+'</p>':'')+'<div class="row kpr"><button class="btn pri" id="kgY">'+(nx?kNm[nx.g][0]+' '+L('하러 갈게요!','Let’s go!'):L('받을게요!','Yay!'))+'</button>'+(nx?'<button class="btn" id="kgN">'+L('조금 이따가요','In a bit')+'</button>':'')+'</div>');
     try{sWin()}catch(_){}hudAll();$('kgY').onclick=()=>{closeModal();if(nx)kGo[nx.g]()};if(nx)$('kgN').onclick=closeModal;return 1};
   /* 체험을 막 마친 날: 한 판 뒤에 오늘 목표를 알려 준다 */
-  const intro=()=>{const m=!free()&&kDay();if(!m||m.said||m.ok||!won)return 0;m.said=1;save();const q=kGoal();kPopup('excited',L('오늘 목표를 준비했어요!','I made a goal for today!'),L('<b>여기까지</b> 같이 해 볼까요?','Shall we do <b>this much</b> together?')+q.h,kNm[q.g][0]+' '+L('좋아요!','Sure!'),L('조금 이따가요','In a bit'),()=>kGo[q.g]());return 1};
+  const intro=()=>{const m=!free()&&kDay();if(!m||m.said||m.ok||!won)return 0;m.said=1;save();const q=kGoal();kPopup('excited',L('오늘의 미션이에요!','Here’s today’s mission!'),L('같이 해 볼까요?','Shall we do it together?')+q.h,kNm[q.g][0]+' '+L('좋아요!','Sure!'),L('조금 이따가요','In a bit'),()=>kGo[q.g]());return 1};
   let won=0;
   /* 몇 판 하다가 나왔을 때: 하루 한 번만 다른 게임을 권한다. 나가는 것은 막지 않는다 */
-  const bye=()=>{if(!kkOn()||free()||kHun()||won<3||P.kbD===today())return;P.kbD=today();won=0;save();const q=kGoal(),kl=P.kLast||'sv',m=x=>x==='sv'?Math.max(lv('st3'),lv('st35'),lv('st5')):lv(x),g=q&&!q.done&&q.g!==kl?q.g:['ly','pl','sv','l3'].filter(x=>x!==kl&&!(kl==='l3'&&x==='ly')&&(x!=='l3'||m('l3')>1||m('ly')>7)).sort((a,b)=>m(a)-m(b))[0];
-    modal('<div class="kcbig">'+face('wink')+'</div><h2>'+L('조금 지루했나요?','Need a change?')+'</h2><p class="c kp">'+L('다른 걸로 기분 전환해 볼까요?','How about something different?')+'</p><div class="kas"><button class="btn pri" id="kbG">'+kNm[g][0]+' '+kNm[g][1]()+'</button><button class="btn pri qz2" id="kbQ">🧩 '+L('퀴즈 풀기','Try a quiz')+'</button><button class="btn" id="kbN">'+L('괜찮아요','No thanks')+'</button></div>');
-    $('kbG').onclick=()=>{closeModal();kGo[g]()};$('kbQ').onclick=()=>kQuizGo();$('kbN').onclick=closeModal};
+  const bye=()=>{if(!kkOn()||free()||kHun()||won<3||P.kbD===today()||!kMayAsk())return;P.kbD=today();won=0;save();const q=kGoal(),kl=P.kLast||'sv',m=x=>x==='sv'?Math.max(lv('st3'),lv('st35'),lv('st5')):lv(x),g=q&&!q.done&&q.g!==kl&&!['qz','sj'].includes(q.g)?q.g:['ly','pl','sv','l3'].filter(x=>x!==kl&&!(kl==='l3'&&x==='ly')&&(x!=='l3'||m('l3')>1||m('ly')>7)).sort((a,b)=>m(a)-m(b))[0];
+    const sq=!kSjDone();modal('<div class="kcbig">'+face('wink')+'</div><h2>'+L('조금 지루했나요?','Need a change?')+'</h2><p class="c kp">'+L('다른 걸로 기분 전환해 볼까요?','How about something different?')+'</p><div class="kas"><button class="btn pri" id="kbG">'+kNm[g][0]+' '+kNm[g][1]()+'</button><button class="btn pri qz2" id="kbQ">'+(sq?'🎯 '+L('별빛 지수 도전','Starlight Challenge'):'🧩 '+L('퀴즈 풀기','Try a quiz'))+'</button><button class="btn" id="kbN">'+L('괜찮아요','No thanks')+'</button></div>');
+    $('kbG').onclick=()=>{closeModal();kGo[g]()};$('kbQ').onclick=()=>sq?iqOpen():kQuizGo();$('kbN').onclick=closeModal;kAsked('','kbG','kbN');$('kbQ').addEventListener('click',()=>{P.mi.no=0;save()})};
   /* 퀴즈 상품: 별 */
   window.kGain=()=>{stGive(SW.qz);return star(SW.qz)};window.kHud=hudAll;
   /* 깜짝 미션: 판 6~9개에 한 번, 하루 2번까지 */
-  window.kSurp=(g,n)=>{if(!kkOn()||kHun()||free()||n<=10||P.kq)return 0;const N=P.kqN&&P.kqN.d===today()?P.kqN:P.kqN={d:today(),n:0};if(N.n>=2||(P.kqC||0)<(P.kqT||6))return 0;
+  window.kSurp=(g,n)=>{if(!SURP||!kkOn()||kHun()||free()||n<=10||P.kq)return 0;const N=P.kqN&&P.kqN.d===today()?P.kqN:P.kqN={d:today(),n:0};if(N.n>=2||(P.kqC||0)<(P.kqT||6))return 0;
     const a=avg(g),k=pick(kinds(g).filter(x=>x!=='clr').concat(a?['time','time']:[]).filter(x=>x!==P.kqL)),m={d:today(),g,k,n:k==='time'?a>12e4?2:3:num(k,g),p:0,w:SW.sp};if(k==='time')m.lim=Math.max(6e4,Math.ceil(a*m.n*1.4/3e4)*3e4);
     N.n++;P.kqC=0;P.kqT=6+(Math.random()*4|0);P.kqL=k;save();
     modal('<div class="kcbig">'+face('surprise')+'</div><h2>'+L('⚡ 깜짝 미션!','⚡ Surprise mission!')+'</h2><p class="c kp">'+txt(m)+'</p>'+star(m.w)+'<p class="c kih">'+(k==='time'?L('누르면 바로 시간이 가요. 못 해도 잃는 건 없어요','The clock starts when you accept. Nothing to lose!'):L('못 해도 잃는 건 없어요','Nothing to lose if you miss it'))+'</p><div class="row kpr"><button class="btn pri" id="kqY">'+L('도전할게요!','I’m in!')+'</button><button class="btn" id="kqN">'+L('다음에요','Not now')+'</button></div>');
     $('kqY').onclick=()=>{if(m.lim)m.end=Date.now()+m.lim;P.kq=m;save();closeModal();kkG('excited',L('좋아요, 시작! ','Here we go! ')+txt(m),1)};$('kqN').onclick=closeModal;return 1};
   /* 새 판에서 얼마나 했는지 한 줄 */
   const line=m=>(m===P.kq?'⚡ ':'🎯 ')+txt(m)+' <b>'+Math.min(m.p,m.n)+' / '+m.n+'</b>'+(m.end?' · ⏱ '+dur(m.end-Date.now()):'');
-  window.kNews=n=>{const l=live();if(l<0||late){late=0;news=[];if(n>10)kkG('smile',L('깜짝 미션은 아쉽게 끝났어요. 다음에 또 해 봐요!','Time’s up on the surprise mission. We’ll try again!'),1);return}
-    const m=news.find(x=>x===P.kq)||news[0];news=[];if(!m||m.ok)return;if(n>10)kkG('proud',line(m),1);else toast((m===P.kq?'⚡ ':'🎯 ')+m.p+' / '+m.n,'#5f3dc4',txt(m),1)};
+  window.kNews=n=>{const l=live();if(l<0||late){late=0;news=[];if(n>10)kkG('smile',L('깜짝 미션은 아쉽게 끝났어요. 다음에 또 해 봐요!','Time’s up on the surprise mission. We’ll try again!'),1);return 1}
+    const m=news.find(x=>x===P.kq)||news[0];news=[];if(!m||m.ok)return 0;if(n>10)kkG('proud',line(m),1);else toast((m===P.kq?'⚡ ':'🎯 ')+m.p+' / '+m.n,'#5f3dc4',txt(m),1);return 1};
   window.kMisLine=()=>{if(free())return '';live();return [P.kq,kDay()].filter(m=>m&&!m.ok).map(m=>'<p class="kml">'+line(m)+'</p>').join('')};
   /* 앱을 내린 동안은 시간을 세지 않는다 */
   const back=()=>{const q=P.kq;if(q&&q.hid){if(q.end)q.end+=Date.now()-q.hid;q.hid=0;save()}if(T0.h){T0.t+=Date.now()-T0.h;T0.h=0}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){T0.h=Date.now();if(P.kq&&P.kq.end){P.kq.hid=Date.now();save()}}else back()});back();
 
   /* 미션 창·홈 카드: 맨 위에 별콩이 미션, 그 아래 작은 미션(별은 wmClaim이 준다) */
-  const _m=wmMission;wmMission=function(){const r=_m.apply(this,arguments);try{const h=$('ovc').querySelector('.wmh');live();const m=kDay();if(m)h.insertAdjacentHTML('beforebegin',[m.f1&&{t:m.f1,ok:1,n:1,p:1},m,m.nx,P.kq].filter(Boolean).map(x=>'<div class="wmmi kmm'+(x.ok?' dn':'')+'"><span>'+(x===P.kq?'⚡ ':'')+(x.t||txt(x))+'<small>'+(x.ok?x.n:x.p)+' / '+x.n+(x.end?' · ⏱ '+dur(x.end-Date.now()):'')+'</small>'+wmBar(x.p,x.n,x.ok?'#40c057':'')+'</span><b>'+(x.ok?'✓':'★'+ws(x.w))+'</b></div>').join(''));
-    if(m)h.parentNode.querySelector('.kmm').insertAdjacentHTML('beforebegin','<p class="wmh">'+L('🎯 오늘 목표','🎯 Today’s goal')+'</p>')}catch(_){}return r};
-  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const m=kDay(),e=document.querySelector('#wmM small');if(m&&e&&!/🎁/.test(e.textContent))e.textContent=m.ok?L('오늘 목표 끝! 🎉','Today’s goal complete! 🎉'):'🎯 '+L('오늘 목표: ','Goal: ')+txt(m).replace(/<[^>]+>/g,'')}catch(_){}return r};
+  /* 숨긴 작은 미션: 알림은 끄고, 업데이트 전에 다 해 놓고 안 받은 보상은 한 번 그냥 드린다 */
+  const _tm=toast;toast=function(t){if(typeof t==='string'&&/^📋 미션 완료/.test(t))return;return _tm.apply(this,arguments)};
+  const owed=()=>{if(P.wmx)return;P.wmx=1;try{const w=P.wm;let n=0;[[w&&w.md,0,3],[w&&w.mw,1,10]].forEach(([M,k,v])=>{if(M&&M.p)M.p.forEach((p,i)=>{if(p>=wmGoal(i,k)&&!(M.c||[])[i]){(M.c=M.c||[])[i]=1;n+=v}})});if(n){stGive(n);_tm('🎁 ★ +'+n,'#2b8a3e',L('지난 미션 보상이에요','From your earlier missions'),1)}}catch(_){}save()};
+  /* 8.59 미션 창: 오늘의 미션 하나만. 작은 미션·주간 미션은 숨겼다(코드와 기록은 그대로) */
+  wmMission=function(){live();const m=kDay(),X='<div class="row"><button class="btn'+(m&&!m.ok?'':' pri')+'" id="wmX">'+L('닫기','Close')+'</button></div>';
+    modal('<div class="kcbig">'+face(m&&m.ok?'love':'excited')+'</div><h2>'+L('오늘의 미션','Today’s mission')+'</h2>'+(!m?'<p class="c kp">'+L('체험을 마치면<br>날마다 새 미션을 드려요','Finish the tour and<br>get a new mission every day')+'</p>':
+      '<div class="wmmi kmm'+(m.ok?' dn':'')+'"><span>'+txt(m)+'<small>'+(m.ok?m.n:m.p)+' / '+m.n+'</small>'+wmBar(m.ok?m.n:m.p,m.n,m.ok?'#40c057':'')+'</span><b>'+(m.ok?'✓':'★'+ws(m.w))+'</b></div><p class="c kih">'+L('내일은 다른 미션이 와요','A different one comes tomorrow')+'</p>'+(m.ok?'':'<div class="row kpr"><button class="btn pri" id="wmG">'+kNm[kGoal().g][0]+' '+L('하러 갈게요!','Let’s go!')+'</button></div>'))+X);
+    if($('wmG'))$('wmG').onclick=()=>{closeModal();kGo[kGoal().g]()};$('wmX').onclick=()=>{closeModal();wmHome()}};
+  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{owed();const m=kDay(),e=document.querySelector('#wmM small');if(m&&e&&!/🎁/.test(e.textContent))e.textContent=m.ok?L('성공! 내일 새 미션이 와요 🎉','Done! A new one comes tomorrow 🎉'):txt(m).replace(/<[^>]+>/g,'')}catch(_){}return r};
   const _g=goHome;goHome=function(){const r=_g.apply(this,arguments);if(P.crs)setTimeout(()=>{if(!$('home').hidden&&$('bgp').hidden&&$('ov').hidden&&!kPop())bye()},450);return r};
   /* 창이 닫히면 6~10단계 첫 수 안내를 다시 건다 */
   const _x=closeModal;closeModal=function(){const r=_x.apply(this,arguments);setTimeout(()=>{if($('ov').hidden&&!$('bgp').hidden){if(main(SV)){if(window.kArmS)kArmS()}else if(TP&&$('tpB')&&window.kArmT)kArmT(300)}},60);return r};
-  document.head.insertAdjacentHTML('beforeend','<style>@media(max-height:680px){#ovc .kcbig .kkf{width:84px;height:84px}#ovc h2{margin:4px 0}.kpr .btn.pri{font-size:20px;min-height:50px}}.kit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}.kit span{background:#fff3bf;color:#5c3c00;border-radius:14px;padding:8px 12px;font-size:18px;white-space:nowrap}.kit i{font-style:normal;margin-right:5px}.kit b{color:#d9480f}.kgb{display:block;background:#f3f0ff;border-radius:16px;padding:12px 14px;margin:12px 0 0;text-align:left}.kgt{display:block;color:#5f3dc4;font-size:18px;margin-bottom:4px}.kgl{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1.4;padding:5px 0}.kgl i{flex:none;width:28px;height:28px;border-radius:50%;background:#7048e8;color:#fff;font:400 17px/28px var(--fd);text-align:center}.kgl.ok i{background:#2b8a3e}.kgl.ok>span{color:#6b6089;text-decoration:line-through}.kih{font-size:17px;margin:6px 0;color:#4a4168}.kml{font-size:17px;line-height:1.45;background:#f3f0ff;border-radius:14px;padding:9px 12px;margin:8px 0;word-break:keep-all;color:#2e2245}.kmm{border:2px solid #ffd43b}.kmm>b{white-space:nowrap}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style>@media(max-height:680px){#ovc .kcbig .kkf{width:84px;height:84px}#ovc h2{margin:4px 0}.kpr .btn.pri{font-size:20px;min-height:50px}}.kit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}.kit span{background:#fff3bf;color:#5c3c00;border-radius:14px;padding:8px 12px;font-size:18px;white-space:nowrap}.kit i{font-style:normal;margin-right:5px}.kit b{color:#d9480f}.kgb{display:block;background:#f3f0ff;border-radius:16px;padding:12px 14px;margin:12px 0 0;text-align:left}.kgt{display:block;color:#5f3dc4;font-size:18px;margin-bottom:4px}.kgl{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1.4;padding:5px 0}.kgl i{flex:none;width:28px;height:28px;border-radius:50%;background:#7048e8;color:#fff;font:400 17px/28px var(--fd);text-align:center}.kgl.ok i{background:#2b8a3e}.kgl.ok>span{color:#6b6089;text-decoration:line-through}.kih{font-size:17px;margin:6px 0;color:#4a4168}.kml{font-size:17px;line-height:1.45;background:#f3f0ff;border-radius:14px;padding:9px 12px;margin:8px 0;word-break:keep-all;color:#2e2245}.kmm{border:2px solid #ffd43b;padding:14px 12px}.wmmi.kmm>span{font-size:19px;line-height:1.4}.wmmi.kmm small{font-size:16px}.wmmi.kmm>b{font-size:20px}.kmm>b{white-space:nowrap}</style>');
 })();
 
 /* ===== 8.54 깜짝 퀴즈 (젠다 12-23 "이 타이밍에 깜짝 퀴즈 한번 풀어볼까요? 풀기 싫으면 게임 계속") =====
@@ -10523,9 +10536,9 @@ What do you call a sleeping bull?|A bulldozer|A cowboy|A milkshake|A bull that d
   function ask(n){const z=make(),o=mix(z.a.map((t,i)=>[t,i===0]));let done=0;
     modal('<div class="qz"><p class="qzk">'+EM[z.k]+' '+NAME[z.k]()+'</p><h2>'+z.q+'</h2>'+z.pic+'<div class="qzo'+(z.g?' g':'')+(o.length>3?' f':'')+'">'+o.map((x,i)=>'<button class="btn" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div><div id="qzR"></div></div>');
     document.querySelectorAll('.qzo .btn').forEach(b=>b.onclick=()=>{if(done)return;done=1;const ok=o[+b.dataset.i][1],q=Z(),f=pick(ok?YES:NO);document.querySelectorAll('.qzo .btn').forEach((e,i)=>{e.classList.add(o[i][1]?'ok':e===b?'no':'dim');e.disabled=true});
-      let g='';if(ok&&q.r<5){q.r++;g=kGain()}else if(q.r<5)stGive(1);q.x=(q.x||0)+(ok?1:0);save();try{ok?sWin():sTap()}catch(_){}
-      $('qzR').innerHTML='<div class="qzr"><div class="qzf">'+face(f[0])+'<p><b>'+f[1]()+'</b>'+(ok?'':'<br>'+L('답은 ','Answer: ')+(z.g?L('초록 테두리예요','the one in the green box'):'<b>'+z.a[0]+'</b>'))+(z.w?'<br>'+z.w:'')+'</p></div>'+g+'<div class="kas">'+(n<2?'<button class="btn" id="qzM">🧩 '+L('한 문제 더!','One more!')+'</button>':'')+'<button class="btn pri" id="qzX">'+($('bgp').hidden?L('다 풀었어요','I’m done'):'🎮 '+L('게임 계속하기','Back to the game'))+'</button></div></div>';
-      if($('qzM'))$('qzM').onclick=()=>ask(n+1);$('qzX').onclick=()=>{closeModal();kHud()};$('qzR').scrollIntoView({block:'end'})})}
+      let g='';if(ok&&q.r<5){q.r++;g=kGain()}else if(q.r<5)stGive(1);q.x=(q.x||0)+(ok?1:0);save();kDid('qz');try{ok?sWin():sTap()}catch(_){}
+      $('qzR').innerHTML='<div class="qzr"><div class="qzf">'+face(f[0])+'<p><b>'+f[1]()+'</b>'+(ok?'':'<br>'+L('답은 ','Answer: ')+(z.g?L('초록 테두리예요','the one in the green box'):'<b>'+z.a[0]+'</b>'))+(z.w?'<br>'+z.w:'')+'</p></div>'+g+'<div class="kas">'+(n<2||kMore1()?'<button class="btn" id="qzM">🧩 '+L('한 문제 더!','One more!')+'</button>':'')+'<button class="btn pri" id="qzX">'+($('bgp').hidden?L('다 풀었어요','I’m done'):'🎮 '+L('게임 계속하기','Back to the game'))+'</button></div></div>';
+      if($('qzM'))$('qzM').onclick=()=>ask(n+1);$('qzX').onclick=()=>{closeModal();kHud();if($('bgp').hidden&&P.kRw&&P.kRw.length)kPop()};$('qzR').scrollIntoView({block:'end'})})}
   window.kQuizGo=()=>ask(1);
   /* 판과 판 사이에 묻기 */
   window.kQuiz=n=>{const q=Z();if(!kkOn()||kHun()||!P.crs||P.bak||n<=3||q.n>=3||q.c<q.t)return 0;q.n++;q.c=0;q.t=4+R(3);P.kqC=Math.min(P.kqC||0,3);save();
@@ -10707,23 +10720,24 @@ var HOME_CLEAN=true;
   try{const w=wmP(),keep=WM_DEX.filter(c=>!/^(pz|ta|sc|cb|rm|lq|ss|ai|fw)\d/.test(c[0]));WM_DEX.length=0;keep.forEach(c=>WM_DEX.push(c))}catch(_){}
 
   /* 별콩이 말: 숨긴 것은 권하지 않는다 */
-  const _ka=kkAdvice;kkAdvice=function(){return _ka.apply(this,arguments).filter(x=>!/타임어택|별자리 퍼즐|별길|점수 모드|등급별|별빛 지수/.test(x[1])).map(x=>{if(LANG!=='en')return x;let m;const t=x[1];if(/^미션 보상이/.test(t))x[1]='Your reward is ready! 🎁 Tap <b>Today’s Missions</b>';else if(m=/^오늘 미션: <b>(.*)<\/b> \((\d+)\/(\d+)\)/.exec(t))x[1]='Today’s mission: <b>'+m[1]+'</b> ('+m[2]+'/'+m[3]+'). Shall we?';else if(m=/^도감 카드 <b>(\d+) \/ (\d+)/.exec(t))x[1]='You have <b>'+m[1]+' of '+m[2]+'</b> collection cards';else if(m=/밀어서 짝꿍 (\d+)단계/.exec(t))x[1]='<b>🧊 Slide Pairs stage '+m[1]+'</b> is waiting. Play a board?';return x})};
+  const _ka=kkAdvice;kkAdvice=function(){return _ka.apply(this,arguments).filter(x=>!/타임어택|별자리 퍼즐|별길|점수 모드|등급별|별빛 지수|^오늘 미션:|^미션 보상이/.test(x[1])).map(x=>{if(LANG!=='en')return x;let m;const t=x[1];if(0)x[1]='Your reward is ready! 🎁 Tap <b>Today’s Missions</b>';else if(m=/^오늘 미션: <b>(.*)<\/b> \((\d+)\/(\d+)\)/.exec(t))x[1]='Today’s mission: <b>'+m[1]+'</b> ('+m[2]+'/'+m[3]+'). Shall we?';else if(m=/^도감 카드 <b>(\d+) \/ (\d+)/.exec(t))x[1]='You have <b>'+m[1]+' of '+m[2]+'</b> collection cards';else if(m=/밀어서 짝꿍 (\d+)단계/.exec(t))x[1]='<b>🧊 Slide Pairs stage '+m[1]+'</b> is waiting. Play a board?';return x})};
 
   /* 미션 카드: 숫자와 막대가 같은 것을 센다 (끝낸 미션 수) */
   const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{const g=$('h18Go');if(g)g.closest('.h18sky').style.display='none'}catch(_){}try{const w=wmP(),M=w.md,ok=i=>(M.p[i]||0)>=wmGoal(i,0),n=M.ids.filter(ok).length,all=M.ids.length,e=$('wmM');
-    if(e){e.querySelector('b').textContent=L('오늘의 미션 ','Today’s Missions ')+n+' / '+all;e.querySelector('.wmb>i').style.width=Math.round(100*n/all)+'%';const t=e.querySelector('small');if(/🎁/.test(t.textContent))t.textContent='🎁 '+L('받을 보상이 있어요!','A reward is waiting!')}}catch(_){}return r};
+    if(e){const q=kDay();e.querySelector('b').textContent=L('오늘의 미션','Today’s mission')+(q&&!q.ok?' ★'+(typeof q.w==='number'?q.w:5):'');e.querySelector('.wmb>i').style.width=(q?Math.round(100*(q.ok?1:q.p/q.n)):0)+'%';e.querySelector('em').textContent='▶';const t=e.querySelector('small');if(!q)t.textContent=L('체험을 마치면 날마다 드려요','A new one every day after the tour');else if(q.ok)t.textContent=L('성공! 내일 새 미션이 와요 🎉','Done! A new one comes tomorrow 🎉')}}catch(_){}return r};
 
   /* 오늘 목표를 다 하면 별 달력에 오늘 별 */
   const lit=()=>{try{const m=P.km;if(!m||!m.ok||P.bak)return;const d=fdP().d;if(d[m.d])return;d[m.d]={t:0,m:0,s:3,g:'goal'};save();try{cmDay()}catch(_){}try{notiSync()}catch(_){}}catch(_){}};
+  window.kLit=lit;
   const _kw=kWin;kWin=function(){const r=_kw.apply(this,arguments);lit();return r};
   const _kp=kPair;kPair=function(){const r=_kp.apply(this,arguments);lit();return r};
   lit();
   dyOpen=function(){lit();const q=kGoal(),dn=fdP().d[todayKey()];
-    if(dn)modal('<div class="kcbig"><span class="kkf">'+kkFace('love')+'</span></div><h2>'+L('오늘 별이 켜졌어요 ⭐','Today’s star is lit ⭐')+'</h2><p class="c kp">'+L('내일도 목표를 하면<br>별이 하나 더 이어져요','Finish tomorrow’s goal<br>to add another star')+'</p><div class="row"><button class="btn pri" id="byN">'+L('좋아요!','Great!')+'</button></div>');
+    if(dn)modal('<div class="kcbig"><span class="kkf">'+kkFace('love')+'</span></div><h2>'+L('오늘 별이 켜졌어요 ⭐','Today’s star is lit ⭐')+'</h2><p class="c kp">'+L('내일도 미션을 하면<br>별이 하나 더 이어져요','Finish tomorrow’s mission<br>to add another star')+'</p><div class="row"><button class="btn pri" id="byN">'+L('좋아요!','Great!')+'</button></div>');
     else if(!q)return kGo.sv();
-    else{modal('<div class="kcbig"><span class="kkf">'+kkFace('excited')+'</span></div><h2>'+L('오늘 목표를 하면 별이 켜져요','Finish today’s goal to light a star')+'</h2>'+q.h+'<div class="row kpr"><button class="btn pri" id="dgY">'+kNm[q.g][0]+' '+L('하러 갈게요!','Let’s go!')+'</button><button class="btn" id="byN">'+L('조금 이따가요','In a bit')+'</button></div>');$('dgY').onclick=()=>{closeModal();kGo[q.g]()}}
+    else{modal('<div class="kcbig"><span class="kkf">'+kkFace('excited')+'</span></div><h2>'+L('오늘의 미션을 하면 별이 켜져요','Finish today’s mission to light a star')+'</h2>'+q.h+'<div class="row kpr"><button class="btn pri" id="dgY">'+kNm[q.g][0]+' '+L('하러 갈게요!','Let’s go!')+'</button><button class="btn" id="byN">'+L('조금 이따가요','In a bit')+'</button></div>');$('dgY').onclick=()=>{closeModal();kGo[q.g]()}}
     $('byN').onclick=closeModal};
-  const _hd=hDay;hDay=function(){lit();const r=_hd.apply(this,arguments);try{const b=$('h16Go');if(b){const dn=fdP().d[todayKey()];b.textContent=dn?L('✓ 오늘 별이 켜졌어요','✓ Today’s star is lit'):L('🎯 오늘 목표 하러 가기','🎯 Go to today’s goal');const p=b.nextElementSibling;if(p&&p.tagName==='P'){p.style.fontSize='16px';p.innerHTML=L('오늘 목표를 다 하면 그날 별이 켜져요.<br>놓친 날은 칸을 눌러 한 판 풀면 돼요','Finish the daily goal to light that day’s star.<br>Missed a day? Tap it and clear one board')}}
+  const _hd=hDay;hDay=function(){lit();const r=_hd.apply(this,arguments);try{const b=$('h16Go');if(b){const dn=fdP().d[todayKey()];b.textContent=dn?L('✓ 오늘 별이 켜졌어요','✓ Today’s star is lit'):L('🎯 오늘의 미션 하러 가기','🎯 Go to today’s mission');const p=b.nextElementSibling;if(p&&p.tagName==='P'){p.style.fontSize='16px';p.innerHTML=L('오늘의 미션을 하면 그날 별이 켜져요.<br>놓친 날은 칸을 눌러 한 판 풀면 돼요','Finish the daily mission to light that day’s star.<br>Missed a day? Tap it and clear one board')}}
     const d=fdP().d,tk=todayKey();document.querySelectorAll('.h18cal button').forEach(c=>{const k=c.dataset.k,o=d[k];if(k===tk)return;const D=dyDate(k),T=L((D.getMonth()+1)+'월 '+D.getDate()+'일의 별',(D.getMonth()+1)+'/'+D.getDate()+' star');
       c.onclick=()=>{try{sTap()}catch(_){}if(o){modal('<h2>⭐ '+T+'</h2><p class="c kp">'+L('이날의 별은 켜져 있어요','This star is already lit')+'</p><div class="row"><button class="btn pri" id="byN">'+L('좋아요','Great')+'</button></div>');$('byN').onclick=closeModal;return}
         modal('<h2>'+T+'</h2><p class="c kp">'+L('밀어서 짝꿍 <b>한 판</b>을 풀면<br>놓친 별을 켤 수 있어요','Clear <b>one board</b> of Slide Pairs<br>to light the star you missed')+'</p><div class="row kpr"><button class="btn pri" id="h16Pl">🧊 '+L('별 켜러 가기','Light it')+'</button><button class="btn" id="byN">'+L('닫기','Close')+'</button></div>');$('h16Pl').onclick=()=>{closeModal();dyPlayKey(k)};$('byN').onclick=closeModal}})}catch(_){}return r};
@@ -10810,13 +10824,25 @@ window.IQ=null;window.IQT=null;
   const plan=()=>{for(;;){const a=mix(['sv','ly','pl'].concat(mix(['sv','ly','pl']).slice(0,2)));if(a.every((g,i)=>!i||a[i-1]!==g))return a}};
   const clean=()=>{window.IQ=null;window.IQT=null;document.body.classList.remove('iqon')};
 
-  window.iqOpen=()=>{const q=rec();modal(face('excited')+'<h2>🎯 '+TITLE()+'</h2><p class="c iqp">'+L('세 게임을 섞어서 <b>5판</b>을 해요.<br>빠르고 실수가 적을수록<br>점수가 높아요.','Play <b>5 boards</b> from all three games.<br>Be quick and make few mistakes.')+'</p><p class="c iqp">'+L('힌트와 되돌리기는 없어요.<br>막히면 다음 판으로 넘어가요.','No hints and no undo.<br>If you get stuck, you move on.')+'</p>'+(q.best?'<p class="c iqp">👑 '+L('내 최고 ','My best ')+'<b>'+q.best+'</b></p>':'')+'<p class="c iqs">'+L('빠르기와 실수로 매기는<br>재미로 보는 게임 점수예요.','A just-for-fun game score,<br>based on speed and mistakes.')+'</p><div class="row kpr"><button class="btn pri" id="iqGo">'+L('도전할게요!','Let’s try!')+'</button><button class="btn" id="byN">'+L('다음에요','Later')+'</button></div>');
-    $('iqGo').onclick=()=>{closeModal();begin()};$('byN').onclick=closeModal};
+  /* 처음 들어오면 별콩이가 한 장에 한 가지씩 설명한다 (젠다 12-26 "설명을 충분히 해주고 도전하게"). P.sjH = 다 들었다 */
+  const G3=['sv','ly','pl'],li=(e,t)=>'<span class="kgl"><i>'+e+'</i><span>'+t+'</span></span>',
+   tried=g=>(g==='sv'?['st3','st35','st5']:g==='ly'?['ly','l3']:['pl']).some(k=>P[k]&&(P[k].lv>1||P[k].n>0)),
+   PG=[()=>['excited',L('별빛 지수 도전에<br>잘 왔어요!','Welcome to the<br>Starlight Challenge!'),L('세 게임을 섞어서 <b>5판</b>을 해요.<br>뒤로 갈수록 조금 어려워져요.','You’ll play <b>5 boards</b> from three games.<br>They get a little harder as you go.')+'<span class="kgb">'+G3.map(g=>{const t=GN[g]();return li(t.slice(0,2),t.slice(2).trim())}).join('')+'</span>'],
+    ()=>['proud',L('점수는 이렇게 나와요','How the score works'),L('<b>90</b>부터 <b>140</b>까지 나와요.','You’ll get a score from <b>90</b> to <b>140</b>.')+'<span class="kgb">'+li('⏱',L('<b>빨리</b> 풀면 올라가요','<b>Quick</b> play lifts it'))+li('✓',L('<b>실수가 적으면</b> 올라가요','<b>Few mistakes</b> lift it'))+li('↔',L('밀기는 <b>적게 밀수록</b> 좋아요','In Slide Pairs, <b>fewer moves</b> are better'))+'</span>'],
+    ()=>['wink',L('이것만 알아 두세요','Good to know'),'<span class="kgb">'+li('1',L('<b>힌트와 되돌리기</b>는 없어요','There are <b>no hints or undo</b>'))+li('2',L('막히면 <b>다음 판</b>으로 가요','If you’re stuck, you <b>move on</b>'))+li('3',L('판 사이에는 <b>쉬어도</b> 돼요. 시간이 안 가요','<b>Rest</b> between boards. The clock is off'))+'</span>'],
+    ()=>{const no=G3.find(g=>!tried(g));return no?['smile',L('먼저 연습해 볼까요?','Practice first?'),L('<b>'+GN[no]().slice(2).trim()+'</b>는 아직 안 해 봤네요.<br>한두 판 해 보고 오면 훨씬 쉬워요!','You haven’t tried <b>'+GN[no]().slice(2).trim()+'</b> yet.<br>A board or two will make this easier!'),no]
+      :['love',L('준비됐나요?','Are you ready?'),L('판마다 하는 법을 <b>먼저 알려 드려요</b>.<br>재미로 보는 점수니까 편하게 해요.<br>제가 옆에서 응원할게요!','I’ll <b>show you how</b> before each board.<br>The score is just for fun, so relax.<br>I’ll be cheering for you!')]}];
+  const teach=i=>{const p=PG[i](),end=i===PG.length-1,prac=end&&p[3];modal(face(p[0])+'<p class="iqd">'+PG.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('')+'</p><h2>'+p[1]+'</h2><div class="c iqp">'+p[2]+'</div><div class="row kpr"><button class="btn pri" id="iqN">'+(prac?L('연습하고 올게요','Practice first'):end?L('도전할게요!','Let’s try!'):L('다음','Next')+' ▶')+'</button><button class="btn" id="iqB">'+(prac?L('바로 도전할래요','Start anyway'):end?L('다음에요','Later'):i?'◀ '+L('이전','Back'):L('다음에요','Later'))+'</button></div>');
+    const ok=()=>{P.sjH=1;save();closeModal()};
+    $('iqN').onclick=()=>{if(!end)return teach(i+1);if(prac){closeModal();kGo[prac]();return}ok();begin()};
+    $('iqB').onclick=()=>{if(prac){ok();begin()}else if(end){ok()}else if(i)teach(i-1);else closeModal()}};
+  window.iqOpen=()=>{const q=rec();if(!P.sjH)return teach(0);modal(face('excited')+'<h2>🎯 '+TITLE()+'</h2><p class="c iqp">'+L('세 게임을 섞어서 <b>5판</b>을 해요.<br>빠르고 실수가 적을수록<br>점수가 높아요.','Play <b>5 boards</b> from all three games.<br>Be quick and make few mistakes.')+'</p><p class="c iqp">'+L('힌트와 되돌리기는 없어요.','No hints and no undo.')+'</p>'+(q.best?'<p class="c iqp">👑 '+L('내 최고 ','My best ')+'<b>'+q.best+'</b></p>':'')+'<p class="c iqs">'+L('빠르기와 실수로 매기는<br>재미로 보는 게임 점수예요.','A just-for-fun game score,<br>based on speed and mistakes.')+'</p><div class="row kpr"><button class="btn pri" id="iqGo">'+L('도전할게요!','Let’s try!')+'</button><button class="btn" id="byN">'+L('다음에요','Later')+'</button></div><button class="iqh" id="iqH">📖 '+L('설명 다시 보기','See the guide again')+'</button>');
+    $('iqGo').onclick=()=>{closeModal();begin()};$('byN').onclick=closeModal;$('iqH').onclick=()=>teach(0)};
 
   function begin(){window.IQ={G:plan(),i:0,R:[],hid:0,h0:0,on:0,miss(){this.m++},n(){return (this.i+1)+' / 5'},end};document.body.classList.add('iqon');ready()}
   /* 판 사이에는 시간을 재지 않는다 */
   function ready(){const q=IQ,g=q.G[q.i],r=q.R[q.i-1];q.on=0;
-    modal((r?'<p class="c iqr">'+(r.ok?L('✓ '+q.i+'판 성공! ','✓ Board '+q.i+' cleared! ')+sec(r.s):L(q.i+'판은 여기까지예요. 괜찮아요!','Board '+q.i+' ends here. That’s okay!'))+'</p>':'')+'<p class="c iqn">'+(q.i+1)+' / 5</p><h2>'+GN[g]()+'</h2><p class="c iqp">'+TIP[g]()+'</p><div class="row kpr"><button class="btn pri" id="iqS">'+L('시작!','Start!')+'</button><button class="btn" id="iqQ">'+L('그만하기','Quit')+'</button></div>');
+    modal('<div class="kcbig iqf"><span class="kkf">'+kkFace(!r?'excited':r.ok?['love','proud','happy','excited'][q.i-1]:'smile')+'</span></div>'+(r?'<p class="c iqr">'+(r.ok?L('✓ '+q.i+'판 성공! ','✓ Board '+q.i+' cleared! ')+sec(r.s):L(q.i+'판은 여기까지예요. 괜찮아요!','Board '+q.i+' ends here. That’s okay!'))+'</p>':'')+'<p class="c iqn">'+(q.i+1)+' / 5</p><h2>'+GN[g]()+'</h2><p class="c iqp">'+TIP[g]()+'</p><div class="row kpr"><button class="btn pri" id="iqS">'+L('시작!','Start!')+'</button><button class="btn" id="iqQ">'+L('그만하기','Quit')+'</button></div>');
     $('iqS').onclick=()=>{closeModal();if(IQ===q)play()};$('iqQ').onclick=()=>{closeModal();goHome()}}
   const sec=s=>{s=Math.round(s);return s<60?L(s+'초',s+' sec'):L(Math.floor(s/60)+'분 '+s%60+'초',Math.floor(s/60)+' min '+s%60+' sec')};
 
@@ -10831,7 +10857,7 @@ window.IQ=null;window.IQT=null;
     q.R.push({g:q.g,d:q.d,u:q.u,s,m,ok,x:iqBoard(q.g,q.d,q.u,s,m,ok,done)});try{(ok?sWin:sLose)()}catch(_){}try{buzz(ok?[20,40,30]:[40,60])}catch(_){}
     setTimeout(()=>{if(IQ!==q)return;q.i++;if(q.i<5)ready();else result()},ok?900:700)}
 
-  function result(){const q=IQ,R=q.R,v=iqScore(R),r=rec(),nb=v>(r.best||0),first=r.d!==todayKey();r.n++;r.best=Math.max(r.best||0,v);r.d=todayKey();try{const k='i'+Math.floor(v/10);[gsP().g,P.gsa].forEach(g=>{const e=g[k]=g[k]||[0,0,0,0];e[0]++})}catch(_){}r.last=R.map(x=>[x.g,x.d,+x.u,Math.round(x.s),x.m,x.ok]);if(first)stGive(3);save();
+  function result(){const q=IQ,R=q.R,v=iqScore(R),r=rec(),nb=v>(r.best||0),first=r.d!==todayKey();r.n++;r.best=Math.max(r.best||0,v);r.d=todayKey();try{const k='i'+Math.floor(v/10);[gsP().g,P.gsa].forEach(g=>{const e=g[k]=g[k]||[0,0,0,0];e[0]++})}catch(_){}r.last=R.map(x=>[x.g,x.d,+x.u,Math.round(x.s),x.m,x.ok]);if(first)stGive(3);save();kDid('sj');
     try{adGameEnd()}catch(_){}if(nb)try{sBig()}catch(_){}
     const T=v>=130?['love',L('번개처럼 빛나는 별','Lightning star')]:v>=120?['excited',L('반짝반짝 빛나는 별','Sparkling star')]:v>=110?['proud',L('든든하게 빛나는 별','Steady star')]:v>=100?['happy',L('따뜻하게 빛나는 별','Warm star')]:['smile',L('쑥쑥 자라는 별','Growing star')],tot=R.reduce((a,x)=>a+x.s,0),won=R.filter(x=>x.ok).length,bad=R.reduce((a,x)=>a+x.m,0);
     const go=f=>()=>{closeModal();goHome();if(f)setTimeout(f,60)};
@@ -10847,8 +10873,35 @@ window.IQ=null;window.IQT=null;
   const IC='<svg class="wi" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#c2410c"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="6.500" fill="#ffe066"/></svg>';
   function card(){try{const a=$('wmM');if(!a){const x=$('iqC');if(x)x.remove();return}let e=$('iqC');if(!e||e.previousElementSibling!==a){if(e)e.remove();a.insertAdjacentHTML('afterend','<button class="wmcard" id="iqC"><i>'+IC+'</i><span><b>'+TITLE()+'</b><small></small></span><em>▶</em></button>');e=$('iqC');e.onclick=()=>{try{sTap()}catch(_){}iqOpen()}}const b=rec().best;e.querySelector('small').textContent=b?'👑 '+L('내 최고 ','My best ')+b:L('세 게임을 섞은 5판','5 boards from all three games')}catch(_){}}
   const _w=wmHome;wmHome=function(){const r=_w.apply(this,arguments);card();return r};card();
-  document.head.insertAdjacentHTML('beforeend','<style>html body #iqC{margin-top:10px}html body #iqC b{font-size:19px}html body #iqC small{font-size:16px;line-height:1.4;margin-top:3px;white-space:normal}html body.iqon #bgpR,html body.iqon #bgpB .hfbt,html body.iqon #tpL,html body.iqon #bgpB #scHud,html body.iqon #svHp,html body.iqon #bgpB .svtip{display:none!important}html body.iqon #kkGame{pointer-events:none}'+
+  document.head.insertAdjacentHTML('beforeend','<style>html body #iqC{margin-top:10px}.iqd{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}.iqd i{width:11px;height:11px;border-radius:50%;background:#d8cdf5}.iqd i.on{background:#7048e8}.iqh{display:block;margin:12px auto 0;background:none;border:0;color:#5f3dc4;font:400 18px var(--fd);min-height:44px;padding:6px 14px}html body #ovc .iqf .kkf{width:72px;height:72px}html body #iqC b{font-size:19px}html body #iqC small{font-size:16px;line-height:1.4;margin-top:3px;white-space:normal}html body.iqon #bgpR,html body.iqon #bgpB .hfbt,html body.iqon #tpL,html body.iqon #bgpB #scHud,html body.iqon #svHp,html body.iqon #bgpB .svtip{display:none!important}html body.iqon #kkGame{pointer-events:none}'+
     '#ovc .iqp{font-size:18px;line-height:1.5;word-break:keep-all;margin:6px 0}#ovc .iqs{font-size:15.5px;line-height:1.45;word-break:keep-all;margin:8px 0;color:#5c5480}#ovc .iqn{font:400 22px var(--fd);color:#7048e8;margin:0}#ovc .iqr{font-size:17px;color:#2b7a3d;margin:0 0 8px;word-break:keep-all}#ovc .iqv{font-size:60px;line-height:1;margin:0}#ovc:has(.iqv) .kcbig .kkf{width:72px;height:72px}#ovc:has(.iqv) h2{margin:2px 0}#ovc:has(.iqv) p{margin:4px 0}</style>');
+})();
+
+/* ===== 8.59 별콩이가 말 걸기 (젠다 12-26 "지루할 때쯤 말도 걸어주고, 게임 중에는 나오지 않게 하고 끝났을 때 물어보라고, 게임 중에는 응원").
+   퀴즈·오늘의 미션·별빛 지수·다른 게임 권하기를 한곳에서 정한다. 판을 막 끝낸 다음에만, 하루 5번까지, 두 번 잇따라 거절하면 그날은 그만.
+   타이머 없음: 판이 바뀔 때 kBoard가 한 번 부른다(발열). P.mi = {d 날짜, n 권한 수, no 잇따른 거절, c 지난 권유 뒤 깬 판, t 기다릴 판, k 지난 종류} ===== */
+(function(){
+  const R=n=>Math.random()*n|0,MAX=5;let won=0,over=0,all=0,talk=0;
+  const D=()=>{const d=todayKey();if(!P.mi||P.mi.d!==d)P.mi={d,n:0,no:0,c:0,t:4+R(3),k:(P.mi&&P.mi.k)||''};return P.mi};
+  const ready=()=>kkOn()&&!!P.crs&&!P.bak&&!kHun(),sj=()=>!!(P.sj&&P.sj.d===todayKey());
+  const _w=kWin;kWin=function(){const r=_w.apply(this,arguments);if(P.crs&&!P.bak){D().c++;won=1;all++;save()}return r};
+  window.kOver=()=>{over=1};
+  /* 권한 뒤: 거절하면 더 오래 기다린다 */
+  const asked=(k,yes,no)=>{const m=D();m.n++;m.c=0;m.t=5+R(3);if(k)m.k=k;save();const y=$(yes),x=$(no);if(y)y.addEventListener('click',()=>{D().no=0;save()});if(x)x.addEventListener('click',()=>{const q=D();q.no++;q.t+=4;save()});return 1};
+  const S={q:(g,n)=>{kQuizTick();P.qz.c=99;return kQuiz(n)&&asked('q','qzY','qzN')},
+   m:(g,n)=>{const q=kGoal(),km=P.km;if(!q||q.done||D().ms||q.g===g||km.k==='any')return 0;D().ms=1;
+     kPopup('happy',L('오늘의 미션도 해 볼까요?','Try today’s mission?'),q.h,kNm[q.g][0]+' '+L('해 볼래요','Let’s go'),L('게임 계속할래요','Keep playing'),()=>kGo[q.g]());return asked('m','kaY','kaN')},
+   s:(g,n)=>{if(n<=3||sj()||D().s||!P.stTut)return 0;D().s=1;const a=[['excited',L('별빛 지수 도전해 보실래요?','Try the Starlight Challenge?'),L('세 게임을 섞은 <b>5판</b>이에요.<br>오늘은 몇 점이 나올까요?','<b>5 boards</b> from all three games.<br>What will you score today?')],['wink',L('잠깐, 이건 어때요?','How about this?'),L('기분 전환으로 <b>별빛 지수 도전</b>!<br>제가 옆에서 응원할게요','A change of pace: the <b>Starlight Challenge</b>!<br>I’ll cheer you on')]][R(2)];
+     kPopup(a[0],a[1],a[2]+'<span class="kih" style="display:block;margin-top:10px">'+L('하던 게임은 그대로 둘게요','I’ll keep your game as it is')+'</span>','🎯 '+L('해 볼래요','Let’s try'),L('게임 계속할래요','Keep playing'),()=>iqOpen());return asked('s','kaY','kaN')}};
+  /* 새 판이 막 나왔을 때. 1 = 창을 띄웠다 */
+  window.kMind=(g,n)=>{const w=won,o=over;won=over=0;if(!(w||o)||!ready()||window.IQ)return 0;const m=D();if(m.n>=MAX||m.no>=2||m.c<(o?2:m.t))return 0;
+    const O=['q','s','m'],i=O.indexOf(m.k);for(let j=1;j<=3;j++)if(S[O[(i+j)%3]](g,n))return 1;return 0};
+  window.kMayAsk=()=>{const m=D();return ready()&&m.n<MAX&&m.no<2&&m.c>=2};window.kAsked=asked;window.kSjDone=sj;
+  /* 창 없이 말풍선으로 거는 말: 3판에 한 번쯤 */
+  const T=[['love','같이 하니까 시간 가는 줄 모르겠어요','Time flies when we play together'],['wink','어깨를 한번 쭉 펴 볼까요? 저도 같이 쭉!','Let’s stretch our shoulders. Me too!'],['happy','오늘 기분은 어때요? 저는 아주 좋아요!','How are you today? I feel great!'],['smile','물 한 잔 마시고 와도 돼요. 판은 그대로 있어요','Go grab some water. The board will wait'],['proud','오늘 벌써 {n}판이나 깼어요!','You’ve cleared {n} boards already!'],['wink','심심하면 <b>저를 눌러</b> 보세요','Bored? <b>Tap me</b>'],['smile','눈을 한번 꼭 감았다 떠 볼까요?','Close your eyes for a second. Better?'],['excited','저는 이 게임 보는 게 제일 재밌어요','Watching you play is my favorite thing']],
+   N=['sleepy','늦은 시간이네요. 조금만 더 하고 푹 쉬어요','It’s getting late. A little more, then rest well'],M=['happy','좋은 아침이에요! 오늘도 같이 해요','Good morning! Let’s play together'];
+  let bag=[],hr='';
+  window.kChat=()=>{if(!ready()||window.IQ||++talk<3)return;talk=0;const h=new Date().getHours(),z=h>=22||h<4?'n':h>=5&&h<10?'m':'';let p;if(z&&hr!==z){hr=z;p=z==='n'?N:M}else{if(!bag.length)bag=T.map((_,i)=>i);p=T[bag.splice(R(bag.length),1)[0]]}kkG(p[0],L(p[1],p[2]).replace('{n}',Math.max(all,2)),1)};
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
