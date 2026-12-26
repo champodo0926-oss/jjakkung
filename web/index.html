@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.56"</script>
+<script>window.APP_VERSION="8.57"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8739,7 +8739,7 @@ function svPlay(o){o=o||{md:'main'};const lv=o.lv!=null?o.lv:svP().lv,mk=()=>svM
   B.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);const i=st.i;st=null;svGo(i,d)};
   B.onpointerup=B.onpointercancel=()=>{if(SV_STEP){const q=st;st=null;if(q&&SV&&SV.g[q.i])stTap(q.i);return}if(st&&SV&&SV.g[st.i])svMsg('숫자를 <b>위·아래·왼쪽·오른쪽</b>으로 쭉 밀어 봐요');st=null};
   if(S.op==='x'){S.sel='+';document.querySelectorAll('#svOps button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.o;try{sTap()}catch(_){}svOpsUpd()});svOpsUpd()}$('svU').onclick=svUndo;if($('svH'))$('svH').onclick=svHint;if(o.pre)try{o.pre(S)}catch(e){}svDraw(1);
-  if(!P.svHow&&o.md!=='mx'){P.svHow=1;save();setTimeout(svHow,300)}}
+  if(!P.svHow&&!window.IQ&&o.md!=='mx'){P.svHow=1;save();setTimeout(svHow,300)}}
 function svMv(S,i,d){if(S.op!=='x')return svMove(S.g,S.N,S.T,i,d);const o=SVOP;SVOP=S.sel||'+';try{return svMove(S.g,S.N,S.T,i,d)}finally{SVOP=o}}
 function svOpsUpd(){const S=SV;document.querySelectorAll('#svOps button').forEach(b=>b.classList.toggle('on',!!S&&b.dataset.o===S.sel))}
 function svMsg(h){try{kkG('think',h,1)}catch(_){try{note(h.replace(/<[^>]+>/g,''))}catch(__){}}}
@@ -9118,7 +9118,7 @@ document.body.insertAdjacentHTML('beforeend','<style>'+
  '</style>');
 (function(){
   /* 처음 접속: 옛 안내 대신 튜토리얼 */
-  const _p=svPlay;svPlay=function(o){const first=kkOn()&&!P.svHow&&!P.svTut&&(!o||o.md!=='mx');if(first)P.svHow=1;const r=_p.apply(this,arguments);if(first)setTimeout(()=>svTut(0),350);return r};
+  const _p=svPlay;svPlay=function(o){const first=!window.IQ&&kkOn()&&!P.svHow&&!P.svTut&&(!o||o.md!=='mx');if(first)P.svHow=1;const r=_p.apply(this,arguments);if(first)setTimeout(()=>svTut(0),350);return r};
 })();
 
 /* ---- 8.42 영어판: 휴대폰 언어가 한국어가 아니면 영어 (설정 없음) ---- */
@@ -9945,7 +9945,7 @@ if(SV_STEP)(function(){
   addEventListener('resize',()=>{if($('svB')&&!$('bgp').hidden)stFit()});
   /* 점수 모드·등급별 방: 판을 깰 때도 별콩이가 짜잔 */
   const _wn=svWin;svWin=function(){const S=SV,go=S&&!S.done&&(S.md==='sc'||S.md==='rm');if(go){KC.wk='winm';try{bjThumb()}catch(_){}}return _wn.apply(this,arguments)};
-  const _p=svPlay;svPlay=function(o){const f=kkOn()&&!P.stTut&&(!o||o.md!=='mx');if(f)P.stTut=1;const t=P.svTut,r=_p.apply(this,arguments);stFit();if(SV&&o&&o.own&&o.cfg&&o.cfg.cur)svHud();if(SV&&o&&o.own)seg();if(f&&t){save();setTimeout(()=>svTut(0),350)}return r};
+  const _p=svPlay;svPlay=function(o){const f=!window.IQ&&kkOn()&&!P.stTut&&(!o||o.md!=='mx');if(f)P.stTut=1;const t=P.svTut,r=_p.apply(this,arguments);stFit();if(SV&&o&&o.own&&o.cfg&&o.cfg.cur)svHud();if(SV&&o&&o.own)seg();if(f&&t){save();setTimeout(()=>svTut(0),350)}return r};
   /* 판 크기 고르기: 크기마다 단계·점수·하던 판을 따로 기억한다 */
   function seg(){const t=$('bgpT');t.innerHTML='<span class="stseg">'+[[3,L('쉬움','Easy')],[35,L('보통','Medium')],[5,L('어려움','Hard')]].map(x=>'<button data-n="'+x[0]+'" aria-pressed="'+(x[0]===ST_N)+'"><b>'+stNm(x[0])+'</b> '+x[1]+'</button>').join('')+'</span>';
     t.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(n===ST_N||SV&&(SV.busy||SV.done))return;P.stN=n;save();try{sTap()}catch(_){}svStart()})}
@@ -10845,7 +10845,7 @@ window.IQ=null;window.IQT=null;
   const _g=goHome;goHome=function(){try{return _g.apply(this,arguments)}finally{if(window.IQ){clean();card()}}};
   /* 홈 카드: 오늘의 미션 아래 */
   const IC='<svg class="wi" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#c2410c"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="6.500" fill="#ffe066"/></svg>';
-  function card(){try{const a=$('wmM');if(!a||!P.crs){const x=$('iqC');if(x)x.remove();return}let e=$('iqC');if(!e||e.previousElementSibling!==a){if(e)e.remove();a.insertAdjacentHTML('afterend','<button class="wmcard" id="iqC"><i>'+IC+'</i><span><b>'+TITLE()+'</b><small></small></span><em>▶</em></button>');e=$('iqC');e.onclick=()=>{try{sTap()}catch(_){}iqOpen()}}const b=rec().best;e.querySelector('small').textContent=b?'👑 '+L('내 최고 ','My best ')+b:L('세 게임을 섞은 5판','5 boards from all three games')}catch(_){}}
+  function card(){try{const a=$('wmM');if(!a){const x=$('iqC');if(x)x.remove();return}let e=$('iqC');if(!e||e.previousElementSibling!==a){if(e)e.remove();a.insertAdjacentHTML('afterend','<button class="wmcard" id="iqC"><i>'+IC+'</i><span><b>'+TITLE()+'</b><small></small></span><em>▶</em></button>');e=$('iqC');e.onclick=()=>{try{sTap()}catch(_){}iqOpen()}}const b=rec().best;e.querySelector('small').textContent=b?'👑 '+L('내 최고 ','My best ')+b:L('세 게임을 섞은 5판','5 boards from all three games')}catch(_){}}
   const _w=wmHome;wmHome=function(){const r=_w.apply(this,arguments);card();return r};card();
   document.head.insertAdjacentHTML('beforeend','<style>html body #iqC{margin-top:10px}html body #iqC b{font-size:19px}html body #iqC small{font-size:16px;line-height:1.4;margin-top:3px;white-space:normal}html body.iqon #bgpR,html body.iqon #bgpB .hfbt,html body.iqon #tpL,html body.iqon #bgpB #scHud,html body.iqon #svHp,html body.iqon #bgpB .svtip{display:none!important}html body.iqon #kkGame{pointer-events:none}'+
     '#ovc .iqp{font-size:18px;line-height:1.5;word-break:keep-all;margin:6px 0}#ovc .iqs{font-size:15.5px;line-height:1.45;word-break:keep-all;margin:8px 0;color:#5c5480}#ovc .iqn{font:400 22px var(--fd);color:#7048e8;margin:0}#ovc .iqr{font-size:17px;color:#2b7a3d;margin:0 0 8px;word-break:keep-all}#ovc .iqv{font-size:60px;line-height:1;margin:0}#ovc:has(.iqv) .kcbig .kkf{width:72px;height:72px}#ovc:has(.iqv) h2{margin:2px 0}#ovc:has(.iqv) p{margin:4px 0}</style>');
