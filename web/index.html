@@ -10354,6 +10354,10 @@ const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
   document.addEventListener('visibilitychange',()=>{if(document.hidden){T0.h=Date.now();if(P.kq&&P.kq.end){P.kq.hid=Date.now();save()}}else back()});back();
 
   /* 미션 창·홈 카드: 맨 위에 별콩이 미션, 그 아래 작은 미션(별은 wmClaim이 준다) */
+  if(LANG==='en'){const _rl=rkList;rkList=function(){const r=_rl.apply(this,arguments);const h=document.querySelector('#ovc h2');if(h)h.textContent='Ranks';
+    const EN={'아기별':'Baby Star','새싹별':'Sprout Star','초승달':'Crescent','반달':'Half Moon','보름달':'Full Moon','샛별':'Morning Star','혜성':'Comet','은하수':'Milky Way','별왕':'Star King'};
+    document.querySelectorAll('#ovc .rk>*').forEach(e=>e.childNodes.forEach(n=>{if(n.nodeType===3)n.data=n.data.replace(/[가-힣]+/g,x=>EN[x]||(x==='지금'?'now':x))}));return r}}
+  if(LANG==='en')ptFmt=function(ms){const m=Math.round(ms/60000),h=Math.floor(m/60);return m<1?ms>0?'under 1m':'0m':(h?h+'h ':'')+(m%60||!h?m%60+'m':'')};
   /* 화면 읽어 주는 기능(TalkBack)용 이름도 영어로 (8.60) */
   const AR={'가진 별':'My stars','그만하기':'Quit','다음 단계':'Next stage','다음 달':'Next month','뒤로':'Back','랭킹':'Ranking','메뉴':'Menu','방법':'How to play','별빛 놀이터':'Back','별콩이':'Starbean','새 게임':'New game','새 판':'New board','설정':'Settings','수상':'Awards','이전 단계':'Previous stage','이전 달':'Previous month','홈':'Home'};
   window.kAria=()=>{if(L('k','e')==='e')document.querySelectorAll('[aria-label]').forEach(e=>{const v=AR[e.getAttribute('aria-label')];if(v)e.setAttribute('aria-label',v)})};kAria();
