@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.59"</script>
+<script>window.APP_VERSION="8.60"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -10352,6 +10352,10 @@ const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
   document.addEventListener('visibilitychange',()=>{if(document.hidden){T0.h=Date.now();if(P.kq&&P.kq.end){P.kq.hid=Date.now();save()}}else back()});back();
 
   /* 미션 창·홈 카드: 맨 위에 별콩이 미션, 그 아래 작은 미션(별은 wmClaim이 준다) */
+  /* 화면 읽어 주는 기능(TalkBack)용 이름도 영어로 (8.60) */
+  const AR={'가진 별':'My stars','그만하기':'Quit','다음 단계':'Next stage','다음 달':'Next month','뒤로':'Back','랭킹':'Ranking','메뉴':'Menu','방법':'How to play','별빛 놀이터':'Back','별콩이':'Starbean','새 게임':'New game','새 판':'New board','설정':'Settings','수상':'Awards','이전 단계':'Previous stage','이전 달':'Previous month','홈':'Home'};
+  window.kAria=()=>{if(L('k','e')==='e')document.querySelectorAll('[aria-label]').forEach(e=>{const v=AR[e.getAttribute('aria-label')];if(v)e.setAttribute('aria-label',v)})};kAria();
+  document.addEventListener('click',()=>setTimeout(kAria,50));
   /* 숨긴 작은 미션: 알림은 끄고, 업데이트 전에 다 해 놓고 안 받은 보상은 한 번 그냥 드린다 */
   const _tm=toast;toast=function(t){if(typeof t==='string'&&/^📋 미션 완료/.test(t))return;return _tm.apply(this,arguments)};
   const owed=()=>{if(P.wmx)return;P.wmx=1;try{const w=P.wm;let n=0;[[w&&w.md,0,3],[w&&w.mw,1,10]].forEach(([M,k,v])=>{if(M&&M.p)M.p.forEach((p,i)=>{if(p>=wmGoal(i,k)&&!(M.c||[])[i]){(M.c=M.c||[])[i]=1;n+=v}})});if(n){stGive(n);_tm('🎁 ★ +'+n,'#2b8a3e',L('지난 미션 보상이에요','From your earlier missions'),1)}}catch(_){}save()};
@@ -10360,7 +10364,7 @@ const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
     modal('<div class="kcbig">'+face(m&&m.ok?'love':'excited')+'</div><h2>'+L('오늘의 미션','Today’s mission')+'</h2>'+(!m?'<p class="c kp">'+L('체험을 마치면<br>날마다 새 미션을 드려요','Finish the tour and<br>get a new mission every day')+'</p>':
       '<div class="wmmi kmm'+(m.ok?' dn':'')+'"><span>'+txt(m)+'<small>'+(m.ok?m.n:m.p)+' / '+m.n+'</small>'+wmBar(m.ok?m.n:m.p,m.n,m.ok?'#40c057':'')+'</span><b>'+(m.ok?'✓':'★'+ws(m.w))+'</b></div><p class="c kih">'+L('내일은 다른 미션이 와요','A different one comes tomorrow')+'</p>'+(m.ok?'':'<div class="row kpr"><button class="btn pri" id="wmG">'+kNm[kGoal().g][0]+' '+L('하러 갈게요!','Let’s go!')+'</button></div>'))+X);
     if($('wmG'))$('wmG').onclick=()=>{closeModal();kGo[kGoal().g]()};$('wmX').onclick=()=>{closeModal();wmHome()}};
-  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{owed();const m=kDay(),e=document.querySelector('#wmM small');if(m&&e&&!/🎁/.test(e.textContent))e.textContent=m.ok?L('성공! 내일 새 미션이 와요 🎉','Done! A new one comes tomorrow 🎉'):txt(m).replace(/<[^>]+>/g,'')}catch(_){}return r};
+  const _h=wmHome;wmHome=function(){const r=_h.apply(this,arguments);try{owed();const m=kDay(),e=document.querySelector('#wmM small');if(m&&e)e.textContent=m.ok?L('성공! 내일 새 미션이 와요 🎉','Done! A new one comes tomorrow 🎉'):txt(m).replace(/<[^>]+>/g,'')}catch(_){}return r};
   const _g=goHome;goHome=function(){const r=_g.apply(this,arguments);if(P.crs)setTimeout(()=>{if(!$('home').hidden&&$('bgp').hidden&&$('ov').hidden&&!kPop())bye()},450);return r};
   /* 창이 닫히면 6~10단계 첫 수 안내를 다시 건다 */
   const _x=closeModal;closeModal=function(){const r=_x.apply(this,arguments);setTimeout(()=>{if($('ov').hidden&&!$('bgp').hidden){if(main(SV)){if(window.kArmS)kArmS()}else if(TP&&$('tpB')&&window.kArmT)kArmT(300)}},60);return r};
