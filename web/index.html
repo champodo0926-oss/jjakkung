@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.65"</script>
+<script>window.APP_VERSION="8.66"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -9530,7 +9530,7 @@ function start(m,fresh){mode=m;const p=tpP(m);
   if(p.run&&!fresh&&p.run.lv===p.lv&&Array.isArray(p.run.g)&&p.run.g.some(Boolean)&&!p.run.done&&(m!=='pl'||p.run.rule===3))S=p.run;
   else S=Object.assign(m==='l3'?makeTrio(kD(p)):m==='ly'?makeTray(kD(p)):make(kD(p)),{lv:p.lv,tray:[],path:[],hist:[],undo:2,hint:2,shuf:1,rule:3,done:0,ended:0}),S.g0=S.g.slice();
   if(S.shuf==null)S.shuf=1;if(S.life==null)S.life=3;if(!S.sol0)S.sol0=S.sol;if(S.sc0==null)S.sc0=p.sc||0;TP=S;window.kHudT=hud;window.kArmT=gwait;if(!window.IQ)kItem(S,m);screen();save();
-  const k='tpTut_'+m;if(window.IQ);else if(!P[k]&&p.lv<=GE){P[k]=1;save();setTimeout(()=>{if(alive(S))tut(m)},250)}else if(p.lv===GE+1)soloPop(m);
+  const k='tpTut_'+m;if(window.IQ);else if(!P[k]&&(p.lv<=GE||p.lv===1&&kkOn())){P[k]=1;save();setTimeout(()=>{if(alive(S))tut(m)},250)}else if(p.lv===GE+1)soloPop(m);
   if(!window.IQ&&m==='pl'&&S.mul&&!P.tpMul){P.tpMul=1;save();setTimeout(()=>{if(alive(S))modal('<h2>'+K('✖️ 이제 곱해도 짝꿍!','✖️ Multiply too!')+'</h2><p class="c" style="font-size:18px;line-height:1.6">'+K('더하거나 곱해서 <b>'+S.T+'</b>'+([8,10].includes(S.T)?'이':'가')+' 되면 없어져요.','Pairs that add <b>or</b> multiply to <b>'+S.T+'</b> vanish.')+'</p><div class="row"><button class="btn pri" onclick="closeModal()">'+K('알겠어요!','Got it!')+'</button></div>')},250)}
   if(ly()?S.tray.length>=slots(S):!links(S.g,S).length)stuck();}
 function screen(){sel=next=-1;busy=0;
@@ -9654,7 +9654,7 @@ function gpoint(){gto=0;const X=S,B=$('tpB');if(!X||!alive(X)||X.done||busy||!B|
   const e=tile(i),v=S.g[i];if(!e)return;e.classList.add('gd');B.insertAdjacentHTML('beforeend','<span class="tpf" style="left:'+(e.offsetLeft+e.offsetWidth*.5-4)+'px;top:'+(e.offsetTop+e.offsetHeight*.52)+'px">👆</span>');
   if(ly()){const k=hit(S.tray.map(q=>q.v),v,S);put(k.length?K('<b>'+v+'</b>'+jo(v)+' 터치하면 <b>'+k.map(z=>S.tray[z].v).concat(v).join(' + ')+' = '+S.T+'</b>!','Tap <b>'+v+'</b>: <b>'+k.map(z=>S.tray[z].v).concat(v).join(' + ')+' = '+S.T+'</b>!'):K('<b>'+v+'</b>'+jo(v)+' 터치해서 아래 칸에 모아요','Tap <b>'+v+'</b> to drop it into a slot'))}
   else put(a<0?K('먼저 <b>'+v+'</b>'+jo(v)+' 터치해요','First tap <b>'+v+'</b>'):K('이제 <b>'+v+'</b>! <b>'+S.g[a]+' + '+v+' = '+S.T+'</b>','Now <b>'+v+'</b>! <b>'+S.g[a]+' + '+v+' = '+S.T+'</b>'))}
-function gwait(d){gclr();gStop();if(!S||S.done||S.lv>GE)return;gto=setTimeout(gpoint,S.lv<=GL||new0()?d||(busy?430:90):2000)}
+window.tpTip=()=>gwait();function gwait(d){gclr();gStop();if(!S||S.done||S.lv>GE)return;gto=setTimeout(gpoint,S.lv<=GL||new0()?d||(busy?430:90):2000)}
 const lead=()=>window.IQ||!new0()?0:S.lv<=GE?['happy',gOpen(S.lv,mode)]:S.lv===GE+1?['proud',K('이제부터는 <b>혼자</b> 해 봐요! 막히면 💡 힌트를 눌러요','You’re <b>on your own</b> now! Stuck? Tap 💡 Hint')]:kPraise(S.lv)?['proud',kPraise(S.lv)]:0;
 
 /* 처음 한 번: 작은 판을 직접 끝까지 */
@@ -10115,10 +10115,13 @@ let gsT=0,gsA=0;
 const gKey=()=>$('tpB')&&TP?TP.k3?'l3':$('tpL')?'pl':'ly':'sv';
 /* 몇 단계까지 한 수씩 같이 할지. "혼자 할래요"를 고르기 전에는 10판까지 바로바로 알려 주고, 고르면 손가락이 저절로 나오지 않는다(12-26 테스터 "도움 없이를 눌렀는데 손가락이 나와요"). 별콩이나 💡 힌트를 누르면 알려 준다.
    밀기는 3×3과 5×5를 따로 고른다(s3, s5). 도우미를 끄면 안내가 없다(-1). P.wt = 다음에 다시 물어볼 단계 */
-const kKey=k=>k==='sv'?'s'+(SV&&SV.md==='main'&&stSz(SV)||ST_N):k,gAsk=k=>(P.wt&&P.wt[kKey(k)])||3,gSlo=k=>!!(P.slo&&P.slo[kKey(k)]),gAll=k=>window.IQ||!kkOn()||gSlo(k)?-1:10,
-/* 하트가 안 줄어드는 판: 같이 하는 동안, 혼자를 골랐으면 3판까지 */gFree=k=>!kkOn()?-1:gSlo(k)?3:10;
+/* 8.66 하는 법 안내(손가락)는 처음 깔고 체험하는 동안만 (젠다 12-27 "첨 깔았을 때만 해주고 그다음부터는 알려주지 말고 설정에서"). 체험이 끝나면 저절로 꺼지고, 설정에서 켜면 게임마다 10판까지 나온다.
+   P.tip: 없음 = 체험 중에만, 1 = 설정에서 켬, 0 = 체험 중에 끔 */
+const kTip=()=>kkOn()&&(P.tip===0?false:!P.crs||P.tip===1),kTrk=k=>(k==='sv'?svP():P[k])||{},kTL=k=>P.crs&&P.tip===1?((kTrk(k).lv||1)-kB(kTrk(k))):0;
+const kKey=k=>k==='sv'?'s'+(SV&&SV.md==='main'&&stSz(SV)||ST_N):k,gAsk=k=>(P.wt&&P.wt[kKey(k)])||3,gSlo=k=>!!(P.slo&&P.slo[kKey(k)]),gAll=k=>window.IQ||!kTip()?-1:P.crs?kTL(k)+10:gSlo(k)?-1:10,
+/* 하트가 안 줄어드는 판: 같이 하는 동안, 혼자를 골랐으면 3판까지 */gFree=k=>!kkOn()?-1:P.crs||gSlo(k)||!kTip()?3:10;
 Object.defineProperty(window,'G_ALL',{get:()=>gAll('sv')});Object.defineProperty(window,'GD_LV',{get:()=>gAll('sv')});Object.defineProperty(window,'G_END',{get:()=>gAll(gKey())});
-function gOpen(lv,k){const w=gAll(k||gKey());if(lv>3&&lv<10&&lv<=w)return [L('좋아요, <b>계속 같이</b> 가요!','Great, <b>we’ll keep going</b> together!'),L('<b>우리 둘이</b> 손발이 척척 맞아요!','<b>You and I</b> make a great team!'),L('제가 <b>옆에 있을게요.</b> 천천히 해요','I’m <b>right beside you</b>. No rush')][lv%3];return {1:L('첫 판은 <b>저랑 같이</b> 해요!','Let’s play this one <b>together</b>!'),2:L('이번 판도 <b>저랑 같이</b> 해요!','<b>Together</b> again on this one!'),3:L('벌써 <b>세 번째 판</b>이에요. 같이 해요!','<b>Board three</b> already! Together again!'),10:L('제가 돕는 <b>마지막 판</b>이에요!','<b>Last board</b> with my help!')}[lv]||(lv<=G_END?L('<b>첫 수</b>는 제가 알려 줄게요!','I’ll show you the <b>first move</b>!'):'')}
+function gOpen(lv,k){const d=kTL(k||gKey()),w=gAll(k||gKey())-d;lv-=d;if(lv>3&&lv<10&&lv<=w)return [L('좋아요, <b>계속 같이</b> 가요!','Great, <b>we’ll keep going</b> together!'),L('<b>우리 둘이</b> 손발이 척척 맞아요!','<b>You and I</b> make a great team!'),L('제가 <b>옆에 있을게요.</b> 천천히 해요','I’m <b>right beside you</b>. No rush')][lv%3];return {1:L('첫 판은 <b>저랑 같이</b> 해요!','Let’s play this one <b>together</b>!'),2:L('이번 판도 <b>저랑 같이</b> 해요!','<b>Together</b> again on this one!'),3:L('벌써 <b>세 번째 판</b>이에요. 같이 해요!','<b>Board three</b> already! Together again!'),10:L('제가 돕는 <b>마지막 판</b>이에요!','<b>Last board</b> with my help!')}[lv]||(lv<=w?L('<b>첫 수</b>는 제가 알려 줄게요!','I’ll show you the <b>first move</b>!'):'')}
 function gStop(){clearTimeout(gsT);gsT=0}
 function gSay(lv,first,h,ex){gStop();const o=first?gOpen(lv):'',t=o?o+'<br>'+h:h,go=()=>{gsT=0;const a=gsA;kkG(ex||(first?'happy':'wink'),t,1);gsA=a};const w=first?0:gsA+1300-Date.now();if(w>0)gsT=setTimeout(()=>{if(!$('bgp').hidden)go()},w);else go()}
 {const _k=kkG;kkG=function(){gsA=Date.now();return _k.apply(this,arguments)}}
@@ -10163,14 +10166,14 @@ document.head.insertAdjacentHTML('beforeend','<style>html body #bgpB .svhd .svhp
 
   /* 체험 코스 (젠다 12-23 "내가 안 찾아도 자동으로 경험을 해 보게"): 밀기 3판 → 층층이 쌓기 3판 → 길 잇기 3판 → 마음에 드는 게임 고르기.
      어디까지 했는지는 각 게임 단계로 알 수 있어서, 중간에 나가도 이어진다. 권하는 창은 판과 판 사이에만, 켤 때 한 번만 */
-  const lv=k=>(P[k]&&P[k].lv)||1,slo=k=>!!(P.slo&&P.slo[kKey(k)]),dn=(k,l)=>l>10||(k==='sv'?!!(P.slo&&(P.slo.s3||P.slo.s35||P.slo.s5)):slo(k))&&l>3,at=()=>!dn('sv',Math.max(lv('st3'),lv('st35'),lv('st5')))?0:!dn('ly',lv('ly'))&&!dn('l3',lv('l3'))?1:!dn('pl',lv('pl'))?2:3,
+  const lv=k=>(P[k]&&P[k].lv)||1,slo=k=>!!(P.slo&&P.slo[kKey(k)]),dn=(k,l)=>l>10||!kTip()&&l>3||(k==='sv'?!!(P.slo&&(P.slo.s3||P.slo.s35||P.slo.s5)):slo(k))&&l>3,at=()=>!dn('sv',Math.max(lv('st3'),lv('st35'),lv('st5')))?0:!dn('ly',lv('ly'))&&!dn('l3',lv('l3'))?1:!dn('pl',lv('pl'))?2:3,
    GO={sv:()=>bgPlay(MAIN_K),ly:()=>tpStart('ly'),l3:()=>tpStart('l3'),pl:()=>tpStart('pl'),qz:()=>kQuizGo(),sj:()=>iqOpen()},
    NM={sv:['🧊',()=>L('밀어서 짝꿍','Slide Pairs'),()=>L('숫자를 밀어 짝을 찾아요','Slide numbers to find pairs')],ly:['🗼',()=>L('층층이 쌓기','Star Tower'),()=>L('위에서부터 톡톡 눌러요','Tap from the top')],l3:['🗼',()=>L('층층이 쌓기 3개 짝','Star Tower Trios'),()=>L('숫자 세 개로 목표를 만들어요','Make the target with three numbers')],pl:['🔗',()=>L('길 잇기','Star Link'),()=>L('길로 이어진 짝을 눌러요','Tap pairs joined by a path')],qz:['🧩',()=>L('퀴즈','Quiz')],sj:['🎯',()=>L('별빛 지수 도전','Starlight Challenge')]},
    pop=(f,t,b,y,n,go,no)=>{modal('<div class="kcbig">'+face(f)+'</div><h2>'+t+'</h2><p class="c kp">'+b+'</p><div class="row kpr"><button class="btn pri" id="kaY">'+y+'</button><button class="btn" id="kaN">'+n+'</button></div>');$('kaY').onclick=()=>{closeModal();go()};$('kaN').onclick=()=>{closeModal();if(no)no()}},
    later=()=>{offS=1;P.crsNo=(P.crsNo||0)+1;if(P.crsNo>=3){P.crs=1;P.sgD=todayKey();back()}save();nudge()};
   function choose(first,again){modal('<div class="kcbig">'+face('love')+'</div><h2>'+(first?L('세 게임을 다 해 봤어요!','You’ve tried all three!'):again?L('다시 왔네요!','Welcome back!'):L('어떤 게임을 할까요?','Which one today?'))+'</h2><p class="c kp">'+(first?L('어떤 게임이 제일 마음에 들어요?<br>골라 주시면 바로 시작할게요','Which one did you like best?<br>Pick one and we’ll start right away'):again?L('어떤 게임을 할까요?','What shall we play?'):L('마음에 드는 걸 골라 주세요','Pick the one you like'))+'</p><div class="kch">'+['sv','ly','pl'].map(k=>'<button class="btn kc-'+k+'" data-k="'+k+'"><i>'+NM[k][0]+'</i><span><b>'+NM[k][1]()+'</b><small>'+NM[k][2]()+'</small></span></button>').join('')+'</div><div class="row"><button class="btn" id="kcX">'+L('홈을 둘러볼게요','Look around home')+'</button></div>');
     const fin=()=>{P.crs=1;P.sgD=todayKey();back();save();closeModal()};document.querySelectorAll('.kch .btn').forEach(e=>e.onclick=()=>{fin();GO[e.dataset.k]()});$('kcX').onclick=()=>{fin();goHome()}}
-  function offer(s,boot){if(s===3){return choose(1)}
+  function offer(s,boot){if(s===3){P.tipS=1;if(!kTip())return choose(1);modal('<div class="kcbig">'+face('proud')+'</div><h2>'+L('이제 혼자 할 수 있어요!','You’re ready to go solo!')+'</h2><p class="c kp">'+L('하는 법 안내는 여기까지예요.<br>다시 보고 싶으면 <b>⚙ 설정</b>에서 켜 주세요.<br>막히면 언제든 <b>저를 눌러요!</b>','That’s the end of the how-to guide.<br>Want it back? Turn it on in <b>⚙ Settings</b>.<br>Stuck? Just <b>tap me!</b>')+'</p><div class="row"><button class="btn pri" id="kaY">'+L('알겠어요!','Got it!')+'</button></div>');$('kaY').onclick=()=>choose(1);return}
     if(s===0)return pop('happy',L('다시 왔네요!','You’re back!'),L('우리 <b>밀어서 짝꿍</b> 하던 중이었죠?<br>이어서 같이 해요','We were playing <b>Slide Pairs</b>.<br>Shall we carry on?'),L('이어서 하기','Continue'),L('나중에','Later'),GO.sv,later);
     if(s===1)return pop('excited',boot?L('다시 왔네요!','You’re back!'):L('정말 잘하는데요?','You’re really good!'),L('이번엔 <b>층층이 쌓기</b> 해 볼까요?<br>이것도 아주 재밌어요!','How about <b>Star Tower</b> next?<br>It’s great fun too!'),'🗼 '+L('좋아요!','Let’s go!'),L('나중에','Later'),GO.ly,later);
     pop('love',boot?L('다시 왔네요!','You’re back!'):L('벌써 감을 잡았네요!','You’ve got the hang of it!'),L('마지막으로 <b>길 잇기</b>도 해 볼까요?<br>제가 또 알려 드릴게요','One more to try: <b>Star Link</b>.<br>I’ll show you how'),'🔗 '+L('좋아요!','Let’s go!'),L('나중에','Later'),GO.pl,later)}
@@ -10184,12 +10187,12 @@ P.km.said=1;save();
   function boot(){if(!home()||!$('ov').hidden||$('kHi')||T||!kkOn())return;if(P.crs&&!P.bak&&kPop())return;if(!P.crs){if(P.stTut)offer(at(),1)}else{const nx=()=>{if(home()&&$('ov').hidden)P.sgD!==todayKey()?daily():kHun()?0:more()};if(!kHungry(nx))nx()}}
   if(P.stTut)setTimeout(boot,2700);
   /* 홈에서 다음에 누를 곳을 한 번 가리킨다 */
-  function nudge(){document.querySelectorAll('#home .kfg').forEach(e=>e.remove());if(T||!home()||!$('ov').hidden||!kkOn()||P.crs&&lv('st3')+lv('st35')-1+lv('st5')+lv('ly')+lv('pl')>14)return;const G=P.crs?(kDay()&&kGoal()&&!kGoal().done?kGoal().g:''):'',s=P.crs?0:at(),q=P.crs?({sv:'mainCard',ly:['tpHome',0],l3:['tpHome',0],pl:['tpHome',1],qz:'wmM',sj:'iqC'})[G]:s===1?['tpHome',0]:s===2?['tpHome',1]:'mainCard';if(!q){kkSay('kkHome','wink',L('마음에 드는 게임을 골라 주세요!','Pick the game you like!'),1);return}const e=target(q);if(!vis(e))return;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span class="kfg">👆</span>');
+  function nudge(){document.querySelectorAll('#home .kfg').forEach(e=>e.remove());if(T||!home()||!$('ov').hidden||!kkOn()||P.crs&&!kTip()||P.crs&&P.tip!==1&&lv('st3')+lv('st35')-1+lv('st5')+lv('ly')+lv('pl')>14)return;const G=P.crs?(kDay()&&kGoal()&&!kGoal().done?kGoal().g:''):'',s=P.crs?0:at(),q=P.crs?({sv:'mainCard',ly:['tpHome',0],l3:['tpHome',0],pl:['tpHome',1],qz:'wmM',sj:'iqC'})[G]:s===1?['tpHome',0]:s===2?['tpHome',1]:'mainCard';if(!q){kkSay('kkHome','wink',L('마음에 드는 게임을 골라 주세요!','Pick the game you like!'),1);return}const e=target(q);if(!vis(e))return;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span class="kfg">👆</span>');
     kkSay('kkHome','wink',s===1?L('다음은 <b>층층이 쌓기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Tower</b>. Tap where the finger points'):s===2?L('다음은 <b>길 잇기</b>예요. 손가락이 가리키는 곳을 눌러요','Next up: <b>Star Link</b>. Tap where the finger points'):P.crs?L('오늘의 미션은 <b>여기</b>예요. 다른 걸 골라도 좋아요!','Today’s mission is <b>here</b>. Anything else is fine too!'):L('<b>여기</b>를 누르면 바로 시작해요!','Tap <b>here</b> to start playing!'),1)}
   const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);if(P.stTut)setTimeout(nudge,500);return r};
 
   /* 처음처럼 다시 체험하기: 지금 단계·기록은 따로 두었다가 끝나면 그대로 돌려놓는다 */
-  const BK=['kI','wt','slo','st3','st35','st5','ly','l3','pl','stN','stTut','tpTut_ly','tpTut_l3','tpTut_pl','solo','kin','crsNo'];
+  const BK=['tip','kI','wt','slo','st3','st35','st5','ly','l3','pl','stN','stTut','tpTut_ly','tpTut_l3','tpTut_pl','solo','kin','crsNo'];
   const back=()=>{if(!P.bak)return;const b=P.bak;BK.forEach(k=>{if(k in b)P[k]=b[k];else delete P[k]});P.bak=null;P.crs=1;P.sgD=todayKey();ST_N=P.stN||3;save()};
   const redo=()=>{const b={};BK.forEach(k=>{if(P[k]!==undefined)b[k]=JSON.parse(JSON.stringify(P[k]));delete P[k]});P.bak=b;P.stN=3;P.crs=0;offS=0;save();goHome();hello(0,begin)};
   /* 도감·별자리: 새로 생기면 별콩이가 데려가서 보여 준다(판과 판 사이) */
@@ -10208,9 +10211,9 @@ P.km.said=1;save();
   /* 판이 새로 시작될 때마다 부른다 */
   window.kBoard=(k,n,fresh)=>{P.kLast=k;dexTip=0;if(!fresh||!kkOn())return;const c=k==='sv'?0:k==='pl'?2:1,s=at(),X=SV,Y=TP,same=()=>!$('bgp').hidden&&$('ov').hidden&&(k==='sv'?SV===X&&!X.mv:TP===Y);
     /* 같이 하기로 한 판을 다 했으면: 더 같이 할지, 혼자 해 볼지 */
-    if(n>gAsk(k)&&n<=10&&!slo(k)){setTimeout(()=>{if(same())ask(k,n)},500);return}
+    if(!P.crs&&kTip()&&n>gAsk(k)&&n<=10&&!slo(k)){setTimeout(()=>{if(same())ask(k,n)},500);return}
     if(!P.crs){if(offS||s<=c&&s<3)return;setTimeout(()=>{if(same())offer(s)},500);return}
-    setTimeout(()=>{if(!same()||kPop()||kHungry())return;const v=EV.length?news():kMind(k,n)?1:0;if(v===1)return;if(!v&&!kNews(n)&&n>3)kChat();if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
+    setTimeout(()=>{if(!same())return;if(!P.tipS){P.tipS=1;save();if(!kTip()){kkG('smile',L('하는 법 안내는 이제 쉬어요. 필요하면 <b>⚙ 설정</b>에서 켜 주세요','The how-to guide is off now. Turn it on in <b>⚙ Settings</b> any time'),1);return}}if(kPop()||kHungry())return;const v=EV.length?news():kMind(k,n)?1:0;if(v===1||P.crs&&n<=gAll(k))return;if(!v&&!kNews(n)&&n>3)kChat();if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
   const _p=svPlay;svPlay=function(o){const r=_p.apply(this,arguments);try{if(o&&o.own&&SV)kBoard('sv',SV.lv,!SV.mv)}catch(_){}return r};
 
   /* 연습이 끝나면 규칙 글 없이 바로 판으로 (젠다 12-23 "그냥 해보는 게 제일 정확한 거야"). 글로 된 설명은 설정의 게임 방법에 있다 */
@@ -10229,13 +10232,15 @@ P.km.said=1;save();
     if(dexTip){dexTip=0;return wmDexOpen()}
     if(tp){if($('tpH')&&!$('tpH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>$('tpH').click()]);const m=TP&&TP.k3?'l3':$('tpL')?'pl':'ly';B.push(['📖',L('하는 법 볼래요','How to play'),()=>tpHow(m)],['👆',L('직접 연습할래요','Let me practice'),()=>tpTut(m,1)])}
     else if(sv){if(!X.o.noHint&&$('svH')&&!$('svH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>svHint()]);B.push(['📖',L('하는 법 볼래요','How to play'),()=>svHow()],['👆',L('직접 연습할래요','Let me practice'),()=>svTut(0,1)])}
-    if(g&&!slo(P.kLast)&&n0()>3&&n0()<=10)B.push(['💪',L('이제 혼자 할래요','I’ll play alone now'),()=>{const k=P.kLast;alone(k);GO[k]();kkG('proud',aloneT(),1)}]);
+    if(g&&!P.crs&&kTip()&&!slo(P.kLast)&&n0()>3&&n0()<=10)B.push(['💪',L('이제 혼자 할래요','I’ll play alone now'),()=>{const k=P.kLast;alone(k);GO[k]();kkG('proud',aloneT(),1)}]);
     if(!g)B.push(['🧊',L('밀어서 짝꿍 하는 법','How to play Slide Pairs'),()=>svHow()],['🗼',L('층층이 쌓기 하는 법','How to play Star Tower'),()=>tpHow('ly')],['🔗',L('길 잇기 하는 법','How to play Star Link'),()=>tpHow('pl')],['🧩',L('퀴즈 내 주세요','Give me a quiz'),()=>kQuizGo()],['🎯',L('별빛 지수 도전할래요','Starlight Challenge'),()=>iqOpen()],['🏠',L('홈 구경시켜 주세요','Show me around'),()=>kTour()],P.bak?['↩️',L('원래 기록으로 돌아가기','Back to my own records'),()=>{back();goHome()}]:['🎬',L('처음부터 다시 체험하기','Start the tour from the top'),redo]);if(P.crs&&!P.bak&&kkOn()&&(!g||tp||X&&X.md==='main'))B.push(['🍙',L('밥 줄게요','Feed you'),()=>kFeed()]);if(!B.length)return;
     modal('<div class="kcbig">'+face('smile')+'</div><h2>'+L('무엇을 도와 드릴까요?','How can I help?')+'</h2>'+(g&&(tp||X&&X.md==='main')?kMisLine():'')+'<div class="khl">'+B.map((b,i)=>'<button class="btn" data-k="'+i+'"><i>'+b[0]+'</i>'+b[1]+'</button>').join('')+'</div><div class="row"><button class="btn pri" id="khX">'+L('괜찮아요','I’m good')+'</button></div>');
     document.querySelectorAll('.khl .btn').forEach(e=>e.onclick=()=>{closeModal();B[+e.dataset.k][2]()});$('khX').onclick=closeModal}
   window.kHelp=help;
   /* 설정: 별콩이 도우미 켜고 끄기를 맨 위에, 그 아래 게임 방법. 끄면 안내·말·응원·권하기가 모두 멈추고, 홈의 별콩이를 누르면 도움만 준다 */
-  const _st=settings;settings=function(){const r=_st.apply(this,arguments);try{const k=$('sKk'),h=$('sHow'),b=k.parentNode;b.insertBefore(k,b.firstChild);if(h){b.insertBefore(h,k.nextSibling);h.firstChild.textContent=L('📖 게임 방법','📖 How to play')}k.classList.add('skk');k.querySelector('span').innerHTML=L('🌟 별콩이 도우미','🌟 Starbean helper')+'<small>'+(kkOn()?L('같이 놀고, 알려 주고, 응원해요','Plays along, guides and cheers'):L('지금은 조용히 쉬고 있어요','Resting quietly for now'))+'</small>';
+  const _st=settings;settings=function(){const r=_st.apply(this,arguments);try{const k=$('sKk'),h=$('sHow'),b=k.parentNode;b.insertBefore(k,b.firstChild);if(h){b.insertBefore(h,k.nextSibling);h.firstChild.textContent=L('📖 게임 방법','📖 How to play')}k.classList.add('skk');k.querySelector('span').innerHTML=L('🌟 별콩이 도우미','🌟 Starbean helper')+'<small>'+(kkOn()?L('같이 놀고 응원해요','Plays along and cheers'):L('지금은 조용히 쉬고 있어요','Resting quietly for now'))+'</small>';
+    k.insertAdjacentHTML('afterend','<button class="sr skk" id="sTip"><span>'+L('👆 하는 법 안내','👆 How-to guide')+'<small>'+(kTip()?L('손가락으로 어디를 누를지 알려 줘요','A finger shows where to tap'):L('켜면 손가락으로 알려 줘요','Turn on to see where to tap'))+'</small></span><span class="r">'+(kTip()?L('켬','On'):L('끔','Off'))+'</span></button>');
+    $('sTip').onclick=()=>{const on=!kTip();P.tipS=1;if(on){P.kkOff=0;if(P.crs)P.tip=1;else{delete P.tip;P.slo={}}}else if(P.crs)delete P.tip;else P.tip=0;save();settings();try{if($('bgp').hidden)kkHome(1);else if($('tpB'))tpTip();else if(SV&&!SV.busy)svDraw(0)}catch(_){}};
     k.onclick=()=>{P.kkOff=kkOn()?1:0;if(P.kkOff&&!P.crs){P.crs=1;P.sgD=todayKey();back()}save();settings();try{KK.hm=0;kkHome(1)}catch(_){}}}catch(_){}return r};
   let hm=0;const _on=kkOn;kkOn=()=>hm?true:_on();const _kh=kkHome;kkHome=function(){hm=1;try{const r=_kh.apply(this,arguments);if(!_on()&&$('kkHome'))kkSay('kkHome','smile',L('도움이 필요하면 <b>저를 눌러</b> 주세요','Need help? <b>Tap me</b>'),1);return r}finally{hm=0}};
   document.addEventListener('click',ev=>{const c=ev.target.closest&&ev.target.closest('#kkHome,#kkGame');if(!c||T)return;ev.stopPropagation();ev.preventDefault();try{sTap()}catch(_){}help()},true);
