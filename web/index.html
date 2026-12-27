@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.62"</script>
+<script>window.APP_VERSION="8.63"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -10955,18 +10955,19 @@ window.IQ=null;window.IQT=null;
       const s=document.querySelector('.h18cs small');if(s)s.textContent=n+' / '+(t?nd:NEED)+L('일','')}catch(_){}setTimeout(kTro,300);return r};
 
   /* ---------- 단계 길 ---------- */
+  const ROAD=false;   /* 8.63 젠다 12-27 "단계길은 빼자": 지우지 않고 숨김. 카드 · 창 · 선물 · 안내 말이 모두 꺼진다 */
   const T=[['st3','🧊',()=>'3×3'],['st35','🧊',()=>'3×5'],['st5','🧊',()=>'5×5'],['ly','🗼',()=>L('층층 2개','Pairs')],['l3','🗼',()=>L('층층 3개','Trios')],['pl','🔗',()=>L('길 잇기','Link')]],
     lv=k=>(P[k]&&P[k].lv)||1,rd=()=>{if(!P.road){P.road={};T.forEach(x=>P.road[x[0]]=Math.floor((lv(x[0])-1)/STEP));save()}return P.road},
     key=k=>k==='sv'?'st'+(P.stN||3):k,last=()=>T.some(x=>x[0]===P.rdL)?P.rdL:'st'+(P.stN||3),left=k=>STEP-(lv(k)-1)%STEP,
     go=k=>{if(/^st/.test(k)){P.stN=ST_N=+k.slice(2);save();kGo.sv()}else tpStart(k)};
   /* 10단계를 깼으면 선물. 여러 묶음이 밀려 있어도 한 번에 */
   const gift=k=>{const q=rd(),n=Math.floor((lv(k)-1)/STEP);let g=0;for(let i=(q[k]||0)+1;i<=n;i++)g+=i%5?G_ROAD:G_BIG;if(!g)return 0;q[k]=n;stGive(g);save();return g};
-  window.kRoad=(g,n)=>{const k=key(g);P.rdL=k;const s=gift(k);if(!s)return 0;const d=Math.floor((lv(k)-1)/STEP)*STEP;
+  window.kRoad=(g,n)=>{if(!ROAD)return 0;const k=key(g);P.rdL=k;const s=gift(k);if(!s)return 0;const d=Math.floor((lv(k)-1)/STEP)*STEP;
     modal('<div class="kcbig"><span class="kkf">'+kkFace('love')+'</span></div><h2>'+L(d+'단계까지 왔어요! 🎁','Stage '+d+' cleared! 🎁')+'</h2>'+gain(s)+'<p class="c kp">'+L('다음 선물은 <b>'+(d+STEP)+'단계</b>를 깨면 드려요','The next gift is at <b>stage '+(d+STEP)+'</b>')+'</p><div class="row kpr"><button class="btn pri" id="rdY">'+L('계속할게요!','Keep going!')+'</button><button class="btn" id="rdS">'+L('단계 길 보기','See my path')+'</button></div>');
     try{sWin()}catch(_){}try{hudAll()}catch(_){}$('rdY').onclick=closeModal;$('rdS').onclick=()=>{closeModal();kRoadOpen(k)};return 1};
-  window.kRoadSay=(g,n)=>{const l=left(key(g));if(l>3||n<4)return 0;kkG('excited',l===1?L('이 판만 깨면 <b>선물</b>이에요! 🎁','Clear this one for a <b>gift</b>! 🎁'):L('<b>선물</b>까지 '+l+'판 남았어요! 🎁',l+' boards to your <b>gift</b>! 🎁'),1);return 1};
+  window.kRoadSay=(g,n)=>{if(!ROAD)return 0;const l=left(key(g));if(l>3||n<4)return 0;kkG('excited',l===1?L('이 판만 깨면 <b>선물</b>이에요! 🎁','Clear this one for a <b>gift</b>! 🎁'):L('<b>선물</b>까지 '+l+'판 남았어요! 🎁',l+' boards to your <b>gift</b>! 🎁'),1);return 1};
   const XY=[[50,38],[150,38],[250,38],[250,112],[150,112],[50,112],[50,186],[150,186],[250,186],[150,262]];
-  window.kRoadOpen=k0=>{const k=k0||last(),x=T.find(t=>t[0]===k),n=lv(k),b=Math.floor((n-1)/STEP)*STEP,c=n-1-b,big=(b/STEP+1)%5===0,ln=(i,j)=>XY.slice(i,j).map((p,q)=>(q?'L':'M')+p.join(' ')).join('');
+  window.kRoadOpen=k0=>{if(!ROAD)return;const k=k0||last(),x=T.find(t=>t[0]===k),n=lv(k),b=Math.floor((n-1)/STEP)*STEP,c=n-1-b,big=(b/STEP+1)%5===0,ln=(i,j)=>XY.slice(i,j).map((p,q)=>(q?'L':'M')+p.join(' ')).join('');
     const P9='M50 38H250V112H50V186H250V262H150',nodes=XY.map((p,i)=>{const s=b+i+1,dn=i<c,cu=i===c,g=i===9;return (g?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="33" fill="#fff3bf" stroke="#f59f00" stroke-width="4"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="27">🎁</text><text x="'+p[0]+'" y="'+(p[1]+24)+'" text-anchor="middle" class="rn" font-size="17" fill="#5a3d00">'+s+'</text>':
       dn?'<path d="'+stD(p[0],p[1]+2,31)+'" fill="#ffd43b" stroke="#e39b00" stroke-width="2.5" stroke-linejoin="round"/><text x="'+p[0]+'" y="'+(p[1]+9)+'" text-anchor="middle" class="rn" font-size="'+(s>99?15:19)+'" fill="#5a3d00">'+s+'</text>':
       '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(cu?29:25)+'" fill="'+(cu?'#e8590c':'#fff')+'" stroke="'+(cu?'#ffe066':'#c9bdf0')+'" stroke-width="'+(cu?5:3)+'"/><text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle" class="rn" font-size="'+(s>99?19:23)+'" fill="'+(cu?'#fff':'#5b4a93')+'">'+s+'</text>')}).join('');
@@ -10975,7 +10976,7 @@ window.IQ=null;window.IQT=null;
     document.querySelectorAll('.rdt button').forEach(e=>e.onclick=()=>{try{sTap()}catch(_){}kRoadOpen(e.dataset.k)});$('rdG').onclick=()=>{closeModal();go(k)};$('byN').onclick=closeModal};
   /* 홈 카드 */
   const IC='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0c8599"/><path d="M9 31H28a5 5 0 0 0 0-10H14a5 5 0 0 1 0-10H26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6"/><path d="'+stD(30,10.5,6.5)+'" fill="#ffd43b"/></svg>';
-  const card=()=>{try{const a=$('iqC')||$('wmM');let e=$('rdC');if(!a||!$('wmM')){if(e)e.remove();return}rd();if(!kkOn())T.forEach(x=>{const g=gift(x[0]);if(g)toast('🎁 ★ +'+g,'#2b8a3e',L('단계 길 선물이에요','A gift from your stage path'),1)});
+  const card=()=>{if(!ROAD)return;try{const a=$('iqC')||$('wmM');let e=$('rdC');if(!a||!$('wmM')){if(e)e.remove();return}rd();if(!kkOn())T.forEach(x=>{const g=gift(x[0]);if(g)toast('🎁 ★ +'+g,'#2b8a3e',L('단계 길 선물이에요','A gift from your stage path'),1)});
     if(!e||e.previousElementSibling!==a){if(e)e.remove();a.insertAdjacentHTML('afterend','<button class="wmcard" id="rdC"><i>'+IC+'</i><span><b>'+L('단계 길','Stage Path')+'</b><small></small><u></u></span><em>▶</em></button>');e=$('rdC');e.onclick=()=>{try{sTap()}catch(_){}kRoadOpen()}}
     const k=last(),x=T.find(t=>t[0]===k);e.querySelector('small').textContent=(/^st/.test(k)?L('밀기 ','Slide '):'')+x[2]()+' · '+L('선물까지 '+left(k)+'단계','gift in '+left(k));e.querySelector('u').innerHTML=wmBar(STEP-left(k),STEP,'#0c8599')}catch(_){}};
   const _wh=wmHome;wmHome=function(){const r=_wh.apply(this,arguments);card();return r};card();
