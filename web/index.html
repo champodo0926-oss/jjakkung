@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.61"</script>
+<script>window.APP_VERSION="8.64"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -10902,7 +10902,7 @@ window.IQ=null;window.IQT=null;
    m:(g,n)=>{const q=kGoal(),km=P.km;if(!q||q.done||D().ms||q.g===g||km.k==='any')return 0;D().ms=1;
      kPopup('happy',L('오늘의 미션도 해 볼까요?','Try today’s mission?'),q.h,kNm[q.g][0]+' '+L('해 볼래요','Let’s go'),L('게임 계속할래요','Keep playing'),()=>kGo[q.g]());return asked('m','kaY','kaN')},
    s:(g,n)=>{if(n<=3||sj()||D().s||!P.stTut)return 0;D().s=1;const a=[['excited',L('별빛 지수 도전해 보실래요?','Try the Starlight Challenge?'),L('세 게임을 섞은 <b>5판</b>이에요.<br>오늘은 몇 점이 나올까요?','<b>5 boards</b> from all three games.<br>What will you score today?')],['wink',L('잠깐, 이건 어때요?','How about this?'),L('기분 전환으로 <b>별빛 지수 도전</b>!<br>제가 옆에서 응원할게요','A change of pace: the <b>Starlight Challenge</b>!<br>I’ll cheer you on')]][R(2)];
-     kPopup(a[0],a[1],a[2]+'<span class="kih" style="display:block;margin-top:10px">'+L('하던 게임은 그대로 둘게요','I’ll keep your game as it is')+'</span>','🎯 '+L('해 볼래요','Let’s try'),L('게임 계속할래요','Keep playing'),()=>iqOpen());return asked('s','kaY','kaN')}};
+     kPopup(a[0],a[1],a[2]+'<span class="kih" style="display:block;margin-top:10px">'+L('지금 단계는 그대로 남아요','You’ll keep your stage')+'</span>','🎯 '+L('해 볼래요','Let’s try'),L('게임 계속할래요','Keep playing'),()=>iqOpen());return asked('s','kaY','kaN')}};
   /* 새 판이 막 나왔을 때. 1 = 창을 띄웠다 */
   window.kMind=(g,n)=>{const w=won,o=over;won=over=0;if(!(w||o)||!ready()||window.IQ)return 0;const m=D();if(m.n>=MAX||m.no>=2||m.c<(o?2:m.t))return 0;
     const O=['q','s','m'],i=O.indexOf(m.k);for(let j=1;j<=3;j++)if(S[O[(i+j)%3]](g,n))return 1;return 0};
@@ -10912,6 +10912,26 @@ window.IQ=null;window.IQT=null;
    N=['sleepy','늦은 시간이네요. 조금만 더 하고 푹 쉬어요','It’s getting late. A little more, then rest well'],M=['happy','좋은 아침이에요! 오늘도 같이 해요','Good morning! Let’s play together'];
   let bag=[],hr='';
   window.kChat=()=>{if(!ready()||window.IQ||++talk<3)return;talk=0;const h=new Date().getHours(),z=h>=22||h<4?'n':h>=5&&h<10?'m':'';let p;if(z&&hr!==z){hr=z;p=z==='n'?N:M}else{if(!bag.length)bag=T.map((_,i)=>i);p=T[bag.splice(R(bag.length),1)[0]]}kkG(p[0],L(p[1],p[2]).replace('{n}',Math.max(all,2)),1)};
+})();
+
+/* ===== 8.64 나갔다 들어오면 현재 점수는 0부터 (젠다 12-27 "현재점수는 나갔다 들어오면 0이 돼야 하잖아") =====
+   게임에서 나가면(홈, 다른 게임이나 다른 크기, 앱을 껐다 켬) 그 게임은 끝난 것으로 보고 점수를 최고 점수에 남긴 뒤 0으로 한다.
+   앱을 잠깐 내렸다 오는 것, 창(퀴즈 · 미션)을 여닫는 것은 나간 것이 아니다. 단계와 풀던 판은 그대로 두고,
+   아이템은 새 판에서 시작하면 3개씩, 풀던 판을 잇는 것이면 쓰고 남은 만큼(들락거려서 채우지 못하게). 타이머 없음 */
+if(SV_STEP)(function(){
+  const SL=['st3','st35','st5'],TW=['ly','l3','pl'];let live=null;
+  const zero=S=>{S.sc0=0;S.cb=0;(S.hist||[]).forEach(h=>{h.sc=0;h.cb=0})};
+  const end=k=>{const p=P[k];if(!p)return;let on;
+    if(TW.includes(k)){const S=p.run;p.best=Math.max(p.best||0,p.sc||0);p.sc=0;on=S&&!S.done&&S.lv===p.lv&&((S.path||[]).length||String(S.g)!==String(S.g0)||(S.life!=null&&S.life<3));if(S)zero(S)}
+    else{const c=p.cur,r=p.run||0,mo=todayKey().slice(0,7);if(r){p.best=Math.max(p.best||0,r);if(p.mo!==mo){p.mo=mo;p.mb=0}p.mb=Math.max(p.mb||0,r)}p.run=0;p.rec=0;on=c&&c.lv===p.lv&&(c.mv>0||(c.hearts||3)<3);if(c)c.run0=0}
+    if(!on&&P.kI)delete P.kI[k.replace('st','s')]};
+  const endAll=()=>{if(window.IQ)return;live=null;SL.concat(TW).forEach(end);save()};
+  const go=k=>{if(window.IQ)return;if(live!==k){if(TP&&TW.includes(live)&&P[live])P[live].run=TP.done?null:TP;endAll()}live=k};
+  const _s=svStart;svStart=function(){go(DY?'day':'st'+(P.stN||3));return _s.apply(this,arguments)};
+  const _t=tpStart;tpStart=function(m){go(m);return _t.apply(this,arguments)};
+  const _h=goHome;goHome=function(){const r=_h.apply(this,arguments);try{endAll();home()}catch(_){}return r};
+  const home=()=>{const w=wmHome;try{w()}catch(_){}};
+  endAll();
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
