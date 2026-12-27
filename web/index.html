@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.61"</script>
+<script>window.APP_VERSION="8.62"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -8993,7 +8993,7 @@ function svOpStart(op){SV_MODE=op;try{sTap()}catch(_){}BGON=1;svStart();const k=
   /* 내 기록 (설정 · 내 별자리) */
   const recT=()=>{const g=k=>P[k]||{lv:1},w=wmP(),t=w.tot||{},f=P.fr||{},T=(v,l)=>'<div class="h18t"><b'+(String(v).length>5?' style="white-space:nowrap;font-size:'+(String(v).length>8?15:19)+'px!important"':'')+'>'+v+'</b><small>'+l+'</small></div>';let sc=0,lq=0,dx=0;try{sc=scP().best||0}catch(_){}try{lq=lqP().best||0}catch(_){}try{dx=WM_DEX.filter(c=>w.dex[c[0]]).length}catch(_){}
     return (SV_STEP?ST_ALL.map(n=>T(g('st'+n).lv,'🧊 '+L(stNm(n)+' 단계',stNm(n)+' stage'))+T(Math.max(g('st'+n).best||0,g('st'+n).run>0?g('st'+n).run:0).toLocaleString(),'👑 '+L(stNm(n)+' 최고',stNm(n)+' best'))).join('')+'':T(g('sv').lv,'🧊 짝꿍 단계')+T((g('sv').best||0).toLocaleString(),'👑 최고 점수')+T(g('sv').s3||0,'★3 판'))+(SV_PM?'':T(g('svs').lv,'− 차 짝꿍 단계')+T(g('svm').lv,'× 곱 짝꿍 단계')+T(g('svx').lv,'🌈 섞어 짝꿍 단계'))+
-      (HOME_CLEAN?'':T(sc.toLocaleString(),'🏆 점수 모드 최고')+T((w.ta&&w.ta.best)||0,'⏱ 3분 타임어택')+T(lq||'-','🔆 별빛 지수'))+(SOLO?['ly','l3','pl'].map(m=>{const q=P[m]||{lv:1};return T(q.lv||1,(m==='pl'?'🔗 ':'🗼 ')+L(m==='ly'?'2개 짝 단계':m==='l3'?'3개 짝 단계':'길 잇기 단계',m==='ly'?'Pairs stage':m==='l3'?'Trios stage':'Link stage'))+T(Math.max(q.best||0,q.sc||0).toLocaleString(),'👑 '+L(m==='ly'?'2개 짝 최고':m==='l3'?'3개 짝 최고':'길 잇기 최고',m==='ly'?'Pairs best':m==='l3'?'Trios best':'Link best'))}).join(''):T((f.w||0)+'승 '+(f.l||0)+'패','👥 친구 대결'))+T(ST_ALL.reduce((a,n)=>a+(g('st'+n).s3||0),0),L('밀기 ★3 판','Slide ★3 boards'))+T((P.sj&&P.sj.best)||(P.iq&&P.iq.best)||'-','🎯 '+L('별빛 지수 최고','Best Starlight'))+T((t.pair||0).toLocaleString(),'만든 짝꿍')+T(dx+'/'+WM_DEX.length,'📖 도감')};
+      (HOME_CLEAN?'':T(sc.toLocaleString(),'🏆 점수 모드 최고')+T((w.ta&&w.ta.best)||0,'⏱ 3분 타임어택')+T(lq||'-','🔆 별빛 지수'))+(SOLO?['ly','l3','pl'].map(m=>{const q=P[m]||{lv:1};return T(q.lv||1,(m==='pl'?'🔗 ':'🗼 ')+L(m==='ly'?'2개 짝 단계':m==='l3'?'3개 짝 단계':'길 잇기 단계',m==='ly'?'Pairs stage':m==='l3'?'Trios stage':'Link stage'))+T(Math.max(q.best||0,q.sc||0).toLocaleString(),'👑 '+L(m==='ly'?'2개 짝 최고':m==='l3'?'3개 짝 최고':'길 잇기 최고',m==='ly'?'Pairs best':m==='l3'?'Trios best':'Link best'))}).join(''):T((f.w||0)+'승 '+(f.l||0)+'패','👥 친구 대결'))+T(ST_ALL.reduce((a,n)=>a+(g('st'+n).s3||0),0),L('밀기 ★3 판','Slide ★3 boards'))+T((P.sj&&P.sj.best)||(P.iq&&P.iq.best)||'-','🎯 '+L('별빛 두뇌 지수','Brain Score'))+T((t.pair||0).toLocaleString(),'만든 짝꿍')+T(dx+'/'+WM_DEX.length,'📖 도감')};
   window.svRecOpen=function(){modal('<h2>내 기록</h2><div class="h18ts svrec">'+recT()+'</div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>')};
   const _st=settings;settings=function(){const r=_st.apply(this,arguments);try{const b=$('sRec');if(b)b.onclick=svRecOpen}catch(_){}return r};
   const _hm=hMe;hMe=function(){const r=_hm.apply(this,arguments);try{const e=$('h16Me');if(!e)return r;
@@ -9735,7 +9735,7 @@ let okAd=0;const _ap=adShowPend;adShowPend=function(n){if(AD_PEND&&tpOn()&&!okAd
 const _cm=closeModal;closeModal=function(){const was=tpOn();const r=_cm.apply(this,arguments);if(AD_PEND&&TP&&!was){okAd=1;setTimeout(()=>{okAd=0},400)}return r};
 /* 통계: 지금 화면의 게임으로 센다. 전에는 '이어서 하기'나 점수 모드로 들어간 밀기가 빠졌다 */
 GSN.ly='🗼 층층이 쌓기 (2개 짝)';GSN.l3='🗼 층층이 쌓기 (3개 짝)';GSN.pl='🔗 길 잇기';GSN.tn='🧊 밀어서 짝꿍 (예전 합계)';GSN.tn3='🧊 밀기 3×3 쉬움';GSN.tn35='🧊 밀기 3×5 보통';GSN.tn5='🧊 밀기 5×5 어려움';
-GSN.iq='🎯 별빛 지수 도전';for(let v=9;v<15;v++)GSN['i'+v]='🎯 별빛 지수 '+(v>13?'140':v*10+'~'+(v*10+9))+' 나온 횟수';
+GSN.iq='🎯 별빛 두뇌 지수 도전';for(let v=9;v<15;v++)GSN['i'+v]='🎯 별빛 두뇌 지수 '+(v>13?'140':v*10+'~'+(v*10+9))+' 나온 횟수';
 const _gk=gsKey;gsKey=function(){try{if(!$('bgp').hidden){if(window.IQ)return'iq';if($('tpB'))return mode;if($('svB'))return SV_STEP&&SV&&SV.md!=='mx'?'tn'+stSz(SV):'tn'}}catch(_){}return _gk()};
 const _sw=svWin;svWin=function(){const go=SV&&!SV.done;const r=_sw.apply(this,arguments);if(go)try{const k=gsKey();if(k!=='iq')[gsP().g[k],P.gsa[k]].forEach(e=>{if(e)e[4]=(e[4]||0)+1})}catch(_){}return r};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){keep();save()}});
@@ -10164,7 +10164,7 @@ document.head.insertAdjacentHTML('beforeend','<style>html body #bgpB .svhd .svhp
      어디까지 했는지는 각 게임 단계로 알 수 있어서, 중간에 나가도 이어진다. 권하는 창은 판과 판 사이에만, 켤 때 한 번만 */
   const lv=k=>(P[k]&&P[k].lv)||1,slo=k=>!!(P.slo&&P.slo[kKey(k)]),dn=(k,l)=>l>10||(k==='sv'?!!(P.slo&&(P.slo.s3||P.slo.s35||P.slo.s5)):slo(k))&&l>3,at=()=>!dn('sv',Math.max(lv('st3'),lv('st35'),lv('st5')))?0:!dn('ly',lv('ly'))&&!dn('l3',lv('l3'))?1:!dn('pl',lv('pl'))?2:3,
    GO={sv:()=>bgPlay(MAIN_K),ly:()=>tpStart('ly'),l3:()=>tpStart('l3'),pl:()=>tpStart('pl'),qz:()=>kQuizGo(),sj:()=>iqOpen()},
-   NM={sv:['🧊',()=>L('밀어서 짝꿍','Slide Pairs'),()=>L('숫자를 밀어 짝을 찾아요','Slide numbers to find pairs')],ly:['🗼',()=>L('층층이 쌓기','Star Tower'),()=>L('위에서부터 톡톡 눌러요','Tap from the top')],l3:['🗼',()=>L('층층이 쌓기 3개 짝','Star Tower Trios'),()=>L('숫자 세 개로 목표를 만들어요','Make the target with three numbers')],pl:['🔗',()=>L('길 잇기','Star Link'),()=>L('길로 이어진 짝을 눌러요','Tap pairs joined by a path')],qz:['🧩',()=>L('퀴즈','Quiz')],sj:['🎯',()=>L('별빛 지수 도전','Starlight Challenge')]},
+   NM={sv:['🧊',()=>L('밀어서 짝꿍','Slide Pairs'),()=>L('숫자를 밀어 짝을 찾아요','Slide numbers to find pairs')],ly:['🗼',()=>L('층층이 쌓기','Star Tower'),()=>L('위에서부터 톡톡 눌러요','Tap from the top')],l3:['🗼',()=>L('층층이 쌓기 3개 짝','Star Tower Trios'),()=>L('숫자 세 개로 목표를 만들어요','Make the target with three numbers')],pl:['🔗',()=>L('길 잇기','Star Link'),()=>L('길로 이어진 짝을 눌러요','Tap pairs joined by a path')],qz:['🧩',()=>L('퀴즈','Quiz')],sj:['🎯',()=>L('별빛 두뇌 지수','Brain Score')]},
    pop=(f,t,b,y,n,go,no)=>{modal('<div class="kcbig">'+face(f)+'</div><h2>'+t+'</h2><p class="c kp">'+b+'</p><div class="row kpr"><button class="btn pri" id="kaY">'+y+'</button><button class="btn" id="kaN">'+n+'</button></div>');$('kaY').onclick=()=>{closeModal();go()};$('kaN').onclick=()=>{closeModal();if(no)no()}},
    later=()=>{offS=1;P.crsNo=(P.crsNo||0)+1;if(P.crsNo>=3){P.crs=1;P.sgD=todayKey();back()}save();nudge()};
   function choose(first,again){modal('<div class="kcbig">'+face('love')+'</div><h2>'+(first?L('세 게임을 다 해 봤어요!','You’ve tried all three!'):again?L('다시 왔네요!','Welcome back!'):L('어떤 게임을 할까요?','Which one today?'))+'</h2><p class="c kp">'+(first?L('어떤 게임이 제일 마음에 들어요?<br>골라 주시면 바로 시작할게요','Which one did you like best?<br>Pick one and we’ll start right away'):again?L('어떤 게임을 할까요?','What shall we play?'):L('마음에 드는 걸 골라 주세요','Pick the one you like'))+'</p><div class="kch">'+['sv','ly','pl'].map(k=>'<button class="btn kc-'+k+'" data-k="'+k+'"><i>'+NM[k][0]+'</i><span><b>'+NM[k][1]()+'</b><small>'+NM[k][2]()+'</small></span></button>').join('')+'</div><div class="row"><button class="btn" id="kcX">'+L('홈을 둘러볼게요','Look around home')+'</button></div>');
@@ -10209,7 +10209,7 @@ P.km.said=1;save();
     /* 같이 하기로 한 판을 다 했으면: 더 같이 할지, 혼자 해 볼지 */
     if(n>gAsk(k)&&n<=10&&!slo(k)){setTimeout(()=>{if(same())ask(k,n)},500);return}
     if(!P.crs){if(offS||s<=c&&s<3)return;setTimeout(()=>{if(same())offer(s)},500);return}
-    setTimeout(()=>{if(!same()||kPop()||kHungry())return;const v=EV.length?news():kMind(k,n)?1:0;if(v===1)return;if(!v&&!kNews(n)&&n>3)kChat();if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
+    setTimeout(()=>{if(!same()||kPop()||kRoad(k,n)||kHungry())return;const v=EV.length?news():kMind(k,n)?1:0;if(v===1)return;if(!v&&!kNews(n)&&n>3&&!kRoadSay(k,n))kChat();if(v===2&&n>10)kkG('proud',L('도감에 <b>새 카드</b>가 생겼어요! <b>저를 누르면</b> 보여 드릴게요','A <b>new card</b> in your book! <b>Tap me</b> to see it'),1)},500)};
   const _p=svPlay;svPlay=function(o){const r=_p.apply(this,arguments);try{if(o&&o.own&&SV)kBoard('sv',SV.lv,!SV.mv)}catch(_){}return r};
 
   /* 연습이 끝나면 규칙 글 없이 바로 판으로 (젠다 12-23 "그냥 해보는 게 제일 정확한 거야"). 글로 된 설명은 설정의 게임 방법에 있다 */
@@ -10229,7 +10229,7 @@ P.km.said=1;save();
     if(tp){if($('tpH')&&!$('tpH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>$('tpH').click()]);const m=TP&&TP.k3?'l3':$('tpL')?'pl':'ly';B.push(['📖',L('하는 법 볼래요','How to play'),()=>tpHow(m)],['👆',L('직접 연습할래요','Let me practice'),()=>tpTut(m,1)])}
     else if(sv){if(!X.o.noHint&&$('svH')&&!$('svH').disabled)B.push(['💡',L('한 수 알려 주세요','Show me one move'),()=>svHint()]);B.push(['📖',L('하는 법 볼래요','How to play'),()=>svHow()],['👆',L('직접 연습할래요','Let me practice'),()=>svTut(0,1)])}
     if(g&&!slo(P.kLast)&&n0()>3&&n0()<=10)B.push(['💪',L('이제 혼자 할래요','I’ll play alone now'),()=>{const k=P.kLast;alone(k);GO[k]();kkG('proud',aloneT(),1)}]);
-    if(!g)B.push(['🧊',L('밀어서 짝꿍 하는 법','How to play Slide Pairs'),()=>svHow()],['🗼',L('층층이 쌓기 하는 법','How to play Star Tower'),()=>tpHow('ly')],['🔗',L('길 잇기 하는 법','How to play Star Link'),()=>tpHow('pl')],['🧩',L('퀴즈 내 주세요','Give me a quiz'),()=>kQuizGo()],['🎯',L('별빛 지수 도전할래요','Starlight Challenge'),()=>iqOpen()],['🏠',L('홈 구경시켜 주세요','Show me around'),()=>kTour()],P.bak?['↩️',L('원래 단계로 돌아가기','Back to my own stages'),()=>{back();goHome()}]:['🎬',L('처음부터 다시 체험하기','Start the tour from the top'),redo]);if(P.crs&&!P.bak&&kkOn()&&(!g||tp||X&&X.md==='main'))B.push(['🍙',L('밥 줄게요','Feed you'),()=>kFeed()]);if(!B.length)return;
+    if(!g)B.push(['🧊',L('밀어서 짝꿍 하는 법','How to play Slide Pairs'),()=>svHow()],['🗼',L('층층이 쌓기 하는 법','How to play Star Tower'),()=>tpHow('ly')],['🔗',L('길 잇기 하는 법','How to play Star Link'),()=>tpHow('pl')],['🧩',L('퀴즈 내 주세요','Give me a quiz'),()=>kQuizGo()],['🎯',L('별빛 두뇌 지수 도전할래요','Starlight Brain Score'),()=>iqOpen()],['🏠',L('홈 구경시켜 주세요','Show me around'),()=>kTour()],P.bak?['↩️',L('원래 단계로 돌아가기','Back to my own stages'),()=>{back();goHome()}]:['🎬',L('처음부터 다시 체험하기','Start the tour from the top'),redo]);if(P.crs&&!P.bak&&kkOn()&&(!g||tp||X&&X.md==='main'))B.push(['🍙',L('밥 줄게요','Feed you'),()=>kFeed()]);if(!B.length)return;
     modal('<div class="kcbig">'+face('smile')+'</div><h2>'+L('무엇을 도와 드릴까요?','How can I help?')+'</h2>'+(g&&(tp||X&&X.md==='main')?kMisLine():'')+'<div class="khl">'+B.map((b,i)=>'<button class="btn" data-k="'+i+'"><i>'+b[0]+'</i>'+b[1]+'</button>').join('')+'</div><div class="row"><button class="btn pri" id="khX">'+L('괜찮아요','I’m good')+'</button></div>');
     document.querySelectorAll('.khl .btn').forEach(e=>e.onclick=()=>{closeModal();B[+e.dataset.k][2]()});$('khX').onclick=closeModal}
   window.kHelp=help;
@@ -10285,7 +10285,7 @@ const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
     all:()=>L('<b>세 게임</b>을 한 판씩 깨기','Clear one board in <b>each of the three games</b>'),
     any:m=>L('아무 게임이나 <b>'+m.n+'판</b> 깨기','Clear <b>'+pl(m.n,'board')+'</b> of any game'),
     time:m=>L(GN[m.g]()+' <b>'+m.n+'판</b>을 <b>'+dur(m.lim)+'</b> 안에 깨기','Clear <b>'+pl(m.n,'board')+'</b> of '+GN[m.g]()+' in <b>'+dur(m.lim)+'</b>'),
-   qz:m=>L('별콩이 퀴즈 <b>'+m.n+'문제</b> 풀기','Answer <b>'+pl(m.n,'quiz question')+'</b>'),sj:()=>L('<b>별빛 지수 도전</b> 끝까지 하기','Finish the <b>Starlight Score Challenge</b>')},
+   qz:m=>L('별콩이 퀴즈 <b>'+m.n+'문제</b> 풀기','Answer <b>'+pl(m.n,'quiz question')+'</b>'),sj:()=>L('<b>별빛 두뇌 지수</b> 끝까지 하기','Finish the <b>Starlight Brain Score</b> challenge')},
    dur=ms=>{const s=Math.max(1,Math.round(ms/1000)),a=s/60|0,b=s%60;return L((a?a+'분':'')+(a&&b?' ':'')+(b?b+'초':''),(a?a+' min':'')+(a&&b?' ':'')+(b?b+' sec':''))},
    txt=m=>TX[m.k](m),num=(k,g)=>k==='clr'?avg(g)?cl(Math.round(48e4/avg(g)),3,5):4:k==='pr'?g==='l3'?10:20:k==='any'?5:k==='sj'?1:3,
    kinds=g=>g==='sv'?['clr','nit','str','s3','pr']:g==='pl'?['clr','nit','str','pr']:['clr','nit','pr'],
@@ -10327,14 +10327,14 @@ const SW={day:25,g1:5,g2:8,sp:8,qz:2},SURP=false;
   const quiet=()=>{const ft=kFillT();if(ft)toast(ft,'#5f3dc4','',1);if(rw().length){P.kRw=[];save();toast('🎁 '+L('미션 보상을 받았어요','Mission reward received'),'#2b8a3e','',1);hudAll()}};
   /* 받은 것 보여 주기 */
   window.kPop=()=>{if(!kkOn()){quiet();return 0}const a=rw();if(!a.length)return intro();const r=a.reduce((s,x)=>s+ws(x[1]),0);const sp=a.some(x=>x[2]);P.kRw=[];news=[];save();const fin=a.some(x=>x[3]),nx=!fin&&!a.every(x=>x[2])&&P.km&&!P.km.ok?P.km:null;
-    modal('<div class="kcbig">'+face('love')+'</div><h2>'+(fin?L('오늘의 미션 성공! 🎉','Today’s mission complete! 🎉'):nx?L('첫 번째 목표 성공! 👏','First goal done! 👏'):L('깜짝 미션 성공! ⚡','Surprise mission done! ⚡'))+'</h2><p class="c kp">'+a.map(x=>x[0]).join('<br>')+'</p>'+star(r)+(fin?'<p class="c kp">'+L('별 달력에 <b>오늘 별</b>이 켜졌어요 ⭐<br>더 해도 좋고, 쉬어도 좋아요.<br>내일은 다른 미션을 준비해 둘게요','<b>Today’s star</b> is lit on your calendar ⭐<br>Play on or take a rest.<br>I’ll have a different mission ready tomorrow')+'</p>':nx?'<p class="c kp">'+L('이제 이것만 하면 오늘의 미션 끝!','Just this one to go!')+'<br>'+txt(nx)+'</p>':'')+'<div class="row kpr"><button class="btn pri" id="kgY">'+(nx?kNm[nx.g][0]+' '+L('하러 갈게요!','Let’s go!'):L('받을게요!','Yay!'))+'</button>'+(nx?'<button class="btn" id="kgN">'+L('조금 이따가요','In a bit')+'</button>':'')+'</div>');
+    modal('<div class="kcbig">'+face('love')+'</div><h2>'+(fin?L('오늘의 미션 성공! 🎉','Today’s mission complete! 🎉'):nx?L('첫 번째 목표 성공! 👏','First goal done! 👏'):L('깜짝 미션 성공! ⚡','Surprise mission done! ⚡'))+'</h2><p class="c kp">'+a.map(x=>x[0]).join('<br>')+'</p>'+star(r)+(fin?'<p class="c kp">'+L('별 달력에 <b>오늘 별</b>이 켜졌어요 ⭐<br>'+(kTroLeft()?'이달의 트로피까지 별 <b>'+kTroLeft()+'개</b> 🏆<br>':'')+'내일은 다른 미션을 준비해 둘게요','<b>Today’s star</b> is lit on your calendar ⭐<br>'+(kTroLeft()?'<b>'+kTroLeft()+'</b> more for this month’s trophy 🏆<br>':'')+'I’ll have a different mission ready tomorrow')+'</p>':nx?'<p class="c kp">'+L('이제 이것만 하면 오늘의 미션 끝!','Just this one to go!')+'<br>'+txt(nx)+'</p>':'')+'<div class="row kpr"><button class="btn pri" id="kgY">'+(nx?kNm[nx.g][0]+' '+L('하러 갈게요!','Let’s go!'):L('받을게요!','Yay!'))+'</button>'+(nx?'<button class="btn" id="kgN">'+L('조금 이따가요','In a bit')+'</button>':'')+'</div>');
     try{sWin()}catch(_){}hudAll();$('kgY').onclick=()=>{closeModal();if(nx)kGo[nx.g]()};if(nx)$('kgN').onclick=closeModal;return 1};
   /* 체험을 막 마친 날: 한 판 뒤에 오늘 목표를 알려 준다 */
   const intro=()=>{const m=!free()&&kDay();if(!m||m.said||m.ok||!won)return 0;m.said=1;save();const q=kGoal();kPopup('excited',L('오늘의 미션이에요!','Here’s today’s mission!'),L('같이 해 볼까요?','Shall we do it together?')+q.h,kNm[q.g][0]+' '+L('좋아요!','Sure!'),L('조금 이따가요','In a bit'),()=>kGo[q.g]());return 1};
   let won=0;
   /* 몇 판 하다가 나왔을 때: 하루 한 번만 다른 게임을 권한다. 나가는 것은 막지 않는다 */
   const bye=()=>{if(!kkOn()||free()||kHun()||won<3||P.kbD===today()||!kMayAsk())return;P.kbD=today();won=0;save();const q=kGoal(),kl=P.kLast||'sv',m=x=>x==='sv'?Math.max(lv('st3'),lv('st35'),lv('st5')):lv(x),g=q&&!q.done&&q.g!==kl&&!['qz','sj'].includes(q.g)?q.g:['ly','pl','sv','l3'].filter(x=>x!==kl&&!(kl==='l3'&&x==='ly')&&(x!=='l3'||m('l3')>1||m('ly')>7)).sort((a,b)=>m(a)-m(b))[0];
-    const sq=!kSjDone();modal('<div class="kcbig">'+face('wink')+'</div><h2>'+L('조금 지루했나요?','Need a change?')+'</h2><p class="c kp">'+L('다른 걸로 기분 전환해 볼까요?','How about something different?')+'</p><div class="kas"><button class="btn pri" id="kbG">'+kNm[g][0]+' '+kNm[g][1]()+'</button><button class="btn pri qz2" id="kbQ">'+(sq?'🎯 '+L('별빛 지수 도전','Starlight Challenge'):'🧩 '+L('퀴즈 풀기','Try a quiz'))+'</button><button class="btn" id="kbN">'+L('괜찮아요','No thanks')+'</button></div>');
+    const sq=!kSjDone();modal('<div class="kcbig">'+face('wink')+'</div><h2>'+L('조금 지루했나요?','Need a change?')+'</h2><p class="c kp">'+L('다른 걸로 기분 전환해 볼까요?','How about something different?')+'</p><div class="kas"><button class="btn pri" id="kbG">'+kNm[g][0]+' '+kNm[g][1]()+'</button><button class="btn pri qz2" id="kbQ">'+(sq?'🎯 '+L('별빛 두뇌 지수','Brain Score'):'🧩 '+L('퀴즈 풀기','Try a quiz'))+'</button><button class="btn" id="kbN">'+L('괜찮아요','No thanks')+'</button></div>');
     $('kbG').onclick=()=>{closeModal();kGo[g]()};$('kbQ').onclick=()=>sq?iqOpen():kQuizGo();$('kbN').onclick=closeModal;kAsked('','kbG','kbN');$('kbQ').addEventListener('click',()=>{P.mi.no=0;save()})};
   /* 퀴즈 상품: 별 */
   window.kGain=()=>{stGive(SW.qz);return star(SW.qz)};window.kHud=hudAll;
@@ -10828,7 +10828,7 @@ window.IQ=null;window.IQT=null;
 (function(){if(!SV_STEP)return;
   const GN={sv:()=>'🧊 '+L('밀어서 짝꿍','Slide Pairs'),ly:()=>'🗼 '+L('층층이 쌓기','Star Tower'),pl:()=>'🔗 '+L('길 잇기','Star Link')},
     TIP={sv:()=>L('숫자를 밀어서 짝을 모두 찾아요.<br><b>적게 밀수록</b> 좋아요','Slide numbers to find every pair.<br><b>Fewer moves</b> are better'),ly:()=>L('위에서부터 눌러서 모두 비워요.<br>칸이 <b>꽉 차면</b> 다음 판으로 가요','Tap from the top and clear them all.<br>If the slots <b>fill up</b>, you move on'),pl:()=>L('길이 이어진 두 숫자를 눌러요.<br><b>이을 짝이 없으면</b> 다음 판으로 가요','Tap two numbers joined by a path.<br>With <b>no links left</b>, you move on')},
-    TITLE=()=>L('별빛 지수 도전','Starlight Score Challenge'),rec=()=>{if(P.iq&&typeof P.iq==='object'){P.sj=P.sj||P.iq;delete P.iq}return P.sj=P.sj||{n:0,best:0}},face=e=>'<div class="kcbig"><span class="kkf">'+kkFace(e)+'</span></div>',
+    TITLE=()=>L('나의 별빛 두뇌 지수','My Starlight Brain Score'),rec=()=>{if(P.iq&&typeof P.iq==='object'){P.sj=P.sj||P.iq;delete P.iq}return P.sj=P.sj||{n:0,best:0}},face=e=>'<div class="kcbig"><span class="kkf">'+kkFace(e)+'</span></div>',
     mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0,x=a[i];a[i]=a[j];a[j]=x}return a};
   /* 세 게임이 모두 한 번 이상, 같은 게임이 잇따라 나오지 않게 */
   const plan=()=>{for(;;){const a=mix(['sv','ly','pl'].concat(mix(['sv','ly','pl']).slice(0,2)));if(a.every((g,i)=>!i||a[i-1]!==g))return a}};
@@ -10837,7 +10837,7 @@ window.IQ=null;window.IQT=null;
   /* 처음 들어오면 별콩이가 한 장에 한 가지씩 설명한다 (젠다 12-26 "설명을 충분히 해주고 도전하게"). P.sjH = 다 들었다 */
   const G3=['sv','ly','pl'],li=(e,t)=>'<span class="kgl"><i>'+e+'</i><span>'+t+'</span></span>',
    tried=g=>(g==='sv'?['st3','st35','st5']:g==='ly'?['ly','l3']:['pl']).some(k=>P[k]&&(P[k].lv>1||P[k].n>0)),
-   PG=[()=>['excited',L('별빛 지수 도전에<br>잘 왔어요!','Welcome to the<br>Starlight Challenge!'),L('세 게임을 섞어서 <b>5판</b>을 해요.<br>뒤로 갈수록 조금 어려워져요.','You’ll play <b>5 boards</b> from three games.<br>They get a little harder as you go.')+'<span class="kgb">'+G3.map(g=>{const t=GN[g]();return li(t.slice(0,2),t.slice(2).trim())}).join('')+'</span>'],
+   PG=[()=>['excited',L('별빛 두뇌 지수에<br>잘 왔어요!','Welcome to the<br>Starlight Brain Score!'),L('세 게임을 섞어서 <b>5판</b>을 해요.<br>뒤로 갈수록 조금 어려워져요.','You’ll play <b>5 boards</b> from three games.<br>They get a little harder as you go.')+'<span class="kgb">'+G3.map(g=>{const t=GN[g]();return li(t.slice(0,2),t.slice(2).trim())}).join('')+'</span>'],
     ()=>['proud',L('점수는 이렇게 나와요','How the score works'),L('<b>90</b>부터 <b>140</b>까지 나와요.','You’ll get a score from <b>90</b> to <b>140</b>.')+'<span class="kgb">'+li('⏱',L('<b>빨리</b> 풀면 올라가요','<b>Quick</b> play lifts it'))+li('✓',L('<b>실수가 적으면</b> 올라가요','<b>Few mistakes</b> lift it'))+li('↔',L('밀기는 <b>적게 밀수록</b> 좋아요','In Slide Pairs, <b>fewer moves</b> are better'))+'</span>'],
     ()=>['wink',L('이것만 알아 두세요','Good to know'),'<span class="kgb">'+li('1',L('<b>힌트와 되돌리기</b>는 없어요','There are <b>no hints or undo</b>'))+li('2',L('막히면 <b>다음 판</b>으로 가요','If you’re stuck, you <b>move on</b>'))+li('3',L('판 사이에는 <b>쉬어도</b> 돼요. 시간이 안 가요','<b>Rest</b> between boards. The clock is off'))+'</span>'],
     ()=>{const no=G3.find(g=>!tried(g));return no?['smile',L('먼저 연습해 볼까요?','Practice first?'),L('<b>'+GN[no]().slice(2).trim()+'</b>는 아직 안 해 봤네요.<br>한두 판 해 보고 오면 훨씬 쉬워요!','You haven’t tried <b>'+GN[no]().slice(2).trim()+'</b> yet.<br>A board or two will make this easier!'),no]
@@ -10857,8 +10857,8 @@ window.IQ=null;window.IQT=null;
   const sec=s=>{s=Math.round(s);return s<60?L(s+'초',s+' sec'):L(Math.floor(s/60)+'분 '+s%60+'초',Math.floor(s/60)+' min '+s%60+' sec')};
 
   function play(){const q=IQ,g=q.G[q.i],d=IQ_K.dif[q.i],z=IQ_K.lv[g][d-1].slice(-2),lv=z[0]+Math.floor(Math.random()*(z[1]-z[0]+1)),N=IQ_K.lv.sv[d-1][0];q.m=0;q.d=d;q.g=g;
-    if(g==='sv'){const cfg=Object.assign(stCfg(N,lv),{mul:3});svPlay({md:'iq',lv,cfg,title:'🎯 '+L('별빛 지수','Starlight Score'),noHint:1,noAd:1,left:q.n(),redo:()=>{},onWin:S=>end(1,1),onOut:S=>{S.done=1;end(0,1-svLeft(S.g)/svLeft(S.g0))}});window.IQT=null;q.u=SV.par}
-    else{const l=P.tpLast;window.IQT={lv,n:0,run:null,sc:0};SV=null;tpStart(g);P.tpLast=l;save();const T=TP;q.u=g==='ly'?T.g0.length:T.g0.filter(Boolean).length/2;$('bgpT').textContent='🎯 '+L('별빛 지수','Starlight Score')}
+    if(g==='sv'){const cfg=Object.assign(stCfg(N,lv),{mul:3});svPlay({md:'iq',lv,cfg,title:'🎯 '+L('별빛 두뇌 지수','Brain Score'),noHint:1,noAd:1,left:q.n(),redo:()=>{},onWin:S=>end(1,1),onOut:S=>{S.done=1;end(0,1-svLeft(S.g)/svLeft(S.g0))}});window.IQT=null;q.u=SV.par}
+    else{const l=P.tpLast;window.IQT={lv,n:0,run:null,sc:0};SV=null;tpStart(g);P.tpLast=l;save();const T=TP;q.u=g==='ly'?T.g0.length:T.g0.filter(Boolean).length/2;$('bgpT').textContent='🎯 '+L('별빛 두뇌 지수','Brain Score')}
     try{kkG('excited',[L('첫 판이에요! 힘내요!','First board! You can do it!'),L('좋아요, 두 번째 판!','Here’s board two!'),L('벌써 절반이에요!','Halfway there!'),L('조금만 더 힘내요!','Almost there!'),L('마지막 판이에요!','The last board!')][q.i],1)}catch(_){}
     $('bgpBack').onclick=quit;q.hid=0;q.h0=0;q.t0=Date.now();q.on=1}
   function quit(){const q=IQ;if(!q)return goHome();modal('<h2>'+L('도전을 그만할까요?','Quit the challenge?')+'</h2><p class="c iqp">'+L('그만하면 이번 점수는 나오지 않아요.','You won’t get a score this time.')+'</p><div class="row kpr"><button class="btn pri" id="byN">'+L('계속할게요','Keep going')+'</button><button class="btn" id="iqQ">'+L('그만할게요','Quit')+'</button></div>');$('byN').onclick=closeModal;$('iqQ').onclick=()=>{closeModal();goHome()}}
@@ -10872,9 +10872,9 @@ window.IQ=null;window.IQT=null;
     const T=v>=130?['love',L('번개처럼 빛나는 별','Lightning star')]:v>=120?['excited',L('반짝반짝 빛나는 별','Sparkling star')]:v>=110?['proud',L('든든하게 빛나는 별','Steady star')]:v>=100?['happy',L('따뜻하게 빛나는 별','Warm star')]:['smile',L('쑥쑥 자라는 별','Growing star')],tot=R.reduce((a,x)=>a+x.s,0),won=R.filter(x=>x.ok).length,bad=R.reduce((a,x)=>a+x.m,0);
     const go=f=>()=>{closeModal();goHome();if(f)setTimeout(f,60)};
     const star=first?' · <b style="color:#8a5a00;white-space:nowrap">★ +3</b>':'';
-    modal((nb&&r.n>1?'<div class="scnew">NEW RECORD!</div>':'')+face(T[0])+'<h2>'+L('내 별빛 지수','My Starlight Score')+'</h2><div class="big iqv">'+v+'</div><p class="c iqp"><b>'+T[1]+'</b></p><p class="c iqs">'+L('재미로 보는 게임 점수예요.','A just-for-fun game score.')+'</p><p class="c iqp">'+L('5판 중 <b>'+won+'판</b> 성공 · '+sec(tot)+'<br>실수 '+bad+'번'+star,'<b>'+won+' of 5</b> boards · '+sec(tot)+'<br>'+bad+' mistake'+(bad===1?'':'s')+star)+'</p>'+''+'<div class="row kpr"><button class="btn pri" id="iqA">'+L('다시 도전','Try again')+'</button><button class="btn" id="scS">📣 '+L('자랑하기','Share')+'</button><button class="btn" id="wmH">🏠 '+L('홈','Home')+'</button></div>');
+    modal((nb&&r.n>1?'<div class="scnew">NEW RECORD!</div>':'')+face(T[0])+'<h2>'+L('나의 별빛 두뇌 지수','My Starlight Brain Score')+'</h2><div class="big iqv">'+v+'</div><p class="c iqp"><b>'+T[1]+'</b></p><p class="c iqs">'+L('재미로 보는 게임 점수예요.','A just-for-fun game score.')+'</p><p class="c iqp">'+L('5판 중 <b>'+won+'판</b> 성공 · '+sec(tot)+'<br>실수 '+bad+'번'+star,'<b>'+won+' of 5</b> boards · '+sec(tot)+'<br>'+bad+' mistake'+(bad===1?'':'s')+star)+'</p>'+''+'<div class="row kpr"><button class="btn pri" id="iqA">'+L('다시 도전','Try again')+'</button><button class="btn" id="scS">📣 '+L('자랑하기','Share')+'</button><button class="btn" id="wmH">🏠 '+L('홈','Home')+'</button></div>');
     $('iqA').onclick=go(iqOpen);$('wmH').onclick=go();
-    $('scS').onclick=()=>{try{shareText(L('🎯 별 짝꿍에서 내 별빛 지수는 '+v+'!\n세 게임을 섞은 5판이에요. 같이 해 봐요 ⭐\n','🎯 My Starlight Score in Star Pairs is '+v+'!\n5 boards from three games. Give it a try ⭐\n')+(typeof STORE_URL!=='undefined'?STORE_URL:''))}catch(_){}}}
+    $('scS').onclick=()=>{try{shareText(L('🎯 별 짝꿍에서 나의 별빛 두뇌 지수는 '+v+'!\n재미로 보는 게임 점수예요. 같이 해 봐요 ⭐\n','🎯 My Starlight Brain Score in Star Pairs is '+v+'!\nA just-for-fun game score. Give it a try ⭐\n')+(typeof STORE_URL!=='undefined'?STORE_URL:''))}catch(_){}}}
 
   document.addEventListener('visibilitychange',()=>{const q=IQ;if(!q||!q.on)return;if(document.hidden)q.h0=Date.now();else if(q.h0){q.hid+=Date.now()-q.h0;q.h0=0}});
   /* 홈으로 가면 도전은 끝난다. 하던 다른 게임 기록에는 손대지 않는다 */
@@ -10901,7 +10901,7 @@ window.IQ=null;window.IQT=null;
   const S={q:(g,n)=>{kQuizTick();P.qz.c=99;return kQuiz(n)&&asked('q','qzY','qzN')},
    m:(g,n)=>{const q=kGoal(),km=P.km;if(!q||q.done||D().ms||q.g===g||km.k==='any')return 0;D().ms=1;
      kPopup('happy',L('오늘의 미션도 해 볼까요?','Try today’s mission?'),q.h,kNm[q.g][0]+' '+L('해 볼래요','Let’s go'),L('게임 계속할래요','Keep playing'),()=>kGo[q.g]());return asked('m','kaY','kaN')},
-   s:(g,n)=>{if(n<=3||sj()||D().s||!P.stTut)return 0;D().s=1;const a=[['excited',L('별빛 지수 도전해 보실래요?','Try the Starlight Challenge?'),L('세 게임을 섞은 <b>5판</b>이에요.<br>오늘은 몇 점이 나올까요?','<b>5 boards</b> from all three games.<br>What will you score today?')],['wink',L('잠깐, 이건 어때요?','How about this?'),L('기분 전환으로 <b>별빛 지수 도전</b>!<br>제가 옆에서 응원할게요','A change of pace: the <b>Starlight Challenge</b>!<br>I’ll cheer you on')]][R(2)];
+   s:(g,n)=>{if(n<=3||sj()||D().s||!P.stTut)return 0;D().s=1;const a=[['excited',L('별빛 두뇌 지수 도전해 보실래요?','Try the Starlight Brain Score?'),L('세 게임을 섞은 <b>5판</b>이에요.<br>오늘은 몇 점이 나올까요?','<b>5 boards</b> from all three games.<br>What will you score today?')],['wink',L('잠깐, 이건 어때요?','How about this?'),L('기분 전환으로 <b>별빛 두뇌 지수 도전</b>!<br>제가 옆에서 응원할게요','A change of pace: the <b>Starlight Brain Score</b>!<br>I’ll cheer you on')]][R(2)];
      kPopup(a[0],a[1],a[2]+'<span class="kih" style="display:block;margin-top:10px">'+L('하던 게임은 그대로 둘게요','I’ll keep your game as it is')+'</span>','🎯 '+L('해 볼래요','Let’s try'),L('게임 계속할래요','Keep playing'),()=>iqOpen());return asked('s','kaY','kaN')}};
   /* 새 판이 막 나왔을 때. 1 = 창을 띄웠다 */
   window.kMind=(g,n)=>{const w=won,o=over;won=over=0;if(!(w||o)||!ready()||window.IQ)return 0;const m=D();if(m.n>=MAX||m.no>=2||m.c<(o?2:m.t))return 0;
@@ -10912,6 +10912,77 @@ window.IQ=null;window.IQT=null;
    N=['sleepy','늦은 시간이네요. 조금만 더 하고 푹 쉬어요','It’s getting late. A little more, then rest well'],M=['happy','좋은 아침이에요! 오늘도 같이 해요','Good morning! Let’s play together'];
   let bag=[],hr='';
   window.kChat=()=>{if(!ready()||window.IQ||++talk<3)return;talk=0;const h=new Date().getHours(),z=h>=22||h<4?'n':h>=5&&h<10?'m':'';let p;if(z&&hr!==z){hr=z;p=z==='n'?N:M}else{if(!bag.length)bag=T.map((_,i)=>i);p=T[bag.splice(R(bag.length),1)[0]]}kkG(p[0],L(p[1],p[2]).replace('{n}',Math.max(all,2)),1)};
+})();
+
+/* ===== 8.62 별자리 트로피와 단계 길 (젠다 12-27 "그래 좋아 그리고 스테이지 단계별로 깨기도 있으면 목표의식이 생기게") =====
+   트로피: 한 달에 별(오늘의 미션을 깬 날)이 20개면 그달의 별자리 트로피, 한 달을 다 채우면 왕관 트로피. P.tro={'2026-12':1|2}
+   단계 길: 게임마다 10단계씩 끊어서 보여 주고, 10단계를 깰 때마다 선물. P.road={st3:받은 묶음 수}
+   발열: 그림은 멈춰 있고 받을 때 한 번만 움직인다. 타이머 없음, 판을 깨거나 홈으로 올 때만 계산 */
+(function(){
+  const NEED=20,G_TRO=50,G_FULL=50,STEP=10,G_ROAD=10,G_BIG=30;
+  const EM=['⛄','🪁','🌱','🌸','🦋','☂️','🍉','🐟','🍁','🌰','🦉','🎄'],EN=['Snowman','Kite','Sprout','Cherry Blossom','Butterfly','Umbrella','Watermelon','Fish','Maple Leaf','Acorn','Owl','Tree'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const face=e=>'<div class="kcbig"><span class="kkf">'+kkFace(e)+'</span></div>',gain=n=>'<div class="kit"><span><i>★</i>'+L('별','Stars')+' <b>+'+n+'</b></span></div>';
+  const nm=m=>L((m+1)+'월 '+CS_NM[m]+' 트로피',MO[m]+' '+EN[m]+' Trophy'),dim=(y,m)=>new Date(y,m+1,0).getDate(),need=()=>NEED;
+  const tier=(y,m)=>{const n=dyMonthDays(y,m);return n>=dim(y,m)?2:n>=NEED?1:0};
+  let gid=0;
+  const cup=(m,t,w)=>{const p=csPts(m).map(q=>[(24+q[0]*.52).toFixed(1),(27+q[1]*.52).toFixed(1)]),id='tg'+(++gid),a=t?'#ffe27a':'#d9d2ee',b=t?'#f0a81c':'#b9afd8',k=t?'#5b3fb0':'#a79fc4';
+    return '<svg viewBox="0 0 100 112" width="'+w+'" height="'+Math.round(w*1.12)+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>'+
+      '<path d="M20 30C2 28 3 58 26 62M80 30C98 28 97 58 74 62" fill="none" stroke="'+b+'" stroke-width="6" stroke-linecap="round"/><path d="M43 74h14l3 18H40z" fill="url(#'+id+')"/><rect x="26" y="91" width="48" height="15" rx="5" fill="'+k+'"/>'+
+      '<circle cx="50" cy="46" r="34" fill="url(#'+id+')"/><circle cx="50" cy="46" r="27.5" fill="'+(t?'#241f5c':'#8d84b3')+'"/>'+
+      '<polyline points="'+p.map(q=>q.join(',')).join(' ')+'" fill="none" stroke="'+(t?'#ffd43b':'#ffffff55')+'" stroke-width="1.1"/>'+(t?p.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.7" fill="#fff3bf"/>').join(''):'')+
+      '<text x="50" y="56" text-anchor="middle" font-size="28"'+(t?'':' opacity=".38"')+'>'+EM[m]+'</text>'+
+      (t>1?'<path d="M34 15l-3-14 10 7 9-8 9 8 10-7-3 14z" fill="#ffd43b" stroke="#d98a00" stroke-width="1.5" stroke-linejoin="round"/>':'<path d="'+stD(50,11,10)+'" fill="'+(t?'#ffd43b':'#cfc7e6')+'" stroke="'+(t?'#d98a00':'#b9afd8')+'" stroke-width="1.2"/>')+
+      '<path d="'+stD(50,98.5,5)+'" fill="'+(t?'#ffd43b':'#d9d2ee')+'"/></svg>'};
+  const now=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()]};
+  window.kTroLeft=()=>{const [y,m]=now(),n=dyMonthDays(y,m);return n<NEED?NEED-n:0};
+  /* 새로 받을 트로피가 있으면 창 하나. 게임 중에는 부르지 않는다 */
+  const claim=()=>{const q=P.tro=P.tro||{},[cy,cm]=now(),cur=ymKey(cy,cm),M=[...new Set(Object.keys(fdP().d).map(k=>k.slice(0,7)))].sort();
+    if(!P.troV){P.troV=1;M.forEach(k=>{const t=tier(+k.slice(0,4),+k.slice(5)-1);if(t&&k!==cur)q[k]=t});save()}
+    for(const k of M){const y=+k.slice(0,4),m=+k.slice(5)-1,t=tier(y,m),o=q[k]||0;if(t<=o)continue;const g=(o<1?G_TRO:0)+(t>1?G_FULL:0);q[k]=t;stGive(g);save();
+      modal('<div class="trw">'+cup(m,t,150)+'</div><h2>'+(t>1?L('왕관 트로피예요! 👑','A crown trophy! 👑'):L('트로피를 받았어요! 🏆','You won a trophy! 🏆'))+'</h2><p class="c kp"><b>'+nm(m)+'</b><br>'+(t>1?L('한 달을 하루도 빠짐없이 채웠어요','You lit every single day'):L('한 달에 별을 <b>'+NEED+'개</b> 모았어요','You lit <b>'+NEED+' stars</b> this month'))+'</p>'+gain(g)+'<div class="row kpr"><button class="btn pri" id="trY">'+L('받을게요!','Yay!')+'</button><button class="btn" id="trA">'+L('트로피 보기','See trophies')+'</button></div>');
+      try{sWin()}catch(_){}try{hudAll()}catch(_){}$('trY').onclick=closeModal;$('trA').onclick=()=>{closeModal();hAwards()};return 1}return 0};
+  const calm=()=>$('ov').hidden&&$('bgp').hidden&&!P.bak&&!window.IQ&&P.crs;
+  window.kTro=()=>{try{return calm()?claim():0}catch(_){return 0}};
+  const _gh=goHome;goHome=function(){const r=_gh.apply(this,arguments);setTimeout(kTro,700);return r};
+  const _cm=closeModal;closeModal=function(){const r=_cm.apply(this,arguments);setTimeout(kTro,350);return r};
+  /* 트로피 진열장 */
+  hAwards=function(){const y=new Date().getFullYear()+Math.floor((new Date().getMonth()+H16.dyOff)/12),[cy,cm]=now();let h='<div class="trs">',got=0;
+    for(let m=0;m<12;m++){const n=dyMonthDays(y,m),t=tier(y,m);if(t)got++;h+='<div class="'+(t?'on':'')+(y===cy&&m===cm?' td':'')+'">'+cup(m,t,74)+'<b>'+L((m+1)+'월',MO[m])+'</b><small>'+(t>1?L('모두 채움','All days'):t?L('받았어요','Won'):n?n+' / '+NEED:L(CS_NM[m],EN[m]))+'</small></div>'}
+    modal('<h2>🏆 '+L(y+'년<br>별자리 트로피',y+' Star Trophies')+'</h2><p class="c kih">'+L('한 달에 별 <b>'+NEED+'개</b>를 켜면 받아요.<br>한 달을 다 채우면 <b>왕관</b>이 생겨요','Light <b>'+NEED+' stars</b> in a month to win one.<br>Fill the whole month for a <b>crown</b>')+'</p>'+h+'</div><div class="row stk"><button class="btn pri" id="byN">'+L('닫기','Close')+'</button></div>');$('byN').onclick=closeModal;const e=document.querySelector('.trs .td');if(e&&cm>2)setTimeout(()=>{let o=e.parentNode;while(o&&o!==document.body&&o.scrollHeight<=o.clientHeight+4)o=o.parentNode;if(o&&o!==document.body)o.scrollTop+=e.getBoundingClientRect().top-o.getBoundingClientRect().top-o.clientHeight/2},60)};
+  /* 별 달력: 트로피까지 며칠 */
+  const _hd=hDay;hDay=function(){const r=_hd.apply(this,arguments);try{const b=new Date(),B=new Date(b.getFullYear(),b.getMonth()+H16.dyOff,1),y=B.getFullYear(),m=B.getMonth(),n=dyMonthDays(y,m),nd=dim(y,m),t=tier(y,m),e=$('h16Aw'),lf=t?nd-n:NEED-n;
+      e.classList.add('trb');e.innerHTML=cup(m,t,58)+'<span><b>'+nm(m)+'</b><small>'+(t>1?L('한 달을 다 채웠어요! 👑','You filled the month! 👑'):t?L('받았어요! 왕관까지 별 '+lf+'개','Won! '+lf+' more for the crown'):L('별 '+lf+'개만 더 켜면 받아요',lf+' more to win it'))+'</small>'+wmBar(t?n:Math.min(n,NEED),t?nd:NEED,'#f59f00')+'</span><em>▶</em>';
+      const s=document.querySelector('.h18cs small');if(s)s.textContent=n+' / '+(t?nd:NEED)+L('일','')}catch(_){}setTimeout(kTro,300);return r};
+
+  /* ---------- 단계 길 ---------- */
+  const T=[['st3','🧊',()=>'3×3'],['st35','🧊',()=>'3×5'],['st5','🧊',()=>'5×5'],['ly','🗼',()=>L('층층 2개','Pairs')],['l3','🗼',()=>L('층층 3개','Trios')],['pl','🔗',()=>L('길 잇기','Link')]],
+    lv=k=>(P[k]&&P[k].lv)||1,rd=()=>{if(!P.road){P.road={};T.forEach(x=>P.road[x[0]]=Math.floor((lv(x[0])-1)/STEP));save()}return P.road},
+    key=k=>k==='sv'?'st'+(P.stN||3):k,last=()=>T.some(x=>x[0]===P.rdL)?P.rdL:'st'+(P.stN||3),left=k=>STEP-(lv(k)-1)%STEP,
+    go=k=>{if(/^st/.test(k)){P.stN=ST_N=+k.slice(2);save();kGo.sv()}else tpStart(k)};
+  /* 10단계를 깼으면 선물. 여러 묶음이 밀려 있어도 한 번에 */
+  const gift=k=>{const q=rd(),n=Math.floor((lv(k)-1)/STEP);let g=0;for(let i=(q[k]||0)+1;i<=n;i++)g+=i%5?G_ROAD:G_BIG;if(!g)return 0;q[k]=n;stGive(g);save();return g};
+  window.kRoad=(g,n)=>{const k=key(g);P.rdL=k;const s=gift(k);if(!s)return 0;const d=Math.floor((lv(k)-1)/STEP)*STEP;
+    modal('<div class="kcbig"><span class="kkf">'+kkFace('love')+'</span></div><h2>'+L(d+'단계까지 왔어요! 🎁','Stage '+d+' cleared! 🎁')+'</h2>'+gain(s)+'<p class="c kp">'+L('다음 선물은 <b>'+(d+STEP)+'단계</b>를 깨면 드려요','The next gift is at <b>stage '+(d+STEP)+'</b>')+'</p><div class="row kpr"><button class="btn pri" id="rdY">'+L('계속할게요!','Keep going!')+'</button><button class="btn" id="rdS">'+L('단계 길 보기','See my path')+'</button></div>');
+    try{sWin()}catch(_){}try{hudAll()}catch(_){}$('rdY').onclick=closeModal;$('rdS').onclick=()=>{closeModal();kRoadOpen(k)};return 1};
+  window.kRoadSay=(g,n)=>{const l=left(key(g));if(l>3||n<4)return 0;kkG('excited',l===1?L('이 판만 깨면 <b>선물</b>이에요! 🎁','Clear this one for a <b>gift</b>! 🎁'):L('<b>선물</b>까지 '+l+'판 남았어요! 🎁',l+' boards to your <b>gift</b>! 🎁'),1);return 1};
+  const XY=[[50,38],[150,38],[250,38],[250,112],[150,112],[50,112],[50,186],[150,186],[250,186],[150,262]];
+  window.kRoadOpen=k0=>{const k=k0||last(),x=T.find(t=>t[0]===k),n=lv(k),b=Math.floor((n-1)/STEP)*STEP,c=n-1-b,big=(b/STEP+1)%5===0,ln=(i,j)=>XY.slice(i,j).map((p,q)=>(q?'L':'M')+p.join(' ')).join('');
+    const P9='M50 38H250V112H50V186H250V262H150',nodes=XY.map((p,i)=>{const s=b+i+1,dn=i<c,cu=i===c,g=i===9;return (g?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="33" fill="#fff3bf" stroke="#f59f00" stroke-width="4"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="27">🎁</text><text x="'+p[0]+'" y="'+(p[1]+24)+'" text-anchor="middle" class="rn" font-size="17" fill="#5a3d00">'+s+'</text>':
+      dn?'<path d="'+stD(p[0],p[1]+2,31)+'" fill="#ffd43b" stroke="#e39b00" stroke-width="2.5" stroke-linejoin="round"/><text x="'+p[0]+'" y="'+(p[1]+9)+'" text-anchor="middle" class="rn" font-size="'+(s>99?15:19)+'" fill="#5a3d00">'+s+'</text>':
+      '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(cu?29:25)+'" fill="'+(cu?'#e8590c':'#fff')+'" stroke="'+(cu?'#ffe066':'#c9bdf0')+'" stroke-width="'+(cu?5:3)+'"/><text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle" class="rn" font-size="'+(s>99?19:23)+'" fill="'+(cu?'#fff':'#5b4a93')+'">'+s+'</text>')}).join('');
+    P.rdL=k;gift(k);
+    modal('<h2>'+L('단계 길','Stage Path')+'</h2><div class="rdt">'+T.map(t=>'<button data-k="'+t[0]+'"'+(t[0]===k?' class="on"':'')+'>'+t[2]()+'</button>').join('')+'</div><p class="c kp rdp">'+L('<b>'+left(k)+'단계</b> 더 가면 🎁 ★'+(big?G_BIG:G_ROAD),'<b>'+left(k)+(left(k)>1?' stages':' stage')+'</b> to 🎁 ★'+(big?G_BIG:G_ROAD))+'</p><svg class="rdm" viewBox="0 0 300 304"><path d="'+P9+'" fill="none" stroke="#d8cdf5" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>'+(c?'<path d="'+ln(0,c+1)+'" fill="none" stroke="#f7b500" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>':'')+nodes+'</svg><div class="row stk"><button class="btn pri" id="rdG">'+L(n+'단계 하러 가기','Play stage '+n)+'</button><button class="btn" id="byN">'+L('닫기','Close')+'</button></div>');
+    document.querySelectorAll('.rdt button').forEach(e=>e.onclick=()=>{try{sTap()}catch(_){}kRoadOpen(e.dataset.k)});$('rdG').onclick=()=>{closeModal();go(k)};$('byN').onclick=closeModal};
+  /* 홈 카드 */
+  const IC='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0c8599"/><path d="M9 31H28a5 5 0 0 0 0-10H14a5 5 0 0 1 0-10H26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6"/><path d="'+stD(30,10.5,6.5)+'" fill="#ffd43b"/></svg>';
+  const card=()=>{try{const a=$('iqC')||$('wmM');let e=$('rdC');if(!a||!$('wmM')){if(e)e.remove();return}rd();if(!kkOn())T.forEach(x=>{const g=gift(x[0]);if(g)toast('🎁 ★ +'+g,'#2b8a3e',L('단계 길 선물이에요','A gift from your stage path'),1)});
+    if(!e||e.previousElementSibling!==a){if(e)e.remove();a.insertAdjacentHTML('afterend','<button class="wmcard" id="rdC"><i>'+IC+'</i><span><b>'+L('단계 길','Stage Path')+'</b><small></small><u></u></span><em>▶</em></button>');e=$('rdC');e.onclick=()=>{try{sTap()}catch(_){}kRoadOpen()}}
+    const k=last(),x=T.find(t=>t[0]===k);e.querySelector('small').textContent=(/^st/.test(k)?L('밀기 ','Slide '):'')+x[2]()+' · '+L('선물까지 '+left(k)+'단계','gift in '+left(k));e.querySelector('u').innerHTML=wmBar(STEP-left(k),STEP,'#0c8599')}catch(_){}};
+  const _wh=wmHome;wmHome=function(){const r=_wh.apply(this,arguments);card();return r};card();
+  document.head.insertAdjacentHTML('beforeend','<style>.trw{text-align:center;animation:kkhop .45s ease-out 1}.trs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}.trs>div{text-align:center;background:#f4f0ff;border:2px solid transparent;border-radius:16px;padding:8px 2px}.trs>div.on{background:#fff7d6;border-color:#ffd43b}.trs>div.td{border-color:#7048e8}.trs b{display:block;font:400 18px/1.2 var(--fd);color:#3b2f73}.trs small{display:block;font-size:15px;line-height:1.25;color:#5b4a93;word-break:keep-all}'+
+    'html body #h16Aw.trb{display:flex;align-items:center;gap:12px;text-align:left}#h16Aw.trb>svg{flex:none}#h16Aw.trb>span{flex:1;min-width:0}#h16Aw.trb b{display:block;font:400 19px/1.25 var(--fd)}#h16Aw.trb small{display:block;font-size:16px;line-height:1.35;margin:2px 0 5px;white-space:normal;word-break:keep-all}#h16Aw.trb em{font-style:normal;color:#f59f00;font-size:18px}'+
+    'html body #rdC{margin-top:10px}html body #rdC b{font-size:19px}html body #rdC small{font-size:16px;line-height:1.4;margin:3px 0 4px;white-space:normal;word-break:keep-all}#rdC u{text-decoration:none;display:block}'+
+    '.rdt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}.rdt button{border:2px solid #d8cdf5;background:#fff;color:#3b2f73;border-radius:12px;font:400 16px/1.2 var(--fd);padding:7px 2px;min-height:44px;word-break:keep-all}.rdt button.on{background:#5f3dc4;border-color:#5f3dc4;color:#fff}.rdp{margin:4px 0!important}.rdm{display:block;width:min(100%,300px);max-height:50vh;margin:0 auto 6px}.rdm .rn{font-family:var(--fd)}</style>');
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
