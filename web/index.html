@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.69"</script>
+<script>window.APP_VERSION="8.70"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -10896,21 +10896,21 @@ window.IQ=null;window.IQT=null;
 /* ===== 8.68 별빛 두뇌 지수: 진짜 게임 판으로 (젠다 12-28 "완전 이상해졌는데, 작동도 잘 안되고 디자인도 틀려지고" · "한 판 끝나면 바로 이어서 2번째 판, 자동으로 넘어가야") =====
    8.67은 흉내 낸 작은 판이었다(손가락으로 밀기가 안 됨, 숫자 색 · 칸 수가 다름). 이제 원래 게임의 판과 규칙을 그대로 쓴다: svPlay · tpStart · 마법의 별(mg). 별셈은 원래 판(makeBoard)과 모양 그대로 새로 그린다.
    젠다 12-28: 숫자 밀기(1~8 차례로)와 셈 게임(십자 셈)을 더해 7판. 화살 별은 안 어울려서 뺀다.
-   밀기 → 별셈 → 층층이 쌓기 → 숫자 밀기 → 길 잇기 → 십자 셈 → 마법의 별, 게임마다 1판씩. 판 사이에 창이 뜨지 않는다. 판마다 시간 제한, 90~150.
+   8.70 쉬운 것부터(젠다 12-28 "난이도가 짬뽕, 갈수록 어려워져야"): 층층이 쌓기 → 길 잇기 → 별셈 → 밀기 → 십자 셈 → 숫자 밀기 → 마법의 별, 게임마다 1판씩. 판 사이에 창이 뜨지 않는다. 판마다 시간 제한, 90~150.
    구글 정책: 재미로 보는 게임 점수라고 밝힌다. 진짜 지능검사라는 말, 상위 몇 %, 두뇌 효과는 쓰지 않는다. IQ라는 말도 화면에 쓰지 않는다(12-26).
    발열: 푸는 동안만 1초에 한 번 남은 시간 글자를 바꾼다. 앱을 내리거나 창이 뜨면 멈춘다. 예전 도전(iq856.js)은 BQ_ON=false 로 돌아온다. ===== */
 var BQ_ON=SV_STEP,BQ_K={
   /* 판마다 제한 시간(초) */ T:{sl:120,pt:90,tw:90,nb:150,ln:90,cx:120,st:120},
-  /* 판의 어려움: 원래 게임의 단계 [부터, 까지]. nb = 섞는 횟수, st = 빈칸 수를 정하는 단계 */ lv:{sl:[4,10],tw:[6,11],ln:[7,12],nb:[14,20],st:[3,5]},
-  /* 점수 무게 */ w:{sl:1,pt:1,tw:1.1,nb:1.3,ln:1.1,cx:1.2,st:1.4},
+  /* 판의 어려움: 원래 게임의 단계 [부터, 까지]. nb = 섞는 횟수, st = 빈칸 수를 정하는 단계 */ lv:{tw:[4,6],ln:[5,8],sl:[8,10],nb:[18,22],st:[4,5]},
+  /* 점수 무게 */ w:{tw:1,ln:1,pt:1,sl:1.1,cx:1.2,nb:1.3,st:1.4},
   /* [아주 빠름, 느림] 초. 다 풀면 75%, 빠르기로 25%까지 더. 못 풀면 푼 만큼 × part */
-  s:{sl:[15,90],tw:[20,80],ln:[20,80],pt:[12,80],nb:[20,130],cx:[20,100],st:[20,110]},fast:.25,part:.5,
+  s:{sl:[15,90],tw:[18,70],ln:[18,70],pt:[12,80],nb:[20,130],cx:[20,100],st:[20,110]},fast:.25,part:.5,
   /* 얻은 비율 → 점수. 사람 기록이 없어서 추정한 값(bqsim.js). 기록이 모이면 여기만 고친다 */
   q:[[0,90],[.25,94],[.4,99],[.55,105],[.66,111],[.75,117],[.82,123],[.89,130],[.95,140],[.985,150]]};
 var bqX=r=>{if(!r.ok)return BQ_K.part*Math.max(0,Math.min(1,r.p||0));const [a,b]=BQ_K.s[r.k];return 1-BQ_K.fast+BQ_K.fast*Math.max(0,Math.min(1,(b-r.s)/(b-a)))},
   bqScore=R=>{let m=0,x=0;R.forEach(r=>{const w=BQ_K.w[r.k];m+=w;x+=w*bqX(r)});x/=m;const Q=BQ_K.q;for(let i=1;i<Q.length;i++)if(x<=Q[i][0]){const [p,y]=Q[i-1],[q,z]=Q[i];return Math.round(y+(z-y)*(x-p)/(q-p))}return 150};
 if(BQ_ON)(function(){
-  const KS=['sl','pt','tw','nb','ln','cx','st'],KN=KS.length,face=e=>'<div class="kcbig iqf"><span class="kkf">'+kkFace(e)+'</span></div>',snd=f=>{try{f()}catch(_){}},
+  const KS=['tw','ln','pt','sl','cx','nb','st'],KN=KS.length,face=e=>'<div class="kcbig iqf"><span class="kkf">'+kkFace(e)+'</span></div>',snd=f=>{try{f()}catch(_){}},
    NM={sl:['🧊',()=>L('밀어서 짝꿍','Slide Pairs')],tw:['🗼',()=>L('층층이 쌓기','Star Tower')],ln:['🔗',()=>L('길 잇기','Star Link')],pt:['✏️',()=>L('별셈','Star Sums')],nb:['🔢',()=>L('숫자 밀기','Number Slide')],cx:['➕',()=>L('십자 셈','Cross Sums')],st:['⭐',()=>L('마법의 별','Magic Star')]},
    TIP={sl:()=>L('숫자를 밀어서 <b>짝을 모두</b> 찾아요','Slide numbers to find <b>every pair</b>'),tw:()=>L('위에서부터 눌러 <b>모두 비워요</b>','Tap from the top and <b>clear them all</b>'),ln:()=>L('길이 이어진 <b>두 숫자</b>를 눌러요','Tap <b>two numbers</b> with a clear path'),pt:()=>L('숫자부터 <b>차례로 그어서</b> 목표를 만들어요','<b>Draw a path</b> from a number to make the target'),nb:()=>L('숫자를 밀어 <b>1부터 8까지</b> 차례로 놓아요','Slide the numbers into order, <b>1 to 8</b>'),cx:()=>L('숫자를 넣어 <b>모든 식</b>을 맞춰요','Place the numbers to make <b>every sum</b> right'),st:()=>L('빈칸을 채워 <b>모든 줄을 26</b>으로 만들어요','Fill the gaps so <b>every line makes 26</b>')},
    TITLE=()=>L('별빛 두뇌 지수','Starlight Brain Score'),R=n=>Math.random()*n|0,
@@ -10921,11 +10921,11 @@ if(BQ_ON)(function(){
 
   /* ---- 처음 설명(두 장) · 들어가는 창 ---- */
   const li=(e,t)=>'<span class="kgl"><i>'+e+'</i><span>'+t+'</span></span>',
-   PG=[()=>['excited',L('별빛 두뇌 지수에<br>잘 왔어요!','Welcome to the<br>Starlight Brain Score!'),L('<b>서로 다른 게임 '+KN+'판</b>을 이어서 해요.','<b>'+KN+' different games</b>, one after another.')+'<span class="kgb bqk">'+KS.map(k=>li(NM[k][0],NM[k][1]())).join('')+'</span>'],
+   PG=[()=>['excited',L('별빛 두뇌 지수에<br>잘 왔어요!','Welcome to the<br>Starlight Brain Score!'),L('<b>서로 다른 게임 '+KN+'판</b>을 해요.<br>쉬운 것부터 점점 어려워져요.','<b>'+KN+' different games</b>,<br>from easy to hard.')+'<span class="kgb bqk">'+KS.map(k=>li(NM[k][0],NM[k][1]())).join('')+'</span>'],
     ()=>['proud',L('점수는 이렇게 나와요','How the score works'),L('<b>90</b>부터 <b>150</b>까지 나와요.','You’ll get a score from <b>90</b> to <b>150</b>.')+'<span class="kgb">'+li('✓',L('<b>많이 풀수록</b> 올라가요','<b>Solving more</b> lifts it'))+li('⏱',L('판마다 <b>시간 제한</b>이 있어요','Each game has a <b>time limit</b>'))+li('▶',L('한 판이 끝나면 <b>바로 다음 판</b>이에요','The <b>next game</b> starts right away'))+'</span>']];
   const teach=i=>{const p=PG[i](),end=i===PG.length-1;modal(face(p[0])+'<p class="iqd">'+PG.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('')+'</p><h2>'+p[1]+'</h2><div class="c iqp">'+p[2]+'</div><div class="row kpr"><button class="btn pri" id="iqN">'+(end?L('도전할게요!','Let’s try!'):L('다음','Next')+' ▶')+'</button><button class="btn" id="iqB">'+(end||!i?L('다음에요','Later'):'◀ '+L('이전','Back'))+'</button></div>');
     const ok=()=>{P.sjH=2;save();closeModal()};$('iqN').onclick=()=>{if(!end)return teach(i+1);ok();begin()};$('iqB').onclick=()=>{if(end)ok();else closeModal()}};
-  iqOpen=window.iqOpen=()=>{const q=rec();if(P.sjH!==2)return teach(0);modal(face('excited')+'<h2>🎯 '+TITLE()+'</h2><p class="c iqp">'+L('서로 다른 게임 <b>'+KN+'판</b>이<br>쉬지 않고 이어져요.','<b>'+KN+' different games</b>,<br>one right after another.')+'</p>'+(q.best?'<p class="c iqp">👑 '+L('내 최고 ','My best ')+'<b>'+q.best+'</b></p>':'')+'<p class="c iqs">'+L('재미로 보는 게임 점수예요.','A just-for-fun game score.')+'</p><div class="row kpr"><button class="btn pri" id="iqGo">'+L('도전할게요!','Let’s try!')+'</button><button class="btn" id="byN">'+L('다음에요','Later')+'</button></div><button class="iqh" id="iqH">📖 '+L('설명 다시 보기','See the guide again')+'</button>');
+  iqOpen=window.iqOpen=()=>{const q=rec();if(P.sjH!==2)return teach(0);modal(face('excited')+'<h2>🎯 '+TITLE()+'</h2><p class="c iqp">'+L('서로 다른 게임 <b>'+KN+'판</b>이<br>쉬운 것부터 이어져요.','<b>'+KN+' different games</b>,<br>from easy to hard.')+'</p>'+(q.best?'<p class="c iqp">👑 '+L('내 최고 ','My best ')+'<b>'+q.best+'</b></p>':'')+'<p class="c iqs">'+L('재미로 보는 게임 점수예요.','A just-for-fun game score.')+'</p><div class="row kpr"><button class="btn pri" id="iqGo">'+L('도전할게요!','Let’s try!')+'</button><button class="btn" id="byN">'+L('다음에요','Later')+'</button></div><button class="iqh" id="iqH">📖 '+L('설명 다시 보기','See the guide again')+'</button>');
     $('iqGo').onclick=()=>{closeModal();begin()};$('byN').onclick=closeModal;$('iqH').onclick=()=>teach(0)};
 
   /* ---- 진행 ---- */
@@ -10954,12 +10954,34 @@ if(BQ_ON)(function(){
   const _g=goHome;goHome=function(){if(Q)shut();return _g.apply(this,arguments)};
   const _a=window.__appBack;window.__appBack=function(){if(Q){if($('ov').hidden)quit();return true}return _a.apply(this,arguments)};
 
+  /* ---- 손가락으로 밀기 (8.70, 젠다 12-28 "밀리는 게 부자연스럽다, 예전 터치감으로") ----
+     숫자가 손가락을 그대로 따라오고, 조금만 밀고 놓아도 빈칸까지 들어간다. 짝꿍이 반짝이는 동안 민 것도 버리지 않고 바로 이어서 한다.
+     숫자 밀기는 예전처럼 판 아무 데나 밀어도 된다(any). 손가락이 닿아 있을 때만 계산하고 반복 타이머는 없다(발열). */
+  const slide=(B,o)=>{let st=null,wt=0;const n=o.n,sg=Math.sign,
+     at=e=>{const r=B.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/r.width*n),w=Math.floor((e.clientY-r.top)/r.height*n);return c<0||w<0||c>=n||w>=n?-1:w*n+c},
+     line=i=>{const z=o.z();if(i<0||i===z)return null;const h=(i/n|0)===(z/n|0);if(!h&&i%n!==z%n)return null;const s=sg(z-i),p=h?s:s*n,a=[];for(let k=i;k!==z;k+=p)a.push(k);return {h,s,a}},
+     put=(l,d)=>l.a.forEach(k=>o.put(k,l.h?d*l.s:0,l.h?0:d*l.s,0)),
+     act=(f,k)=>{if(!o.live())return;if(o.free())return f();if(k<30){clearTimeout(wt);wt=setTimeout(()=>act(f,k+1),25)}};
+    B.onclick=null;
+    B.onpointerdown=e=>{if(!e.isPrimary||!o.live())return;const i=at(e);if(i<0)return;st={x:e.clientX,y:e.clientY,i,l:o.free()?line(i):null,d:0,u:B.getBoundingClientRect().width/n};try{B.setPointerCapture(e.pointerId)}catch(_){}};
+    B.onpointermove=e=>{const q=st;if(!q||!q.l)return;if(!o.live()){st=null;return}q.d=Math.max(0,Math.min(q.u,(q.l.h?e.clientX-q.x:e.clientY-q.y)*q.l.s));q.mx=Math.max(q.mx||0,q.d);put(q.l,q.d)};
+    B.onpointerup=e=>{const q=st;st=null;if(!q||!o.live())return;const dx=e.clientX-q.x,dy=e.clientY-q.y,m=Math.max(Math.abs(dx),Math.abs(dy)),h=Math.abs(dx)>Math.abs(dy);
+      if(q.l&&q.d>0)q.l.a.forEach(k=>o.put(k,q.l.h?q.d*q.l.s:0,q.l.h?0:q.d*q.l.s,1));
+      if(m<10)return act(()=>q.mx>=16?o.back():o.tap(q.i),0);/* 밀다가 제자리로 돌아오면 안 움직인다 */
+      act(()=>{const l=line(q.i);if(l&&l.h===h&&(h?dx:dy)*l.s>=Math.min(16,q.u*.25))return o.go(q.i,h?(dx>0?1:3):(dy>0?2:0));
+        if(o.any&&m>=20){const z=o.z(),c=z%n,w=z/n|0,i=h?(dx>0?(c?z-1:-1):(c<n-1?z+1:-1)):(dy>0?(w?z-n:-1):(w<n-1?z+n:-1));if(i>=0)return o.go(i,0)}
+        o.back()},0)};
+    B.onpointercancel=()=>{const q=st;st=null;if(q&&q.l&&q.d>0){q.l.a.forEach(k=>o.put(k,q.l.h?q.d*q.l.s:0,q.l.h?0:q.d*q.l.s,1));o.back(1)}}};
+
   /* ---- 일곱 판 ---- */
   const xwBk=$('xwBack').onclick,xwOff=()=>{const x=$('xw');x.querySelectorAll('#bqN,#kkGame,.svhd,#hpRow').forEach(e=>e.remove());x.querySelector('.rvtop h3').textContent='✚ 십자 셈';$('xwBack').onclick=xwBk;XQ=null};
   const KK='<div id="kkGame" class="kk kkg"><span class="kkf"></span><p class="kkb"></p></div>',HD=(q,mid,lab,id)=>'<div class="qchd tshd svhd"><span>'+(q.i+1)+' / '+KN+'</span><span class="svt">'+mid+'</span><span class="tsleft">'+lab+'<br><b id="'+id+'"></b></span></div>';
   const tp=(q,m,k)=>{const l=P.tpLast;window.IQT={lv:LV(k),n:0,run:null,sc:0};SV=null;tpStart(m);P.tpLast=l;const T=TP,n=T.g0.filter(Boolean).length;q.prog=()=>1-(T.g.filter(Boolean).length+T.tray.length)/n};
   const GO={
-   sl(q){const lv=LV('sl');svPlay({md:'iq',lv,cfg:Object.assign(stCfg(3,lv),{mul:3}),title:'',noHint:1,noAd:1,left:(q.i+1)+' / '+KN,redo:()=>{},onWin:()=>done(1,1),onOut:S=>{S.done=1;done(0,1-svLeft(S.g)/svLeft(S.g0),L('이동을 다 썼어요.','No moves left.'))}});const S=SV;q.prog=()=>1-svLeft(S.g)/svLeft(S.g0)},
+   sl(q){const lv=LV('sl');svPlay({md:'iq',lv,cfg:Object.assign(stCfg(3,lv),{mul:3}),title:'',noHint:1,noAd:1,left:(q.i+1)+' / '+KN,redo:()=>{},onWin:()=>done(1,1),onOut:S=>{S.done=1;done(0,1-svLeft(S.g)/svLeft(S.g0),L('이동을 다 썼어요.','No moves left.'))}});const S=SV;q.prog=()=>1-svLeft(S.g)/svLeft(S.g0);
+     const el=i=>$('svL').querySelector('.svt2[data-id="'+S.id[i]+'"]');slide($('svB'),{n:3,z:()=>S.g.indexOf(0),live:()=>SV===S&&!S.done&&Q&&Q.on,free:()=>!S.busy,tap:i=>{if(S.g[i])stTap(i)},go:svGo,
+      back:()=>{S.g.forEach((v,i)=>{const e=v&&el(i);if(e)e.style.transition=''});svDraw(0)},
+      put:(i,x,y,f)=>{const e=el(i);if(!e)return;e.style.transition='none';if(!f){e.style.transform='translate('+x+'px,'+y+'px)';return}e.style.left='calc('+i%3*100/3+'% + '+x+'px)';e.style.top='calc('+(i/3|0)*100/3+'% + '+y+'px)';e.style.transform='';void e.offsetWidth}})},
    tw(q){tp(q,'ly','tw')},ln(q){tp(q,'pl','ln')},
    /* 별셈: 4×4, 숫자와 기호를 번갈아 이어 목표 만들기. 서로 다른 길 2개 */
    pt(q){SV=null;TP=null;const Z=makeBoard({n:4,ops:'+×',min:2,mx:3,lo:9,hi:20},2),C=Z.B.cells,N=2,F=[];let W=[],dn=0,mv=0,dead=0;q.prog=()=>F.length/N;q.freeze=()=>{dead=1};
@@ -10981,13 +11003,12 @@ if(BQ_ON)(function(){
      $('mgK').onclick=e=>{const b=e.target.closest('button');if(b&&b.id!=='bqN')go(+b.dataset.n||0)};S.onpointerdown=e=>{if(Q&&Q.on)mgDown(e)};mgDraw();$('stN').textContent=B.length},
    /* 숫자 밀기: 원래 판(ns) 그대로. 누르거나 손가락으로 민다 */
    nb(q){SV=null;TP=null;const N=8,ok=()=>NS.g.filter((v,i)=>v&&v===i+1).length;NS={n:3,g:[1,2,3,4,5,6,7,8,0],m:0,t0:0,done:0,bq:1};let k=LV('nb'),last=-1;for(;k>0||ok()>3;k--){const e=NS.g.indexOf(0),nb=nbr(3,e).filter(x=>x!==last);last=e;nsSlide(nb[R(nb.length)])}
-     const M=NS;q.prog=()=>ok()/N;q.freeze=()=>{M.done=1};bgsScreen('',()=>{},()=>{});$('bgpB').innerHTML=HD(q,'1 → 8',L('제자리','In place'),'nbN')+'<div class="nsg" id="nsG" style="grid-template-columns:repeat(3,1fr);background:'+SKY_BG+'"></div><div class="hfbt bj4"></div>'+KK+'<i hidden id="nsM"></i>';
+     const M=NS;q.prog=()=>ok()/N;q.freeze=()=>{M.done=1};bgsScreen('',()=>{},()=>{});$('bgpB').innerHTML=HD(q,'1 → 8',L('제자리','In place'),'nbN')+'<div class="csb" id="nsG" style="--n:3">'+M.g.map(v=>v?'<div class="cst" data-v="'+v+'"><span>'+v+'</span></div>':'').join('')+'</div><div class="hfbt bj4"></div>'+KK;
      const G=$('nsG'),z=Math.floor(Math.min($('bgpB').clientWidth-6,400,$('bgp').clientHeight-G.getBoundingClientRect().top-152));G.style.setProperty('width',z+'px','important');
-     const dr=()=>{nsDraw();G.querySelectorAll('button').forEach(b=>{b.onpointerdown=null;b.style.fontSize=Math.round(z*.16)+'px'});$('nbN').textContent=ok()+'/'+N},go=i=>{if(NS!==M||M.done||!Q||!Q.on)return;if(!nsSlide(i)){buzz(8);return}M.m++;snd(()=>sStep(2+M.m%6));buzz(5);dr();if(nsSolved()){M.done=1;done(1,1)}};let st=null;
-     const at=e=>{const r=G.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/r.width*3),w=Math.floor((e.clientY-r.top)/r.height*3);return c<0||w<0||c>2||w>2?-1:w*3+c};
-     G.onpointerdown=e=>{if(!e.isPrimary)return;const i=at(e);if(i<0)return;st={x:e.clientX,y:e.clientY,i};try{G.setPointerCapture(e.pointerId)}catch(_){}};
-     G.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;const i=st.i,z=NS.g.indexOf(0),h=Math.abs(dx)>Math.abs(dy);st=null;if(h?(i/3|0)===(z/3|0)&&(z-i)*dx>0:i%3===z%3&&(z-i)*dy>0)go(i);else buzz(8)};
-     G.onpointerup=()=>{const q=st;st=null;if(q)go(q.i)};G.onpointercancel=()=>{st=null};dr()},
+     const el=i=>G.querySelector('.cst[data-v="'+M.g[i]+'"]'),pos=(e,i,x,y)=>{e.style.transform='translate(calc('+i%3*100+'% + '+x+'px),calc('+(i/3|0)*100+'% + '+y+'px))'},
+      dr=()=>{M.g.forEach((v,i)=>{if(!v)return;const e=el(i);e.style.transition='';pos(e,i,0,0);e.classList.toggle('ok',v===i+1)});$('nbN').textContent=ok()+'/'+N},
+      go=i=>{if(!nsSlide(i)){buzz(8);dr();return}M.m++;snd(()=>sStep(2+M.m%6));buzz(5);dr();if(nsSolved()){M.done=1;done(1,1)}};
+     slide(G,{n:3,any:1,z:()=>M.g.indexOf(0),live:()=>NS===M&&!M.done&&Q&&Q.on,free:()=>true,tap:go,go,back:dr,put:(i,x,y)=>{const e=el(i);if(e){e.style.transition='none';pos(e,i,x,y)}}});dr()},
    /* 십자 셈: 원래 화면(xw) 그대로. 세로 5칸까지인 판만 골라 숫자를 크게 */
    cx(q){SV=null;TP=null;HP.g='';$('bgpB').innerHTML='';XW_LV[4]=['','✚','+−×',4,.45];let m=null;for(let t=0;t<900;t++){const a=xwMake(4);if(!a)continue;const ks=Object.keys(a.g).map(Number),f=g=>{const v=ks.map(g);return Math.max(...v)-Math.min(...v)+1};if(!m||f(k=>k/XW_G|0)<=5&&f(k=>k%XW_G)<=7)m=a;if(f(k=>k/XW_G|0)<=5&&f(k=>k%XW_G)<=7&&a.blank.length>=4&&a.blank.length<=5&&['+','−','×'].every(o=>a.eqs.some(e=>a.g[e.ks[1]].v===o)))break}
      XQ=Object.assign(m,{L:4,f:{},sel:m.blank[0],hint:0,t0:Date.now(),acc:0,done:0,bq:1});XQ.pool=m.blank.map(k=>({v:m.g[k].v,at:null})).sort((a,b)=>a.v-b.v);const M=XQ;q.prog=()=>XQ===M?M.eqs.filter(e=>xwEqState(e)>0).length/M.eqs.length:0;q.freeze=()=>{M.done=1};
