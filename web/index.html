@@ -16,7 +16,7 @@ html,body{margin:0}
 </style>
 <script src="firebase-config.js"></script>
 <script src="online.js"></script>
-<script>window.APP_VERSION="8.68"</script>
+<script>window.APP_VERSION="8.69"</script>
 </head><body>
 <style>
 /* Layout: one-screen app. Home = tab pages (플레이/오늘/랭킹/내 정보) over a fixed tab bar; game = versus strip, target, board, expression. Single dark look by choice. */
@@ -2039,7 +2039,7 @@ syncOnline();setTimeout(()=>{try{qzCheck()}catch(e){}},2500);
 /* 4.6 (젠다): 10분 동안 아무것도 안 하면 저장하고 앱을 닫아요 (발열·배터리). 타이머는 한 개만, 손댈 때 10초에 한 번만 다시 맞춰요 */
 const IDLE_MS=600000;let idleT=0,idleAt=0,hidAt=0;
 function idleFire(){try{save()}catch(e){}try{if(window.AndroidApp&&AndroidApp.exitApp){AndroidApp.exitApp();return}}catch(e){}
-  try{if(typeof ROOM!=='undefined'&&ROOM)return idleArm(true)}catch(e){}try{closeModal()}catch(e){}try{goHome()}catch(e){}setTimeout(()=>note('오래 쉬어서 홈으로 돌아왔어요'),300)}
+  try{if(typeof ROOM!=='undefined'&&ROOM)return idleArm(true)}catch(e){}if(window.kLive&&kLive())return;try{closeModal()}catch(e){}try{goHome()}catch(e){}setTimeout(()=>note('오래 쉬어서 홈으로 돌아왔어요'),300)}
 function idleArm(force){const t=Date.now();if(!force&&t-idleAt<10000)return;idleAt=t;clearTimeout(idleT);idleT=setTimeout(idleFire,IDLE_MS)}
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>idleArm(),{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();clearTimeout(idleT)}else{if(hidAt&&Date.now()-hidAt>IDLE_MS){try{save()}catch(e){}location.reload();return}idleArm(true)}});
@@ -9527,12 +9527,12 @@ const alive=X=>S===X&&TP===X&&!$('bgp').hidden&&!!$('tpB');
 
 function start(m,fresh){mode=m;const p=tpP(m);
   try{wmStop()}catch(_){}SV=null;BGON=1;P.tpLast=m;
-  if(p.run&&!fresh&&p.run.lv===p.lv&&Array.isArray(p.run.g)&&p.run.g.some(Boolean)&&!p.run.done&&(m!=='pl'||p.run.rule===3))S=p.run;
+  if(p.run&&!fresh&&p.run.lv===p.lv&&Array.isArray(p.run.g)&&(p.run.g.some(Boolean)||p.run.tray&&p.run.tray.length)&&!p.run.done&&(m!=='pl'||p.run.rule===3))S=p.run;
   else S=Object.assign(m==='l3'?makeTrio(kD(p)):m==='ly'?makeTray(kD(p)):make(kD(p)),{lv:p.lv,tray:[],path:[],hist:[],undo:2,hint:2,shuf:1,rule:3,done:0,ended:0}),S.g0=S.g.slice();
   if(S.shuf==null)S.shuf=1;if(S.life==null)S.life=3;if(!S.sol0)S.sol0=S.sol;if(S.sc0==null)S.sc0=p.sc||0;TP=S;window.kHudT=hud;window.kArmT=gwait;if(!window.IQ)kItem(S,m);screen();save();
   const k='tpTut_'+m;if(window.IQ);else if(!P[k]&&(p.lv<=GE||p.lv===1&&kkOn())){P[k]=1;save();setTimeout(()=>{if(alive(S))tut(m)},250)}else if(p.lv===GE+1)soloPop(m);
   if(!window.IQ&&m==='pl'&&S.mul&&!P.tpMul){P.tpMul=1;save();setTimeout(()=>{if(alive(S))modal('<h2>'+K('✖️ 이제 곱해도 짝꿍!','✖️ Multiply too!')+'</h2><p class="c" style="font-size:18px;line-height:1.6">'+K('더하거나 곱해서 <b>'+S.T+'</b>'+([8,10].includes(S.T)?'이':'가')+' 되면 없어져요.','Pairs that add <b>or</b> multiply to <b>'+S.T+'</b> vanish.')+'</p><div class="row"><button class="btn pri" onclick="closeModal()">'+K('알겠어요!','Got it!')+'</button></div>')},250)}
-  if(ly()?S.tray.length>=slots(S):!links(S.g,S).length)stuck();}
+  if(ly()?S.tray.length>=slots(S)||!S.g.some(Boolean):!links(S.g,S).length)stuck();}
 function screen(){sel=next=-1;busy=0;
   bgsScreen((ly()?'🗼 ':'🔗 ')+NAME[mode](),()=>how(mode),()=>{if(!busy)again()});
   $('bgpBack').onclick=()=>goHome();
@@ -10184,7 +10184,7 @@ P.km.said=1;save();
   /* 같은 날 다시 켰을 때: 남은 목표로 이끌고, 다 했으면 고르게 한다 */
   function more(){const q=kDay()&&kGoal();if(!q||q.done)return choose(0,1);P.km.said=1;save();pop('happy',L('다시 왔네요!','Welcome back!'),L('오늘의 미션이 남았어요.<br>이어서 해 볼까요?','Today’s mission is still open.<br>Shall we carry on?')+q.h,NM[q.g][0]+' '+L('이어서 할게요!','Carry on!'),L('다른 게임 할래요','Something else'),GO[q.g],()=>choose(0))}
   window.kGo=GO;window.kNm=NM;window.kPopup=pop;
-  function boot(){if(!home()||!$('ov').hidden||$('kHi')||T||!kkOn())return;if(P.crs&&!P.bak&&kPop())return;if(!P.crs){if(P.stTut)offer(at(),1)}else{const nx=()=>{if(home()&&$('ov').hidden)P.sgD!==todayKey()?daily():kHun()?0:more()};if(!kHungry(nx))nx()}}
+  window.kBoot=()=>boot();function boot(){if(!home()||!$('ov').hidden||$('kHi')||T||!kkOn())return;if(P.crs&&!P.bak&&kPop())return;if(!P.crs){if(P.stTut)offer(at(),1)}else{const nx=()=>{if(home()&&$('ov').hidden)P.sgD!==todayKey()?daily():kHun()?0:more()};if(!kHungry(nx))nx()}}
   if(P.stTut)setTimeout(boot,2700);
   /* 홈에서 다음에 누를 곳을 한 번 가리킨다 */
   function nudge(){document.querySelectorAll('#home .kfg').forEach(e=>e.remove());if(T||!home()||!$('ov').hidden||!kkOn()||P.crs&&!kTip()||P.crs&&P.tip!==1&&lv('st3')+lv('st35')-1+lv('st5')+lv('ly')+lv('pl')>14)return;const G=P.crs?(kDay()&&kGoal()&&!kGoal().done?kGoal().g:''):'',s=P.crs?0:at(),q=P.crs?({sv:'mainCard',ly:['tpHome',0],l3:['tpHome',0],pl:['tpHome',1],qz:'wmM',sj:'iqC'})[G]:s===1?['tpHome',0]:s===2?['tpHome',1]:'mainCard';if(!q){kkSay('kkHome','wink',L('마음에 드는 게임을 골라 주세요!','Pick the game you like!'),1);return}const e=target(q);if(!vis(e))return;e.style.position='relative';e.insertAdjacentHTML('beforeend','<span class="kfg">👆</span>');
@@ -11050,7 +11050,8 @@ if(BQ_ON)(function(){
    게임은 늘 1판째(쉬운 판), 0점부터. 판을 깰수록 조금씩 어려워지고 점수가 쌓인다. 나가거나 하트를 다 쓰면 끝, 최고 점수만 남는다.
    P[게임].rn = 이번 게임에서 깬 판 수, rb = 한 게임에서 가장 많이 깬 판. 난이도는 kD(p), 화면의 'n판째'는 kB(p).
    P[게임].lv(지금까지 깬 판 + 1)는 화면에만 안 보인다. 처음 안내 · 계급 · 도감이 그대로 쓰고, 나중에 단계 게임을 따로 만들 때 쓰도록 바꾼 날의 값을 P.stg에 적어 둔다.
-   나간 것 = 홈, 다른 게임 · 크기, 앱을 껐다 켬. 앱을 잠깐 내렸다 오는 것과 창(퀴즈 · 미션)은 아니다. 점수가 있는데 나가려 하면 한 번 물어본다. 타이머 없음 */
+   나간 것 = 홈, 다른 게임 · 크기. 앱을 잠깐 내렸다 오는 것과 창(퀴즈 · 미션)은 아니다.
+   8.69 (젠다 12-28 "그래, 그렇게 해"): 앱이 닫힌 것도 나간 게 아니다. P.lvk = 하던 게임. 다시 켜면 그 판, 점수, 하트, 아이템 그대로 이어서 연다. 점수가 있는데 나가려 하면 한 번 물어본다. 타이머 없음 */
 if(SV_STEP)(function(){
   const SL=['st3','st35','st5'],TW=['ly','l3','pl'],ALL=SL.concat(TW);let live=null,pass=0;
   if(!P.stg){P.stg={};ALL.forEach(k=>{if(P[k])P.stg[k]=P[k].lv||1})}
@@ -11068,14 +11069,27 @@ if(SV_STEP)(function(){
   /* 점수가 있는데 나가려 할 때 한 번 묻는다 */
   const score=()=>{const p=live&&P[live];return !window.IQ&&!P.bak&&P.crs&&p&&$('ov').hidden&&!$('bgp').hidden?(TW.includes(live)?TP&&!TP.done&&p.sc:SV&&SV.md==='main'&&!SV.done&&p.run)||0:0};
   const ask=go=>{const s=score();if(!s||pass)return 0;const p=P[live],b=p.best||0,n=p.rn||0;
-    modal('<div class="kcbig"><span class="kkf">'+kkFace(s>=b?'excited':'smile')+'</span></div><h2>'+L('여기까지 할까요?','Stop here?')+'</h2><div class="big">'+s.toLocaleString()+'</div><p class="c kp">'+(s>=b?L('👑 <b>최고 점수</b>예요!','👑 It’s your <b>best score</b>!'):'👑 '+L('최고 ','Best ')+b.toLocaleString())+'<br>'+L('나가면 다음에는 0점부터 시작해요','Next time you start from 0')+'</p><div class="row kpr"><button class="btn pri" id="lvN">'+L('계속할래요','Keep playing')+'</button><button class="btn" id="lvY">'+L('그만할래요','Stop')+'</button></div>');
+    modal('<div class="kcbig"><span class="kkf">'+kkFace(s>=b?'excited':'think')+'</span></div><h2>'+L('지금 나갈까요?','Leave now?')+'</h2><div class="big">'+s.toLocaleString()+'</div><p class="c kp">'+L('나가면 이 점수는 <b>0점</b>이 돼요','If you leave, this score becomes <b>0</b>')+'<br>'+(s>=b?L('👑 <b>최고 점수</b>로는 남겨 둘게요!','👑 I’ll keep it as your <b>best score</b>!'):L('👑 최고 점수 '+b.toLocaleString()+'점은 그대로 남아요','👑 Your best, '+b.toLocaleString()+', stays'))+'</p><div class="row kpr"><button class="btn pri" id="lvN">'+L('계속할래요','Keep playing')+'</button><button class="btn" id="lvY">'+L('나갈래요','Leave')+'</button></div>');
     $('lvN').onclick=closeModal;$('lvY').onclick=()=>{closeModal();pass=1;try{go()}finally{pass=0}};return 1};
   /* 시간 도전에서 ‹ 를 누르면 홈이 아니라 하던 게임으로 */
   const tc=()=>{if(window.IQ||!SV||SV.md!=='tc'||!$('ov').hidden||$('bgp').hidden||!live||TW.includes(live)||!(P[live]&&(P[live].run||P[live].rn)))return 0;svStart();return 1};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bgpBack,.stseg button');if(!b||pass||b.getAttribute('aria-pressed')==='true')return;if(b.id==='bgpBack'&&tc()||ask(()=>b.click())){e.stopPropagation();e.preventDefault()}},true);
   const _a=window.__appBack;window.__appBack=function(){return tc()||ask(()=>goHome())?true:_a.apply(this,arguments)};
   const _i=iqOpen;iqOpen=function(){const A=arguments;if(ask(()=>_i.apply(null,A)))return;return _i.apply(this,A)};window.iqOpen=iqOpen;
-  endAll();
+  /* 저장할 때마다 하던 게임을 같이 적는다. 하트를 다 써서 끝 창이 뜬 게임은 적지 않는다 */
+  const mark=()=>{let k=!window.IQ&&!P.bak&&P.crs&&ALL.includes(live)?live:0;if(k&&TW.includes(k)&&TP&&S0()===k){const S=TP,p=P[k],on=S.g.some(Boolean)||S.tray.length;
+      if(S.done&&(S.ended||S.life<=0)&&on)k=0;else if(on)p.run=S.done?Object.assign({},S,{done:0}):S}
+    else if(k&&!TW.includes(k)&&SV&&SV.md==='main'&&SV.o&&SV.o.own){const S=SV;if(S.done){if(S.hearts<=0)k=0}
+      /* 아직 한 번도 안 민 판도 같은 판으로 */
+      else if(!S.busy&&!(S.lim&&S.mv>=S.lim)&&svLeft(S.g)&&S.lv===P[k].lv)P[k].cur={lv:S.lv,g:S.g.slice(),g0:S.g0.slice(),N:S.N,R:S.R,T:S.T,op:'+',ln:1,par:S.par,mv:S.mv,undo:S.undo,hint:S.hint,adU:S.adU,lim:S.lim,hearts:S.hearts,hAd:S.hAd,run0:S.run0||0}}P.lvk=k},S0=()=>$('tpB')?TP.k3?'l3':$('tpL')?'pl':'ly':0;
+  const _v=save;save=function(){try{mark()}catch(_){}return _v.apply(this,arguments)};
+  window.kLive=()=>!!live&&!$('bgp').hidden;
+  /* 다시 켰을 때 */
+  const back=P.lvk,q=P[back],sv=SL.includes(back),has=ALL.includes(back)&&P.crs&&!P.bak&&q&&(q.rn||(sv?q.run||q.cur&&q.cur.mv:q.sc||q.run&&q.run.tray&&q.run.tray.length));
+  if(!has)endAll();else{ALL.forEach(k=>{if(k!==back)end(k)});live=back;if(sv&&q.cur&&!q.cur.mv&&q.cur.run0!=null)q.run=q.cur.run0;
+    setTimeout(()=>{if(live!==back||$('home').hidden)return;if(sv){P.stN=ST_N=+back.slice(2);svStart()}else tpStart(back);const X=sv?SV:TP,m=X.mv,n=X.g.filter(Boolean).length;
+      setTimeout(()=>{if((sv?SV:TP)===X&&!X.done&&X.mv===m&&X.g.filter(Boolean).length===n&&!$('bgp').hidden&&$('ov').hidden)kkG('happy',L('하던 게임을 <b>이어서</b> 해요!','Let’s <b>pick up</b> where you left off!'),1)},2500);
+      const _g=goHome;let once=1;goHome=function(){const r=_g.apply(this,arguments);if(once){once=0;setTimeout(()=>{if(window.kBoot)kBoot()},700)}return r}},30)}
 })();
 </script><style>html body #bgpB #svOps{display:flex!important;gap:12px!important;margin:12px 6px 4px!important;padding:0!important}
 html body #bgpB #svOps button{flex:1 1 0!important;min-width:0!important;height:68px!important;padding:0!important;margin:0!important;border-radius:18px!important;border:3px solid #d7c9ff!important;background:#fff!important;color:#5b3fd0!important;font:900 44px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #cbbdf5!important}
