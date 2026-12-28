@@ -1,0 +1,287 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'"><base href="../../"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><style>@font-face{font-family:"Jua";src:url(fonts/jua.woff2) format("woff2");font-display:swap}@font-face{font-family:"Gowun Dodum";src:url(fonts/gowun.woff2) format("woff2");font-display:swap}</style><style>*,*:before,*:after{animation-iteration-count:1!important}</style>
+
+
+
+<meta charset="utf-8">
+
+<title>세 수 합 퍼즐</title>
+
+
+<style>
+:root{
+  --frame:#080c20;--board:#121838;--board-2:#232c62;--line:rgba(200,210,255,.16);
+  --chalk:#eef0ff;--chalk-dim:rgba(222,228,255,.6);--gold:#ffd84d;--gold-2:#f4b41a;
+  --ink:#1a2050;--orb:#f3f5ff;--orb-2:#d9def2;--bad:#ff6b5e;--good:#9ff0c0;
+  --dock:#e9ecfb;--dock-shadow:#c5cbe8;
+  --fd:"Jua",system-ui,sans-serif;--fb:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--frame);color:var(--chalk);font-family:var(--fb);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+.app{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.panel{flex:1;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,var(--board-2),var(--board) 42%);border:2px solid #2b3670;border-radius:26px;padding:14px 12px 10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.top{display:flex;align-items:center;gap:10px}
+.mode{display:flex;gap:6px;flex:1;min-width:0}
+.mode button{flex:1;overflow:hidden;font-family:var(--fd);font-size:min(15px,3.6vw);color:var(--chalk-dim);background:rgba(255,255,255,.06);border:1.5px solid transparent;border-radius:12px;padding:8px 4px;cursor:pointer;white-space:nowrap}
+.mode button.on{color:var(--ink);background:var(--gold);}
+.target{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 4px 4px}
+.target .lab{font-family:var(--fd);font-size:17px;color:var(--chalk-dim)}
+.target .big{font-family:var(--fd);font-size:68px;line-height:.9;color:var(--gold);text-shadow:0 0 24px rgba(255,216,77,.35);font-variant-numeric:tabular-nums}
+.target .side{text-align:right;font-family:var(--fd)}
+.target .side b{display:block;font-size:26px;font-weight:400;color:var(--chalk);font-variant-numeric:tabular-nums}
+.target .side span{font-size:14px;color:var(--chalk-dim)}
+.sumbar{height:46px;margin:8px 0 6px;border-radius:14px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--fd);font-size:24px;font-variant-numeric:tabular-nums;color:var(--chalk-dim);transition:background .2s}
+.sumbar .n{color:var(--chalk)}
+.sumbar .eq{color:var(--gold)}
+.sumbar .slot{width:30px;height:30px;border-radius:50%;border:2px dashed rgba(200,210,255,.3)}
+.sumbar.bad{background:rgba(255,107,94,.25)}
+.sumbar.ok{background:rgba(159,240,192,.2)}
+.sumbar .tip{font-size:16px}
+.stage{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.board{position:relative;touch-action:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cell{position:absolute;display:grid;place-items:center}
+.orb{width:84%;height:84%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--orb) 55%,var(--orb-2));color:var(--ink);font-family:var(--fd);box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 0 0 var(--gold);transition:transform .12s,box-shadow .12s,background .12s;font-variant-numeric:tabular-nums}
+.cell.sel .orb{background:radial-gradient(circle at 35% 30%,#fff,#fff6cf 60%,#ffe58a);box-shadow:0 0 0 4px var(--gold),0 0 18px rgba(255,216,77,.6);transform:scale(1.06)}
+.cell.hint .orb{animation:hint 1s ease-in-out 3}
+@keyframes hint{50%{box-shadow:0 0 0 5px var(--good),0 0 24px rgba(159,240,192,.8);transform:scale(1.1)}}
+.cell.gone .orb{background:transparent;box-shadow:inset 0 0 0 2px rgba(200,210,255,.08);color:transparent;transform:scale(.9)}
+.cell.dead .orb{box-shadow:0 0 0 3px var(--bad),0 0 16px rgba(255,107,94,.6)}
+.cell.pop .orb{animation:pop .42s ease-out forwards}
+@keyframes pop{0%{transform:scale(1.06)}35%{transform:scale(1.28);background:var(--gold);box-shadow:0 0 30px var(--gold)}100%{transform:scale(0);opacity:0}}
+.board.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;animation:spark .6s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.msg{min-height:22px;text-align:center;font-size:14px;color:var(--chalk-dim);margin-top:6px}
+.msg.warn{color:#ffb38a}
+.dock{background:var(--dock);border-radius:22px;margin-top:10px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+.dock button{position:relative;font-family:var(--fd);font-size:min(19px,4.4vw);white-space:nowrap;color:var(--ink);background:#fff;border:0;border-radius:14px;padding:9px 2px 7px;box-shadow:0 4px 0 var(--dock-shadow);cursor:pointer}
+.dock button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dock-shadow)}
+.dock button small{display:block;font-family:var(--fb);font-size:min(11px,2.7vw);color:#6a72a0;margin-top:2px}
+.dock button:disabled{opacity:.45}
+.badge{position:absolute;top:-8px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:14px;display:grid;place-items:center}
+.over{position:fixed;inset:0;background:rgba(5,8,22,.72);display:none;place-items:center;z-index:20;padding:20px}
+.over.show{display:grid}
+.card{background:linear-gradient(180deg,#2a3576,#151c45);border:2px solid var(--gold);border-radius:24px;padding:26px 22px 20px;text-align:center;width:min(340px,100%);animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(30px) scale(.95);opacity:0}}
+.card h2{font-family:var(--fd);font-weight:400;font-size:40px;color:var(--gold)}
+.card p{margin:10px 0 18px;line-height:1.6;color:var(--chalk)}
+.card .row{display:flex;gap:8px}
+.card button{flex:1;font-family:var(--fd);font-size:20px;border:0;border-radius:14px;padding:12px;cursor:pointer;background:var(--gold);color:var(--ink)}
+.card button.ghost{background:rgba(255,255,255,.12);color:var(--chalk)}
+.card ul{list-style:none;text-align:left;margin:12px 0 18px;line-height:1.7;font-size:15px}
+.card ul li{padding-left:22px;position:relative}
+.card ul li:before{content:"";position:absolute;left:4px;top:.6em;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.help{width:40px;height:40px;flex:none;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--chalk);font-family:var(--fd);font-size:20px;cursor:pointer}
+</style>
+
+
+<div class="app">
+  <div class="panel">
+    <div class="top">
+      <div class="mode" id="mode">
+        <button data-m="easy">6×6 쉬움</button>
+        <button data-m="hard">6×6 어려움</button>
+        <button data-m="big">9×9 맛보기</button>
+      </div>
+      <button class="help" id="helpBtn" aria-label="방법">?</button>
+    </div>
+    <div class="target">
+      <div><div class="lab">세 개를 이어서 합</div><div class="big" id="tgt">30</div></div>
+      <div class="side"><b id="left">12</b><span>남은 묶음</span><br><b id="time" style="font-size:20px;margin-top:6px">0:00</b></div>
+    </div>
+    <div class="sumbar" id="sumbar"></div>
+    <div class="stage" id="stage"><div class="board" id="board"><svg id="lines"></svg></div></div>
+    <div class="msg" id="msg">숫자 3개를 이어서 눌러 보세요 (끌어도 돼요)</div>
+    <div class="dock">
+      <button id="undoBtn">되돌리기<small>한 묶음 전</small></button>
+      <button id="resetBtn">처음부터<small>이 판 다시</small></button>
+      <button id="hintBtn">힌트<small>한 묶음 보기</small><span class="badge" id="hintN">3</span></button>
+      <button id="newBtn">새 판<small>다른 문제</small></button>
+    </div>
+  </div>
+</div>
+
+<div class="over" id="helpOv"><div class="card">
+  <h2>하는 방법</h2>
+  <ul>
+    <li>맨 위 큰 숫자가 목표예요.</li>
+    <li>붙어 있는 숫자 3개를 골라 더해서 목표가 되면 '팡' 사라져요. 가로, 세로, 대각선, ㄱ자 모두 돼요.</li>
+    <li><b>모든 숫자를 빠짐없이</b> 묶어야 클리어예요.</li>
+    <li>합이 맞아도 엉뚱하게 묶으면 나중에 남는 숫자끼리 떨어져서 막혀요. 막히면 되돌리기!</li><li>쉬움에서는 잘못 묶는 순간 바로 알려 줘요.</li>
+  </ul>
+  <div class="row"><button id="helpOk">시작</button></div>
+</div></div>
+
+<div class="over" id="winOv"><div class="card">
+  <h2>클리어!</h2>
+  <p id="winTxt"></p>
+  <div class="row"><button class="ghost" id="winAgain">이 판 다시</button><button id="winNext">다음 판</button></div>
+</div></div>
+
+<script>
+// ---------- generator ----------
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function adj(n,a,b){return a!==b&&Math.abs((a/n|0)-(b/n|0))<=1&&Math.abs(a%n-b%n)<=1}
+function connected(n,t){let k=0;if(adj(n,t[0],t[1]))k++;if(adj(n,t[0],t[2]))k++;if(adj(n,t[1],t[2]))k++;return k>=2}
+const tripCache={};
+function allTriples(n){if(tripCache[n])return tripCache[n];const N=n*n,out=[];
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){if(Math.abs((a/n|0)-(b/n|0))>2||Math.abs(a%n-b%n)>2)continue;
+    for(let c=b+1;c<N;c++)if(connected(n,[a,b,c]))out.push([a,b,c])}
+  return tripCache[n]=out}
+function partition(n,R){const N=n*n;
+  for(let tries=0;tries<500;tries++){const g=new Array(N).fill(-1);let gid=0,ok=true;
+    for(let i=0;i<N;i++){if(g[i]>=0)continue;
+      const nb=x=>{const r=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=(x/n|0)+dr,cc=x%n+dc;if(rr<0||cc<0||rr>=n||cc>=n)continue;const y=rr*n+cc;if(g[y]<0&&y!==i)r.push(y)}return r};
+      const n1=nb(i),opts=[];
+      for(const b of n1){for(const c of nb(b))if(c!==i&&c!==b)opts.push([b,c]);for(const c of n1)if(c>b)opts.push([b,c])}
+      if(!opts.length){ok=false;break}
+      const [b,c]=opts[(R()*opts.length)|0];g[i]=g[b]=g[c]=gid++}
+    if(ok)return g}
+  return null}
+function candidates(vals,T,trip,used){return trip.filter(t=>vals[t[0]]+vals[t[1]]+vals[t[2]]===T&&!(used&&(used[t[0]]||used[t[1]]||used[t[2]])))}
+function solve(n,vals,T,limit,usedIn){const N=n*n;const used=usedIn?Uint8Array.from(usedIn):new Uint8Array(N);
+  const cand=candidates(vals,T,allTriples(n),used);const by=Array.from({length:N},()=>[]);
+  for(const t of cand)for(const x of t)by[x].push(t);
+  let cnt=0,first=null;const path=[];
+  (function rec(){if(cnt>=limit)return;let best=-1,bl=1e9;
+    for(let i=0;i<N;i++)if(!used[i]){let l=0;for(const t of by[i])if(!used[t[0]]&&!used[t[1]]&&!used[t[2]])l++;if(l<bl){bl=l;best=i;if(!l)return}}
+    if(best<0){cnt++;if(!first)first=path.slice();return}
+    for(const t of by[best]){if(used[t[0]]||used[t[1]]||used[t[2]])continue;t.forEach(x=>used[x]=1);path.push(t);rec();path.pop();t.forEach(x=>used[x]=0);if(cnt>=limit)return}
+  })();
+  return{count:cnt,first}}
+function split(T,R,lo,hi){for(;;){const a=lo+((R()*(hi-lo+1))|0),b=lo+((R()*(hi-lo+1))|0),c=T-a-b;if(c>=lo&&c<=hi){const s=[a,b,c];return s}}}
+function varied(vals,cap){const m={};for(const v of vals)if((m[v]=(m[v]||0)+1)>cap)return false;return true}
+function countCand(vals,T,trip){let c=0;for(const t of trip)if(vals[t[0]]+vals[t[1]]+vals[t[2]]===T)c++;return c}
+function generate(n,T,seed,hardIters){const R=rng(seed),trip=allTriples(n),lo=2,hi=25;
+  for(let att=0;att<200;att++){const g=partition(n,R);if(!g)continue;const G=n*n/3;
+    const groups=Array.from({length:G},()=>[]);g.forEach((x,i)=>groups[x].push(i));
+    const vals=new Array(n*n);for(const gr of groups){const s=split(T,R,lo,hi);gr.forEach((c,k)=>vals[c]=s[k])}
+    let c=solve(n,vals,T,50).count;
+    for(let it=0;it<500&&c>1;it++){const gr=groups[(R()*G)|0];const old=gr.map(x=>vals[x]);split(T,R,lo,hi).forEach((v,k)=>vals[gr[k]]=v);
+      const c2=solve(n,vals,T,50).count;if(c2<=c&&c2>0)c=c2;else gr.forEach((x,k)=>vals[x]=old[k])}
+    if(c!==1)continue;
+    // make it trickier: add more decoy sums while keeping one answer
+    let cur=countCand(vals,T,trip);const cap=Math.max(4,Math.round(n*n/12));
+    for(let it=0;it<hardIters;it++){const gr=groups[(R()*G)|0];const old=gr.map(x=>vals[x]);split(T,R,lo,hi).forEach((v,k)=>vals[gr[k]]=v);
+      const nc=countCand(vals,T,trip);if(nc>=cur&&varied(vals,cap)&&solve(n,vals,T,2).count===1)cur=nc;else gr.forEach((x,k)=>vals[x]=old[k])}
+    return{vals,groups,cand:cur}}
+  return null}
+
+// ---------- game ----------
+const MODES={easy:{n:6,T:30,hard:0,hints:3,warn:true},hard:{n:6,T:30,hard:3000,hints:3},big:{n:9,T:40,hard:900,hints:5}};
+const $=id=>document.getElementById(id);
+let S=null,mode='easy',sel=[],dragging=false,timer=null,audio=null;
+
+function newGame(m,seed){mode=m||mode;const cfg=MODES[mode];seed=seed||(Math.random()*1e9|0)+1;
+  const p=generate(cfg.n,cfg.T,seed,cfg.hard);
+  S={n:cfg.n,T:cfg.T,vals:p.vals,seed,used:new Uint8Array(cfg.n*cfg.n),moves:[],hints:cfg.hints,start:Date.now(),done:false,hintsUsed:0};
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  $('tgt').textContent=S.T;build();restart(false)}
+function restart(keepTime){S.used.fill(0);S.moves=[];S.done=false;if(!keepTime){S.start=Date.now();S.hintsUsed=0;S.hints=MODES[mode].hints}sel=[];
+  document.querySelectorAll('.cell').forEach(c=>c.className='cell');render();say('숫자 3개를 이어서 눌러 보세요 (끌어도 돼요)')}
+
+let cellEls=[],geo={size:0};
+function build(){const b=$('board');b.querySelectorAll('.cell').forEach(e=>e.remove());cellEls=[];
+  for(let i=0;i<S.n*S.n;i++){const d=document.createElement('div');d.className='cell';d.innerHTML='<div class="orb"></div>';d.firstChild.textContent=S.vals[i];b.appendChild(d);cellEls.push(d)}
+  layout()}
+function layout(){if(!S)return;const st=$('stage').getBoundingClientRect();const size=Math.floor(Math.min(st.width,st.height));
+  const cs=size/S.n;geo={size,cs};const b=$('board');b.style.width=b.style.height=size+'px';
+  cellEls.forEach((d,i)=>{d.style.left=(i%S.n)*cs+'px';d.style.top=(i/S.n|0)*cs+'px';d.style.width=d.style.height=cs+'px';d.firstChild.style.fontSize=Math.round(cs*.4)+'px'});
+  drawLines()}
+addEventListener('resize',layout);
+
+function center(i){return[(i%S.n+.5)*geo.cs,((i/S.n|0)+.5)*geo.cs]}
+function drawLines(){const svg=$('lines');let h='';const e=[];
+  for(let a=0;a<sel.length;a++)for(let b=a+1;b<sel.length;b++)if(adj(S.n,sel[a],sel[b]))e.push([sel[a],sel[b]]);
+  if(e.length===3){const d=([a,b])=>Math.abs(a%S.n-b%S.n)+Math.abs((a/S.n|0)-(b/S.n|0));e.sort((x,y)=>d(x)-d(y));e.pop()}
+  for(const[p,a]of e){const[x1,y1]=center(p),[x2,y2]=center(a);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd84d" stroke-width="${geo.cs*.16}" stroke-linecap="round"/>`}
+  svg.innerHTML=h;svg.setAttribute('viewBox',`0 0 ${geo.size} ${geo.size}`)}
+function render(){cellEls.forEach((d,i)=>{d.classList.toggle('sel',sel.includes(i));if(S.used[i])d.classList.add('gone');else d.classList.remove('gone','pop')});
+  drawLines();$('left').textContent=S.n*S.n/3-S.moves.length;$('hintN').textContent=S.hints;$('hintBtn').disabled=S.hints<=0;$('undoBtn').disabled=!S.moves.length;sumbar()}
+function sumbar(state){const el=$('sumbar');el.className='sumbar'+(state?' '+state:'');
+  if(!sel.length){el.innerHTML=`<span class="tip">더해서 <span class="eq">${S.T}</span> 이 되는 3개를 찾아요</span>`;return}
+  let h='';for(let k=0;k<3;k++){if(k)h+='<span>+</span>';h+=k<sel.length?`<span class="n">${S.vals[sel[k]]}</span>`:'<span class="slot"></span>'}
+  const s=sel.reduce((a,i)=>a+S.vals[i],0);h+=`<span>=</span><span class="eq">${s}</span>`;el.innerHTML=h}
+function say(t,warn){$('msg').textContent=t;$('msg').classList.toggle('warn',!!warn)}
+
+function near2(a,b){return Math.abs((a/S.n|0)-(b/S.n|0))<=2&&Math.abs(a%S.n-b%S.n)<=2}
+function canAdd(i){if(S.used[i]||sel.includes(i)||sel.length>=3)return false;
+  if(!sel.length)return true;
+  if(sel.length===1)return near2(sel[0],i)&&(adj(S.n,sel[0],i)||bridgeable(sel[0],i));
+  return connected(S.n,[sel[0],sel[1],i])}
+function bridgeable(a,b){for(let m=0;m<S.n*S.n;m++)if(!S.used[m]&&adj(S.n,a,m)&&adj(S.n,b,m))return true;return false}
+function touch(i){if(S.done)return;
+  if(sel.includes(i)){sel=sel.slice(0,sel.indexOf(i));render();return}
+  if(S.used[i])return;
+  if(!canAdd(i)){if(sel.length&&!S.used[i]){const names=sel.map(x=>S.vals[x]).join(', ');sel=[i];blip(390);render();say(`떨어져 있는 숫자는 같이 묶을 수 없어요. 방금 누른 숫자부터 새로 골라요`,true);return}sel=[]}
+  sel.push(i);blip(300+sel.length*90);render();
+  if(sel.length===3)setTimeout(check,120)}
+function check(){if(sel.length!==3)return;const s=sel.reduce((a,i)=>a+S.vals[i],0);
+  if(s===S.T){const g=sel.slice();sumbar('ok');g.forEach(i=>{S.used[i]=1;cellEls[i].classList.remove('sel');cellEls[i].classList.add('pop');sparks(i)});
+    S.moves.push(g);sel=[];popSound();vib(25);
+    setTimeout(()=>{render();afterMove()},420)}
+  else{sumbar('bad');const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');badSound();vib([30,40,30]);
+    say(`${s} 이에요. ${s>S.T?'너무 커요':'모자라요'}!`,true);setTimeout(()=>{sel=[];render()},450)}}
+function afterMove(){clearDead();
+  if(S.moves.length===S.n*S.n/3){S.done=true;win();return}
+  // obvious dead end: a number with no possible partners left
+  const live=candidates(S.vals,S.T,allTriples(S.n),S.used);const dead=[];
+  for(let i=0;i<S.n*S.n;i++)if(!S.used[i]&&!live.some(t=>t.includes(i)))dead.push(i);
+  if(dead.length){dead.forEach(i=>cellEls[i].classList.add('dead'));
+    const rest=[];for(let i=0;i<S.n*S.n;i++)if(!S.used[i])rest.push(i);
+    if(rest.length===3&&rest.reduce((a,i)=>a+S.vals[i],0)===S.T)say(`남은 세 숫자(${rest.map(i=>S.vals[i]).join(', ')})는 합은 ${S.T}이지만 서로 붙어 있지 않아서 묶을 수 없어요. 앞에서 다른 짝으로 묶었어야 해요. 되돌리기!`,true);
+    else say('막혔어요! 빨간 숫자는 붙어 있는 숫자 중에 합을 맞춰 줄 짝이 없어요. 되돌리기 해 보세요',true);return}
+  if(MODES[mode].warn&&!solve(S.n,S.vals,S.T,1,S.used).count){say('앗, 방금 묶은 건 합은 맞지만 정답 묶음이 아니에요. 이대로면 끝에 숫자가 남아요. 되돌리기 해 보세요',true);return}
+  say(['좋아요!','팡!','잘했어요','계속 가요!'][S.moves.length%4])}
+function clearDead(){cellEls.forEach(d=>d.classList.remove('dead','hint'))}
+function sparks(i){const[x,y]=center(i);for(let k=0;k<7;k++){const s=document.createElement('div');s.className='spark';const a=Math.random()*6.28,r=geo.cs*(.5+Math.random()*.6);
+  s.style.left=x-4+'px';s.style.top=y-4+'px';s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');$('board').appendChild(s);setTimeout(()=>s.remove(),650)}}
+
+// input: tap one by one, or drag through
+function cellAt(x,y,strict){const r=$('board').getBoundingClientRect();const cx=(x-r.left)/geo.cs,cy=(y-r.top)/geo.cs;
+  if(cx<0||cy<0||cx>=S.n||cy>=S.n)return-1;const c=cx|0,rr=cy|0;
+  if(strict){const dx=cx-c-.5,dy=cy-rr-.5;if(dx*dx+dy*dy>.42*.42)return-1}
+  return rr*S.n+c}
+$('board').addEventListener('pointerdown',e=>{initAudio();const i=cellAt(e.clientX,e.clientY,false);if(i<0)return;dragging=true;touch(i)});
+addEventListener('pointermove',e=>{if(!dragging||sel.length>=3)return;const i=cellAt(e.clientX,e.clientY,true);if(i<0||sel.includes(i)||S.used[i])return;if(canAdd(i))touch(i)});
+addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
+
+$('undoBtn').onclick=()=>{if(!S.moves.length)return;S.moves.pop().forEach(i=>S.used[i]=0);sel=[];S.done=false;clearDead();render();say('한 묶음 되돌렸어요')};
+$('resetBtn').onclick=()=>{clearDead();restart(true)};
+$('newBtn').onclick=()=>newGame();
+$('hintBtn').onclick=()=>{if(S.hints<=0||S.done)return;sel=[];clearDead();
+  const r=solve(S.n,S.vals,S.T,1,S.used);
+  if(!r.count){say('앞에서 잘못 묶었어요. 되돌리기로 몇 번 돌아가 보세요',true);render();return}
+  S.hints--;S.hintsUsed++;const g=r.first[(Math.random()*r.first.length)|0];
+  g.forEach(i=>{const d=cellEls[i];d.classList.remove('hint');void d.offsetWidth;d.classList.add('hint')});render();say('반짝이는 3개가 한 묶음이에요')};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>newGame(b.dataset.m));
+$('helpBtn').onclick=()=>$('helpOv').classList.add('show');
+$('helpOk').onclick=()=>{$('helpOv').classList.remove('show');try{localStorage.setItem('try.f-st.sumtrio-help','1')}catch(e){}};
+$('winAgain').onclick=()=>{$('winOv').classList.remove('show');restart(false)};
+$('winNext').onclick=()=>{$('winOv').classList.remove('show');newGame()};
+
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{if(S&&!S.done)$('time').textContent=fmt(Date.now()-S.start)},500);
+function win(){const t=fmt(Date.now()-S.start);winSound();vib([40,60,80]);
+  $('winTxt').innerHTML=`${S.n}×${S.n} 판, 목표 ${S.T}<br>걸린 시간 <b>${t}</b> · 힌트 ${S.hintsUsed}번`;setTimeout(()=>$('winOv').classList.add('show'),350)}
+
+// sound
+function initAudio(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audio&&audio.state==='suspended')audio.resume()}
+function tone(f,d,type,vol,slide){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}
+function blip(f){tone(f,.08,'sine',.08)}
+function popSound(){tone(520,.18,'triangle',.18,1100);setTimeout(()=>tone(880,.12,'sine',.1,1400),60)}
+function badSound(){tone(200,.25,'sawtooth',.06,120)}
+function winSound(){[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.3,'triangle',.15),k*110))}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+newGame('easy');
+try{if(!localStorage.getItem('try.f-st.sumtrio-help'))$('helpOv').classList.add('show')}catch(e){$('helpOv').classList.add('show')}
+</script>
+
+
+
+<script>try{parent.postMessage({g:'ready'},'*')}catch(_){}</script></body></html>
